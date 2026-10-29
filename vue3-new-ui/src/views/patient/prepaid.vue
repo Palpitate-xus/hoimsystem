@@ -22,7 +22,7 @@
       <el-divider />
 
       <el-row :gutter="32">
-        <el-col :span="12">
+        <el-col :xs="24" :lg="12">
           <el-card shadow="never">
             <template #header>
               <span>预交金充值</span>
@@ -37,7 +37,7 @@
             </el-form>
           </el-card>
         </el-col>
-        <el-col :span="12">
+        <el-col :xs="24" :lg="12">
           <el-card shadow="never">
             <template #header>
               <span>预交金扣费</span>

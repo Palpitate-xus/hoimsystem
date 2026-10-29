@@ -28,13 +28,13 @@
           <el-descriptions-item label="退费笔数">{{ result.count_refund }}</el-descriptions-item>
         </el-descriptions>
         <el-row :gutter="12" style="margin-top: 12px">
-          <el-col :span="12">
+          <el-col :xs="24" :md="12">
             <el-table :data="incomeRows" border size="small">
               <el-table-column prop="channel" label="收费渠道" />
               <el-table-column prop="amount" label="收入" />
             </el-table>
           </el-col>
-          <el-col :span="12">
+          <el-col :xs="24" :md="12">
             <el-table :data="refundRows" border size="small">
               <el-table-column prop="channel" label="收费渠道" />
               <el-table-column prop="amount" label="退费" />

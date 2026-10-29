@@ -1,10 +1,10 @@
 <template>
   <div class="app-container">
     <el-row :gutter="16" style="margin-bottom: 16px">
-      <el-col :span="6"><el-card><div class="metric-label">检查总数</div><div class="metric-value">{{ summary.total }}</div></el-card></el-col>
-      <el-col :span="6"><el-card><div class="metric-label">错误项</div><div class="metric-value danger">{{ summary.error_count }}</div></el-card></el-col>
-      <el-col :span="6"><el-card><div class="metric-label">警告项</div><div class="metric-value warning">{{ summary.warning_count }}</div></el-card></el-col>
-      <el-col :span="6"><el-card><div class="metric-label">平均得分</div><div class="metric-value">{{ summary.average_score }}</div></el-card></el-col>
+      <el-col :xs="12" :sm="6"><el-card><div class="metric-label">检查总数</div><div class="metric-value">{{ summary.total }}</div></el-card></el-col>
+      <el-col :xs="12" :sm="6"><el-card><div class="metric-label">错误项</div><div class="metric-value danger">{{ summary.error_count }}</div></el-card></el-col>
+      <el-col :xs="12" :sm="6"><el-card><div class="metric-label">警告项</div><div class="metric-value warning">{{ summary.warning_count }}</div></el-card></el-col>
+      <el-col :xs="12" :sm="6"><el-card><div class="metric-label">平均得分</div><div class="metric-value">{{ summary.average_score }}</div></el-card></el-col>
     </el-row>
     <el-card>
       <template #header><div class="page-toolbar"><el-button type="primary" @click="openCheck">新增质控检查</el-button><el-button size="small" @click="loadAll">刷新</el-button></div></template>

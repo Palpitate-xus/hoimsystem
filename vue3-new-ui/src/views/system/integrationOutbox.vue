@@ -1,7 +1,7 @@
 <template>
   <div class="app-container">
     <el-row :gutter="16" style="margin-bottom: 16px">
-      <el-col v-for="item in statusCards" :key="item.key" :span="6">
+      <el-col v-for="item in statusCards" :key="item.key" :xs="12" :sm="6">
         <el-card><el-statistic :title="item.label" :value="counts[item.key] || 0" /></el-card>
       </el-col>
     </el-row>

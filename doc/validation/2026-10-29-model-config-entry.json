@@ -1,0 +1,238 @@
+{
+  "schema_version": "hoim_model_configuration_entry_verification_v1",
+  "checked_at_utc": "2026-10-29T12:50:59.165001+00:00",
+  "source_commit_before_report": "28a421095b35dfd91ed629dd6718a0a229ad1912",
+  "problem": "The provider pane existed but its tab header was hidden; the default page only exposed it through the searchable directory.",
+  "changes": [
+    "Persistent model configuration button on the AI management page",
+    "New provider action in the feature dialog retains the unsaved feature form",
+    "Both shortcuts require the current authenticated super administrator role"
+  ],
+  "checks": {
+    "unit": {
+      "passed": 323,
+      "failed": 0,
+      "node": "24.22.2"
+    },
+    "source_navigation_browser": {
+      "passed": 7,
+      "failed": 0
+    },
+    "production_router_browser": {
+      "passed": 13,
+      "failed": 0,
+      "api": "isolated synthetic fixtures"
+    },
+    "real_preview_browser": {
+      "passed": true,
+      "origin": "http://127.0.0.1:51891",
+      "checked_at": "2026-10-29T12:48:36.920Z",
+      "index": {
+        "status": 200,
+        "http_sha256": "ed4684274d044d37258d4ddf0029333d2908aa39de674c9d0803b006ad27cf69",
+        "local_dist_sha256": "ed4684274d044d37258d4ddf0029333d2908aa39de674c9d0803b006ad27cf69",
+        "matches": true
+      },
+      "checks": [
+        "super administrator login uses existing prefilled account",
+        "top-level model configuration button is initially visible and opens providers without any dropdown",
+        "provider dialog exposes API base URL, model identifier, empty secret input, timeout and retry fields",
+        "top-entry provider dialog cancels without saving",
+        "ordinary LLM feature configuration opens the same model dialog and retains every parent field and unsaved local draft after cancel",
+        "zero AI write attempts, zero model execution requests, zero page errors"
+      ],
+      "pageerrors": [],
+      "api_failures": [],
+      "ai_reads": [
+        {
+          "method": "GET",
+          "path": "/api/ai/admin/grants",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/ai/admin/knowledge",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/ai/admin/audit",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/ai/admin/providers",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/ai/admin/features",
+          "status": 200
+        }
+      ],
+      "ai_write_attempts": [],
+      "ai_model_execution_requests": [],
+      "ai_write_requests_sent": 0,
+      "browser_closed": true,
+      "providers": {
+        "method": "GET",
+        "path": "/api/ai/admin/providers",
+        "status": 200,
+        "count": 3
+      },
+      "feature": {
+        "key": "outpatient_note",
+        "name": "门诊病历草稿",
+        "engine": "llm"
+      },
+      "parent_form_preserved": {
+        "visible": true,
+        "unchanged_fields": 8,
+        "unsaved_local_draft_preserved": true
+      }
+    },
+    "browser_summary": {
+      "recorded_at": "2026-10-29T12:49:54.955012+00:00",
+      "passed": true,
+      "total": 20,
+      "source_harness": {
+        "passed": 7,
+        "failed": 0,
+        "log": ".local-preview/ai-provider-navigation-audit-20261029/navigation-source.log"
+      },
+      "production_router": {
+        "passed": 13,
+        "failed": 0,
+        "origin": "http://127.0.0.1:51891",
+        "index_sha256": "ed4684274d044d37258d4ddf0029333d2908aa39de674c9d0803b006ad27cf69",
+        "api_isolation": "all /api/** responses supplied by Playwright; no real configuration writes or model requests",
+        "log": ".local-preview/ai-provider-navigation-audit-20261029/management-router.log",
+        "initial_test_action_timeout_preserved_at": ".local-preview/ai-provider-navigation-audit-20261029/management-router-initial.log"
+      },
+      "coverage": [
+        "visible direct model configuration shortcut from default page and after changing groups",
+        "both new shortcuts disappear after losing super administrator role",
+        "feature form role, quota, enabled state, validation note and existing binding survive new-provider cancellation",
+        "provider creation refreshes options while preserving parent feature draft and original binding",
+        "new provider is selected and feature binding written only after explicit feature save",
+        "ordinary administrator direct navigation refused without loading AI management APIs",
+        "existing provider retry, prompt version and task-history checks"
+      ],
+      "files_modified": [
+        "vue3-new-ui/e2e/ai-management-navigation.spec.js",
+        "vue3-new-ui/e2e/ai-management.spec.js"
+      ],
+      "test_server_cleanup": {
+        "source_harness": "afterAll close completed, source suite exited 0",
+        "full_source_dev_server_started": false,
+        "production_preview": "preserved"
+      }
+    },
+    "release_check": "passed",
+    "bundle": {
+      "largest_js": 662581,
+      "total_js": 5939864,
+      "total_assets": 6886430,
+      "limits": [
+        700000,
+        6000000,
+        7000000
+      ],
+      "limits_unchanged": true
+    }
+  },
+  "deployment": {
+    "passed": true,
+    "index_sha256": "ed4684274d044d37258d4ddf0029333d2908aa39de674c9d0803b006ad27cf69",
+    "bytes": 369447,
+    "frontend": "http://172.20.137.133:51891",
+    "bind": "0.0.0.0"
+  },
+  "evidence": [
+    {
+      "path": ".local-preview/model-config-entry-20261029/unit-final-node24.log",
+      "bytes": 32261,
+      "sha256": "d41b001d67a339eb7cceaf089bc67c2815d03860385acb5d167a208061bee8fa"
+    },
+    {
+      "path": ".local-preview/model-config-entry-20261029/docker-build.log",
+      "bytes": 69770,
+      "sha256": "6c819848b2ef5224dec53c44b0e58ecb2826a78a643f68283be87fabeec51dbc"
+    },
+    {
+      "path": ".local-preview/model-config-entry-20261029/budget.log",
+      "bytes": 335,
+      "sha256": "71c01769655d564e9ad6dc85e357e813f16d66f3f21c4dca32b99d4d3c3c5af0"
+    },
+    {
+      "path": ".local-preview/model-config-entry-20261029/release-check.log",
+      "bytes": 1085,
+      "sha256": "73d6eef0e4658ae379881604b280311f3e337c67f000dd7f5ae11912a5abee5e"
+    },
+    {
+      "path": ".local-preview/model-config-entry-20261029/deployed-artifact.json",
+      "bytes": 192,
+      "sha256": "f2b7777e4e8935964dc0528af5691fcebe2fa48a01c190c1b0937f21951e2558"
+    },
+    {
+      "path": ".local-preview/model-config-entry-20261029/live-browser.json",
+      "bytes": 1914,
+      "sha256": "826f87e0be187692f23785dd5dc248ba022cb4778888ca621c7d22b6dbb52e6b"
+    },
+    {
+      "path": ".local-preview/ai-provider-navigation-audit-20261029/verification.json",
+      "bytes": 1997,
+      "sha256": "bdf031306a1e2175823bb66555f38a3571dead82dfc92f1ee8d5f74145714bb1"
+    },
+    {
+      "path": ".local-preview/ai-provider-navigation-audit-20261029/e2e-summary.json",
+      "bytes": 1750,
+      "sha256": "90cce1e2046fa7d385e53142f172804d439258a24760190338f7b1e1e514a63d"
+    },
+    {
+      "path": ".local-preview/ai-provider-navigation-audit-20261029/navigation-source.log",
+      "bytes": 1410,
+      "sha256": "a7283e4098150a30662cc30e79f13158dc4fc01f1b99c298200990ee3765cb3e"
+    },
+    {
+      "path": ".local-preview/ai-provider-navigation-audit-20261029/management-router.log",
+      "bytes": 1905,
+      "sha256": "60bdc6b7fa256a20a2c4940f844f3010c2e143c9878e079a8afa27176aaa98cd"
+    },
+    {
+      "path": ".local-preview/ai-provider-navigation-audit-20261029/management-router-initial.log",
+      "bytes": 3552,
+      "sha256": "d1b4693883317e577dc5b8b6a91352957a112c94273b4672d9c9e8a1f7f13347"
+    },
+    {
+      "path": ".local-preview/model-config-entry-20261029/live-browser.top-entry.png",
+      "bytes": 155688,
+      "sha256": "5c99a73b488cd19bfb4dd687b69657007cf63d830f13df87b18e4ca450196578"
+    },
+    {
+      "path": ".local-preview/model-config-entry-20261029/live-browser.model-form.png",
+      "bytes": 168755,
+      "sha256": "9ebd94d3ba2c81b227b30090b56485691ac410a61a0202d81956be866af1aaa8"
+    },
+    {
+      "path": "vue3-new-ui/src/views/system/aiManagement.vue",
+      "bytes": 86818,
+      "sha256": "ed1dfab4eb35d8d65cb2737c45e1d3c5d9d5cea5848cfaa3285969e23a538138"
+    },
+    {
+      "path": "vue3-new-ui/src/api/publicInterfaceTextPool.json",
+      "bytes": 235685,
+      "sha256": "e904d2768c54a26160451ed4a7b40e4d4f56aa81537207c558d6b816ffd37731"
+    },
+    {
+      "path": "vue3-new-ui/e2e/ai-management-navigation.spec.js",
+      "bytes": 8768,
+      "sha256": "1c90427b004fb267629bb094e33adadb3d1307088714d274dfb8e0c5bc578652"
+    },
+    {
+      "path": "vue3-new-ui/e2e/ai-management.spec.js",
+      "bytes": 21574,
+      "sha256": "e413a33459e5e16213954e9f4635edf90ead03bf41bc2b2e2a89bdd6375af685"
+    }
+  ]
+}

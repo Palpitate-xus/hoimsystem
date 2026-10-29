@@ -100,7 +100,7 @@ Super-administrator management provides 41 entries with search across four group
 
 **Configuration and use:**
 
-1. Sign in as `super_admin` to configure providers, credentials and feature limits.
+1. Sign in as `super_admin`, open the AI management center and choose the visible “模型配置 → 新增模型服务” buttons to configure the endpoint, model identifier and credentials.
 2. Set allowed roles, task prompts, knowledge and sources; source content uses purpose-based access authorization.
 3. Complete the required professional reviews, service checks and validation records, then enable the feature.
 4. Submit tasks from the workbench or business pages and review sources, results and review items. Select document sections and confirm review before copying; clinicians confirm diagnosis and treatment decisions.

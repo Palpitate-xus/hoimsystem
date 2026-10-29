@@ -1,0 +1,5658 @@
+{
+  "schema_version": "hoim_page_layout_verification_v1",
+  "checked_at_utc": "2026-10-29T13:59:03.013632+00:00",
+  "source_commit_before_report": "274b1fb6a3101fef7d7ab84862a9a1f3a6c62a9a",
+  "scope": {
+    "business_pages": 125,
+    "independent_error_pages": 2,
+    "view_files_with_specific_changes": 28,
+    "view_files": [
+      "vue3-new-ui/src/views/admin/dataImportExport.vue",
+      "vue3-new-ui/src/views/ai/workbench.vue",
+      "vue3-new-ui/src/views/charge/dailySettlement.vue",
+      "vue3-new-ui/src/views/doctor/attendance.vue",
+      "vue3-new-ui/src/views/inpatient/discharge.vue",
+      "vue3-new-ui/src/views/inpatient/emr.vue",
+      "vue3-new-ui/src/views/inpatient/inpatientCharge.vue",
+      "vue3-new-ui/src/views/inpatient/inpatientOrder.vue",
+      "vue3-new-ui/src/views/inpatient/medicalRecordHomeQuality.vue",
+      "vue3-new-ui/src/views/inpatient/nursingStation.vue",
+      "vue3-new-ui/src/views/inpatient/opsExtension.vue",
+      "vue3-new-ui/src/views/inpatient/surgery.vue",
+      "vue3-new-ui/src/views/inpatient/wardManagement.vue",
+      "vue3-new-ui/src/views/lab/labQc.vue",
+      "vue3-new-ui/src/views/patient/navigation.vue",
+      "vue3-new-ui/src/views/patient/prepaid.vue",
+      "vue3-new-ui/src/views/queue/queueList.vue",
+      "vue3-new-ui/src/views/queue/triageDesk.vue",
+      "vue3-new-ui/src/views/report/reports.vue",
+      "vue3-new-ui/src/views/system/AILabMappingManagement.vue",
+      "vue3-new-ui/src/views/system/AIObservationWindowManagement.vue",
+      "vue3-new-ui/src/views/system/AIOrganSupportManagement.vue",
+      "vue3-new-ui/src/views/system/AIRiskRuleManagement.vue",
+      "vue3-new-ui/src/views/system/integrationOutbox.vue",
+      "vue3-new-ui/src/views/system/monitor.vue",
+      "vue3-new-ui/src/views/system/research.vue",
+      "vue3-new-ui/src/views/vitalsign/infection.vue",
+      "vue3-new-ui/src/views/vitalsign/surgeryNursingRecord.vue"
+    ],
+    "shared_style": "vue3-new-ui/src/styles/page-layout.scss"
+  },
+  "baseline": {
+    "audited_pages": 125,
+    "pages_with_short_empty_table": 96,
+    "empty_table_height_px": 140,
+    "report": ".local-preview/page-layout-20261029/baseline.json"
+  },
+  "checks": {
+    "all_pages": {
+      "artifact": {
+        "index_sha256": "d1ebbc2f448122af6f3d23387406de37f4fecb9ee12ae6ae26dbac169e145b09",
+        "report_sha256": "8a67c6800016cc7265471aedf404621b7cd92c8b693dd61f6deb18717ad6e90f",
+        "report": ".local-preview/page-layout-20261029/full.json"
+      },
+      "stats": {
+        "startTime": "2026-10-29T13:49:16.064Z",
+        "duration": 250725.264,
+        "expected": 255,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0,
+        "retries": 0
+      },
+      "coverage": {
+        "business_routes": 125,
+        "route_cases": 250,
+        "pane_measurements": 364,
+        "tab_activations": 114,
+        "roles": [
+          "admin",
+          "cashier",
+          "director",
+          "doctor",
+          "guide",
+          "lab_technician",
+          "nurse",
+          "patient",
+          "pharmacist",
+          "registrar",
+          "super_admin"
+        ],
+        "actual_empty_backend_responses": 645,
+        "errors": {
+          "errors": 0,
+          "console_errors": 0,
+          "asset_failures": 0,
+          "external": 0,
+          "writes": 0,
+          "failures": 0
+        },
+        "exclusions": {
+          "Error401": "独立的权限错误页使用 EmptyLayout，不是业务内容页。",
+          "Error404": "独立的未找到页面使用 EmptyLayout，不是业务内容页。"
+        },
+        "isolated_database": "sqlite:///:memory:",
+        "seeded_clinical_rows": 0
+      },
+      "special_cases": [
+        {
+          "name": "自动枚举真实带标题叶路由，业务页均有可用岗位且覆盖全部11种岗位",
+          "status": "expected",
+          "duration_ms": 14
+        },
+        {
+          "name": "有数据的医生列表保留多列、分页及新增弹窗，390px时表格在内部滚动",
+          "status": "expected",
+          "duration_ms": 2426
+        },
+        {
+          "name": "队列叫号沿用行中真实医生ID，成功后提示并重新读取列表",
+          "status": "expected",
+          "duration_ms": 1163
+        },
+        {
+          "name": "科研真实空库表目录可读取，选择和日期准确传递，CSV与ZIP下载字节完整且释放对象URL",
+          "status": "expected",
+          "duration_ms": 2942
+        },
+        {
+          "name": "住院医嘱展开的一条明细保持紧凑，外层工作台正常容纳业务表格",
+          "status": "expected",
+          "duration_ms": 1630
+        }
+      ],
+      "resource_cleanup": [
+        {
+          "backend_closed": true,
+          "static_closed": true,
+          "unhandled": [],
+          "index_sha256": "d1ebbc2f448122af6f3d23387406de37f4fecb9ee12ae6ae26dbac169e145b09"
+        },
+        {
+          "backend_closed": true,
+          "static_closed": true,
+          "unhandled": [],
+          "index_sha256": "d1ebbc2f448122af6f3d23387406de37f4fecb9ee12ae6ae26dbac169e145b09"
+        }
+      ],
+      "routes": [
+        {
+          "name": "AIWorkbench",
+          "path": "/ai/workbench",
+          "title": "AI 业务助手",
+          "role": "patient",
+          "viewports": {
+            "390": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 650,
+              "document_width": 390,
+              "empty_tables": [],
+              "workspace_empty": [],
+              "api_calls": 2
+            },
+            "1440": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 790,
+              "document_width": 1440,
+              "empty_tables": [],
+              "workspace_empty": [],
+              "api_calls": 2
+            }
+          }
+        },
+        {
+          "name": "AIManagement",
+          "path": "/ai/manage",
+          "title": "AI 管理中心",
+          "role": "super_admin",
+          "viewports": {
+            "390": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 1260.921875,
+              "document_width": 390,
+              "empty_tables": [],
+              "workspace_empty": [],
+              "api_calls": 6
+            },
+            "1440": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 1023.1875,
+              "document_width": 1440,
+              "empty_tables": [],
+              "workspace_empty": [],
+              "api_calls": 6
+            }
+          }
+        },
+        {
+          "name": "Account",
+          "path": "/account",
+          "title": "个人中心",
+          "role": "patient",
+          "viewports": {
+            "390": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 650,
+              "document_width": 390,
+              "empty_tables": [],
+              "workspace_empty": [],
+              "api_calls": 1
+            },
+            "1440": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 790,
+              "document_width": 1440,
+              "empty_tables": [],
+              "workspace_empty": [],
+              "api_calls": 1
+            }
+          }
+        },
+        {
+          "name": "Index",
+          "path": "/index",
+          "title": "首页",
+          "role": "patient",
+          "viewports": {
+            "390": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 2102.765625,
+              "document_width": 390,
+              "empty_tables": [],
+              "workspace_empty": [],
+              "api_calls": 2
+            },
+            "1440": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 1398.09375,
+              "document_width": 1440,
+              "empty_tables": [],
+              "workspace_empty": [],
+              "api_calls": 2
+            }
+          }
+        },
+        {
+          "name": "DoctorManagement",
+          "path": "/admin/doctorManagement",
+          "title": "医生管理",
+          "role": "super_admin",
+          "viewports": {
+            "390": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 650,
+              "document_width": 390,
+              "empty_tables": [
+                {
+                  "height": 230,
+                  "text": "暂无记录"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 2
+            },
+            "1440": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 790,
+              "document_width": 1440,
+              "empty_tables": [
+                {
+                  "height": 440,
+                  "text": "暂无记录"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 2
+            }
+          }
+        },
+        {
+          "name": "PatientManagement",
+          "path": "/admin/patientManagement",
+          "title": "病人管理",
+          "role": "super_admin",
+          "viewports": {
+            "390": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 650,
+              "document_width": 390,
+              "empty_tables": [
+                {
+                  "height": 230,
+                  "text": "暂无记录"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 2
+            },
+            "1440": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 790,
+              "document_width": 1440,
+              "empty_tables": [
+                {
+                  "height": 440,
+                  "text": "暂无记录"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 2
+            }
+          }
+        },
+        {
+          "name": "DepartmentManagement",
+          "path": "/admin/departmentManagement",
+          "title": "科室管理",
+          "role": "super_admin",
+          "viewports": {
+            "390": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 650,
+              "document_width": 390,
+              "empty_tables": [
+                {
+                  "height": 230,
+                  "text": "暂无记录"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 3
+            },
+            "1440": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 790,
+              "document_width": 1440,
+              "empty_tables": [
+                {
+                  "height": 440,
+                  "text": "暂无记录"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 3
+            }
+          }
+        },
+        {
+          "name": "CampusManagement",
+          "path": "/admin/campusManagement",
+          "title": "院区管理",
+          "role": "super_admin",
+          "viewports": {
+            "390": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 650,
+              "document_width": 390,
+              "empty_tables": [
+                {
+                  "height": 230,
+                  "text": "暂无院区"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 2
+            },
+            "1440": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 790,
+              "document_width": 1440,
+              "empty_tables": [
+                {
+                  "height": 440,
+                  "text": "暂无院区"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 2
+            }
+          }
+        },
+        {
+          "name": "NavigationManagement",
+          "path": "/admin/navigationManagement",
+          "title": "院内路线管理",
+          "role": "super_admin",
+          "viewports": {
+            "390": {
+              "pane_measurements": 3,
+              "tabs": [
+                "导航节点",
+                "路线连线"
+              ],
+              "root_height": 650,
+              "document_width": 390,
+              "empty_tables": [
+                {
+                  "height": 230,
+                  "text": "暂无导航节点"
+                },
+                {
+                  "height": 230,
+                  "text": "暂无导航节点"
+                },
+                {
+                  "height": 230,
+                  "text": "暂无路线"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 5
+            },
+            "1440": {
+              "pane_measurements": 3,
+              "tabs": [
+                "导航节点",
+                "路线连线"
+              ],
+              "root_height": 790,
+              "document_width": 1440,
+              "empty_tables": [
+                {
+                  "height": 440,
+                  "text": "暂无导航节点"
+                },
+                {
+                  "height": 440,
+                  "text": "暂无导航节点"
+                },
+                {
+                  "height": 440,
+                  "text": "暂无路线"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 5
+            }
+          }
+        },
+        {
+          "name": "NoticeManagement",
+          "path": "/admin/noticeManagement",
+          "title": "通知公告",
+          "role": "super_admin",
+          "viewports": {
+            "390": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 650,
+              "document_width": 390,
+              "empty_tables": [
+                {
+                  "height": 230,
+                  "text": "暂无数据"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 2
+            },
+            "1440": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 790,
+              "document_width": 1440,
+              "empty_tables": [
+                {
+                  "height": 440,
+                  "text": "暂无数据"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 2
+            }
+          }
+        },
+        {
+          "name": "ChargeRecords",
+          "path": "/admin/chargeRecords",
+          "title": "收费记录查询",
+          "role": "super_admin",
+          "viewports": {
+            "390": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 650,
+              "document_width": 390,
+              "empty_tables": [
+                {
+                  "height": 230,
+                  "text": "暂无收费记录"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 2
+            },
+            "1440": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 790,
+              "document_width": 1440,
+              "empty_tables": [
+                {
+                  "height": 440,
+                  "text": "暂无收费记录"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 2
+            }
+          }
+        },
+        {
+          "name": "SlotPool",
+          "path": "/admin/slotPool",
+          "title": "号源池管理",
+          "role": "super_admin",
+          "viewports": {
+            "390": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 650,
+              "document_width": 390,
+              "empty_tables": [
+                {
+                  "height": 230,
+                  "text": "暂无记录"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 2
+            },
+            "1440": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 790,
+              "document_width": 1440,
+              "empty_tables": [
+                {
+                  "height": 440,
+                  "text": "暂无记录"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 2
+            }
+          }
+        },
+        {
+          "name": "DataImportExport",
+          "path": "/admin/dataImportExport",
+          "title": "数据导入导出",
+          "role": "super_admin",
+          "viewports": {
+            "390": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 677.5625,
+              "document_width": 390,
+              "empty_tables": [],
+              "workspace_empty": [],
+              "api_calls": 1
+            },
+            "1440": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 790,
+              "document_width": 1440,
+              "empty_tables": [],
+              "workspace_empty": [],
+              "api_calls": 1
+            }
+          }
+        },
+        {
+          "name": "Triage",
+          "path": "/patient/triage",
+          "title": "智能导诊",
+          "role": "patient",
+          "viewports": {
+            "390": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 650,
+              "document_width": 390,
+              "empty_tables": [],
+              "workspace_empty": [],
+              "api_calls": 2
+            },
+            "1440": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 790,
+              "document_width": 1440,
+              "empty_tables": [],
+              "workspace_empty": [],
+              "api_calls": 2
+            }
+          }
+        },
+        {
+          "name": "Navigation",
+          "path": "/patient/navigation",
+          "title": "就诊导航",
+          "role": "patient",
+          "viewports": {
+            "390": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 1081,
+              "document_width": 390,
+              "empty_tables": [],
+              "workspace_empty": [],
+              "api_calls": 3
+            },
+            "1440": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 969.109375,
+              "document_width": 1440,
+              "empty_tables": [],
+              "workspace_empty": [],
+              "api_calls": 3
+            }
+          }
+        },
+        {
+          "name": "Appointment",
+          "path": "/patient/appointment",
+          "title": "预约挂号",
+          "role": "patient",
+          "viewports": {
+            "390": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 650,
+              "document_width": 390,
+              "empty_tables": [
+                {
+                  "height": 230,
+                  "text": "暂无数据"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 2
+            },
+            "1440": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 790,
+              "document_width": 1440,
+              "empty_tables": [
+                {
+                  "height": 440,
+                  "text": "暂无数据"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 2
+            }
+          }
+        },
+        {
+          "name": "Registration",
+          "path": "/patient/registration",
+          "title": "现场挂号",
+          "role": "patient",
+          "viewports": {
+            "390": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 650,
+              "document_width": 390,
+              "empty_tables": [
+                {
+                  "height": 230,
+                  "text": "暂无数据"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 2
+            },
+            "1440": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 790,
+              "document_width": 1440,
+              "empty_tables": [
+                {
+                  "height": 440,
+                  "text": "暂无数据"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 2
+            }
+          }
+        },
+        {
+          "name": "FamilyMember",
+          "path": "/patient/familyMember",
+          "title": "家庭成员",
+          "role": "patient",
+          "viewports": {
+            "390": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 650,
+              "document_width": 390,
+              "empty_tables": [
+                {
+                  "height": 230,
+                  "text": "暂无家庭成员"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 2
+            },
+            "1440": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 790,
+              "document_width": 1440,
+              "empty_tables": [
+                {
+                  "height": 440,
+                  "text": "暂无家庭成员"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 2
+            }
+          }
+        },
+        {
+          "name": "PatientCharge",
+          "path": "/patient/charge",
+          "title": "缴费管理",
+          "role": "patient",
+          "viewports": {
+            "390": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 650,
+              "document_width": 390,
+              "empty_tables": [
+                {
+                  "height": 230,
+                  "text": "暂无缴费记录"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 2
+            },
+            "1440": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 790,
+              "document_width": 1440,
+              "empty_tables": [
+                {
+                  "height": 440,
+                  "text": "暂无缴费记录"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 2
+            }
+          }
+        },
+        {
+          "name": "PatientMedicalRecord",
+          "path": "/patient/medicalRecord",
+          "title": "病历查询",
+          "role": "patient",
+          "viewports": {
+            "390": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 650,
+              "document_width": 390,
+              "empty_tables": [
+                {
+                  "height": 230,
+                  "text": "暂无数据"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 2
+            },
+            "1440": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 790,
+              "document_width": 1440,
+              "empty_tables": [
+                {
+                  "height": 440,
+                  "text": "暂无数据"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 2
+            }
+          }
+        },
+        {
+          "name": "PatientPrescription",
+          "path": "/patient/prescription",
+          "title": "处方查询",
+          "role": "patient",
+          "viewports": {
+            "390": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 650,
+              "document_width": 390,
+              "empty_tables": [
+                {
+                  "height": 230,
+                  "text": "暂无数据"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 2
+            },
+            "1440": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 790,
+              "document_width": 1440,
+              "empty_tables": [
+                {
+                  "height": 440,
+                  "text": "暂无数据"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 2
+            }
+          }
+        },
+        {
+          "name": "HealthRecord",
+          "path": "/patient/healthRecord",
+          "title": "健康档案",
+          "role": "patient",
+          "viewports": {
+            "390": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 757.484375,
+              "document_width": 390,
+              "empty_tables": [
+                {
+                  "height": 230,
+                  "text": "暂无记录"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 3
+            },
+            "1440": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 984.484375,
+              "document_width": 1440,
+              "empty_tables": [
+                {
+                  "height": 440,
+                  "text": "暂无记录"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 3
+            }
+          }
+        },
+        {
+          "name": "QueueProgress",
+          "path": "/patient/queueProgress",
+          "title": "排队进度",
+          "role": "patient",
+          "viewports": {
+            "390": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 650,
+              "document_width": 390,
+              "empty_tables": [
+                {
+                  "height": 230,
+                  "text": "当前没有候诊记录"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 2
+            },
+            "1440": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 790,
+              "document_width": 1440,
+              "empty_tables": [
+                {
+                  "height": 440,
+                  "text": "当前没有候诊记录"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 2
+            }
+          }
+        },
+        {
+          "name": "Review",
+          "path": "/patient/review",
+          "title": "就诊评价",
+          "role": "patient",
+          "viewports": {
+            "390": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 650,
+              "document_width": 390,
+              "empty_tables": [],
+              "workspace_empty": [],
+              "api_calls": 3
+            },
+            "1440": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 790,
+              "document_width": 1440,
+              "empty_tables": [],
+              "workspace_empty": [],
+              "api_calls": 3
+            }
+          }
+        },
+        {
+          "name": "Prepaid",
+          "path": "/patient/prepaid",
+          "title": "预交金管理",
+          "role": "patient",
+          "viewports": {
+            "390": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 696.1875,
+              "document_width": 390,
+              "empty_tables": [],
+              "workspace_empty": [],
+              "api_calls": 1
+            },
+            "1440": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 790,
+              "document_width": 1440,
+              "empty_tables": [],
+              "workspace_empty": [],
+              "api_calls": 1
+            }
+          }
+        },
+        {
+          "name": "Referral",
+          "path": "/patient/referral",
+          "title": "双向转诊",
+          "role": "doctor",
+          "viewports": {
+            "390": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 650,
+              "document_width": 390,
+              "empty_tables": [
+                {
+                  "height": 230,
+                  "text": "暂无记录"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 3
+            },
+            "1440": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 790,
+              "document_width": 1440,
+              "empty_tables": [
+                {
+                  "height": 440,
+                  "text": "暂无记录"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 3
+            }
+          }
+        },
+        {
+          "name": "DoctorSchedule",
+          "path": "/doctor/schedule",
+          "title": "医生排班",
+          "role": "doctor",
+          "viewports": {
+            "390": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 650,
+              "document_width": 390,
+              "empty_tables": [],
+              "workspace_empty": [],
+              "api_calls": 2
+            },
+            "1440": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 790,
+              "document_width": 1440,
+              "empty_tables": [],
+              "workspace_empty": [],
+              "api_calls": 2
+            }
+          }
+        },
+        {
+          "name": "ScheduleChange",
+          "path": "/doctor/scheduleChange",
+          "title": "停诊/加号申请",
+          "role": "doctor",
+          "viewports": {
+            "390": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 650,
+              "document_width": 390,
+              "empty_tables": [
+                {
+                  "height": 230,
+                  "text": "暂无申请记录"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 2
+            },
+            "1440": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 790,
+              "document_width": 1440,
+              "empty_tables": [
+                {
+                  "height": 440,
+                  "text": "暂无申请记录"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 2
+            }
+          }
+        },
+        {
+          "name": "DoctorMedicalRecord",
+          "path": "/doctor/medicalRecord",
+          "title": "病历管理",
+          "role": "doctor",
+          "viewports": {
+            "390": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 650,
+              "document_width": 390,
+              "empty_tables": [
+                {
+                  "height": 230,
+                  "text": "暂无数据"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 3
+            },
+            "1440": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 790,
+              "document_width": 1440,
+              "empty_tables": [
+                {
+                  "height": 440,
+                  "text": "暂无数据"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 3
+            }
+          }
+        },
+        {
+          "name": "DoctorPrescription",
+          "path": "/doctor/prescription",
+          "title": "处方管理",
+          "role": "doctor",
+          "viewports": {
+            "390": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 650,
+              "document_width": 390,
+              "empty_tables": [
+                {
+                  "height": 230,
+                  "text": "暂无数据"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 2
+            },
+            "1440": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 790,
+              "document_width": 1440,
+              "empty_tables": [
+                {
+                  "height": 440,
+                  "text": "暂无数据"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 2
+            }
+          }
+        },
+        {
+          "name": "PrescriptionTemplate",
+          "path": "/doctor/prescriptionTemplate",
+          "title": "处方模板",
+          "role": "doctor",
+          "viewports": {
+            "390": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 650,
+              "document_width": 390,
+              "empty_tables": [
+                {
+                  "height": 230,
+                  "text": "暂无模板"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 3
+            },
+            "1440": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 790,
+              "document_width": 1440,
+              "empty_tables": [
+                {
+                  "height": 440,
+                  "text": "暂无模板"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 3
+            }
+          }
+        },
+        {
+          "name": "DiagnosisTemplate",
+          "path": "/doctor/diagnosisTemplate",
+          "title": "诊断模板",
+          "role": "doctor",
+          "viewports": {
+            "390": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 650,
+              "document_width": 390,
+              "empty_tables": [
+                {
+                  "height": 230,
+                  "text": "暂无诊断模板"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 2
+            },
+            "1440": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 790,
+              "document_width": 1440,
+              "empty_tables": [
+                {
+                  "height": 440,
+                  "text": "暂无诊断模板"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 2
+            }
+          }
+        },
+        {
+          "name": "LabOrder",
+          "path": "/doctor/labOrder",
+          "title": "检查检验申请",
+          "role": "doctor",
+          "viewports": {
+            "390": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 650,
+              "document_width": 390,
+              "empty_tables": [
+                {
+                  "height": 230,
+                  "text": "暂无记录"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 3
+            },
+            "1440": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 790,
+              "document_width": 1440,
+              "empty_tables": [
+                {
+                  "height": 440,
+                  "text": "暂无记录"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 3
+            }
+          }
+        },
+        {
+          "name": "Attendance",
+          "path": "/doctor/attendance",
+          "title": "考勤签到",
+          "role": "doctor",
+          "viewports": {
+            "390": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 917.28125,
+              "document_width": 390,
+              "empty_tables": [
+                {
+                  "height": 230,
+                  "text": "暂无记录"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 2
+            },
+            "1440": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 888.1875,
+              "document_width": 1440,
+              "empty_tables": [
+                {
+                  "height": 440,
+                  "text": "暂无记录"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 2
+            }
+          }
+        },
+        {
+          "name": "Mdt",
+          "path": "/doctor/mdt",
+          "title": "多学科会诊",
+          "role": "doctor",
+          "viewports": {
+            "390": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 650,
+              "document_width": 390,
+              "empty_tables": [
+                {
+                  "height": 230,
+                  "text": "暂无记录"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 4
+            },
+            "1440": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 790,
+              "document_width": 1440,
+              "empty_tables": [
+                {
+                  "height": 440,
+                  "text": "暂无记录"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 4
+            }
+          }
+        },
+        {
+          "name": "ReferralApproval",
+          "path": "/doctor/referralApproval",
+          "title": "转诊/会诊审批",
+          "role": "director",
+          "viewports": {
+            "390": {
+              "pane_measurements": 3,
+              "tabs": [
+                "转诊申请",
+                "会诊申请"
+              ],
+              "root_height": 650,
+              "document_width": 390,
+              "empty_tables": [
+                {
+                  "height": 230,
+                  "text": "暂无待审批转诊"
+                },
+                {
+                  "height": 230,
+                  "text": "暂无待审批转诊"
+                },
+                {
+                  "height": 230,
+                  "text": "暂无待审批会诊"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 3
+            },
+            "1440": {
+              "pane_measurements": 3,
+              "tabs": [
+                "转诊申请",
+                "会诊申请"
+              ],
+              "root_height": 790,
+              "document_width": 1440,
+              "empty_tables": [
+                {
+                  "height": 440,
+                  "text": "暂无待审批转诊"
+                },
+                {
+                  "height": 440,
+                  "text": "暂无待审批转诊"
+                },
+                {
+                  "height": 440,
+                  "text": "暂无待审批会诊"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 3
+            }
+          }
+        },
+        {
+          "name": "ClinicalPathway",
+          "path": "/doctor/clinicalPathway",
+          "title": "临床路径",
+          "role": "doctor",
+          "viewports": {
+            "390": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 650,
+              "document_width": 390,
+              "empty_tables": [
+                {
+                  "height": 230,
+                  "text": "暂无记录"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 2
+            },
+            "1440": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 790,
+              "document_width": 1440,
+              "empty_tables": [
+                {
+                  "height": 440,
+                  "text": "暂无记录"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 2
+            }
+          }
+        },
+        {
+          "name": "Pharmaceutical",
+          "path": "/pharmacy/pharmaceutical",
+          "title": "药品管理",
+          "role": "pharmacist",
+          "viewports": {
+            "390": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 650,
+              "document_width": 390,
+              "empty_tables": [
+                {
+                  "height": 230,
+                  "text": "暂无记录"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 2
+            },
+            "1440": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 790,
+              "document_width": 1440,
+              "empty_tables": [
+                {
+                  "height": 440,
+                  "text": "暂无记录"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 2
+            }
+          }
+        },
+        {
+          "name": "Antibiotic",
+          "path": "/pharmacy/antibiotic",
+          "title": "抗菌药物管理",
+          "role": "pharmacist",
+          "viewports": {
+            "390": {
+              "pane_measurements": 4,
+              "tabs": [
+                "分级目录",
+                "越级审批",
+                "使用统计"
+              ],
+              "root_height": 650,
+              "document_width": 390,
+              "empty_tables": [
+                {
+                  "height": 230,
+                  "text": "暂无抗菌药物"
+                },
+                {
+                  "height": 230,
+                  "text": "暂无抗菌药物"
+                },
+                {
+                  "height": 230,
+                  "text": "暂无审批记录"
+                },
+                {
+                  "height": 230,
+                  "text": "暂无用药数据"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 5
+            },
+            "1440": {
+              "pane_measurements": 4,
+              "tabs": [
+                "分级目录",
+                "越级审批",
+                "使用统计"
+              ],
+              "root_height": 790,
+              "document_width": 1440,
+              "empty_tables": [
+                {
+                  "height": 440,
+                  "text": "暂无抗菌药物"
+                },
+                {
+                  "height": 440,
+                  "text": "暂无抗菌药物"
+                },
+                {
+                  "height": 440,
+                  "text": "暂无审批记录"
+                },
+                {
+                  "height": 440,
+                  "text": "暂无用药数据"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 5
+            }
+          }
+        },
+        {
+          "name": "RxReviewRule",
+          "path": "/pharmacy/rxReviewRule",
+          "title": "审方规则引擎",
+          "role": "pharmacist",
+          "viewports": {
+            "390": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 650,
+              "document_width": 390,
+              "empty_tables": [
+                {
+                  "height": 230,
+                  "text": "暂无规则，请点击「新增规则」录入"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 2
+            },
+            "1440": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 790,
+              "document_width": 1440,
+              "empty_tables": [
+                {
+                  "height": 440,
+                  "text": "暂无规则，请点击「新增规则」录入"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 2
+            }
+          }
+        },
+        {
+          "name": "Dispense",
+          "path": "/pharmacy/dispense",
+          "title": "处方审核与发药",
+          "role": "pharmacist",
+          "viewports": {
+            "390": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 650,
+              "document_width": 390,
+              "empty_tables": [
+                {
+                  "height": 230,
+                  "text": "暂无数据"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 2
+            },
+            "1440": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 790,
+              "document_width": 1440,
+              "empty_tables": [
+                {
+                  "height": 440,
+                  "text": "暂无数据"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 2
+            }
+          }
+        },
+        {
+          "name": "StockAlert",
+          "path": "/pharmacy/stockAlert",
+          "title": "库存预警",
+          "role": "pharmacist",
+          "viewports": {
+            "390": {
+              "pane_measurements": 3,
+              "tabs": [
+                "库存不足预警",
+                "有效期预警"
+              ],
+              "root_height": 650,
+              "document_width": 390,
+              "empty_tables": [
+                {
+                  "height": 230,
+                  "text": "暂无记录"
+                },
+                {
+                  "height": 230,
+                  "text": "暂无记录"
+                },
+                {
+                  "height": 230,
+                  "text": "暂无记录"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 3
+            },
+            "1440": {
+              "pane_measurements": 3,
+              "tabs": [
+                "库存不足预警",
+                "有效期预警"
+              ],
+              "root_height": 797,
+              "document_width": 1440,
+              "empty_tables": [
+                {
+                  "height": 440,
+                  "text": "暂无记录"
+                },
+                {
+                  "height": 440,
+                  "text": "暂无记录"
+                },
+                {
+                  "height": 440,
+                  "text": "暂无记录"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 3
+            }
+          }
+        },
+        {
+          "name": "StockCheck",
+          "path": "/pharmacy/stockCheck",
+          "title": "库存盘点",
+          "role": "pharmacist",
+          "viewports": {
+            "390": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 650,
+              "document_width": 390,
+              "empty_tables": [
+                {
+                  "height": 230,
+                  "text": "暂无记录"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 2
+            },
+            "1440": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 790,
+              "document_width": 1440,
+              "empty_tables": [
+                {
+                  "height": 440,
+                  "text": "暂无记录"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 2
+            }
+          }
+        },
+        {
+          "name": "InventoryAdjustment",
+          "path": "/pharmacy/inventoryAdjustment",
+          "title": "库存调整",
+          "role": "pharmacist",
+          "viewports": {
+            "390": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 650,
+              "document_width": 390,
+              "empty_tables": [
+                {
+                  "height": 230,
+                  "text": "暂无库存调整单"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 2
+            },
+            "1440": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 790,
+              "document_width": 1440,
+              "empty_tables": [
+                {
+                  "height": 440,
+                  "text": "暂无库存调整单"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 2
+            }
+          }
+        },
+        {
+          "name": "DrugDamage",
+          "path": "/pharmacy/drugDamage",
+          "title": "药品报损",
+          "role": "pharmacist",
+          "viewports": {
+            "390": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 650,
+              "document_width": 390,
+              "empty_tables": [
+                {
+                  "height": 230,
+                  "text": "暂无报损记录"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 2
+            },
+            "1440": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 790,
+              "document_width": 1440,
+              "empty_tables": [
+                {
+                  "height": 440,
+                  "text": "暂无报损记录"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 2
+            }
+          }
+        },
+        {
+          "name": "DispenseStats",
+          "path": "/pharmacy/dispenseStats",
+          "title": "发药统计",
+          "role": "pharmacist",
+          "viewports": {
+            "390": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 917.1875,
+              "document_width": 390,
+              "empty_tables": [
+                {
+                  "height": 230,
+                  "text": "暂无数据"
+                },
+                {
+                  "height": 230,
+                  "text": "暂无数据"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 2
+            },
+            "1440": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 790,
+              "document_width": 1440,
+              "empty_tables": [
+                {
+                  "height": 440,
+                  "text": "暂无数据"
+                },
+                {
+                  "height": 440,
+                  "text": "暂无数据"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 2
+            }
+          }
+        },
+        {
+          "name": "SpecialDrug",
+          "path": "/pharmacy/specialDrug",
+          "title": "特殊药品",
+          "role": "pharmacist",
+          "viewports": {
+            "390": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 650,
+              "document_width": 390,
+              "empty_tables": [
+                {
+                  "height": 230,
+                  "text": "暂无特殊药品登记"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 3
+            },
+            "1440": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 790,
+              "document_width": 1440,
+              "empty_tables": [
+                {
+                  "height": 440,
+                  "text": "暂无特殊药品登记"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 3
+            }
+          }
+        },
+        {
+          "name": "PrescriptionReview",
+          "path": "/pharmacy/prescriptionReview",
+          "title": "处方点评",
+          "role": "pharmacist",
+          "viewports": {
+            "390": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 650,
+              "document_width": 390,
+              "empty_tables": [
+                {
+                  "height": 230,
+                  "text": "暂无数据"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 3
+            },
+            "1440": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 790,
+              "document_width": 1440,
+              "empty_tables": [
+                {
+                  "height": 440,
+                  "text": "暂无数据"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 3
+            }
+          }
+        },
+        {
+          "name": "Consumable",
+          "path": "/pharmacy/consumable",
+          "title": "耗材管理",
+          "role": "pharmacist",
+          "viewports": {
+            "390": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 650,
+              "document_width": 390,
+              "empty_tables": [
+                {
+                  "height": 230,
+                  "text": "暂无记录"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 2
+            },
+            "1440": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 790,
+              "document_width": 1440,
+              "empty_tables": [
+                {
+                  "height": 440,
+                  "text": "暂无记录"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 2
+            }
+          }
+        },
+        {
+          "name": "Purchase",
+          "path": "/pharmacy/purchase",
+          "title": "药品采购",
+          "role": "admin",
+          "viewports": {
+            "390": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 650,
+              "document_width": 390,
+              "empty_tables": [
+                {
+                  "height": 230,
+                  "text": "暂无记录"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 2
+            },
+            "1440": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 790,
+              "document_width": 1440,
+              "empty_tables": [
+                {
+                  "height": 440,
+                  "text": "暂无记录"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 2
+            }
+          }
+        },
+        {
+          "name": "AdverseReaction",
+          "path": "/pharmacy/adverseReaction",
+          "title": "ADR监测",
+          "role": "pharmacist",
+          "viewports": {
+            "390": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 650,
+              "document_width": 390,
+              "empty_tables": [
+                {
+                  "height": 230,
+                  "text": "暂无记录"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 4
+            },
+            "1440": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 790,
+              "document_width": 1440,
+              "empty_tables": [
+                {
+                  "height": 440,
+                  "text": "暂无记录"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 4
+            }
+          }
+        },
+        {
+          "name": "ChargeList",
+          "path": "/charge/chargeList",
+          "title": "费用管理",
+          "role": "patient",
+          "viewports": {
+            "390": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 650,
+              "document_width": 390,
+              "empty_tables": [
+                {
+                  "height": 230,
+                  "text": "暂无数据"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 2
+            },
+            "1440": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 790,
+              "document_width": 1440,
+              "empty_tables": [
+                {
+                  "height": 440,
+                  "text": "暂无数据"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 2
+            }
+          }
+        },
+        {
+          "name": "ChargeItem",
+          "path": "/charge/chargeItem",
+          "title": "收费项目",
+          "role": "cashier",
+          "viewports": {
+            "390": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 650,
+              "document_width": 390,
+              "empty_tables": [
+                {
+                  "height": 230,
+                  "text": "暂无收费项目"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 2
+            },
+            "1440": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 790,
+              "document_width": 1440,
+              "empty_tables": [
+                {
+                  "height": 440,
+                  "text": "暂无收费项目"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 2
+            }
+          }
+        },
+        {
+          "name": "InsuranceCatalog",
+          "path": "/charge/insuranceCatalog",
+          "title": "医保目录对照",
+          "role": "cashier",
+          "viewports": {
+            "390": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 650,
+              "document_width": 390,
+              "empty_tables": [
+                {
+                  "height": 230,
+                  "text": "暂无对照记录"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 2
+            },
+            "1440": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 790,
+              "document_width": 1440,
+              "empty_tables": [
+                {
+                  "height": 440,
+                  "text": "暂无对照记录"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 2
+            }
+          }
+        },
+        {
+          "name": "Invoice",
+          "path": "/charge/invoice",
+          "title": "发票管理",
+          "role": "cashier",
+          "viewports": {
+            "390": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 650,
+              "document_width": 390,
+              "empty_tables": [
+                {
+                  "height": 230,
+                  "text": "暂无发票记录"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 2
+            },
+            "1440": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 790,
+              "document_width": 1440,
+              "empty_tables": [
+                {
+                  "height": 440,
+                  "text": "暂无发票记录"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 2
+            }
+          }
+        },
+        {
+          "name": "WindowRegistration",
+          "path": "/charge/windowRegistration",
+          "title": "窗口挂号",
+          "role": "registrar",
+          "viewports": {
+            "390": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 650,
+              "document_width": 390,
+              "empty_tables": [],
+              "workspace_empty": [],
+              "api_calls": 1
+            },
+            "1440": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 790,
+              "document_width": 1440,
+              "empty_tables": [],
+              "workspace_empty": [],
+              "api_calls": 1
+            }
+          }
+        },
+        {
+          "name": "RegistrarService",
+          "path": "/charge/registrarService",
+          "title": "挂号员服务",
+          "role": "registrar",
+          "viewports": {
+            "390": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 650,
+              "document_width": 390,
+              "empty_tables": [],
+              "workspace_empty": [],
+              "api_calls": 1
+            },
+            "1440": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 790,
+              "document_width": 1440,
+              "empty_tables": [],
+              "workspace_empty": [],
+              "api_calls": 1
+            }
+          }
+        },
+        {
+          "name": "WindowAppointment",
+          "path": "/charge/windowAppointment",
+          "title": "窗口预约处理",
+          "role": "registrar",
+          "viewports": {
+            "390": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 650,
+              "document_width": 390,
+              "empty_tables": [
+                {
+                  "height": 230,
+                  "text": "暂无预约记录"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 2
+            },
+            "1440": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 790,
+              "document_width": 1440,
+              "empty_tables": [
+                {
+                  "height": 440,
+                  "text": "暂无预约记录"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 2
+            }
+          }
+        },
+        {
+          "name": "PatientCard",
+          "path": "/charge/patientCard",
+          "title": "就诊卡办理",
+          "role": "patient",
+          "viewports": {
+            "390": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 650,
+              "document_width": 390,
+              "empty_tables": [
+                {
+                  "height": 230,
+                  "text": "暂无就诊卡"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 2
+            },
+            "1440": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 790,
+              "document_width": 1440,
+              "empty_tables": [
+                {
+                  "height": 440,
+                  "text": "暂无就诊卡"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 2
+            }
+          }
+        },
+        {
+          "name": "Insurance",
+          "path": "/charge/insurance",
+          "title": "医保与费用控制",
+          "role": "cashier",
+          "viewports": {
+            "390": {
+              "pane_measurements": 6,
+              "tabs": [
+                "医保目录",
+                "结算记录",
+                "慢病登记",
+                "分组规则",
+                "DRG/DIP 分析"
+              ],
+              "root_height": 650,
+              "document_width": 390,
+              "empty_tables": [
+                {
+                  "height": 230,
+                  "text": "暂无目录"
+                },
+                {
+                  "height": 230,
+                  "text": "暂无目录"
+                },
+                {
+                  "height": 230,
+                  "text": "暂无结算记录"
+                },
+                {
+                  "height": 230,
+                  "text": "暂无登记"
+                },
+                {
+                  "height": 230,
+                  "text": "暂无分组规则"
+                },
+                {
+                  "height": 230,
+                  "text": "暂无费用预警"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 7
+            },
+            "1440": {
+              "pane_measurements": 6,
+              "tabs": [
+                "医保目录",
+                "结算记录",
+                "慢病登记",
+                "分组规则",
+                "DRG/DIP 分析"
+              ],
+              "root_height": 790,
+              "document_width": 1440,
+              "empty_tables": [
+                {
+                  "height": 440,
+                  "text": "暂无目录"
+                },
+                {
+                  "height": 440,
+                  "text": "暂无目录"
+                },
+                {
+                  "height": 440,
+                  "text": "暂无结算记录"
+                },
+                {
+                  "height": 440,
+                  "text": "暂无登记"
+                },
+                {
+                  "height": 440,
+                  "text": "暂无分组规则"
+                },
+                {
+                  "height": 440,
+                  "text": "暂无费用预警"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 7
+            }
+          }
+        },
+        {
+          "name": "DailySettlement",
+          "path": "/charge/dailySettlement",
+          "title": "日结对账",
+          "role": "cashier",
+          "viewports": {
+            "390": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 650,
+              "document_width": 390,
+              "empty_tables": [],
+              "workspace_empty": [],
+              "api_calls": 2
+            },
+            "1440": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 790,
+              "document_width": 1440,
+              "empty_tables": [],
+              "workspace_empty": [],
+              "api_calls": 2
+            }
+          }
+        },
+        {
+          "name": "TriageDesk",
+          "path": "/queue/triageDesk",
+          "title": "分诊台管理",
+          "role": "guide",
+          "viewports": {
+            "390": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 1115.78125,
+              "document_width": 390,
+              "empty_tables": [
+                {
+                  "height": 230,
+                  "text": "暂无记录"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 3
+            },
+            "1440": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 790,
+              "document_width": 1440,
+              "empty_tables": [
+                {
+                  "height": 440,
+                  "text": "暂无记录"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 3
+            }
+          }
+        },
+        {
+          "name": "QueueList",
+          "path": "/queue/queueList",
+          "title": "候诊队列",
+          "role": "guide",
+          "viewports": {
+            "390": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 650,
+              "document_width": 390,
+              "empty_tables": [
+                {
+                  "height": 230,
+                  "text": "暂无候诊患者"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 2
+            },
+            "1440": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 790,
+              "document_width": 1440,
+              "empty_tables": [
+                {
+                  "height": 440,
+                  "text": "暂无候诊患者"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 2
+            }
+          }
+        },
+        {
+          "name": "PatrolRecord",
+          "path": "/queue/patrolRecord",
+          "title": "候诊巡视",
+          "role": "doctor",
+          "viewports": {
+            "390": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 650,
+              "document_width": 390,
+              "empty_tables": [
+                {
+                  "height": 230,
+                  "text": "暂无巡视记录"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 3
+            },
+            "1440": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 790,
+              "document_width": 1440,
+              "empty_tables": [
+                {
+                  "height": 440,
+                  "text": "暂无巡视记录"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 3
+            }
+          }
+        },
+        {
+          "name": "EmergencyTriage",
+          "path": "/queue/emergencyTriage",
+          "title": "急诊分诊",
+          "role": "nurse",
+          "viewports": {
+            "390": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 650,
+              "document_width": 390,
+              "empty_tables": [
+                {
+                  "height": 230,
+                  "text": "暂无急诊分诊记录"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 3
+            },
+            "1440": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 790,
+              "document_width": 1440,
+              "empty_tables": [
+                {
+                  "height": 440,
+                  "text": "暂无急诊分诊记录"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 3
+            }
+          }
+        },
+        {
+          "name": "EmergencyRescue",
+          "path": "/queue/emergencyRescue",
+          "title": "抢救记录",
+          "role": "nurse",
+          "viewports": {
+            "390": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 650,
+              "document_width": 390,
+              "empty_tables": [
+                {
+                  "height": 230,
+                  "text": "暂无抢救事件"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 3
+            },
+            "1440": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 790,
+              "document_width": 1440,
+              "empty_tables": [
+                {
+                  "height": 440,
+                  "text": "暂无抢救事件"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 3
+            }
+          }
+        },
+        {
+          "name": "EmergencyObservation",
+          "path": "/queue/emergencyObservation",
+          "title": "留观管理",
+          "role": "nurse",
+          "viewports": {
+            "390": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 650,
+              "document_width": 390,
+              "empty_tables": [
+                {
+                  "height": 230,
+                  "text": "暂无留观记录"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 3
+            },
+            "1440": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 790,
+              "document_width": 1440,
+              "empty_tables": [
+                {
+                  "height": 440,
+                  "text": "暂无留观记录"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 3
+            }
+          }
+        },
+        {
+          "name": "EmergencyGreenChannel",
+          "path": "/queue/emergencyGreenChannel",
+          "title": "绿色通道",
+          "role": "nurse",
+          "viewports": {
+            "390": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 650,
+              "document_width": 390,
+              "empty_tables": [
+                {
+                  "height": 230,
+                  "text": "暂无绿色通道申请"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 3
+            },
+            "1440": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 790,
+              "document_width": 1440,
+              "empty_tables": [
+                {
+                  "height": 440,
+                  "text": "暂无绿色通道申请"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 3
+            }
+          }
+        },
+        {
+          "name": "EmergencyMedicalRecord",
+          "path": "/queue/emergencyMedicalRecord",
+          "title": "急诊病历",
+          "role": "doctor",
+          "viewports": {
+            "390": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 762,
+              "document_width": 390,
+              "empty_tables": [
+                {
+                  "height": 230,
+                  "text": "暂无急诊病历"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 3
+            },
+            "1440": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 1002,
+              "document_width": 1440,
+              "empty_tables": [
+                {
+                  "height": 440,
+                  "text": "暂无急诊病历"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 3
+            }
+          }
+        },
+        {
+          "name": "CheckInPage",
+          "path": "/checkin/checkIn",
+          "title": "预约报到",
+          "role": "patient",
+          "viewports": {
+            "390": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 650,
+              "document_width": 390,
+              "empty_tables": [],
+              "workspace_empty": [],
+              "api_calls": 1
+            },
+            "1440": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 790,
+              "document_width": 1440,
+              "empty_tables": [],
+              "workspace_empty": [],
+              "api_calls": 1
+            }
+          }
+        },
+        {
+          "name": "BreachRecord",
+          "path": "/checkin/breachRecord",
+          "title": "违约记录",
+          "role": "admin",
+          "viewports": {
+            "390": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 650,
+              "document_width": 390,
+              "empty_tables": [
+                {
+                  "height": 230,
+                  "text": "暂无数据"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 2
+            },
+            "1440": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 790,
+              "document_width": 1440,
+              "empty_tables": [
+                {
+                  "height": 440,
+                  "text": "暂无数据"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 2
+            }
+          }
+        },
+        {
+          "name": "VitalSignPage",
+          "path": "/vitalsign/vitalSign",
+          "title": "生命体征录入",
+          "role": "nurse",
+          "viewports": {
+            "390": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 650,
+              "document_width": 390,
+              "empty_tables": [
+                {
+                  "height": 230,
+                  "text": "暂无记录"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 3
+            },
+            "1440": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 790,
+              "document_width": 1440,
+              "empty_tables": [
+                {
+                  "height": 440,
+                  "text": "暂无记录"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 3
+            }
+          }
+        },
+        {
+          "name": "NursingAssessment",
+          "path": "/vitalsign/nursingAssessment",
+          "title": "入院护理评估",
+          "role": "nurse",
+          "viewports": {
+            "390": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 862.1875,
+              "document_width": 390,
+              "empty_tables": [
+                {
+                  "height": 230,
+                  "text": "暂无护理评估"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 2
+            },
+            "1440": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 790,
+              "document_width": 1440,
+              "empty_tables": [
+                {
+                  "height": 440,
+                  "text": "暂无护理评估"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 3
+            }
+          }
+        },
+        {
+          "name": "NursingPlan",
+          "path": "/vitalsign/nursingPlan",
+          "title": "护理计划",
+          "role": "nurse",
+          "viewports": {
+            "390": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 650,
+              "document_width": 390,
+              "empty_tables": [
+                {
+                  "height": 230,
+                  "text": "暂无护理计划"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 3
+            },
+            "1440": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 790,
+              "document_width": 1440,
+              "empty_tables": [
+                {
+                  "height": 440,
+                  "text": "暂无护理计划"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 3
+            }
+          }
+        },
+        {
+          "name": "CriticalCareRecord",
+          "path": "/vitalsign/criticalCareRecord",
+          "title": "危重护理记录",
+          "role": "nurse",
+          "viewports": {
+            "390": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 962.1875,
+              "document_width": 390,
+              "empty_tables": [
+                {
+                  "height": 230,
+                  "text": "暂无危重护理记录"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 3
+            },
+            "1440": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 790,
+              "document_width": 1440,
+              "empty_tables": [
+                {
+                  "height": 440,
+                  "text": "暂无危重护理记录"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 3
+            }
+          }
+        },
+        {
+          "name": "SurgeryNursingRecord",
+          "path": "/vitalsign/surgeryNursingRecord",
+          "title": "手术护理记录",
+          "role": "nurse",
+          "viewports": {
+            "390": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 650,
+              "document_width": 390,
+              "empty_tables": [
+                {
+                  "height": 230,
+                  "text": "暂无手术护理记录"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 2
+            },
+            "1440": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 790,
+              "document_width": 1440,
+              "empty_tables": [
+                {
+                  "height": 440,
+                  "text": "暂无手术护理记录"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 2
+            }
+          }
+        },
+        {
+          "name": "Infection",
+          "path": "/vitalsign/infection",
+          "title": "院感监测",
+          "role": "nurse",
+          "viewports": {
+            "390": {
+              "pane_measurements": 4,
+              "tabs": [
+                "感染病例",
+                "消毒监测",
+                "职业暴露"
+              ],
+              "root_height": 650,
+              "document_width": 390,
+              "empty_tables": [
+                {
+                  "height": 230,
+                  "text": "暂无感染病例"
+                },
+                {
+                  "height": 230,
+                  "text": "暂无感染病例"
+                },
+                {
+                  "height": 230,
+                  "text": "暂无监测记录"
+                },
+                {
+                  "height": 230,
+                  "text": "暂无职业暴露记录"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 4
+            },
+            "1440": {
+              "pane_measurements": 4,
+              "tabs": [
+                "感染病例",
+                "消毒监测",
+                "职业暴露"
+              ],
+              "root_height": 790,
+              "document_width": 1440,
+              "empty_tables": [
+                {
+                  "height": 440,
+                  "text": "暂无感染病例"
+                },
+                {
+                  "height": 440,
+                  "text": "暂无感染病例"
+                },
+                {
+                  "height": 440,
+                  "text": "暂无监测记录"
+                },
+                {
+                  "height": 440,
+                  "text": "暂无职业暴露记录"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 4
+            }
+          }
+        },
+        {
+          "name": "Blood",
+          "path": "/vitalsign/blood",
+          "title": "血库管理",
+          "role": "nurse",
+          "viewports": {
+            "390": {
+              "pane_measurements": 3,
+              "tabs": [
+                "用血申请",
+                "输血反应"
+              ],
+              "root_height": 650,
+              "document_width": 390,
+              "empty_tables": [
+                {
+                  "height": 230,
+                  "text": "暂无用血申请"
+                },
+                {
+                  "height": 230,
+                  "text": "暂无用血申请"
+                },
+                {
+                  "height": 230,
+                  "text": "暂无输血反应"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 3
+            },
+            "1440": {
+              "pane_measurements": 3,
+              "tabs": [
+                "用血申请",
+                "输血反应"
+              ],
+              "root_height": 790,
+              "document_width": 1440,
+              "empty_tables": [
+                {
+                  "height": 440,
+                  "text": "暂无用血申请"
+                },
+                {
+                  "height": 440,
+                  "text": "暂无用血申请"
+                },
+                {
+                  "height": 440,
+                  "text": "暂无输血反应"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 3
+            }
+          }
+        },
+        {
+          "name": "EquipmentIndex",
+          "path": "/equipment/index",
+          "title": "设备与耗材",
+          "role": "pharmacist",
+          "viewports": {
+            "390": {
+              "pane_measurements": 5,
+              "tabs": [
+                "设备台账",
+                "维修记录",
+                "保养记录",
+                "耗材追溯"
+              ],
+              "root_height": 650,
+              "document_width": 390,
+              "empty_tables": [
+                {
+                  "height": 230,
+                  "text": "暂无设备"
+                },
+                {
+                  "height": 230,
+                  "text": "暂无设备"
+                },
+                {
+                  "height": 230,
+                  "text": "暂无维修记录"
+                },
+                {
+                  "height": 230,
+                  "text": "暂无保养记录"
+                },
+                {
+                  "height": 230,
+                  "text": "暂无追溯记录"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 5
+            },
+            "1440": {
+              "pane_measurements": 5,
+              "tabs": [
+                "设备台账",
+                "维修记录",
+                "保养记录",
+                "耗材追溯"
+              ],
+              "root_height": 790,
+              "document_width": 1440,
+              "empty_tables": [
+                {
+                  "height": 440,
+                  "text": "暂无设备"
+                },
+                {
+                  "height": 440,
+                  "text": "暂无设备"
+                },
+                {
+                  "height": 440,
+                  "text": "暂无维修记录"
+                },
+                {
+                  "height": 440,
+                  "text": "暂无保养记录"
+                },
+                {
+                  "height": 440,
+                  "text": "暂无追溯记录"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 5
+            }
+          }
+        },
+        {
+          "name": "LabResult",
+          "path": "/lab/labResult",
+          "title": "检查结果录入",
+          "role": "lab_technician",
+          "viewports": {
+            "390": {
+              "pane_measurements": 4,
+              "tabs": [
+                "待处理申请",
+                "危急值报告",
+                "检查结果"
+              ],
+              "root_height": 650,
+              "document_width": 390,
+              "empty_tables": [
+                {
+                  "height": 230,
+                  "text": "暂无记录"
+                },
+                {
+                  "height": 230,
+                  "text": "暂无记录"
+                },
+                {
+                  "height": 230,
+                  "text": "暂无危急值报告"
+                },
+                {
+                  "height": 230,
+                  "text": "暂无记录"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 4
+            },
+            "1440": {
+              "pane_measurements": 4,
+              "tabs": [
+                "待处理申请",
+                "危急值报告",
+                "检查结果"
+              ],
+              "root_height": 790,
+              "document_width": 1440,
+              "empty_tables": [
+                {
+                  "height": 440,
+                  "text": "暂无记录"
+                },
+                {
+                  "height": 440,
+                  "text": "暂无记录"
+                },
+                {
+                  "height": 440,
+                  "text": "暂无危急值报告"
+                },
+                {
+                  "height": 440,
+                  "text": "暂无记录"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 4
+            }
+          }
+        },
+        {
+          "name": "LabPackage",
+          "path": "/lab/labPackage",
+          "title": "检验套餐维护",
+          "role": "lab_technician",
+          "viewports": {
+            "390": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 650,
+              "document_width": 390,
+              "empty_tables": [
+                {
+                  "height": 230,
+                  "text": "暂无启用检验套餐"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 2
+            },
+            "1440": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 790,
+              "document_width": 1440,
+              "empty_tables": [
+                {
+                  "height": 440,
+                  "text": "暂无启用检验套餐"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 2
+            }
+          }
+        },
+        {
+          "name": "LabQc",
+          "path": "/lab/labQc",
+          "title": "质控管理",
+          "role": "lab_technician",
+          "viewports": {
+            "390": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 986.15625,
+              "document_width": 390,
+              "empty_tables": [
+                {
+                  "height": 230,
+                  "text": "暂无质控记录"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 3
+            },
+            "1440": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 1173.625,
+              "document_width": 1440,
+              "empty_tables": [
+                {
+                  "height": 440,
+                  "text": "暂无质控记录"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 3
+            }
+          }
+        },
+        {
+          "name": "Imaging",
+          "path": "/lab/imaging",
+          "title": "影像检查",
+          "role": "lab_technician",
+          "viewports": {
+            "390": {
+              "pane_measurements": 5,
+              "tabs": [
+                "检查申请",
+                "报告书写",
+                "报告模板",
+                "胶片管理"
+              ],
+              "root_height": 650,
+              "document_width": 390,
+              "empty_tables": [
+                {
+                  "height": 230,
+                  "text": "暂无影像申请"
+                },
+                {
+                  "height": 230,
+                  "text": "暂无影像申请"
+                },
+                {
+                  "height": 230,
+                  "text": "暂无影像报告"
+                },
+                {
+                  "height": 230,
+                  "text": "暂无模板"
+                },
+                {
+                  "height": 230,
+                  "text": "暂无胶片申请"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 5
+            },
+            "1440": {
+              "pane_measurements": 5,
+              "tabs": [
+                "检查申请",
+                "报告书写",
+                "报告模板",
+                "胶片管理"
+              ],
+              "root_height": 790,
+              "document_width": 1440,
+              "empty_tables": [
+                {
+                  "height": 440,
+                  "text": "暂无影像申请"
+                },
+                {
+                  "height": 440,
+                  "text": "暂无影像申请"
+                },
+                {
+                  "height": 440,
+                  "text": "暂无影像报告"
+                },
+                {
+                  "height": 440,
+                  "text": "暂无模板"
+                },
+                {
+                  "height": 440,
+                  "text": "暂无胶片申请"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 5
+            }
+          }
+        },
+        {
+          "name": "FollowUpPage",
+          "path": "/followup/followUp",
+          "title": "随访管理",
+          "role": "doctor",
+          "viewports": {
+            "390": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 650,
+              "document_width": 390,
+              "empty_tables": [
+                {
+                  "height": 230,
+                  "text": "暂无记录"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 3
+            },
+            "1440": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 790,
+              "document_width": 1440,
+              "empty_tables": [
+                {
+                  "height": 440,
+                  "text": "暂无记录"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 3
+            }
+          }
+        },
+        {
+          "name": "Reports",
+          "path": "/report/reports",
+          "title": "统计报表",
+          "role": "cashier",
+          "viewports": {
+            "390": {
+              "pane_measurements": 6,
+              "tabs": [
+                "门诊量统计",
+                "财务统计",
+                "药品消耗统计",
+                "医生工作量",
+                "科室统计"
+              ],
+              "root_height": 650,
+              "document_width": 390,
+              "empty_tables": [
+                {
+                  "height": 230,
+                  "text": "暂无数据"
+                },
+                {
+                  "height": 230,
+                  "text": "暂无数据"
+                },
+                {
+                  "height": 230,
+                  "text": "暂无数据"
+                },
+                {
+                  "height": 230,
+                  "text": "暂无数据"
+                },
+                {
+                  "height": 230,
+                  "text": "暂无数据"
+                }
+              ],
+              "workspace_empty": [
+                {
+                  "height": 230,
+                  "text": "查询后查看财务统计"
+                }
+              ],
+              "api_calls": 2
+            },
+            "1440": {
+              "pane_measurements": 6,
+              "tabs": [
+                "门诊量统计",
+                "财务统计",
+                "药品消耗统计",
+                "医生工作量",
+                "科室统计"
+              ],
+              "root_height": 790,
+              "document_width": 1440,
+              "empty_tables": [
+                {
+                  "height": 440,
+                  "text": "暂无数据"
+                },
+                {
+                  "height": 440,
+                  "text": "暂无数据"
+                },
+                {
+                  "height": 440,
+                  "text": "暂无数据"
+                },
+                {
+                  "height": 440,
+                  "text": "暂无数据"
+                },
+                {
+                  "height": 440,
+                  "text": "暂无数据"
+                }
+              ],
+              "workspace_empty": [
+                {
+                  "height": 440,
+                  "text": "查询后查看财务统计"
+                }
+              ],
+              "api_calls": 2
+            }
+          }
+        },
+        {
+          "name": "DepartmentPerformance",
+          "path": "/report/departmentPerformance",
+          "title": "科室绩效核算",
+          "role": "admin",
+          "viewports": {
+            "390": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 650,
+              "document_width": 390,
+              "empty_tables": [
+                {
+                  "height": 230,
+                  "text": "暂无核算记录"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 3
+            },
+            "1440": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 790,
+              "document_width": 1440,
+              "empty_tables": [
+                {
+                  "height": 440,
+                  "text": "暂无核算记录"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 3
+            }
+          }
+        },
+        {
+          "name": "OperationalAnalytics",
+          "path": "/report/operations",
+          "title": "运营趋势",
+          "role": "director",
+          "viewports": {
+            "390": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 650,
+              "document_width": 390,
+              "empty_tables": [
+                {
+                  "height": 230,
+                  "text": "该区间尚无汇总数据"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 2
+            },
+            "1440": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 790,
+              "document_width": 1440,
+              "empty_tables": [
+                {
+                  "height": 440,
+                  "text": "该区间尚无汇总数据"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 2
+            }
+          }
+        },
+        {
+          "name": "Logs",
+          "path": "/system/logs",
+          "title": "操作日志",
+          "role": "super_admin",
+          "viewports": {
+            "390": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 650,
+              "document_width": 390,
+              "empty_tables": [],
+              "workspace_empty": [],
+              "api_calls": 2
+            },
+            "1440": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 790,
+              "document_width": 1440,
+              "empty_tables": [],
+              "workspace_empty": [],
+              "api_calls": 2
+            }
+          }
+        },
+        {
+          "name": "Monitor",
+          "path": "/system/monitor",
+          "title": "系统监控",
+          "role": "super_admin",
+          "viewports": {
+            "390": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 1066.25,
+              "document_width": 390,
+              "empty_tables": [
+                {
+                  "height": 230,
+                  "text": "暂无错误"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 2
+            },
+            "1440": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 802.625,
+              "document_width": 1440,
+              "empty_tables": [
+                {
+                  "height": 440,
+                  "text": "暂无错误"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 2
+            }
+          }
+        },
+        {
+          "name": "Scheduler",
+          "path": "/system/scheduler",
+          "title": "定时任务",
+          "role": "super_admin",
+          "viewports": {
+            "390": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 650,
+              "document_width": 390,
+              "empty_tables": [],
+              "workspace_empty": [],
+              "api_calls": 2
+            },
+            "1440": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 790,
+              "document_width": 1440,
+              "empty_tables": [],
+              "workspace_empty": [],
+              "api_calls": 2
+            }
+          }
+        },
+        {
+          "name": "IntegrationOutbox",
+          "path": "/system/integrationOutbox",
+          "title": "集成可靠性",
+          "role": "super_admin",
+          "viewports": {
+            "390": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 672,
+              "document_width": 390,
+              "empty_tables": [
+                {
+                  "height": 230,
+                  "text": "暂无对接事件"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 3
+            },
+            "1440": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 795,
+              "document_width": 1440,
+              "empty_tables": [
+                {
+                  "height": 440,
+                  "text": "暂无对接事件"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 3
+            }
+          }
+        },
+        {
+          "name": "Dict",
+          "path": "/system/dict",
+          "title": "数据字典",
+          "role": "super_admin",
+          "viewports": {
+            "390": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 650,
+              "document_width": 390,
+              "empty_tables": [
+                {
+                  "height": 230,
+                  "text": "暂无记录"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 2
+            },
+            "1440": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 790,
+              "document_width": 1440,
+              "empty_tables": [
+                {
+                  "height": 440,
+                  "text": "暂无记录"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 2
+            }
+          }
+        },
+        {
+          "name": "Config",
+          "path": "/system/config",
+          "title": "系统参数",
+          "role": "super_admin",
+          "viewports": {
+            "390": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 650,
+              "document_width": 390,
+              "empty_tables": [
+                {
+                  "height": 230,
+                  "text": "暂无记录"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 2
+            },
+            "1440": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 790,
+              "document_width": 1440,
+              "empty_tables": [
+                {
+                  "height": 440,
+                  "text": "暂无记录"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 2
+            }
+          }
+        },
+        {
+          "name": "MessageCenter",
+          "path": "/system/messageCenter",
+          "title": "消息中心",
+          "role": "super_admin",
+          "viewports": {
+            "390": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 650,
+              "document_width": 390,
+              "empty_tables": [
+                {
+                  "height": 230,
+                  "text": "暂无记录"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 2
+            },
+            "1440": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 790,
+              "document_width": 1440,
+              "empty_tables": [
+                {
+                  "height": 440,
+                  "text": "暂无记录"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 2
+            }
+          }
+        },
+        {
+          "name": "Backup",
+          "path": "/system/backup",
+          "title": "数据备份恢复",
+          "role": "super_admin",
+          "viewports": {
+            "390": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 650,
+              "document_width": 390,
+              "empty_tables": [
+                {
+                  "height": 230,
+                  "text": "暂无记录"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 2
+            },
+            "1440": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 790,
+              "document_width": 1440,
+              "empty_tables": [
+                {
+                  "height": 440,
+                  "text": "暂无记录"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 2
+            }
+          }
+        },
+        {
+          "name": "Permission",
+          "path": "/system/permission",
+          "title": "权限分配",
+          "role": "super_admin",
+          "viewports": {
+            "390": {
+              "pane_measurements": 4,
+              "tabs": [
+                "用户权限",
+                "角色权限",
+                "权限审计"
+              ],
+              "root_height": 650,
+              "document_width": 390,
+              "empty_tables": [
+                {
+                  "height": 230,
+                  "text": "暂无权限变更记录"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 4
+            },
+            "1440": {
+              "pane_measurements": 4,
+              "tabs": [
+                "用户权限",
+                "角色权限",
+                "权限审计"
+              ],
+              "root_height": 790,
+              "document_width": 1440,
+              "empty_tables": [
+                {
+                  "height": 440,
+                  "text": "暂无权限变更记录"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 4
+            }
+          }
+        },
+        {
+          "name": "AdverseEvent",
+          "path": "/system/adverseEvent",
+          "title": "不良事件上报",
+          "role": "super_admin",
+          "viewports": {
+            "390": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 650,
+              "document_width": 390,
+              "empty_tables": [
+                {
+                  "height": 230,
+                  "text": "暂无记录"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 2
+            },
+            "1440": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 790,
+              "document_width": 1440,
+              "empty_tables": [
+                {
+                  "height": 440,
+                  "text": "暂无记录"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 2
+            }
+          }
+        },
+        {
+          "name": "MdroIsolation",
+          "path": "/system/mdroIsolation",
+          "title": "MDRO隔离管理",
+          "role": "super_admin",
+          "viewports": {
+            "390": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 650,
+              "document_width": 390,
+              "empty_tables": [
+                {
+                  "height": 230,
+                  "text": "暂无隔离记录"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 2
+            },
+            "1440": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 790,
+              "document_width": 1440,
+              "empty_tables": [
+                {
+                  "height": 440,
+                  "text": "暂无隔离记录"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 2
+            }
+          }
+        },
+        {
+          "name": "NotifiableDisease",
+          "path": "/system/notifiableDisease",
+          "title": "传染病报告卡",
+          "role": "super_admin",
+          "viewports": {
+            "390": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 650,
+              "document_width": 390,
+              "empty_tables": [
+                {
+                  "height": 230,
+                  "text": "暂无报告卡"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 2
+            },
+            "1440": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 790,
+              "document_width": 1440,
+              "empty_tables": [
+                {
+                  "height": 440,
+                  "text": "暂无报告卡"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 2
+            }
+          }
+        },
+        {
+          "name": "QualityManagement",
+          "path": "/system/qualityManagement",
+          "title": "RCA与HQMS指标",
+          "role": "super_admin",
+          "viewports": {
+            "390": {
+              "pane_measurements": 4,
+              "tabs": [
+                "RCA 根因分析",
+                "HQMS 指标",
+                "围术期抗菌药依从"
+              ],
+              "root_height": 650,
+              "document_width": 390,
+              "empty_tables": [
+                {
+                  "height": 230,
+                  "text": "暂无 RCA 记录"
+                },
+                {
+                  "height": 230,
+                  "text": "暂无 RCA 记录"
+                },
+                {
+                  "height": 230,
+                  "text": "暂无指标数据"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 4
+            },
+            "1440": {
+              "pane_measurements": 4,
+              "tabs": [
+                "RCA 根因分析",
+                "HQMS 指标",
+                "围术期抗菌药依从"
+              ],
+              "root_height": 790,
+              "document_width": 1440,
+              "empty_tables": [
+                {
+                  "height": 440,
+                  "text": "暂无 RCA 记录"
+                },
+                {
+                  "height": 440,
+                  "text": "暂无 RCA 记录"
+                },
+                {
+                  "height": 440,
+                  "text": "暂无指标数据"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 4
+            }
+          }
+        },
+        {
+          "name": "Research",
+          "path": "/system/research",
+          "title": "科研数据导出",
+          "role": "super_admin",
+          "viewports": {
+            "390": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 1219.3125,
+              "document_width": 390,
+              "empty_tables": [],
+              "workspace_empty": [],
+              "api_calls": 2
+            },
+            "1440": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 878.3125,
+              "document_width": 1440,
+              "empty_tables": [],
+              "workspace_empty": [],
+              "api_calls": 2
+            }
+          }
+        },
+        {
+          "name": "DigitalSignature",
+          "path": "/system/digitalSignature",
+          "title": "CA数字签名",
+          "role": "super_admin",
+          "viewports": {
+            "390": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 650,
+              "document_width": 390,
+              "empty_tables": [],
+              "workspace_empty": [],
+              "api_calls": 1
+            },
+            "1440": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 790,
+              "document_width": 1440,
+              "empty_tables": [],
+              "workspace_empty": [],
+              "api_calls": 1
+            }
+          }
+        },
+        {
+          "name": "HtmlEditor",
+          "path": "/system/editor",
+          "title": "内容编辑器",
+          "role": "super_admin",
+          "viewports": {
+            "390": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 700.671875,
+              "document_width": 390,
+              "empty_tables": [],
+              "workspace_empty": [],
+              "api_calls": 1
+            },
+            "1440": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 790,
+              "document_width": 1440,
+              "empty_tables": [],
+              "workspace_empty": [],
+              "api_calls": 1
+            }
+          }
+        },
+        {
+          "name": "OpsExtension",
+          "path": "/inpatient/opsExtension",
+          "title": "运营扩展(CSSD/PIVAS/评分/路径)",
+          "role": "nurse",
+          "viewports": {
+            "390": {
+              "pane_measurements": 4,
+              "tabs": [
+                "CSSD 器械包",
+                "PIVAS 批次",
+                "ICU/PACU 评分"
+              ],
+              "root_height": 650,
+              "document_width": 390,
+              "empty_tables": [
+                {
+                  "height": 230,
+                  "text": "暂无器械包"
+                },
+                {
+                  "height": 230,
+                  "text": "暂无器械包"
+                },
+                {
+                  "height": 230,
+                  "text": "暂无批次"
+                },
+                {
+                  "height": 230,
+                  "text": "暂无评分记录"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 4
+            },
+            "1440": {
+              "pane_measurements": 4,
+              "tabs": [
+                "CSSD 器械包",
+                "PIVAS 批次",
+                "ICU/PACU 评分"
+              ],
+              "root_height": 790,
+              "document_width": 1440,
+              "empty_tables": [
+                {
+                  "height": 440,
+                  "text": "暂无器械包"
+                },
+                {
+                  "height": 440,
+                  "text": "暂无器械包"
+                },
+                {
+                  "height": 440,
+                  "text": "暂无批次"
+                },
+                {
+                  "height": 440,
+                  "text": "暂无评分记录"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 4
+            }
+          }
+        },
+        {
+          "name": "HomeIcdWorkbench",
+          "path": "/inpatient/homeIcdWorkbench",
+          "title": "ICD编码工作台",
+          "role": "doctor",
+          "viewports": {
+            "390": {
+              "pane_measurements": 4,
+              "tabs": [
+                "待编码（0）",
+                "编码统计",
+                "编码记录"
+              ],
+              "root_height": 650,
+              "document_width": 390,
+              "empty_tables": [
+                {
+                  "height": 230,
+                  "text": "暂无待编码病案"
+                },
+                {
+                  "height": 230,
+                  "text": "暂无待编码病案"
+                },
+                {
+                  "height": 230,
+                  "text": "暂无主诊断统计"
+                },
+                {
+                  "height": 230,
+                  "text": "暂无编码记录"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 4
+            },
+            "1440": {
+              "pane_measurements": 4,
+              "tabs": [
+                "待编码（0）",
+                "编码统计",
+                "编码记录"
+              ],
+              "root_height": 790,
+              "document_width": 1440,
+              "empty_tables": [
+                {
+                  "height": 440,
+                  "text": "暂无待编码病案"
+                },
+                {
+                  "height": 440,
+                  "text": "暂无待编码病案"
+                },
+                {
+                  "height": 440,
+                  "text": "暂无主诊断统计"
+                },
+                {
+                  "height": 440,
+                  "text": "暂无编码记录"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 4
+            }
+          }
+        },
+        {
+          "name": "WardManagement",
+          "path": "/inpatient/wardManagement",
+          "title": "病区床位",
+          "role": "nurse",
+          "viewports": {
+            "390": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 694,
+              "document_width": 390,
+              "empty_tables": [],
+              "workspace_empty": [
+                {
+                  "height": 238.90625,
+                  "text": "选择病区后管理床位"
+                }
+              ],
+              "api_calls": 3
+            },
+            "1440": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 790,
+              "document_width": 1440,
+              "empty_tables": [],
+              "workspace_empty": [
+                {
+                  "height": 690.90625,
+                  "text": "选择病区后管理床位"
+                }
+              ],
+              "api_calls": 3
+            }
+          }
+        },
+        {
+          "name": "Admission",
+          "path": "/inpatient/admission",
+          "title": "入院登记",
+          "role": "nurse",
+          "viewports": {
+            "390": {
+              "pane_measurements": 3,
+              "tabs": [
+                "在院患者",
+                "全部记录"
+              ],
+              "root_height": 650,
+              "document_width": 390,
+              "empty_tables": [
+                {
+                  "height": 230,
+                  "text": "暂无记录"
+                },
+                {
+                  "height": 230,
+                  "text": "暂无记录"
+                },
+                {
+                  "height": 230,
+                  "text": "暂无记录"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 8
+            },
+            "1440": {
+              "pane_measurements": 3,
+              "tabs": [
+                "在院患者",
+                "全部记录"
+              ],
+              "root_height": 790,
+              "document_width": 1440,
+              "empty_tables": [
+                {
+                  "height": 440,
+                  "text": "暂无记录"
+                },
+                {
+                  "height": 440,
+                  "text": "暂无记录"
+                },
+                {
+                  "height": 440,
+                  "text": "暂无记录"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 8
+            }
+          }
+        },
+        {
+          "name": "InpatientOrderPage",
+          "path": "/inpatient/inpatientOrder",
+          "title": "住院医嘱",
+          "role": "doctor",
+          "viewports": {
+            "390": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 658,
+              "document_width": 390,
+              "empty_tables": [],
+              "workspace_empty": [
+                {
+                  "height": 322,
+                  "text": "未授权在院患者列表"
+                }
+              ],
+              "api_calls": 1
+            },
+            "1440": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 790,
+              "document_width": 1440,
+              "empty_tables": [],
+              "workspace_empty": [
+                {
+                  "height": 790,
+                  "text": "未授权在院患者列表"
+                }
+              ],
+              "api_calls": 1
+            }
+          }
+        },
+        {
+          "name": "NursingStation",
+          "path": "/inpatient/nursingStation",
+          "title": "护士工作站",
+          "role": "nurse",
+          "viewports": {
+            "390": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 673.09375,
+              "document_width": 390,
+              "empty_tables": [],
+              "workspace_empty": [
+                {
+                  "height": 322,
+                  "text": "选择患者后查看护理记录"
+                }
+              ],
+              "api_calls": 2
+            },
+            "1440": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 790,
+              "document_width": 1440,
+              "empty_tables": [],
+              "workspace_empty": [
+                {
+                  "height": 790,
+                  "text": "选择患者后查看护理记录"
+                }
+              ],
+              "api_calls": 2
+            }
+          }
+        },
+        {
+          "name": "Emar",
+          "path": "/inpatient/emar",
+          "title": "eMAR 扫码给药",
+          "role": "nurse",
+          "viewports": {
+            "390": {
+              "pane_measurements": 3,
+              "tabs": [
+                "待扫码给药",
+                "给药记录"
+              ],
+              "root_height": 650,
+              "document_width": 390,
+              "empty_tables": [
+                {
+                  "height": 230,
+                  "text": "暂无待执行药品医嘱"
+                },
+                {
+                  "height": 230,
+                  "text": "暂无待执行药品医嘱"
+                },
+                {
+                  "height": 230,
+                  "text": "暂无给药记录"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 3
+            },
+            "1440": {
+              "pane_measurements": 3,
+              "tabs": [
+                "待扫码给药",
+                "给药记录"
+              ],
+              "root_height": 790,
+              "document_width": 1440,
+              "empty_tables": [
+                {
+                  "height": 440,
+                  "text": "暂无待执行药品医嘱"
+                },
+                {
+                  "height": 440,
+                  "text": "暂无待执行药品医嘱"
+                },
+                {
+                  "height": 440,
+                  "text": "暂无给药记录"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 3
+            }
+          }
+        },
+        {
+          "name": "Infusion",
+          "path": "/inpatient/infusion",
+          "title": "输液管理",
+          "role": "nurse",
+          "viewports": {
+            "390": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 650,
+              "document_width": 390,
+              "empty_tables": [
+                {
+                  "height": 230,
+                  "text": "暂无输液医嘱"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 2
+            },
+            "1440": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 790,
+              "document_width": 1440,
+              "empty_tables": [
+                {
+                  "height": 440,
+                  "text": "暂无输液医嘱"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 2
+            }
+          }
+        },
+        {
+          "name": "Injection",
+          "path": "/inpatient/injection",
+          "title": "注射管理",
+          "role": "nurse",
+          "viewports": {
+            "390": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 650,
+              "document_width": 390,
+              "empty_tables": [
+                {
+                  "height": 230,
+                  "text": "暂无注射医嘱"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 2
+            },
+            "1440": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 790,
+              "document_width": 1440,
+              "empty_tables": [
+                {
+                  "height": 440,
+                  "text": "暂无注射医嘱"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 2
+            }
+          }
+        },
+        {
+          "name": "SkinTest",
+          "path": "/inpatient/skinTest",
+          "title": "皮试管理",
+          "role": "nurse",
+          "viewports": {
+            "390": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 650,
+              "document_width": 390,
+              "empty_tables": [
+                {
+                  "height": 230,
+                  "text": "暂无皮试医嘱"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 2
+            },
+            "1440": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 790,
+              "document_width": 1440,
+              "empty_tables": [
+                {
+                  "height": 440,
+                  "text": "暂无皮试医嘱"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 2
+            }
+          }
+        },
+        {
+          "name": "PatientAllergy",
+          "path": "/inpatient/allergy",
+          "title": "过敏标识",
+          "role": "nurse",
+          "viewports": {
+            "390": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 650,
+              "document_width": 390,
+              "empty_tables": [
+                {
+                  "height": 230,
+                  "text": "暂无过敏标识"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 3
+            },
+            "1440": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 790,
+              "document_width": 1440,
+              "empty_tables": [
+                {
+                  "height": 440,
+                  "text": "暂无过敏标识"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 3
+            }
+          }
+        },
+        {
+          "name": "ShiftHandover",
+          "path": "/inpatient/shiftHandover",
+          "title": "交接班记录",
+          "role": "nurse",
+          "viewports": {
+            "390": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 650,
+              "document_width": 390,
+              "empty_tables": [
+                {
+                  "height": 230,
+                  "text": "暂无交接班记录"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 2
+            },
+            "1440": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 790,
+              "document_width": 1440,
+              "empty_tables": [
+                {
+                  "height": 440,
+                  "text": "暂无交接班记录"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 2
+            }
+          }
+        },
+        {
+          "name": "DispenseVerification",
+          "path": "/inpatient/dispenseVerification",
+          "title": "配药核对",
+          "role": "nurse",
+          "viewports": {
+            "390": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 650,
+              "document_width": 390,
+              "empty_tables": [
+                {
+                  "height": 230,
+                  "text": "暂无待核对配药记录"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 2
+            },
+            "1440": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 790,
+              "document_width": 1440,
+              "empty_tables": [
+                {
+                  "height": 440,
+                  "text": "暂无待核对配药记录"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 2
+            }
+          }
+        },
+        {
+          "name": "InpatientChargePage",
+          "path": "/inpatient/inpatientCharge",
+          "title": "住院费用",
+          "role": "admin",
+          "viewports": {
+            "390": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 673.09375,
+              "document_width": 390,
+              "empty_tables": [],
+              "workspace_empty": [
+                {
+                  "height": 322,
+                  "text": "选择患者后查看住院费用"
+                }
+              ],
+              "api_calls": 2
+            },
+            "1440": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 790,
+              "document_width": 1440,
+              "empty_tables": [],
+              "workspace_empty": [
+                {
+                  "height": 790,
+                  "text": "选择患者后查看住院费用"
+                }
+              ],
+              "api_calls": 2
+            }
+          }
+        },
+        {
+          "name": "DischargePage",
+          "path": "/inpatient/discharge",
+          "title": "出院结算",
+          "role": "nurse",
+          "viewports": {
+            "390": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 725.09375,
+              "document_width": 390,
+              "empty_tables": [
+                {
+                  "height": 230,
+                  "text": "暂无在院患者"
+                }
+              ],
+              "workspace_empty": [
+                {
+                  "height": 322,
+                  "text": "选择患者后办理出院"
+                }
+              ],
+              "api_calls": 2
+            },
+            "1440": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 1049,
+              "document_width": 1440,
+              "empty_tables": [
+                {
+                  "height": 440,
+                  "text": "暂无在院患者"
+                }
+              ],
+              "workspace_empty": [
+                {
+                  "height": 442,
+                  "text": "选择患者后办理出院"
+                }
+              ],
+              "api_calls": 2
+            }
+          }
+        },
+        {
+          "name": "Emr",
+          "path": "/inpatient/emr",
+          "title": "电子病历",
+          "role": "doctor",
+          "viewports": {
+            "390": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 658,
+              "document_width": 390,
+              "empty_tables": [],
+              "workspace_empty": [
+                {
+                  "height": 322,
+                  "text": "未授权在院患者列表"
+                }
+              ],
+              "api_calls": 1
+            },
+            "1440": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 790,
+              "document_width": 1440,
+              "empty_tables": [],
+              "workspace_empty": [
+                {
+                  "height": 790,
+                  "text": "未授权在院患者列表"
+                }
+              ],
+              "api_calls": 1
+            }
+          }
+        },
+        {
+          "name": "MedicalRecordHome",
+          "path": "/inpatient/medicalRecordHome",
+          "title": "病案首页",
+          "role": "doctor",
+          "viewports": {
+            "390": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 650,
+              "document_width": 390,
+              "empty_tables": [
+                {
+                  "height": 230,
+                  "text": "暂无病案首页"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 3
+            },
+            "1440": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 790,
+              "document_width": 1440,
+              "empty_tables": [
+                {
+                  "height": 440,
+                  "text": "暂无病案首页"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 3
+            }
+          }
+        },
+        {
+          "name": "MedicalRecordArchive",
+          "path": "/inpatient/medicalRecordArchive",
+          "title": "病案归档/借阅",
+          "role": "doctor",
+          "viewports": {
+            "390": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 650,
+              "document_width": 390,
+              "empty_tables": [
+                {
+                  "height": 230,
+                  "text": "暂无归档记录"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 2
+            },
+            "1440": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 790,
+              "document_width": 1440,
+              "empty_tables": [
+                {
+                  "height": 440,
+                  "text": "暂无归档记录"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 2
+            }
+          }
+        },
+        {
+          "name": "Icd10",
+          "path": "/inpatient/icd10",
+          "title": "ICD-10 编码",
+          "role": "doctor",
+          "viewports": {
+            "390": {
+              "pane_measurements": 3,
+              "tabs": [
+                "诊断编码",
+                "手术操作编码"
+              ],
+              "root_height": 650,
+              "document_width": 390,
+              "empty_tables": [
+                {
+                  "height": 230,
+                  "text": "暂无诊断编码"
+                },
+                {
+                  "height": 230,
+                  "text": "暂无诊断编码"
+                },
+                {
+                  "height": 230,
+                  "text": "暂无手术操作编码"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 3
+            },
+            "1440": {
+              "pane_measurements": 3,
+              "tabs": [
+                "诊断编码",
+                "手术操作编码"
+              ],
+              "root_height": 790,
+              "document_width": 1440,
+              "empty_tables": [
+                {
+                  "height": 440,
+                  "text": "暂无诊断编码"
+                },
+                {
+                  "height": 440,
+                  "text": "暂无诊断编码"
+                },
+                {
+                  "height": 440,
+                  "text": "暂无手术操作编码"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 3
+            }
+          }
+        },
+        {
+          "name": "MedicalRecordHomeQuality",
+          "path": "/inpatient/medicalRecordHomeQuality",
+          "title": "病案首页质控",
+          "role": "doctor",
+          "viewports": {
+            "390": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 650,
+              "document_width": 390,
+              "empty_tables": [
+                {
+                  "height": 230,
+                  "text": "暂无质控记录"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 3
+            },
+            "1440": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 790,
+              "document_width": 1440,
+              "empty_tables": [
+                {
+                  "height": 440,
+                  "text": "暂无质控记录"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 3
+            }
+          }
+        },
+        {
+          "name": "Surgery",
+          "path": "/inpatient/surgery",
+          "title": "手术麻醉",
+          "role": "doctor",
+          "viewports": {
+            "390": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 1251.09375,
+              "document_width": 390,
+              "empty_tables": [
+                {
+                  "height": 230,
+                  "text": "暂无记录"
+                },
+                {
+                  "height": 230,
+                  "text": "暂无记录"
+                },
+                {
+                  "height": 230,
+                  "text": "暂无围术期预防用药"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 5
+            },
+            "1440": {
+              "pane_measurements": 1,
+              "tabs": [],
+              "root_height": 1919.09375,
+              "document_width": 1440,
+              "empty_tables": [
+                {
+                  "height": 440,
+                  "text": "暂无记录"
+                },
+                {
+                  "height": 440,
+                  "text": "暂无记录"
+                },
+                {
+                  "height": 440,
+                  "text": "暂无围术期预防用药"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 5
+            }
+          }
+        },
+        {
+          "name": "ExamManagement",
+          "path": "/exam/examManagement",
+          "title": "体检管理",
+          "role": "doctor",
+          "viewports": {
+            "390": {
+              "pane_measurements": 5,
+              "tabs": [
+                "体检套餐",
+                "体检项目",
+                "体检预约",
+                "体检记录"
+              ],
+              "root_height": 650,
+              "document_width": 390,
+              "empty_tables": [
+                {
+                  "height": 230,
+                  "text": "暂无记录"
+                },
+                {
+                  "height": 230,
+                  "text": "暂无记录"
+                },
+                {
+                  "height": 230,
+                  "text": "暂无记录"
+                },
+                {
+                  "height": 230,
+                  "text": "暂无记录"
+                },
+                {
+                  "height": 230,
+                  "text": "暂无记录"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 5
+            },
+            "1440": {
+              "pane_measurements": 5,
+              "tabs": [
+                "体检套餐",
+                "体检项目",
+                "体检预约",
+                "体检记录"
+              ],
+              "root_height": 790,
+              "document_width": 1440,
+              "empty_tables": [
+                {
+                  "height": 440,
+                  "text": "暂无记录"
+                },
+                {
+                  "height": 440,
+                  "text": "暂无记录"
+                },
+                {
+                  "height": 440,
+                  "text": "暂无记录"
+                },
+                {
+                  "height": 440,
+                  "text": "暂无记录"
+                },
+                {
+                  "height": 440,
+                  "text": "暂无记录"
+                }
+              ],
+              "workspace_empty": [],
+              "api_calls": 5
+            }
+          }
+        }
+      ]
+    },
+    "dashboard_and_icons": {
+      "stats": {
+        "startTime": "2026-10-29T13:49:02.666Z",
+        "duration": 22125.403,
+        "expected": 13,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "report_sha256": "4f91496bf23ccfc03817530e212f398479e68be1d88f0699b52e2ce6976c6eca"
+    },
+    "unit": {
+      "passed": 327,
+      "failed": 0,
+      "node": "24.22.2"
+    },
+    "real_preview": {
+      "passed": true,
+      "checked_at": "2026-10-29T13:57:51.193Z",
+      "origin": "http://127.0.0.1:51891",
+      "roles": [
+        {
+          "username": "super01",
+          "route": "/admin/doctorManagement",
+          "layouts": [
+            {
+              "viewport": {
+                "width": 1440,
+                "height": 1000
+              },
+              "root_class": "app-container app-main-height",
+              "content_length": 164,
+              "root_height": 790,
+              "document_width": 1440,
+              "empty_tables": [],
+              "visible_rows": 2,
+              "empty_icons": 0
+            },
+            {
+              "viewport": {
+                "width": 390,
+                "height": 844
+              },
+              "root_class": "app-container app-main-height",
+              "content_length": 157,
+              "root_height": 650,
+              "document_width": 390,
+              "empty_tables": [],
+              "visible_rows": 2,
+              "empty_icons": 0
+            }
+          ]
+        },
+        {
+          "username": "admin",
+          "route": "/equipment/index",
+          "layouts": [
+            {
+              "viewport": {
+                "width": 1440,
+                "height": 1000
+              },
+              "root_class": "app-container app-main-height",
+              "content_length": 63,
+              "root_height": 790,
+              "document_width": 1440,
+              "empty_tables": [
+                {
+                  "height": 440,
+                  "text": "暂无设备"
+                }
+              ],
+              "visible_rows": 0,
+              "empty_icons": 0
+            },
+            {
+              "viewport": {
+                "width": 390,
+                "height": 844
+              },
+              "root_class": "app-container app-main-height",
+              "content_length": 63,
+              "root_height": 650,
+              "document_width": 390,
+              "empty_tables": [
+                {
+                  "height": 230,
+                  "text": "暂无设备"
+                }
+              ],
+              "visible_rows": 0,
+              "empty_icons": 0
+            }
+          ]
+        },
+        {
+          "username": "director01",
+          "route": "/report/reports",
+          "layouts": [
+            {
+              "viewport": {
+                "width": 1440,
+                "height": 1000
+              },
+              "root_class": "app-container page-workspace report-workspace app-main-height",
+              "content_length": 79,
+              "root_height": 790,
+              "document_width": 1440,
+              "empty_tables": [
+                {
+                  "height": 440,
+                  "text": "暂无数据"
+                }
+              ],
+              "visible_rows": 0,
+              "empty_icons": 0
+            },
+            {
+              "viewport": {
+                "width": 390,
+                "height": 844
+              },
+              "root_class": "app-container page-workspace report-workspace app-main-height",
+              "content_length": 72,
+              "root_height": 650,
+              "document_width": 390,
+              "empty_tables": [
+                {
+                  "height": 230,
+                  "text": "暂无数据"
+                }
+              ],
+              "visible_rows": 0,
+              "empty_icons": 0
+            }
+          ]
+        },
+        {
+          "username": "doctor1",
+          "route": "/doctor/medicalRecord",
+          "layouts": [
+            {
+              "viewport": {
+                "width": 1440,
+                "height": 1000
+              },
+              "root_class": "app-container app-main-height",
+              "content_length": 177,
+              "root_height": 790,
+              "document_width": 1440,
+              "empty_tables": [],
+              "visible_rows": 1,
+              "empty_icons": 0
+            },
+            {
+              "viewport": {
+                "width": 390,
+                "height": 844
+              },
+              "root_class": "app-container app-main-height",
+              "content_length": 170,
+              "root_height": 650,
+              "document_width": 390,
+              "empty_tables": [],
+              "visible_rows": 1,
+              "empty_icons": 0
+            }
+          ]
+        },
+        {
+          "username": "patient1",
+          "route": "/patient/appointment",
+          "layouts": [
+            {
+              "viewport": {
+                "width": 1440,
+                "height": 1000
+              },
+              "root_class": "app-container app-main-height",
+              "content_length": 81,
+              "root_height": 790,
+              "document_width": 1440,
+              "empty_tables": [
+                {
+                  "height": 440,
+                  "text": "暂无数据"
+                }
+              ],
+              "visible_rows": 0,
+              "empty_icons": 0
+            },
+            {
+              "viewport": {
+                "width": 390,
+                "height": 844
+              },
+              "root_class": "app-container app-main-height",
+              "content_length": 74,
+              "root_height": 650,
+              "document_width": 390,
+              "empty_tables": [
+                {
+                  "height": 230,
+                  "text": "暂无数据"
+                }
+              ],
+              "visible_rows": 0,
+              "empty_icons": 0
+            }
+          ]
+        },
+        {
+          "username": "nurse01",
+          "route": "/inpatient/nursingStation",
+          "layouts": [
+            {
+              "viewport": {
+                "width": 1440,
+                "height": 1000
+              },
+              "root_class": "app-container page-workspace patient-workspace app-main-height",
+              "content_length": 37,
+              "root_height": 790,
+              "document_width": 1440,
+              "empty_tables": [
+                {
+                  "height": 230,
+                  "text": "暂无在院患者"
+                }
+              ],
+              "visible_rows": 0,
+              "empty_icons": 0
+            },
+            {
+              "viewport": {
+                "width": 390,
+                "height": 844
+              },
+              "root_class": "app-container page-workspace patient-workspace app-main-height",
+              "content_length": 37,
+              "root_height": 673.09375,
+              "document_width": 390,
+              "empty_tables": [
+                {
+                  "height": 180,
+                  "text": "暂无在院患者"
+                }
+              ],
+              "visible_rows": 0,
+              "empty_icons": 0
+            }
+          ]
+        },
+        {
+          "username": "cashier01",
+          "route": "/charge/chargeList",
+          "layouts": [
+            {
+              "viewport": {
+                "width": 1440,
+                "height": 1000
+              },
+              "root_class": "app-container app-main-height",
+              "content_length": 67,
+              "root_height": 790,
+              "document_width": 1440,
+              "empty_tables": [
+                {
+                  "height": 440,
+                  "text": "暂无数据"
+                }
+              ],
+              "visible_rows": 0,
+              "empty_icons": 0
+            },
+            {
+              "viewport": {
+                "width": 390,
+                "height": 844
+              },
+              "root_class": "app-container app-main-height",
+              "content_length": 60,
+              "root_height": 650,
+              "document_width": 390,
+              "empty_tables": [
+                {
+                  "height": 230,
+                  "text": "暂无数据"
+                }
+              ],
+              "visible_rows": 0,
+              "empty_icons": 0
+            }
+          ]
+        },
+        {
+          "username": "pharmacist01",
+          "route": "/pharmacy/pharmaceutical",
+          "layouts": [
+            {
+              "viewport": {
+                "width": 1440,
+                "height": 1000
+              },
+              "root_class": "app-container app-main-height",
+              "content_length": 116,
+              "root_height": 790,
+              "document_width": 1440,
+              "empty_tables": [
+                {
+                  "height": 440,
+                  "text": "暂无记录"
+                }
+              ],
+              "visible_rows": 0,
+              "empty_icons": 0
+            },
+            {
+              "viewport": {
+                "width": 390,
+                "height": 844
+              },
+              "root_class": "app-container app-main-height",
+              "content_length": 109,
+              "root_height": 650,
+              "document_width": 390,
+              "empty_tables": [
+                {
+                  "height": 230,
+                  "text": "暂无记录"
+                }
+              ],
+              "visible_rows": 0,
+              "empty_icons": 0
+            }
+          ]
+        },
+        {
+          "username": "guide01",
+          "route": "/queue/triageDesk",
+          "layouts": [
+            {
+              "viewport": {
+                "width": 1440,
+                "height": 1000
+              },
+              "root_class": "app-container triage-desk app-main-height",
+              "content_length": 121,
+              "root_height": 790,
+              "document_width": 1440,
+              "empty_tables": [
+                {
+                  "height": 440,
+                  "text": "暂无记录"
+                }
+              ],
+              "visible_rows": 0,
+              "empty_icons": 0
+            },
+            {
+              "viewport": {
+                "width": 390,
+                "height": 844
+              },
+              "root_class": "app-container triage-desk app-main-height",
+              "content_length": 121,
+              "root_height": 1115.78125,
+              "document_width": 390,
+              "empty_tables": [
+                {
+                  "height": 230,
+                  "text": "暂无记录"
+                }
+              ],
+              "visible_rows": 0,
+              "empty_icons": 0
+            }
+          ]
+        },
+        {
+          "username": "lab01",
+          "route": "/lab/labResult",
+          "layouts": [
+            {
+              "viewport": {
+                "width": 1440,
+                "height": 1000
+              },
+              "root_class": "app-container app-main-height",
+              "content_length": 65,
+              "root_height": 790,
+              "document_width": 1440,
+              "empty_tables": [
+                {
+                  "height": 440,
+                  "text": "暂无记录"
+                }
+              ],
+              "visible_rows": 0,
+              "empty_icons": 0
+            },
+            {
+              "viewport": {
+                "width": 390,
+                "height": 844
+              },
+              "root_class": "app-container app-main-height",
+              "content_length": 58,
+              "root_height": 650,
+              "document_width": 390,
+              "empty_tables": [
+                {
+                  "height": 230,
+                  "text": "暂无记录"
+                }
+              ],
+              "visible_rows": 0,
+              "empty_icons": 0
+            }
+          ]
+        },
+        {
+          "username": "registrar01",
+          "route": "/charge/windowRegistration",
+          "layouts": [
+            {
+              "viewport": {
+                "width": 1440,
+                "height": 1000
+              },
+              "root_class": "app-container app-main-height",
+              "content_length": 19,
+              "root_height": 790,
+              "document_width": 1440,
+              "empty_tables": [],
+              "visible_rows": 0,
+              "empty_icons": 0
+            },
+            {
+              "viewport": {
+                "width": 390,
+                "height": 844
+              },
+              "root_class": "app-container app-main-height",
+              "content_length": 19,
+              "root_height": 650,
+              "document_width": 390,
+              "empty_tables": [],
+              "visible_rows": 0,
+              "empty_icons": 0
+            }
+          ]
+        }
+      ],
+      "pageerrors": [],
+      "console_errors": [],
+      "api_failures": [],
+      "business_writes": [],
+      "asset_failures": [],
+      "browser_closed": true,
+      "index_sha256": "d1ebbc2f448122af6f3d23387406de37f4fecb9ee12ae6ae26dbac169e145b09",
+      "dist_sha256": "d1ebbc2f448122af6f3d23387406de37f4fecb9ee12ae6ae26dbac169e145b09"
+    },
+    "bundle": {
+      "largestJavaScript": {
+        "file": "element-plus.391050f3.js",
+        "bytes": 664608
+      },
+      "totalJavaScript": 5973685,
+      "totalAssets": 6953666,
+      "limits": {
+        "largestJavaScript": 700000,
+        "totalJavaScript": 6000000,
+        "totalAssets": 7000000
+      }
+    },
+    "release_check": "passed"
+  },
+  "deployment": {
+    "bind": "0.0.0.0",
+    "frontend_port": 51891,
+    "backend_port": 51800,
+    "index_sha256": "d1ebbc2f448122af6f3d23387406de37f4fecb9ee12ae6ae26dbac169e145b09",
+    "frontend_container_index_sha256": "d1ebbc2f448122af6f3d23387406de37f4fecb9ee12ae6ae26dbac169e145b09",
+    "backend_container_source_sha256": {
+      "app/main.py": "12ffa333fa42a16887d0eef9b74f7dfde85763f89781a0cc3f7795652fc64ab6",
+      "app/access_control.py": "d338e4b2049ee368d6ebafc675dff300e03b1cfae34af8b51f3446a36b0fb372",
+      "app/access_route_map.json": "d4ef5ac7fd0b93e69b5624ba7a1f9f108dc4f1e19bf261b791a3c7914da51671",
+      "rbac_matrix.json": "16a265a47b5875e89628c53884dcde7d7c8cc38aab35c21e3bcd4abed84ea5b1",
+      "app/routers/admission.py": "e17c50281178c6a496cb299e8fff32633e21246b80a9ee371d5bee9f967f9d88",
+      "app/routers/research.py": "e00ddd104dabead29bfb80b07b6b2e356a321fdbb4d68712b4f6a30f921d5922",
+      "app/routers/ops_extension.py": "9f7c75f94329175e8c552dbd11bb8038a0c400536cf37c79286acf36d01283bf"
+    },
+    "services": [
+      {
+        "service": "backend",
+        "state": "running",
+        "health": "healthy",
+        "image": "hoimsystem-preview-backend:local"
+      },
+      {
+        "service": "db",
+        "state": "running",
+        "health": "healthy",
+        "image": "public.ecr.aws/docker/library/postgres:17-bookworm@sha256:839fbb5a4942a7758dd93e18b42ea5649807491a0545b5eeeb8f0b8bb11857a5"
+      },
+      {
+        "service": "frontend",
+        "state": "running",
+        "health": "healthy",
+        "image": "hoimsystem-preview-frontend:local"
+      },
+      {
+        "service": "redis",
+        "state": "running",
+        "health": "healthy",
+        "image": "public.ecr.aws/docker/library/redis:8-alpine@sha256:21090af93f8324db2f0f0f4f38a7c60369d47d917e000c3423d89d2ae2883537"
+      },
+      {
+        "service": "scheduler",
+        "state": "running",
+        "health": "",
+        "image": "hoimsystem-preview-backend:local"
+      },
+      {
+        "service": "simulator",
+        "state": "running",
+        "health": "healthy",
+        "image": "hoimsystem-preview-backend:local"
+      },
+      {
+        "service": "worker",
+        "state": "running",
+        "health": "",
+        "image": "hoimsystem-preview-backend:local"
+      }
+    ]
+  },
+  "source_sha256": {
+    "vue3-new-ui/e2e/fixtures/page-layout-empty-backend.py": "1dc1787d990c817237bfd034faa4caeab3b5afb26c0bdbba04abc008b35d2620",
+    "vue3-new-ui/e2e/fixtures/page-layout-empty.cjs": "e1a906c15e66b2b30d6f69be47172908c8d0b9ad906c11681d18bc3756521235",
+    "vue3-new-ui/e2e/page-layout-empty.spec.js": "610cb596b3ca7f0a97814b09637e19cd359d69a357278db342203a0995ee45c9",
+    "vue3-new-ui/src/api/publicInterfaceExtensionTextPool.json": "2288dbe79d5c796995d0be0ec790ac7c00d94fb5e726bb2221ab08b909d5e2ff",
+    "vue3-new-ui/src/assets/empty-records.svg": "f161b679e4872cd0f2009e796d40117ec0e9c2df7e2582f81302c502f6ac2213",
+    "vue3-new-ui/src/elementPlusUsedStyles.js": "4d3403aea2e6add6e32151c6f1b69bc0914a1a10af0dd418a2a99f657d5cc95e",
+    "vue3-new-ui/src/layouts/components/VabAppMain/index.vue": "273ba59c36f7437ca6667bcbaf0219740fde6bd2995e803c397b48eaae972e66",
+    "vue3-new-ui/src/layouts/index.vue": "d560b814d1fd75c8623755d155e960f80099e3a7bc306b617439e3d53e393be6",
+    "vue3-new-ui/src/styles/page-layout.scss": "6ed0e010d63442b557e0b6a445eb3e01c0cea506a886b30857d9ab1fae3a929c",
+    "vue3-new-ui/src/styles/vab.scss": "1db18547aeaca1aba76cbc8090aa93947035f95a3f454e5f6ea14624f2d33547",
+    "vue3-new-ui/src/views/admin/dataImportExport.vue": "dc8f85de391c02a7bb4a3fb503e0f7a057c476f15c3f9c96e800b98b9416edd4",
+    "vue3-new-ui/src/views/ai/workbench.vue": "95f93efe17634df8a6f04e485da68353753937d1bb2323748a5d55b5319fb3b6",
+    "vue3-new-ui/src/views/charge/dailySettlement.vue": "6bd7aa8897b77f709a63d4d068aac35e5e041345555da08ebeb331e05e7a3c05",
+    "vue3-new-ui/src/views/doctor/attendance.vue": "2c5ba4e2b95e3456e274c5d7d5771aa8c2e69481dff1075897bbcd89e1fdbf31",
+    "vue3-new-ui/src/views/inpatient/discharge.vue": "8506a13df3f99090ef094127c3367ae5c04f6f4bfd71e888c0ae5b399d5a70e3",
+    "vue3-new-ui/src/views/inpatient/emr.vue": "2c898d3c5d28fecb7bf3175d08049ff4f41ef07d8427fe678ec001515c3b9954",
+    "vue3-new-ui/src/views/inpatient/inpatientCharge.vue": "6ed2a5d87a7cf9622ee2bba816212aa2091d796e219f24c1d3ea4d924643e75d",
+    "vue3-new-ui/src/views/inpatient/inpatientOrder.vue": "22f53e6c0ae75ac2f4269fd243931f998feeb650d73402fab058713d827c8a80",
+    "vue3-new-ui/src/views/inpatient/medicalRecordHomeQuality.vue": "d88d2e509747e6bf6992e59b60dbd099bb536d3fbcad1e31a85f55d0183f59f6",
+    "vue3-new-ui/src/views/inpatient/nursingStation.vue": "bb4fd64fde7d2b8dfd9725cf4e3fbff2918a8978ff86b598499dc0fa08b75ab2",
+    "vue3-new-ui/src/views/inpatient/opsExtension.vue": "ff587bfa6f0bcefc8812b7beae7b7dd99dfca2857d1b3e5a2a159ad78a1f27ba",
+    "vue3-new-ui/src/views/inpatient/surgery.vue": "1a3669728fe8379637f6c08df3beec2b7ee70e97f484e370ab8d54c639260dfb",
+    "vue3-new-ui/src/views/inpatient/wardManagement.vue": "631b5968d406201d16ac3a21405b9944bb7aeef6444ab6f571e5ce4c8a9350f0",
+    "vue3-new-ui/src/views/lab/labQc.vue": "5d935a2d653aefda5ff8921933768fd74204d2da05b12cf28a79a0e907d90dfd",
+    "vue3-new-ui/src/views/patient/navigation.vue": "c152fcab9cee694a663f1fdb0ecfadbbb1faa33f29a73bb8b8b14be19e427f16",
+    "vue3-new-ui/src/views/patient/prepaid.vue": "710d96d829c4ca46ae57cee3f955eeb9bae1f0024641890218b7af31d284ba0c",
+    "vue3-new-ui/src/views/queue/queueList.vue": "615c8e207e3489785069bb8902131b1f35711e8a70e22bd5c18061aadf705ab9",
+    "vue3-new-ui/src/views/queue/triageDesk.vue": "d02d6a21fa29c17c9fcf019cdac1ff61c45ee2caae866e6974a4554c6ea1e9dc",
+    "vue3-new-ui/src/views/report/reports.vue": "ea664fecb84fc2c3b861829c868b499ac73f83a9f1b8d984a3349a2afbe70d9d",
+    "vue3-new-ui/src/views/system/AILabMappingManagement.vue": "cced4848f10bb0c4abe293a47bdf6c81cc1e93933e1f180f201fd4e89b7844e2",
+    "vue3-new-ui/src/views/system/AIObservationWindowManagement.vue": "36a0691e5b9e113fe3b3562ed9055b5d381097afcb93aa0077dbf34d92b68bca",
+    "vue3-new-ui/src/views/system/AIOrganSupportManagement.vue": "2588c507520d37a379503e14432050f1ce835ebdc38c7664142c9ad4b3f997fd",
+    "vue3-new-ui/src/views/system/AIRiskRuleManagement.vue": "187a9d33ade530ae18b82ac0db43e77b8101239cced97867a82df07f38216edb",
+    "vue3-new-ui/src/views/system/integrationOutbox.vue": "196edd2ac234f3e1e0e26244b28ab2fd5883dd5799c02c3df682de85b9ba9f56",
+    "vue3-new-ui/src/views/system/monitor.vue": "ee845d3fc42c03cb01f3e8764b6e5ad3987c197f5f1b4b3fc626df234f7fc574",
+    "vue3-new-ui/src/views/system/research.vue": "a75f010a006ecf0b7249c6b7592df531f166392f3a2d6cac40f339b4da2a41c8",
+    "vue3-new-ui/src/views/vitalsign/infection.vue": "e00abb52eef4bdcce9124497c39aded73967727570123e6ac5e499fa4108b464",
+    "vue3-new-ui/src/views/vitalsign/surgeryNursingRecord.vue": "39cfdaa725d59b464a1fbda8dc502f9686444abc997938a3091c976af407288b"
+  },
+  "verification_notes": {
+    "initial_smoke_fixture_corrections": [
+      "Parse queue call JSON body as JSON rather than URL-encoded form",
+      "Wait for the research directory request after route rendering before inspecting rows"
+    ],
+    "initial_smoke_retained_at": ".local-preview/page-layout-20261029/smoke.json",
+    "live_capture_wait": "Wait for the prior dashboard to leave and the requested business component to render before taking measurements and screenshots",
+    "repeated_runs_counted_as_unique_passes": false
+  },
+  "raw_artifact_directory": ".local-preview/page-layout-20261029/",
+  "screenshots": [
+    "live-admin-1440.png",
+    "live-admin-390.png",
+    "live-patient1-390.png",
+    "live-nurse01-1440.png"
+  ],
+  "passed": true
+}

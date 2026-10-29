@@ -37,6 +37,8 @@ Source inventory: routes are checked against the RBAC matrix, tables are counted
 
 The home dashboard combines key metrics, 7/30-day trends, department activity, beds, daily receipts, work queues and notices within the current account’s permissions. It supports minute-by-minute updates, manual refresh, full screen and mobile layouts. Clinicians see their own care scope; patients see their own records and linked family appointments and registrations.
 
+Business pages share a consistent workspace: cards extend with the viewport, empty lists retain headers, a centered illustration and pagination, and inpatient workspaces stack on phones. Selection and permission states use specific messages. See the [page layout verification](doc/validation/2026-10-29-page-layout.md).
+
 ### Core Business (9 Domains / 40+ Modules)
 
 - **Outpatient Management** — Smart Triage, Appointment, Walk-in Registration, Check-in, Queue Management, Triage Desk, Patrol Records, Breach Records, Billing, Invoice, Daily Settlement

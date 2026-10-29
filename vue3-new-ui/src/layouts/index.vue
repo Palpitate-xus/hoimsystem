@@ -173,12 +173,19 @@ nextTick(() => {
 }
 
 .hoim-wrapper {
+  --page-chrome-height: 115px;
+  --page-gutter: 20px;
   position: relative;
   width: 100%;
   height: 100%;
 
   .layout-container-horizontal {
+    --page-chrome-height: 120px;
     position: relative;
+
+    &.no-tabs-bar {
+      --page-chrome-height: 65px;
+    }
 
     &.fixed {
       padding-top: calc(#{$base-top-bar-height} + #{$base-tabs-bar-height});
@@ -211,9 +218,9 @@ nextTick(() => {
 
       .main-padding {
         .app-main-container {
-          margin-top: $base-padding;
-          margin-bottom: $base-padding;
-          background: $base-color-white;
+          margin-top: var(--page-gutter);
+          margin-bottom: var(--page-gutter);
+          background: transparent;
         }
       }
     }
@@ -221,6 +228,10 @@ nextTick(() => {
 
   .layout-container-vertical {
     position: relative;
+
+    &.no-tabs-bar {
+      --page-chrome-height: 60px;
+    }
 
     .mask {
       position: fixed;
@@ -271,10 +282,9 @@ nextTick(() => {
         }
 
         .app-main-container {
-          width: calc(100% - #{$base-padding} - #{$base-padding});
-          margin: $base-padding auto;
-          background: $base-color-white;
-          border-radius: $base-border-radius;
+          width: calc(100% - var(--page-gutter) * 2);
+          margin: var(--page-gutter) auto;
+          background: transparent;
         }
       }
 
@@ -320,5 +330,8 @@ nextTick(() => {
   }
 
   /* 手机端结束 */
+  @media (max-width: 767px) {
+    --page-gutter: 12px;
+  }
 }
 </style>

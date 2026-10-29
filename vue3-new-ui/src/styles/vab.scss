@@ -8,6 +8,7 @@
 @use "./transition.scss";
 @use "./loading.scss";
 @use "./nav-icons.scss";
+@use "./page-layout.scss";
 
 $base: ".vab";
 
@@ -145,13 +146,14 @@ html {
       .app-main-container {
         @include base-scrollbar;
 
-        > [class*="-container"] {
+        > .app-main-height {
           * {
             transition: none;
           }
 
-          padding: $base-padding;
-          background: $base-color-white;
+          box-sizing: border-box;
+          padding: 0;
+          background: transparent;
         }
       }
     }
@@ -457,21 +459,6 @@ html {
     .el-input-number,
     .el-date-editor {
       width: 100%;
-    }
-  }
-
-  /* 表格空状态美化 */
-  .el-table__empty-block {
-    padding: 40px 0;
-
-    .el-empty__image {
-      width: 120px;
-    }
-
-    .el-empty__description {
-      font-size: 14px;
-      color: #909399;
-      margin-top: 12px;
     }
   }
 

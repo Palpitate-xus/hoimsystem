@@ -1,5 +1,5 @@
 <template>
-  <div v-if="routerView" class="app-main-container">
+  <div v-if="routerView" class="app-main-container" :style="{ '--page-footer-height': footerCopyright ? '55px' : '0px' }">
     <transition mode="out-in" name="fade-transform">
       <keep-alive :include="cachedRoutes" :max="keepAliveMaxNum">
         <router-view :key="key" class="app-main-height" />
@@ -88,19 +88,32 @@ export default {
 <style lang="scss" scoped>
 .app-main-container {
   position: relative;
+  display: flex;
+  flex-direction: column;
+  --page-viewport-height: 100vh;
+  --page-min-height: calc(var(--page-viewport-height) - var(--page-chrome-height, 115px) - var(--page-footer-height, 55px) - var(--page-gutter, 20px) * 2);
   width: 100%;
-  overflow: hidden;
+  min-width: 0;
+  min-height: calc(var(--page-min-height) + var(--page-footer-height, 55px));
+
+  @supports (height: 100dvh) {
+    --page-viewport-height: 100dvh;
+  }
 
   .vab-keel {
     margin: $base-padding;
   }
 
   .app-main-height {
-    min-height: $base-app-main-height;
+    flex: 1;
+    min-width: 0;
+    min-height: max(360px, var(--page-min-height));
   }
 
   .footer-copyright {
+    flex: none;
     min-height: 55px;
+    margin-top: auto;
     line-height: 55px;
     color: rgba(0, 0, 0, 0.45);
     text-align: center;

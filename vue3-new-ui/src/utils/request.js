@@ -187,6 +187,7 @@ instance.interceptors.response.use(
   },
   (error) => {
     if (loadingInstance) loadingInstance.close();
+    if (axios.isCancel(error)) return Promise.reject(error);
     if (error?.code === "ERR_BLOCKED_ORIGIN") {
       ElMessage.error(error.message);
       return Promise.reject(error);

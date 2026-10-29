@@ -71,7 +71,7 @@ for (const item of [
     await assertMedical(side.locator(`[data-navigation-group="${item.group}"] > .el-sub-menu__title .vab-fas-icon svg`), item.groupIcon);
     expect(await assertMedical(leaf.locator('svg'), item.icon)).toEqual(quickGeometry);
     const title = await leaf.locator('.menu-label').innerText();
-    expect(await assertMedical(page.getByRole('tab', { name: title, exact: true }).locator('svg'), item.icon)).toEqual(quickGeometry);
+    expect(await assertMedical(page.getByRole('tab', { name: title, exact: true }).locator('.tab-icon svg'), item.icon)).toEqual(quickGeometry);
     await page.getByRole('button', { name: '收起菜单', exact: true }).click();
     await expect(side).toHaveClass(/is-collapse/);
     await assertMedical(side.locator(`[data-navigation-group="${item.group}"] > .el-sub-menu__title .vab-fas-icon svg`), item.groupIcon);
@@ -105,7 +105,7 @@ test('390px护理菜单使用护理手托十字图形，抽屉反复打开与关
   await expect(side).toHaveAttribute('aria-hidden', 'true');
   await expect.poll(() => side.evaluate(node => node.inert)).toBe(true);
   await expect(page.locator('.mask, .el-menu--popup:visible')).toHaveCount(0);
-  expect(await assertMedical(page.getByRole('tab', { name: '护士工作站', exact: true }).locator('svg'), 'HoimNursing')).toEqual(geometry);
+  expect(await assertMedical(page.getByRole('tab', { name: '护士工作站', exact: true }).locator('.tab-icon svg'), 'HoimNursing')).toEqual(geometry);
   await page.getByRole('button', { name: '展开菜单', exact: true }).click();
   expect(await assertMedical(group, 'HoimNursing')).toEqual(geometry);
   await page.locator('.mask').click({ position: { x: 378, y: 90 } });

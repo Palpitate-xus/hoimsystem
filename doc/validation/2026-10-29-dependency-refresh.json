@@ -1,7 +1,7 @@
 {
   "schema_version": "hoim_dependency_refresh_validation_v1",
-  "checked_at_utc": "2026-10-29T08:21:45.085397+00:00",
-  "source_commit_before_report": "7eb539dfcd35009068ee2136e3501fe0e8d44809",
+  "checked_at_utc": "2026-10-29T08:29:47.969844+00:00",
+  "source_commit_before_report": "0e16e784fd6bcd94f77c794284bbf34d4dabd341",
   "github_open_alerts": {
     "count": 0,
     "source": "user confirmation before this upgrade"
@@ -555,7 +555,8 @@
             "sha256": "d329ae720093eab9c64ef6d3ecc22fe02d0a49848492937cea4bb39262692bf7",
             "bytes": 9510
           }
-        }
+        },
+        "elapsed_seconds_pytest": 732.57
       },
       "logging_isolation": {
         "root_cause": "Alembic fileConfig disables existing ai.runtime/ai.worker loggers and replaces root handlers inside the shared pytest process",
@@ -723,6 +724,19 @@
             "sha256": "aa30fabc5a82551e57b85d8a4658b14f71d5568d59a1e5be2052029310e4d9dc",
             "bytes": 9516
           }
+        },
+        "elapsed_seconds_pytest": 699.718,
+        "process_cleanup": {
+          "pytest_pid": 2361767,
+          "pytest_process_exists": false,
+          "remaining_same_process_group_or_session": [],
+          "runner_cleanup": [],
+          "preview_touched": false
+        },
+        "process_cleanup_evidence": {
+          "path": ".local-preview/dependency-refresh-20261029/backend-full-final.process-cleanup.json",
+          "sha256": "b87a6eebedc86f74409220f59decf4738a468735c8e9e83803b05a42a67cb161",
+          "bytes": 163
         }
       },
       "environment": {
@@ -782,7 +796,8 @@
         },
         "sqlalchemy_version": "2.1.6",
         "database_driver": "psycopg2",
-        "initial_unbootstrapped_harness_attempt_retained": "sqlalchemy21-postgres.log/xml; final 75-node run followed actual migration entrypoint bootstrap"
+        "initial_unbootstrapped_harness_attempt_retained": "sqlalchemy21-postgres.log/xml; final 75-node run followed actual migration entrypoint bootstrap",
+        "code_commit": "16a98ed4"
       },
       "real_model_weights_skipped": {
         "count": 5,
@@ -1378,6 +1393,240 @@
       ]
     }
   },
+  "database_performance_comparison": {
+    "passed": true,
+    "completed_at": "2026-10-29T08:28:52.539298+00:00",
+    "actual_callable": "app.routers.ai.list_runs",
+    "sample_order": [
+      "old1",
+      "new1",
+      "old2",
+      "new2",
+      "old3",
+      "new3"
+    ],
+    "conditions": {
+      "container": "hoim-preview-backend-1",
+      "database": "same deployed PostgreSQL database",
+      "user": "same actual super-admin ORM user",
+      "rows": 6,
+      "python": "3.12.16",
+      "other_dependencies": "unchanged deployed container; only SQLAlchemy 2.0.55 loaded from isolated --no-deps temporary target",
+      "driver": "psycopg2",
+      "source": "identical deployed application for both versions",
+      "new_connection_per_sample": true,
+      "instrumentation": "SQL cursor event counters/timers and cProfile on the original callable; setup and gate precheck excluded from route time",
+      "segments_are_nested_inclusive_not_additive": true,
+      "connection_and_compilation_state": "fresh subprocess and connection per sample; no API/model calls",
+      "background_full_suite_workers_from_root_metadata": 32,
+      "background_full_suite_completion": "Root reported 14907 passed / 80 skipped before new round1. Earlier observed ancillary runner is not the full-final worker count.",
+      "idle_throughput_claim": false
+    },
+    "same_actor_verified": true,
+    "same_row_ids_verified": true,
+    "versions": {
+      "old": {
+        "sqlalchemy": "2.0.55",
+        "route_ms": [
+          10138.882,
+          10534.081,
+          10146.071
+        ],
+        "median_ms": 10146.071,
+        "sql_count_each": [
+          676,
+          676,
+          676
+        ],
+        "driver_sql_ms": [
+          5413.16,
+          5704.486,
+          5531.298
+        ],
+        "driver_sql_median_ms": 5531.298,
+        "query_kinds_each": [
+          {
+            "gate_upsert": 77,
+            "locking_select": 177,
+            "native_union": 126,
+            "select": 599
+          },
+          {
+            "gate_upsert": 77,
+            "locking_select": 177,
+            "native_union": 126,
+            "select": 599
+          },
+          {
+            "gate_upsert": 77,
+            "locking_select": 177,
+            "native_union": 126,
+            "select": 599
+          }
+        ],
+        "segment_medians": {
+          "ai/native_task_access.py:guard_private_task_read": {
+            "calls": 6,
+            "inclusive_ms": 3969.251,
+            "self_ms": 2.236
+          },
+          "ai/native_task_access.py:lock_directory_gates": {
+            "calls": 7,
+            "inclusive_ms": 162.466,
+            "self_ms": 0.991
+          },
+          "ai/native_task_routing.py:locate_native_task": {
+            "calls": 108,
+            "inclusive_ms": 917.914,
+            "self_ms": 21.385
+          },
+          "ai/runtime.py:authorize_run": {
+            "calls": 6,
+            "inclusive_ms": 2792.599,
+            "self_ms": 3.282
+          },
+          "ai/runtime.py:authorized_feature": {
+            "calls": 7,
+            "inclusive_ms": 89.305,
+            "self_ms": 0.192
+          },
+          "ai/runtime.py:describe_run": {
+            "calls": 6,
+            "inclusive_ms": 2358.234,
+            "self_ms": 3.752
+          },
+          "routers/ai.py:list_runs": {
+            "calls": 1,
+            "inclusive_ms": 10145.8,
+            "self_ms": 1.478
+          }
+        },
+        "raw_files": [
+          "old-round1.json",
+          "old-round2.json",
+          "old-round3.json"
+        ]
+      },
+      "new": {
+        "sqlalchemy": "2.1.6",
+        "route_ms": [
+          9995.902,
+          9645.75,
+          10084.535
+        ],
+        "median_ms": 9995.902,
+        "sql_count_each": [
+          676,
+          676,
+          676
+        ],
+        "driver_sql_ms": [
+          5520.267,
+          5395.523,
+          5629.257
+        ],
+        "driver_sql_median_ms": 5520.267,
+        "query_kinds_each": [
+          {
+            "gate_upsert": 77,
+            "locking_select": 177,
+            "native_union": 126,
+            "select": 599
+          },
+          {
+            "gate_upsert": 77,
+            "locking_select": 177,
+            "native_union": 126,
+            "select": 599
+          },
+          {
+            "gate_upsert": 77,
+            "locking_select": 177,
+            "native_union": 126,
+            "select": 599
+          }
+        ],
+        "segment_medians": {
+          "ai/native_task_access.py:guard_private_task_read": {
+            "calls": 6,
+            "inclusive_ms": 3783.187,
+            "self_ms": 2.253
+          },
+          "ai/native_task_access.py:lock_directory_gates": {
+            "calls": 7,
+            "inclusive_ms": 154.842,
+            "self_ms": 0.97
+          },
+          "ai/native_task_routing.py:locate_native_task": {
+            "calls": 108,
+            "inclusive_ms": 862.673,
+            "self_ms": 21.396
+          },
+          "ai/runtime.py:authorize_run": {
+            "calls": 6,
+            "inclusive_ms": 2707.579,
+            "self_ms": 3.073
+          },
+          "ai/runtime.py:authorized_feature": {
+            "calls": 7,
+            "inclusive_ms": 78.853,
+            "self_ms": 0.175
+          },
+          "ai/runtime.py:describe_run": {
+            "calls": 6,
+            "inclusive_ms": 2392.798,
+            "self_ms": 3.431
+          },
+          "routers/ai.py:list_runs": {
+            "calls": 1,
+            "inclusive_ms": 9995.762,
+            "self_ms": 1.374
+          }
+        },
+        "raw_files": [
+          "new-round1.json",
+          "new-round2.json",
+          "new-round3.json"
+        ]
+      }
+    },
+    "comparison": {
+      "new_minus_old_median_ms": -150.169,
+      "new_vs_old_median_percent": -1.48,
+      "observation": "No SQLAlchemy 2.1.6 latency regression observed: new median is about 1.48% lower with identical SQL counts. Both versions retain the expensive per-row native/current-authority checks."
+    },
+    "transaction_safety": {
+      "strict_readonly_preflight": "readonly-preflight.json: real gate upsert rejected with SQLSTATE 25006; rollback-only alternative authorized by root",
+      "preexisting_upsert_gate_count": 5,
+      "absent_optional_select_only_gate_count": 2,
+      "gate_upserts_per_sample": 77,
+      "business_dml_attempts": 0,
+      "commit_attempts": 0,
+      "pending_orm_mutations": 0,
+      "all_transactions_ended_after_rollback": true,
+      "all_gate_values_unchanged_after_rollback": true,
+      "all_sample_subprocesses_reaped": true,
+      "no_lingering_ab_transactions": "All Sessions/connections rolled back, closed, disposed; all six subprocesses exited."
+    },
+    "cleanup": {
+      "sqlalchemy": "2.1.6",
+      "module_path": "/usr/local/lib/python3.12/site-packages/sqlalchemy/__init__.py",
+      "temporary_target_exists": false,
+      "temporary_probe_files_exist": false,
+      "probe_process_count": 0,
+      "probe_processes": []
+    },
+    "wheel_provenance": "wheel-provenance.json",
+    "production_source_or_site_packages_changes": false
+  },
+  "database_performance_cleanup": {
+    "sqlalchemy": "2.1.6",
+    "module_path": "/usr/local/lib/python3.12/site-packages/sqlalchemy/__init__.py",
+    "temporary_target_exists": false,
+    "temporary_probe_files_exist": false,
+    "probe_process_count": 0,
+    "probe_processes": []
+  },
   "preview": {
     "url": "http://172.20.137.133:51891",
     "bind": "0.0.0.0",
@@ -1507,6 +1756,67 @@
         }
       ]
     },
+    "final_health": {
+      "checked_at_utc": "2026-10-29T08:28:00.890790+00:00",
+      "passed": true,
+      "services": [
+        {
+          "name": "backend",
+          "state": "running",
+          "health": "healthy",
+          "ports": "0.0.0.0:51800->8000/tcp"
+        },
+        {
+          "name": "db",
+          "state": "running",
+          "health": "healthy",
+          "ports": "5432/tcp"
+        },
+        {
+          "name": "frontend",
+          "state": "running",
+          "health": "healthy",
+          "ports": "0.0.0.0:51891->80/tcp"
+        },
+        {
+          "name": "redis",
+          "state": "running",
+          "health": "healthy",
+          "ports": "6379/tcp"
+        },
+        {
+          "name": "scheduler",
+          "state": "running",
+          "health": "",
+          "ports": "8000/tcp"
+        },
+        {
+          "name": "simulator",
+          "state": "running",
+          "health": "healthy",
+          "ports": ""
+        },
+        {
+          "name": "worker",
+          "state": "running",
+          "health": "",
+          "ports": ""
+        }
+      ],
+      "http": {
+        "frontend": {
+          "url": "http://127.0.0.1:51891/",
+          "status": 200,
+          "bytes": 369447,
+          "sha256": "18bd94282b5eafefee19590dc0f82cf3f6b3811f1adf7d972f7901a3e13af3c7"
+        },
+        "backend_ready": {
+          "url": "http://127.0.0.1:51800/health/ready",
+          "status": 200,
+          "bytes": 18
+        }
+      }
+    },
     "browser": {
       "passed": true,
       "origin": "http://127.0.0.1:51891",
@@ -1613,8 +1923,8 @@
     },
     {
       "path": ".local-preview/dependency-refresh-20261029/backend-regression-summary.json",
-      "bytes": 14116,
-      "sha256": "514281a8a30b009e37707b3f9211e186d86c4ad8e7dfe72a592fb5b247cadff3"
+      "bytes": 14679,
+      "sha256": "61867dc5637c439e316a09bc8b71151e9784854b3171dc9420a73666f1578fd4"
     },
     {
       "path": ".local-preview/dependency-refresh-20261029/sqlalchemy21-validation-summary.json",
@@ -1757,6 +2067,36 @@
       "sha256": "5411afbea6d49365ef73b6ef40c2120b896c060669063742844421466ccbc713"
     },
     {
+      "path": ".local-preview/dependency-refresh-20261029/final-local-health.json",
+      "bytes": 1240,
+      "sha256": "be660dd74015e7592370baf649b6e5502b05e45d150f2815c7a9ff78402f0f72"
+    },
+    {
+      "path": ".local-preview/dependency-refresh-20261029/history-read-latency.json",
+      "bytes": 6380,
+      "sha256": "6799c74ac44c5bc7da81b2f4fbd5c615bb9642473a309f00ec90302ff07c4cac"
+    },
+    {
+      "path": ".local-preview/dependency-refresh-20261029/sqlalchemy-ab/summary.json",
+      "bytes": 6635,
+      "sha256": "f26c521c51a95f5354a17b03d5b3e70bc9682e323b02affab7e6d7b0ec33186d"
+    },
+    {
+      "path": ".local-preview/dependency-refresh-20261029/sqlalchemy-ab/wheel-provenance.json",
+      "bytes": 523,
+      "sha256": "640f6c2fde02ddba54c6b9a45297a2a4ddb04691291e3364dc6f74a9e0b7a4de"
+    },
+    {
+      "path": ".local-preview/dependency-refresh-20261029/sqlalchemy-ab/cleanup.json",
+      "bytes": 226,
+      "sha256": "dde3c96ae9f9c0c5bdd9cf1710c431d27e113f9c47246425c05152702fc46334"
+    },
+    {
+      "path": ".local-preview/dependency-refresh-20261029/sqlalchemy-ab/probe.py",
+      "bytes": 6694,
+      "sha256": "9aba7f6a8f8fe61796413063d980e9aee7d0bc7c77b4fc9f79e0d98714b62fe4"
+    },
+    {
       "path": ".local-preview/frontend-stable-upgrade-20261029/planned-changes.json",
       "bytes": 2049,
       "sha256": "9c23bf8de3fe9b8e7b36f0d763456cd47471d3f8ed3f81d8f9f65db66f67f171"
@@ -1785,6 +2125,36 @@
       "path": ".local-preview/frontend-stable-upgrade-20261029/audit-after.json",
       "bytes": 365,
       "sha256": "47f491e7ffbdc338d1030a8552e7c6f77528603c5f9429651e39de70e8e7c267"
+    },
+    {
+      "path": ".local-preview/dependency-refresh-20261029/sqlalchemy-ab/new-round1.json",
+      "bytes": 1597,
+      "sha256": "8d10ac5bd791c6da19f8fc59522b3e77c3a36d796aa3211b51c55c5c45154826"
+    },
+    {
+      "path": ".local-preview/dependency-refresh-20261029/sqlalchemy-ab/new-round2.json",
+      "bytes": 1981,
+      "sha256": "461d749ad88da3972242d06e694f3f299e3f1017c9d43ed21fd3d72a2a9577a3"
+    },
+    {
+      "path": ".local-preview/dependency-refresh-20261029/sqlalchemy-ab/new-round3.json",
+      "bytes": 1986,
+      "sha256": "3fa378da2c740b07fd0934311a8bdcf89fe1d8c52c1efd0d1a6b854c2991b7cb"
+    },
+    {
+      "path": ".local-preview/dependency-refresh-20261029/sqlalchemy-ab/old-round1.json",
+      "bytes": 1598,
+      "sha256": "390b1341477982f23e665ef8d6c53352f08accad0e97dce5e4e66ae260d42aa9"
+    },
+    {
+      "path": ".local-preview/dependency-refresh-20261029/sqlalchemy-ab/old-round2.json",
+      "bytes": 1989,
+      "sha256": "e86d48d5911061383e1ef861fa18ce4242d6c82c92d1759b5672df42e07c93b6"
+    },
+    {
+      "path": ".local-preview/dependency-refresh-20261029/sqlalchemy-ab/old-round3.json",
+      "bytes": 1984,
+      "sha256": "519689a8b6f3279b457c9f548715bbfe8a65b7ef155b92318ed2f54c56773583"
     }
   ]
 }

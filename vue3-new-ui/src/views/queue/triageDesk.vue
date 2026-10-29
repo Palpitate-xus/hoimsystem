@@ -1,12 +1,12 @@
 <template>
-  <div class="app-container">
-    <el-row :gutter="20">
-      <el-col :span="10">
-        <el-card>
+  <div class="app-container triage-desk">
+    <el-row :gutter="20" class="triage-layout">
+      <el-col :xs="24" :lg="10">
+        <el-card class="triage-entry-card">
           <template #header>
             <span>新建分诊记录</span>
           </template>
-          <el-form :model="form" label-width="100px">
+          <el-form :model="form" label-position="top" class="triage-form">
             <el-form-item label="身份证号">
               <el-input v-model="form.identity" placeholder="请输入病人身份证号" />
             </el-form-item>
@@ -62,19 +62,19 @@
           </el-form>
         </el-card>
       </el-col>
-      <el-col :span="14">
-        <el-card>
+      <el-col :xs="24" :lg="14">
+        <el-card class="triage-record-card">
           <template #header>
-            <div style="display: flex; justify-content: space-between; align-items: center;">
+            <div class="triage-record-header">
               <span>分诊记录</span>
-              <div>
-                <el-select v-model="filterLevel" placeholder="筛选级别" clearable style="width: 120px; margin-right: 10px;" size="small">
+              <div class="triage-record-filters">
+                <el-select v-model="filterLevel" placeholder="筛选级别" clearable size="small">
                   <el-option label="危急" :value="1" />
                   <el-option label="急症" :value="2" />
                   <el-option label="普通" :value="3" />
                   <el-option label="非急" :value="4" />
                 </el-select>
-                <el-select v-model="filterStatus" placeholder="筛选状态" clearable style="width: 120px; margin-right: 10px;" size="small">
+                <el-select v-model="filterStatus" placeholder="筛选状态" clearable size="small">
                   <el-option label="待就诊" :value="0" />
                   <el-option label="已就诊" :value="1" />
                   <el-option label="已转诊" :value="2" />
@@ -196,3 +196,13 @@ onMounted(() => {
   fetchList();
 });
 </script>
+
+<style scoped>
+.triage-layout > .el-col { display: flex; min-width: 0; }
+.triage-entry-card, .triage-record-card { width: 100%; min-width: 0; }
+.triage-record-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+.triage-record-filters { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.triage-record-filters .el-select { width: 120px; }
+.triage-record-filters .el-button { margin-left: 0; }
+.triage-form :deep(.el-radio-group) { flex-wrap: wrap; }
+</style>

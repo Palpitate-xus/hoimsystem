@@ -1,10 +1,10 @@
 <template>
-  <div class="app-container">
+  <div class="app-container import-export-page">
     <el-alert title="导入规则" type="info" :closable="false" show-icon>
       每次导入为全量校验：只要有一行错误就不会写入任何数据；医生和患者账号默认密码为 123456，请导入后及时修改。
     </el-alert>
-    <el-row :gutter="16" style="margin-top: 16px">
-      <el-col v-for="item in entities" :key="item.key" :span="8">
+    <el-row :gutter="16" class="import-grid">
+      <el-col v-for="item in entities" :key="item.key" :xs="24" :sm="12" :lg="8">
         <el-card shadow="hover" class="import-card">
           <template #header><span>{{ item.label }}</span></template>
           <p class="description">{{ item.description }}</p>
@@ -72,6 +72,9 @@ const handleImport = async (entity, event) => {
 </script>
 
 <style scoped>
+.import-grid { margin-top: 16px; }
+.import-grid > .el-col { display: flex; min-width: 0; }
+.import-card { flex: 1; min-width: 0; }
 .description { color: var(--el-text-color-secondary); min-height: 42px; }
 .actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .actions .el-button { margin-left: 0; }

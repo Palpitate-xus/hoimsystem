@@ -1,5 +1,5 @@
 <template>
-  <div class="app-container">
+  <div class="app-container queue-list">
     <el-card>
       <div class="page-toolbar">
         <el-input
@@ -30,10 +30,12 @@
         </el-table-column>
         <el-table-column label="操作" width="280">
           <template #default="{row}">
-            <el-button size="small" type="primary" @click="callN(row)">叫号</el-button>
-            <el-button size="small" @click="pass(row)">过号</el-button>
-            <el-button size="small" @click="skip(row)">跳过</el-button>
-            <el-button size="small" type="danger" @click="emergency(row)">急诊优先</el-button>
+            <div class="queue-actions">
+              <el-button size="small" type="primary" @click="callN(row)">叫号</el-button>
+              <el-button size="small" @click="pass(row)">过号</el-button>
+              <el-button size="small" @click="skip(row)">跳过</el-button>
+              <el-button size="small" type="danger" @click="emergency(row)">急诊优先</el-button>
+            </div>
           </template>
         </el-table-column>
       </el-table>
@@ -117,3 +119,8 @@ const emergency = async (row) => {
 
 onMounted(fetchList);
 </script>
+
+<style scoped>
+.queue-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+.queue-actions .el-button { margin-left: 0; }
+</style>

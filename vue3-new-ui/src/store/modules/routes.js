@@ -5,6 +5,7 @@
 import { asyncRoutes, constantRoutes } from '@/router'
 import { getRouterList } from '@/api/router'
 import { convertRouter, filterAsyncRoutes } from '@/utils/handleRoutes'
+import { buildNavigation } from '@/navigation'
 
 const state = () => ({
   routes: [],
@@ -13,6 +14,11 @@ const state = () => ({
 const getters = {
   routes: (state) => state.routes,
   partialRoutes: (state) => state.partialRoutes,
+  navigation: (state, getters, rootState, rootGetters) => buildNavigation(
+    state.routes,
+    rootGetters['user/permissions'] || [],
+    rootGetters['user/authorization']?.denied_route_names || [],
+  ),
 }
 const mutations = {
   setRoutes(state, routes) {

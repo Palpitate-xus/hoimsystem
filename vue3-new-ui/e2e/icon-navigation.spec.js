@@ -1,5 +1,6 @@
 const { test, expect } = require('@playwright/test');
 const { startSupplyProductionServer } = require('./fixtures/supply-production-entry.cjs');
+const { dashboardOverview, overviewPath } = require('./fixtures/dashboard-cockpit.cjs');
 
 let server;
 const token = 'synthetic-icon-navigation-read-only';
@@ -21,13 +22,9 @@ const topIcons = {
   '住院管理': 'OfficeBuilding',
   '体检管理': 'DocumentChecked',
 };
-const homeData = {
-  '/api/notice/getList': [{ title: '图标验证公告', content: '只读合成首页数据', sendtime: '2026-10-29T08:00:00', isemergency: false }],
-  '/api/chargeManagement/getList': [{ status: 1, amount: '12.50' }],
-  '/api/prescriptionManagement/getList': [{ status: 0 }],
-  '/api/appointmentManagement/getList': [{ id: 101 }],
-  '/api/registrationManagement/getList': [{ id: 102 }],
-};
+const overview = dashboardOverview();
+overview.metrics.find(metric => metric.key === 'net_receipts').value = '12.50';
+const homeData = { [overviewPath]: overview };
 
 test.beforeAll(async () => { server = await startSupplyProductionServer(); });
 test.afterAll(async ({}, info) => {
@@ -67,8 +64,9 @@ async function openHome(page, { layout } = {}) {
   });
   await page.goto(server.origin + '/#/index');
   await expect(page.locator('.index-container .stat-card')).toHaveCount(4);
-  await expect(page.locator('.index-container')).toContainText('¥12.50');
-  await expect.poll(() => state.reads.length).toBe(5);
+  await expect(page.locator('.index-container')).toContainText('12.50');
+  await expect.poll(() => state.reads.length).toBe(1);
+  expect(state.reads).toEqual([overviewPath]);
   return state;
 }
 
@@ -127,7 +125,7 @@ test('生产超级管理员侧栏逐项显示业务图标，展开后的叶子�
     expect(await leafIcons.nth(index).locator('use').getAttribute('href')).not.toMatch(/#icon-(?:More|MoreFilled|QuestionFilled)$/);
   }
   const cards = page.locator('.index-container .stat-card');
-  for (const [index, name] of ['User', 'Document', 'Money', 'Bell'].entries()) {
+  for (const [index, name] of ['Tickets', 'Calendar', 'Wallet', 'OfficeBuilding'].entries()) {
     const svg = cards.nth(index).locator('.stat-icon svg');
     await assertDrawn(svg, { minimum: 26, maximum: 30 });
     await expect(svg.locator('use')).toHaveAttribute('href', new RegExp('#icon-' + name + '$'));
@@ -188,11 +186,11 @@ test('生产导航工具保留约 20px 的真实图标，键盘可打开主题�
   await leave.focus();
   await page.keyboard.press('Space');
   await expect(page.getByRole('button', { name: '进入全屏', exact: true })).toBeVisible();
-  const beforeRefresh = state.reads.filter(path => path === '/api/notice/getList').length;
+  const beforeRefresh = state.reads.filter(path => path === overviewPath).length;
   await page.getByRole('button', { name: '刷新页面', exact: true }).focus();
   await page.keyboard.press('Enter');
-  await expect.poll(() => state.reads.filter(path => path === '/api/notice/getList').length).toBeGreaterThan(beforeRefresh);
-  await expect(page.locator('.index-container')).toContainText('¥12.50');
+  await expect.poll(() => state.reads.filter(path => path === overviewPath).length).toBeGreaterThan(beforeRefresh);
+  await expect(page.locator('.index-container')).toContainText('12.50');
   await assertNoUnresolvedIcons(page);
   checked(state);
 });

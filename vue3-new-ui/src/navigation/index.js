@@ -1,21 +1,21 @@
 // Navigation is a projection of the authorized route tree. Virtual groups are
 // never registered with the router and cannot grant access to a page.
 const groups = [
-  ['patient-care', '就诊服务', 'Guide', 'Triage Navigation Appointment Registration CheckInPage QueueProgress PatientCharge PatientCard'],
-  ['patient-records', '我的健康', 'Notebook', 'PatientPrescription PatientMedicalRecord HealthRecord Review FamilyMember Prepaid'],
-  ['clinic', '门诊诊疗', 'FirstAidKit', 'DoctorMedicalRecord DoctorPrescription QueueList LabOrder Mdt Referral ReferralApproval FollowUpPage ClinicalPathway PrescriptionTemplate DiagnosisTemplate ExamManagement'],
-  ['reception', '门诊运行', 'Tickets', 'WindowRegistration RegistrarService WindowAppointment PatientCard SlotPool CheckInPage TriageDesk QueueList Triage PatrolRecord DoctorSchedule ScheduleChange BreachRecord Attendance'],
-  ['emergency', '急诊', 'WarningFilled', 'EmergencyTriage EmergencyGreenChannel EmergencyRescue EmergencyMedicalRecord EmergencyObservation'],
-  ['inpatient', '住院诊疗', 'OfficeBuilding', 'InpatientOrderPage Emr Surgery OpsExtension PatientAllergy'],
-  ['nursing', '护理病区', 'Service', 'NursingStation Emar VitalSignPage Infusion Injection SkinTest DispenseVerification ShiftHandover NursingAssessment NursingPlan CriticalCareRecord SurgeryNursingRecord WardManagement Admission DischargePage'],
-  ['diagnostics', '医技检查', 'Collection', 'LabResult Imaging LabQc LabPackage Blood'],
-  ['pharmacy', '药事管理', 'Box', 'Dispense StockAlert Pharmaceutical Purchase StockCheck InventoryAdjustment DrugDamage SpecialDrug Antibiotic PrescriptionReview AdverseReaction RxReviewRule DispenseStats Consumable'],
-  ['finance', '收费财务', 'Wallet', 'ChargeList ChargeRecords InpatientChargePage Invoice DailySettlement Insurance InsuranceCatalog ChargeItem'],
-  ['records', '病案科研', 'DocumentChecked', 'MedicalRecordHome MedicalRecordHomeQuality HomeIcdWorkbench MedicalRecordArchive Icd10 Research DigitalSignature'],
-  ['quality', '医疗质量', 'CircleCheck', 'Infection MdroIsolation NotifiableDisease AdverseEvent QualityManagement'],
-  ['analytics', '运营分析', 'DataAnalysis', 'Reports OperationalAnalytics DepartmentPerformance'],
-  ['resources', '基础资料', 'Management', 'EquipmentIndex DoctorManagement PatientManagement DepartmentManagement CampusManagement NavigationManagement NoticeManagement DataImportExport'],
-  ['platform', '系统设置', 'Setting', 'AIManagement Permission Monitor Logs Config Dict Scheduler IntegrationOutbox Backup'],
+  ['patient-care', '就诊服务', 'HoimGuide', 'Triage Navigation Appointment Registration CheckInPage QueueProgress PatientCharge PatientCard'],
+  ['patient-records', '我的健康', 'HoimHealth', 'PatientPrescription PatientMedicalRecord HealthRecord Review FamilyMember Prepaid'],
+  ['clinic', '门诊诊疗', 'HoimStethoscope', 'DoctorMedicalRecord DoctorPrescription QueueList LabOrder Mdt Referral ReferralApproval FollowUpPage ClinicalPathway PrescriptionTemplate DiagnosisTemplate ExamManagement'],
+  ['reception', '门诊运行', 'HoimReception', 'WindowRegistration RegistrarService WindowAppointment PatientCard SlotPool CheckInPage TriageDesk QueueList Triage PatrolRecord DoctorSchedule ScheduleChange BreachRecord Attendance'],
+  ['emergency', '急诊', 'HoimEmergency', 'EmergencyTriage EmergencyGreenChannel EmergencyRescue EmergencyMedicalRecord EmergencyObservation'],
+  ['inpatient', '住院诊疗', 'HoimHospital', 'InpatientOrderPage Emr Surgery OpsExtension PatientAllergy'],
+  ['nursing', '护理病区', 'HoimNursing', 'NursingStation Emar VitalSignPage Infusion Injection SkinTest DispenseVerification ShiftHandover NursingAssessment NursingPlan CriticalCareRecord SurgeryNursingRecord WardManagement Admission DischargePage'],
+  ['diagnostics', '医技检查', 'HoimLab', 'LabResult Imaging LabQc LabPackage Blood'],
+  ['pharmacy', '药事管理', 'HoimPharmacy', 'Dispense StockAlert Pharmaceutical Purchase StockCheck InventoryAdjustment DrugDamage SpecialDrug Antibiotic PrescriptionReview AdverseReaction RxReviewRule DispenseStats Consumable'],
+  ['finance', '收费财务', 'HoimWallet', 'ChargeList ChargeRecords InpatientChargePage Invoice DailySettlement Insurance InsuranceCatalog ChargeItem'],
+  ['records', '病案科研', 'HoimRecords', 'MedicalRecordHome MedicalRecordHomeQuality HomeIcdWorkbench MedicalRecordArchive Icd10 Research DigitalSignature'],
+  ['quality', '医疗质量', 'HoimShield', 'Infection MdroIsolation NotifiableDisease AdverseEvent QualityManagement'],
+  ['analytics', '运营分析', 'HoimChart', 'Reports OperationalAnalytics DepartmentPerformance'],
+  ['resources', '基础资料', 'HoimResources', 'EquipmentIndex DoctorManagement PatientManagement DepartmentManagement CampusManagement NavigationManagement NoticeManagement DataImportExport'],
+  ['platform', '系统设置', 'HoimSettings', 'AIManagement Permission Monitor Logs Config Dict Scheduler IntegrationOutbox Backup'],
 ].map(([id, title, icon, names]) => ({ id, title, icon, names: names.split(' ') }))
 
 const roleOrder = ['super_admin', 'admin', 'director', 'doctor', 'nurse', 'pharmacist', 'lab_technician', 'cashier', 'registrar', 'guide', 'patient']

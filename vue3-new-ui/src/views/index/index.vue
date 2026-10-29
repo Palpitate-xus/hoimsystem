@@ -69,19 +69,19 @@
         <section v-if="overview.beds" class="cockpit-panel bed-panel" aria-labelledby="bed-heading">
           <div class="panel-heading"><div><span class="panel-eyebrow">住院资源</span><h2 id="bed-heading">床位运行</h2></div><span class="muted-label">总床位 {{ overview.beds.total }}</span></div>
           <div v-if="overview.beds.total > 0" class="bed-chart-wrap"><DashboardChart :option="bedOption" label="床位使用情况" /><div class="bed-center"><strong>{{ overview.beds.occupancy_rate == null ? '—' : Number(overview.beds.occupancy_rate).toLocaleString('zh-CN', { maximumFractionDigits: 1 }) + '%' }}</strong><span>使用率</span></div></div>
-          <div v-else class="panel-empty"><el-icon><OfficeBuilding /></el-icon><span>尚未登记床位</span></div>
+          <div v-else class="panel-empty"><el-icon><HoimHospital /></el-icon><span>尚未登记床位</span></div>
           <dl class="bed-legend"><div><dt><i class="occupied" />占用</dt><dd>{{ overview.beds.occupied }}<small>张</small></dd></div><div><dt><i class="available" />可用</dt><dd>{{ overview.beds.available }}<small>张</small></dd></div><div><dt><i class="unavailable" />预订 / 禁用</dt><dd>{{ overview.beds.unavailable }}<small>张</small></dd></div></dl>
         </section>
 
         <section v-if="overview.payments" class="cockpit-panel finance-panel" aria-labelledby="finance-heading">
-          <div class="panel-heading"><div><span class="panel-eyebrow">收支概览</span><h2 id="finance-heading">今日收支</h2></div><el-icon class="panel-heading-icon"><Wallet /></el-icon></div>
+          <div class="panel-heading"><div><span class="panel-eyebrow">收支概览</span><h2 id="finance-heading">今日收支</h2></div><el-icon class="panel-heading-icon"><HoimWallet /></el-icon></div>
           <div class="net-receipts"><span>实收净额</span><strong>¥{{ money(overview.payments.net) }}</strong></div>
           <dl class="finance-detail"><div><dt><i class="available" />今日实收</dt><dd>¥{{ money(overview.payments.paid) }}</dd></div><div><dt><i class="refund" />今日退款</dt><dd>¥{{ money(overview.payments.refunded) }}</dd></div><div class="pending-payment"><dt>当前待缴</dt><dd>¥{{ money(overview.payments.pending) }}</dd></div></dl>
         </section>
       </div>
 
       <section v-if="overview.notices" class="cockpit-panel notice-panel" aria-labelledby="notices-heading">
-        <div class="panel-heading"><div class="notice-title"><span class="notice-symbol"><el-icon><Bell /></el-icon></span><h2 id="notices-heading">通知公告</h2><span class="notice-count">{{ overview.notices?.total ?? 0 }}</span></div><el-button v-if="destinations.has('NoticeManagement')" link type="primary" @click="navigate(destinations.get('NoticeManagement'))">管理公告<el-icon><ArrowRight /></el-icon></el-button></div>
+        <div class="panel-heading"><div class="notice-title"><span class="notice-symbol"><el-icon><HoimMessage /></el-icon></span><h2 id="notices-heading">通知公告</h2><span class="notice-count">{{ overview.notices?.total ?? 0 }}</span></div><el-button v-if="destinations.has('NoticeManagement')" link type="primary" @click="navigate(destinations.get('NoticeManagement'))">管理公告<el-icon><ArrowRight /></el-icon></el-button></div>
         <div v-if="overview.notices?.items?.length" class="notice-list"><button v-for="notice in overview.notices.items" :key="notice.id" type="button" class="notice-row" @click="showNotice(notice)"><span v-if="notice.isemergency" class="urgent-label">紧急</span><span v-else class="notice-bullet" /><span class="notice-text">{{ notice.title }}</span><time>{{ formatNoticeDate(notice.sendtime) }}</time><el-icon><ArrowRight /></el-icon></button></div>
         <div v-else class="notice-empty">暂无通知公告</div>
       </section>
@@ -98,7 +98,10 @@
 import { ref, computed, watch, onMounted, onBeforeUnmount, onActivated, onDeactivated } from "vue";
 import { useRouter } from "vue-router";
 import { useStore } from "vuex";
-import { Tickets, Calendar, Wallet, OfficeBuilding, PieChart, Document, Box, Bell, DataAnalysis, Collection, Aim, Refresh, FullScreen, ScaleToOriginal, ArrowRight, Warning, CircleCheck, EditPen, Cpu, Setting } from "@element-plus/icons-vue";
+import { Refresh, FullScreen, ScaleToOriginal, ArrowRight, Warning, CircleCheck } from "@element-plus/icons-vue";
+import { HoimRegistration, HoimCalendar, HoimWallet, HoimHospital, HoimChart, HoimPrescription, HoimPharmacy, HoimEmergency, HoimLab, HoimReception, HoimMessage, HoimQueue } from "@/components/medicalIcons";
+import { faToElIcon } from "@/utils/vab";
+import { findNavigationTrail } from "@/navigation";
 import { getDashboardOverview } from "@/api/dashboard";
 import DashboardChart from "./components/DashboardChart.vue";
 import { money, metricValue, comparison, allowedDestinations, metricRoutes, todoRoutes, staffShortcuts, patientShortcuts } from "./dashboardPresentation";
@@ -111,17 +114,18 @@ const noticeDialog = ref(false), selectedNotice = ref(null);
 let active = false, timer, controller, requestVersion = 0;
 const roles = computed(() => store.getters['user/permissions'] || []);
 const authorization = computed(() => store.getters['user/authorization']);
+const navigation = computed(() => store.getters['routes/navigation'] || []);
 const identity = computed(() => JSON.stringify([store.getters['user/accessToken'], store.getters['user/username'], roles.value, authorization.value?.version]));
 const patientView = computed(() => overview.value?.scope?.kind === 'patient');
 const destinations = computed(() => allowedDestinations(store.getters['routes/routes'] || [], roles.value, authorization.value?.denied_route_names || []));
 function destination(names = []) { return names.map(name => destinations.value.get(name)).find(Boolean); }
-const iconMap = { registrations: Tickets, appointments: Calendar, net_receipts: Wallet, inpatients: OfficeBuilding, bed_occupancy: PieChart, pending_prescriptions: Document, pending_dispensing: Box, critical_values: Warning, pending_laboratory: Collection, pending_triage: Aim, notices: Bell };
+const iconMap = { registrations: HoimRegistration, appointments: HoimCalendar, net_receipts: HoimWallet, inpatients: HoimHospital, bed_occupancy: HoimHospital, pending_prescriptions: HoimPrescription, pending_dispensing: HoimPharmacy, critical_values: HoimEmergency, pending_laboratory: HoimLab, pending_triage: HoimReception, notices: HoimMessage };
 const tones = { registrations: 'blue', appointments: 'teal', net_receipts: 'violet', inpatients: 'cyan', bed_occupancy: 'blue', pending_prescriptions: 'amber', pending_dispensing: 'teal', critical_values: 'red', pending_laboratory: 'blue', pending_triage: 'cyan', notices: 'violet' };
 const metricOrder = ['registrations', 'appointments', 'net_receipts', 'inpatients', 'bed_occupancy', 'pending_prescriptions', 'pending_dispensing', 'critical_values', 'pending_laboratory', 'pending_triage'];
-const metrics = computed(() => [...(overview.value?.metrics || [])].sort((a, b) => metricOrder.indexOf(a.key) - metricOrder.indexOf(b.key)).slice(0, 6).map(item => ({ ...item, icon: iconMap[item.key] || DataAnalysis, tone: tones[item.key] || 'blue', change: comparison(item), destination: destination(metricRoutes[item.key]) })));
-const todos = computed(() => (overview.value?.todos || []).map(item => ({ ...item, icon: item.key === 'laboratory' ? Collection : item.key === 'triage' ? Aim : item.key === 'critical_values' ? Warning : item.key.includes('prescription') ? Document : item.key.includes('dispens') ? Box : item.key.includes('payment') ? Wallet : item.key.includes('appointment') ? Calendar : Bell, tone: ({ warning: 'amber', danger: 'red', success: 'teal', info: 'blue' })[item.tone] || 'blue', destination: destination(todoRoutes[item.key]) })));
+const metrics = computed(() => [...(overview.value?.metrics || [])].sort((a, b) => metricOrder.indexOf(a.key) - metricOrder.indexOf(b.key)).slice(0, 6).map(item => ({ ...item, icon: iconMap[item.key] || HoimChart, tone: tones[item.key] || 'blue', change: comparison(item), destination: destination(metricRoutes[item.key]) })));
+const todos = computed(() => (overview.value?.todos || []).map(item => ({ ...item, icon: item.key === 'laboratory' ? HoimLab : item.key === 'triage' ? HoimReception : item.key === 'critical_values' ? HoimEmergency : item.key.includes('prescription') ? HoimPrescription : item.key.includes('dispens') ? HoimPharmacy : item.key.includes('payment') ? HoimWallet : item.key.includes('appointment') ? HoimCalendar : HoimQueue, tone: ({ warning: 'amber', danger: 'red', success: 'teal', info: 'blue' })[item.tone] || 'blue', destination: destination(todoRoutes[item.key]) })));
 const quickActions = computed(() => (patientView.value ? patientShortcuts : staffShortcuts).map(name => destinations.value.get(name)).filter(Boolean).slice(0, 6));
-function routeIcon(name) { return /(?:Charge|Prepaid)/.test(name) ? Wallet : /(?:Appointment|Schedule)/.test(name) ? Calendar : /Registration/.test(name) ? Tickets : /Admission|Bed|Ward/.test(name) ? OfficeBuilding : /Dispense/.test(name) ? Box : /AIManagement/.test(name) ? Setting : /AI/.test(name) ? Cpu : /MedicalRecord/.test(name) ? EditPen : /Queue/.test(name) ? Bell : Document; }
+function routeIcon(name) { return faToElIcon(findNavigationTrail(navigation.value, { name }).at(-1)?.meta.icon || 'HoimDocument'); }
 function navigate(target) { if (target && destinations.value.has(target.name)) router.push({ name: target.name }); }
 const calendarLabel = computed(() => overview.value?.today ? `统计日 ${overview.value.today}` : '医院业务总览');
 const refreshedLabel = computed(() => { if (!overview.value?.generated_at) return '正在取得数据'; const date = new Date(overview.value.generated_at); return Number.isNaN(date.getTime()) ? '数据已更新' : `更新于 ${date.toLocaleTimeString('zh-CN', { hour12: false })}`; });

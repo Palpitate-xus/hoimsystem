@@ -255,7 +255,8 @@ export default {
       return view;
     },
     getTabIcon(item) {
-      return item.meta?.icon ? faToElIcon(item.meta.icon) : null;
+      const icon = findNavigationTrail(this.navigation, item).at(-1)?.meta.icon || item.meta?.icon;
+      return icon ? faToElIcon(icon) : null;
     },
   },
 };

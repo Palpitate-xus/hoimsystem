@@ -1,6 +1,6 @@
 <template>
-  <div class="app-container ai-workbench">
-    <el-card shadow="never" class="workbench-content"><ai-assistant :initial-feature="initialFeature" :patient-id="patientId" :encounter-ref="encounterRef" /></el-card>
+  <div class="app-container page-workspace ai-workbench">
+    <el-card shadow="never" class="workbench-content workspace-panel"><ai-assistant :initial-feature="initialFeature" :patient-id="patientId" :encounter-ref="encounterRef" /></el-card>
   </div>
 </template>
 
@@ -15,5 +15,8 @@ const encounterRef = computed(() => typeof route.query.encounter_ref === "string
 </script>
 
 <style scoped>
-.ai-workbench :deep(.el-card) { box-shadow: none !important; border: 1px solid var(--el-border-color-lighter); border-radius: 6px; }
+.workbench-content :deep(.el-card__body) { flex: 1; }
+.workbench-content :deep(.ai-assistant) { min-height: 480px; }
+.workbench-content :deep(.ai-assistant > .el-form) { min-height: 440px; }
+@media (max-width: 767px) { .workbench-content :deep(.ai-assistant), .workbench-content :deep(.ai-assistant > .el-form) { min-height: 360px; } }
 </style>

@@ -1,5 +1,6 @@
 <template>
-  <div class="app-container">
+  <div class="app-container page-workspace report-workspace">
+    <el-card shadow="never" class="workspace-panel">
     <el-tabs v-model="activeTab">
       <el-tab-pane label="门诊量统计" name="outpatient">
         <el-form :inline="true" :model="outpatientForm" class="page-toolbar">
@@ -52,12 +53,15 @@
             <el-button type="primary" @click="queryFinance">查询</el-button>
           </el-form-item>
         </el-form>
-        <el-descriptions :column="2" border v-if="financeResult.total_income !== undefined">
-          <el-descriptions-item label="总收入">{{ financeResult.total_income }}</el-descriptions-item>
-          <el-descriptions-item label="总退费">{{ financeResult.total_refund }}</el-descriptions-item>
-          <el-descriptions-item label="处方收入">{{ financeResult.prescription_income }}</el-descriptions-item>
-          <el-descriptions-item label="检查收入">{{ financeResult.lab_income }}</el-descriptions-item>
-        </el-descriptions>
+        <section v-loading="loading" class="finance-result" aria-label="财务统计结果">
+          <dl v-if="financeResult.total_income !== undefined" class="finance-summary-grid">
+            <div><dt>总收入</dt><dd>¥{{ financeResult.total_income }}</dd></div>
+            <div><dt>总退费</dt><dd>¥{{ financeResult.total_refund ?? '—' }}</dd></div>
+            <div><dt>处方收入</dt><dd>¥{{ financeResult.prescription_income ?? '—' }}</dd></div>
+            <div><dt>检查收入</dt><dd>¥{{ financeResult.lab_income ?? '—' }}</dd></div>
+          </dl>
+          <el-empty v-else class="workspace-empty" description="查询后查看财务统计" :image-size="96" />
+        </section>
       </el-tab-pane>
 
       <el-tab-pane label="药品消耗统计" name="pharma">
@@ -153,6 +157,7 @@
         </el-table>
       </el-tab-pane>
     </el-tabs>
+    </el-card>
   </div>
 </template>
 
@@ -269,3 +274,13 @@ const loadDoctors = async () => {
 
 onMounted(loadDoctors);
 </script>
+
+<style scoped>
+.finance-result { min-height: 340px; }
+.finance-summary-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin: 0; }
+.finance-summary-grid > div { min-width: 0; padding: 24px 20px; border: 1px solid var(--el-border-color-lighter); border-radius: 12px; background: var(--el-fill-color-extra-light); }
+.finance-summary-grid dt { font-size: 13px; color: var(--el-text-color-secondary); }
+.finance-summary-grid dd { margin: 12px 0 0; color: var(--el-text-color-primary); font-size: clamp(20px, 2vw, 28px); font-weight: 650; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+@media (max-width: 1199px) { .finance-summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 575px) { .finance-summary-grid { gap: 12px; } .finance-summary-grid > div { padding: 18px 14px; } }
+</style>

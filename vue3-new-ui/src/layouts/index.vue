@@ -58,7 +58,8 @@ const store = useStore();
 
 const oldLayout = ref("");
 const controller = ref(new window.AbortController());
-let timeOutID = null;
+let wasMobile;
+let desktopCollapse;
 
 const layout = computed(() => store.getters["settings/layout"]);
 const tabsBar = computed(() => store.getters["settings/tabsBar"]);
@@ -77,21 +78,23 @@ const handleFoldSideBar = () => {
 };
 
 const handleIsMobile = () => {
-  return document.body.getBoundingClientRect().width - 1 < 992;
+  return window.innerWidth < 992;
 };
 
 const handleResize = () => {
-  if (!document.hidden) {
-    const isMobile = handleIsMobile();
-    if (isMobile) {
-      //横向布局时如果是手机端访问那么改成纵向版
-      store.dispatch("settings/changeLayout", "vertical");
-    } else {
-      store.dispatch("settings/changeLayout", oldLayout.value);
-    }
-
-    store.dispatch("settings/toggleDevice", isMobile ? "mobile" : "desktop");
+  const isMobile = handleIsMobile();
+  if (isMobile && wasMobile !== true) {
+    oldLayout.value = layout.value;
+    desktopCollapse = collapse.value;
+    store.dispatch("settings/changeLayout", "vertical");
+    store.dispatch("settings/foldSideBar");
+  } else if (!isMobile && wasMobile === true) {
+    store.dispatch("settings/changeLayout", oldLayout.value);
+    store.dispatch(desktopCollapse ? "settings/foldSideBar" : "settings/openSideBar");
   }
+
+  store.dispatch("settings/toggleDevice", isMobile ? "mobile" : "desktop");
+  wasMobile = isMobile;
 };
 
 onBeforeMount(() => {
@@ -139,26 +142,9 @@ onBeforeUnmount(() => {
   window.removeEventListener('beforeunload', handleBeforeUnload);
   document.removeEventListener('visibilitychange', handleVisibilityChange);
   controller.value.abort();
-  clearTimeout(timeOutID);
 });
 
-// 相当于mounted
-oldLayout.value = layout.value;
-const isMobile = handleIsMobile();
-if (isMobile) {
-  //横向布局时如果是手机端访问那么改成纵向版
-  store.dispatch("settings/changeLayout", "vertical");
-} else {
-  store.dispatch("settings/changeLayout", oldLayout.value);
-}
-store.dispatch("settings/toggleDevice", isMobile ? "mobile" : "desktop");
-if (isMobile) {
-  timeOutID = setTimeout(() => {
-    store.dispatch("settings/foldSideBar");
-  }, 2000);
-} else {
-  store.dispatch("settings/openSideBar");
-}
+handleResize();
 
 nextTick(() => {
   window.addEventListener(

@@ -1,23 +1,6 @@
 <template>
   <div class="research-container">
     <el-card class="box-card" shadow="hover">
-      <template #header>
-        <div class="card-header">
-          <span>科研数据导出</span>
-          <el-tag type="warning">仅 admin / director 可用 | 敏感数据默认脱敏</el-tag>
-        </div>
-      </template>
-
-      <el-alert
-        title="数据合规提示"
-        type="warning"
-        :closable="false"
-        show-icon
-        style="margin-bottom: 20px"
-      >
-        <div>导出的科研数据仅限学术研究使用。开启「脱敏模式」后姓名/身份证/手机号将做不可逆 hash 处理。</div>
-      </el-alert>
-
       <el-form :model="form" label-width="120px">
         <el-form-item label="导出表">
           <el-select v-model="form.table" placeholder="请选择导出的数据表" style="width: 400px">
@@ -105,10 +88,8 @@ const tableDescriptions = {
 }
 
 const fetchTables = async () => {
-  const { data } = await request({ url: "/api/research/export/tables", method: "GET" })
-  if (data && data.code === 200) {
-    tables.value = data.data
-  }
+  const response = await request({ url: "/research/export/tables", method: "GET" })
+  tables.value = response.data || []
 }
 
 const handleExport = async () => {
@@ -125,24 +106,20 @@ const handleExport = async () => {
       payload.to = dateRange.value[1]
     }
     const res = await request({
-      url: "/api/research/export",
+      url: "/research/export",
       method: "POST",
       data: payload,
       responseType: "blob",
     })
-    const url = window.URL.createObjectURL(new Blob([res.data]))
+    const url = window.URL.createObjectURL(res)
     const link = document.createElement("a")
     link.href = url
-    const disposition = res.headers["content-disposition"]
-    let filename = "research_export.csv"
-    if (disposition) {
-      const match = disposition.match(/filename\*=UTF-8''(.+)/)
-      if (match) filename = decodeURIComponent(match[1])
-    }
+    const filename = `research_${form.table}_${new Date().toISOString().slice(0, 10)}.csv`
     link.setAttribute("download", filename)
     document.body.appendChild(link)
     link.click()
     link.remove()
+    window.URL.revokeObjectURL(url)
     ElMessage.success("导出成功")
   } catch (error) {
     ElMessage.error("导出失败: " + (error.message || "请重试"))
@@ -160,18 +137,19 @@ const handleExportPackage = async () => {
       payload.to = dateRange.value[1]
     }
     const res = await request({
-      url: "/api/research/export/package",
+      url: "/research/export/package",
       method: "POST",
       data: payload,
       responseType: "blob",
     })
-    const url = window.URL.createObjectURL(new Blob([res.data], { type: "application/zip" }))
+    const url = window.URL.createObjectURL(res)
     const link = document.createElement("a")
     link.href = url
     link.setAttribute("download", `research_package_${new Date().toISOString().slice(0, 10)}.zip`)
     document.body.appendChild(link)
     link.click()
     link.remove()
+    window.URL.revokeObjectURL(url)
     ElMessage.success("数据包导出成功")
   } catch (error) {
     ElMessage.error("导出失败: " + (error.message || "请重试"))
@@ -191,6 +169,8 @@ onMounted(fetchTables)
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
 }
 .form-tip {
   margin-left: 12px;
@@ -199,5 +179,12 @@ onMounted(fetchTables)
 }
 :deep(.el-divider) {
   margin: 24px 0;
+}
+@media (max-width: 640px) {
+  .research-container :deep(.el-form-item) { flex-direction: column; align-items: stretch; }
+  .research-container :deep(.el-form-item__label) { justify-content: flex-start; width: auto !important; }
+  .research-container :deep(.el-form-item__content) { margin-left: 0 !important; gap: 8px; }
+  .research-container :deep(.el-form-item__content > .el-button) { margin-left: 0; }
+  .form-tip { margin-left: 0; }
 }
 </style>

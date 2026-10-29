@@ -66,6 +66,10 @@ async function open(page, role, options = {}, pathname = '/index') {
 }
 
 async function drawIcons(container) {
+  // A uniquely opened group closes the previous inline menu. Let both the
+  // entering and leaving subtree finish before measuring their SVG boxes.
+  await container.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  await expect.poll(() => container.evaluate(node => node.getAnimations({ subtree: true }).filter(animation => animation.playState === 'running').length), { message: '菜单展开与收起过渡应完成后再测量图标', timeout: 10000 }).toBe(0);
   const result = await container.locator('.vab-fas-icon:visible').evaluateAll(nodes => nodes.map(node => {
     const svg = node.querySelector('svg'), use = svg?.querySelector('use');
     const rect = svg?.getBoundingClientRect(), box = svg?.getBBox();

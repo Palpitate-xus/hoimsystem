@@ -5,22 +5,22 @@ const { dashboardOverview, overviewPath } = require('./fixtures/dashboard-cockpi
 let server;
 const token = 'synthetic-icon-navigation-read-only';
 const topIcons = {
-  'AI 平台': 'Cpu',
   '首页': 'House',
-  '管理员模块': 'Management',
-  '医生工作站': 'FirstAidKit',
-  '药房管理': 'Box',
-  '收费管理': 'Wallet',
-  '排队叫号': 'Bell',
-  '报到签到': 'CircleCheck',
-  '护士预检': 'Odometer',
-  '物资设备': 'Tools',
-  '检验科': 'Collection',
-  '复诊随访': 'ChatDotRound',
-  '报表统计': 'DataAnalysis',
-  '系统管理': 'Setting',
-  '住院管理': 'OfficeBuilding',
-  '体检管理': 'DocumentChecked',
+  '运营分析': 'DataAnalysis',
+  '门诊运行': 'Tickets',
+  '收费财务': 'Wallet',
+  '门诊诊疗': 'FirstAidKit',
+  '住院诊疗': 'OfficeBuilding',
+  '护理病区': 'Service',
+  '急诊': 'WarningFilled',
+  '医技检查': 'Collection',
+  '药事管理': 'Box',
+  '病案科研': 'DocumentChecked',
+  '医疗质量': 'CircleCheck',
+  'AI 业务助手': 'ChatLineSquare',
+  '基础资料': 'Management',
+  '消息中心': 'Message',
+  '系统设置': 'Setting',
 };
 const overview = dashboardOverview();
 overview.metrics.find(metric => metric.key === 'net_receipts').value = '12.50';
@@ -114,16 +114,18 @@ test('生产超级管理员侧栏逐项显示业务图标，展开后的叶子�
     await assertDrawn(entries.nth(index).locator('.vab-fas-icon svg'));
   }
   const groups = menu.locator(':scope > .el-sub-menu > .el-sub-menu__title');
+  let leafCount = 0;
   for (let index = 0; index < await groups.count(); index++) {
     const title = groups.nth(index);
     if (!await title.evaluate(node => node.parentElement.classList.contains('is-opened'))) await title.click();
+    const groupLeafIcons = title.locator('xpath=..').locator('.el-menu-item .vab-fas-icon svg');
+    leafCount += await groupLeafIcons.count();
+    for (let leaf = 0; leaf < await groupLeafIcons.count(); leaf++) {
+      await assertDrawn(groupLeafIcons.nth(leaf));
+      expect(await groupLeafIcons.nth(leaf).locator('use').getAttribute('href')).not.toMatch(/#icon-(?:More|MoreFilled|QuestionFilled)$/);
+    }
   }
-  const leafIcons = menu.locator('.el-menu-item .vab-fas-icon svg');
-  expect(await leafIcons.count()).toBeGreaterThan(90);
-  for (let index = 0; index < await leafIcons.count(); index++) {
-    await assertDrawn(leafIcons.nth(index));
-    expect(await leafIcons.nth(index).locator('use').getAttribute('href')).not.toMatch(/#icon-(?:More|MoreFilled|QuestionFilled)$/);
-  }
+  expect(leafCount).toBeGreaterThan(90);
   const cards = page.locator('.index-container .stat-card');
   for (const [index, name] of ['Tickets', 'Calendar', 'Wallet', 'OfficeBuilding'].entries()) {
     const svg = cards.nth(index).locator('.stat-icon svg');

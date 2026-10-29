@@ -198,7 +198,9 @@ test('搜索支持短名及原始标题，撤权项不被搜索补回，无结�
 test('直接进入处方页展开新工作区，点击检查申请保留真实URL、面包屑与高亮', async ({ page }, info) => {
   const state = await open(page, 'doctor', {}, '/doctor/prescription');
   const side = menu(page), current = side.locator('[data-route-name="DoctorPrescription"]');
+  const prescriptionTitle = '处方开立';
   await expect(current).toBeVisible();
+  await expect(current).toContainText(prescriptionTitle);
   await expect(current).toHaveClass(/is-active/);
   const group = current.locator('xpath=ancestor::li[contains(@class,"el-sub-menu")][1]');
   await expect(group).toHaveClass(/is-opened/);
@@ -210,7 +212,7 @@ test('直接进入处方页展开新工作区，点击检查申请保留真实UR
   await expect(page).toHaveURL(/#\/doctor\/labOrder$/);
   await expect(next).toHaveClass(/is-active/);
   await expect(current).not.toHaveClass(/is-active/);
-  await expect(page.getByRole('tab', { name: '处方管理', exact: true })).toBeVisible();
+  await expect(page.getByRole('tab', { name: prescriptionTitle, exact: true })).toBeVisible();
   await settledNavigation(page, state);
   assertSafety(state);
   await info.attach('new-menu-prescription-workflow', { body: await page.screenshot({ fullPage: true }), contentType: 'image/png' });

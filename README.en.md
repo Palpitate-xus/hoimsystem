@@ -22,10 +22,10 @@ LLM tasks show specific guidance for authentication, rate limits, service failur
 
 | Metric | Count |
 |:------:|:-----:|
-| Backend Router Modules | **135** mounted modules |
-| API Endpoints | **1,092** RBAC route methods; see the [access matrix](doc/api-rbac-matrix.md) |
+| Backend Router Modules | **136** mounted modules |
+| API Endpoints | **1,093** RBAC route methods; see the [access matrix](doc/api-rbac-matrix.md) |
 | Database Table Definitions | **269** ORM table definitions, including AI sources and governance |
-| Frontend Pages | **161** Vue page files |
+| Frontend Pages | **162** Vue page files |
 | User Roles | **11**, including super admin, lab technician, and registrar |
 | AI Capability Catalog | **80** capabilities, including **63** text LLM tasks |
 
@@ -34,6 +34,8 @@ Source inventory: routes are checked against the RBAC matrix, tables are counted
 ---
 
 ## Features
+
+The home dashboard combines key metrics, 7/30-day trends, department activity, beds, daily receipts, work queues and notices within the current account’s permissions. It supports minute-by-minute updates, manual refresh, full screen and mobile layouts. Clinicians see their own care scope; patients see their own records and linked family appointments and registrations.
 
 ### Core Business (9 Domains / 40+ Modules)
 
@@ -306,7 +308,7 @@ The 11 roles define default business qualifications. Role policies and user poli
 | [Architecture](doc/architecture.md) | System architecture & design decisions |
 | [Frontend Development](vue3-new-ui/README.en.md) | Frontend setup, API configuration, business entries and build checks |
 | [Requirements](doc/demandDoc.md) | Functional & non-functional requirements |
-| [API Doc](doc/apiDoc.md) | Core definitions; [access matrix](doc/api-rbac-matrix.md) covers 1,092 RBAC route methods |
+| [API Doc](doc/apiDoc.md) | Core definitions; [access matrix](doc/api-rbac-matrix.md) covers 1,093 RBAC route methods |
 | [Database Doc](doc/databaseDoc.md) | Core definitions; 269 ORM table definitions are maintained in model source |
 | [Permission Management](doc/permission-management.md) | Role/user policies, API and field permissions, data scopes, suspension, audit and session migration |
 | [AI Usage Guide](doc/ai-guide.md) | Workbench, super-admin configuration, sources and activation |

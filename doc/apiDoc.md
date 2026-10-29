@@ -1,6 +1,6 @@
 # 医院门诊信息管理系统 API 文档
 
-> **范围说明**：本文档覆盖核心模块接口的入参/响应/错误码详解。全量 **560** 个路由方法及角色权限矩阵见 [api-rbac-matrix.md](api-rbac-matrix.md)（由 `fastapi_be/scripts/generate_rbac_matrix.py` 自动生成）。两文档冲突时以 RBAC 矩阵与代码为准。
+> **范围说明**：本文档覆盖核心模块接口的入参/响应/错误码详解。全量 **1,093** 个路由方法及角色权限矩阵见 [api-rbac-matrix.md](api-rbac-matrix.md)（由 `fastapi_be/scripts/generate_rbac_matrix.py` 自动生成）。两文档冲突时以 RBAC 矩阵与代码为准。
 
 baseURL：`/api`
 
@@ -55,6 +55,26 @@ baseURL：`/api`
   - `permissions`: 权限数组，如 `["admin"]` / `["doctor"]` / `["patient"]` / `["director", "doctor"]`
   - `username`: 用户名
   - `avatar`: 头像 URL
+
+---
+
+### 1.2 首页驾驶舱
+
+`GET /dashboard/overview?days=7`，需登录。`days` 支持 `7` 或 `30`，其他值返回 HTTP 422。响应禁止缓存（`Cache-Control: private, no-store`）。
+
+| 字段 | 内容 |
+| --- | --- |
+| `generated_at` / `today` / `days` | 生成时间、统计日与趋势区间；日期遵循部署环境中业务记录的本地日历 |
+| `scope` | 当前账号的数据范围和名称 |
+| `metrics` | 关键指标，包含 `key`、`label`、`value`、`previous`、`unit` 和 `period` |
+| `trend` | 连续日期与挂号、预约序列，缺少记录的日期补零 |
+| `departments` | 区间内业务量最高的 5 个科室，分别列出挂号、预约及合计单数 |
+| `payments` | 今日实收、今日退款、净额与当前待缴金额，使用两位小数字符串 |
+| `beds` | 在用病区的实际床位数、占用、可用、预订/禁用及占用比例 |
+| `todos` | 当前岗位已授权的工作队列计数 |
+| `notices` | 当前角色可见且有效的公告总数和前 5 条公告 |
+
+各项统计先核对来源接口权限，再应用记录归属。未授权的指标不返回，对应独立模块为 `null`。医生仅统计本人接诊，患者的预约、挂号可包含已绑定家属，处方和缴费只统计本人。预约、挂号分别以有效业务记录计“单”；在院患者按患者编号去重。实收与退款按 `Payment.paid_time` / `refunded_time` 统计，待缴为当前未缴费用。
 
 ---
 

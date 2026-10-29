@@ -1,0 +1,405 @@
+{
+  "schema_version": "hoim_dashboard_cockpit_verification_v1",
+  "checked_at_utc": "2026-10-29T13:25:36.609112+00:00",
+  "source_commit_before_report": "00d88dae51d77f0549f4b0c0f81dc1040b1ad624",
+  "endpoint": {
+    "method": "GET",
+    "path": "/api/dashboard/overview",
+    "days": [
+      7,
+      30
+    ],
+    "cache_control": "private, no-store",
+    "rbac_route_methods": 1093
+  },
+  "checks": {
+    "backend_aggregate": {
+      "tests": 33,
+      "passed": 33,
+      "failures": 0,
+      "errors": 0,
+      "skips": 0,
+      "duration_seconds": 19.77,
+      "query_count_evidence": [
+        {
+          "name": "select_query_counts_zero_and_65_rows",
+          "value": "[17, 17]"
+        }
+      ],
+      "permissions": "Endpoint authentication and source API codes plus existing business role and row ownership; patient family is only used for appointment and registration sources.",
+      "periods": {
+        "metrics": "today compared with yesterday, or current when period=current",
+        "trend": "last 7 or 30 recorded calendar days including today",
+        "departments": "same selected days as trend",
+        "payments": "actual paid_time/refunded_time, excluding unsuccessful payment states; pending is current unpaid charges",
+        "beds": "active wards, occupancy is occupied/all physical beds, unavailable includes reserved/disabled/other nonfree states",
+        "notices": "current audience, not future and not expired, total + five priority/recent items"
+      },
+      "metric_keys": [
+        "registrations",
+        "appointments",
+        "pending_prescriptions",
+        "pending_dispensing",
+        "net_receipts",
+        "inpatients",
+        "bed_occupancy",
+        "critical_values",
+        "pending_laboratory",
+        "pending_triage"
+      ],
+      "todo_keys": [
+        "appointments",
+        "prescription_review",
+        "dispensing",
+        "pending_payments",
+        "critical_values",
+        "laboratory",
+        "triage",
+        "queue"
+      ],
+      "guard": "Cache-Control: private, no-store",
+      "artifact": "backend-final.xml"
+    },
+    "backend_related_regression": {
+      "passed": 774,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 94.674,
+      "includes_aggregate_tests": true
+    },
+    "frontend_unit": {
+      "passed": 327,
+      "failed": 0,
+      "node": "24.22.2"
+    },
+    "production_browser": {
+      "stats": {
+        "startTime": "2026-10-29T13:23:41.543Z",
+        "duration": 22035.513,
+        "expected": 13,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "dashboard_cases": 9,
+      "icon_cases": 4,
+      "cleanup": [
+        {
+          "name": "dashboard-production-cleanup",
+          "closed": true,
+          "unhandled": [],
+          "index_sha256": "c6a76b44b7932727af9813d4496593fdd820736baa4401641d965b5e03ebee28"
+        },
+        {
+          "name": "dashboard-production-cleanup",
+          "closed": true,
+          "unhandled": [],
+          "index_sha256": "c6a76b44b7932727af9813d4496593fdd820736baa4401641d965b5e03ebee28"
+        },
+        {
+          "name": "production-icon-server-cleanup",
+          "closed": true,
+          "unhandled": [],
+          "index_sha256": "c6a76b44b7932727af9813d4496593fdd820736baa4401641d965b5e03ebee28"
+        },
+        {
+          "name": "production-icon-server-cleanup",
+          "closed": true,
+          "unhandled": [],
+          "index_sha256": "c6a76b44b7932727af9813d4496593fdd820736baa4401641d965b5e03ebee28"
+        }
+      ],
+      "api": "isolated synthetic fixtures"
+    },
+    "responsive_layout": {
+      "passed": 9,
+      "report": ".local-preview/dashboard-layout-audit-20261029/verification.json"
+    },
+    "real_preview": {
+      "passed": true,
+      "checked_at": "2026-10-29T13:24:48.989Z",
+      "roles": [
+        {
+          "username": "super01",
+          "scope": {
+            "kind": "hospital",
+            "label": "全院已授权业务"
+          },
+          "status": 200,
+          "metric_keys": [
+            "registrations",
+            "appointments",
+            "pending_prescriptions",
+            "pending_dispensing",
+            "net_receipts",
+            "inpatients",
+            "bed_occupancy",
+            "critical_values",
+            "pending_laboratory",
+            "pending_triage"
+          ]
+        },
+        {
+          "username": "admin",
+          "scope": {
+            "kind": "hospital",
+            "label": "全院已授权业务"
+          },
+          "status": 200,
+          "metric_keys": [
+            "registrations",
+            "appointments",
+            "pending_prescriptions",
+            "pending_dispensing",
+            "net_receipts",
+            "inpatients",
+            "bed_occupancy",
+            "critical_values",
+            "pending_laboratory",
+            "pending_triage"
+          ]
+        },
+        {
+          "username": "director01",
+          "scope": {
+            "kind": "clinician",
+            "label": "本人接诊范围"
+          },
+          "status": 200,
+          "metric_keys": [
+            "registrations",
+            "appointments",
+            "pending_prescriptions",
+            "pending_dispensing"
+          ]
+        },
+        {
+          "username": "doctor1",
+          "scope": {
+            "kind": "clinician",
+            "label": "本人接诊范围"
+          },
+          "status": 200,
+          "metric_keys": [
+            "registrations",
+            "appointments",
+            "pending_prescriptions",
+            "pending_dispensing"
+          ]
+        },
+        {
+          "username": "patient1",
+          "scope": {
+            "kind": "patient",
+            "label": "本人资料及已绑定家属的预约、挂号"
+          },
+          "status": 200,
+          "metric_keys": [
+            "registrations",
+            "appointments",
+            "pending_prescriptions",
+            "pending_dispensing",
+            "net_receipts"
+          ]
+        },
+        {
+          "username": "nurse01",
+          "scope": {
+            "kind": "workstation",
+            "label": "护理岗位已授权业务"
+          },
+          "status": 200,
+          "metric_keys": [
+            "inpatients",
+            "bed_occupancy"
+          ]
+        },
+        {
+          "username": "cashier01",
+          "scope": {
+            "kind": "workstation",
+            "label": "收费岗位已授权业务"
+          },
+          "status": 200,
+          "metric_keys": [
+            "appointments",
+            "net_receipts"
+          ]
+        },
+        {
+          "username": "pharmacist01",
+          "scope": {
+            "kind": "workstation",
+            "label": "药房岗位已授权业务"
+          },
+          "status": 200,
+          "metric_keys": [
+            "pending_prescriptions",
+            "pending_dispensing"
+          ]
+        },
+        {
+          "username": "guide01",
+          "scope": {
+            "kind": "workstation",
+            "label": "导诊岗位已授权业务"
+          },
+          "status": 200,
+          "metric_keys": [
+            "pending_triage"
+          ]
+        },
+        {
+          "username": "lab01",
+          "scope": {
+            "kind": "workstation",
+            "label": "检验岗位已授权业务"
+          },
+          "status": 200,
+          "metric_keys": [
+            "critical_values",
+            "pending_laboratory"
+          ]
+        },
+        {
+          "username": "registrar01",
+          "scope": {
+            "kind": "workstation",
+            "label": "挂号岗位已授权业务"
+          },
+          "status": 200,
+          "metric_keys": [
+            "appointments"
+          ]
+        }
+      ],
+      "widths": [
+        1600,
+        1440,
+        1280,
+        414,
+        390,
+        360
+      ],
+      "horizontal_overflow": false,
+      "pageerrors": [],
+      "api_failures": [],
+      "business_write_attempts": [],
+      "browser_closed": true,
+      "checks": [
+        "live full-screen enter and exit",
+        "live 30-day switch and explicit refresh"
+      ]
+    },
+    "bundle": {
+      "largestJavaScript": {
+        "file": "element-plus.391050f3.js",
+        "bytes": 664608
+      },
+      "totalJavaScript": 5963573,
+      "totalAssets": 6928946,
+      "limits": {
+        "largestJavaScript": 700000,
+        "totalJavaScript": 6000000,
+        "totalAssets": 7000000
+      }
+    },
+    "release_check": "passed",
+    "ruff": "passed"
+  },
+  "deployment": {
+    "bind": "0.0.0.0",
+    "frontend_port": 51891,
+    "backend_port": 51800,
+    "index_sha256": "c6a76b44b7932727af9813d4496593fdd820736baa4401641d965b5e03ebee28",
+    "frontend_container_sha256": "c6a76b44b7932727af9813d4496593fdd820736baa4401641d965b5e03ebee28",
+    "backend_container_source_bindings": {
+      "app/dashboard.py": "43d4bdaa57639204644ab2c7486697ffb6b0bdfb1fd7d0d45aa826a770bf3803",
+      "app/routers/dashboard.py": "8eb69fada92c85b3d49f1c73e0cfa018480848dfcbb21519cc1ae2ff630af658",
+      "app/main.py": "12ffa333fa42a16887d0eef9b74f7dfde85763f89781a0cc3f7795652fc64ab6",
+      "app/access_labels.py": "dbf03b5ae4295c3f685747c2c7493e34fdc07a06ce071cdd08ba3bf86662ce74",
+      "app/access_route_map.json": "d4ef5ac7fd0b93e69b5624ba7a1f9f108dc4f1e19bf261b791a3c7914da51671",
+      "rbac_matrix.json": "16a265a47b5875e89628c53884dcde7d7c8cc38aab35c21e3bcd4abed84ea5b1"
+    },
+    "services": [
+      {
+        "service": "backend",
+        "state": "running",
+        "health": "healthy",
+        "image": "hoimsystem-preview-backend:local"
+      },
+      {
+        "service": "db",
+        "state": "running",
+        "health": "healthy",
+        "image": "public.ecr.aws/docker/library/postgres:17-bookworm@sha256:839fbb5a4942a7758dd93e18b42ea5649807491a0545b5eeeb8f0b8bb11857a5"
+      },
+      {
+        "service": "frontend",
+        "state": "running",
+        "health": "healthy",
+        "image": "hoimsystem-preview-frontend:local"
+      },
+      {
+        "service": "redis",
+        "state": "running",
+        "health": "healthy",
+        "image": "public.ecr.aws/docker/library/redis:8-alpine@sha256:21090af93f8324db2f0f0f4f38a7c60369d47d917e000c3423d89d2ae2883537"
+      },
+      {
+        "service": "scheduler",
+        "state": "running",
+        "health": "",
+        "image": "hoimsystem-preview-backend:local"
+      },
+      {
+        "service": "simulator",
+        "state": "running",
+        "health": "healthy",
+        "image": "hoimsystem-preview-backend:local"
+      },
+      {
+        "service": "worker",
+        "state": "running",
+        "health": "",
+        "image": "hoimsystem-preview-backend:local"
+      }
+    ]
+  },
+  "discarded_verification": {
+    "reason": "A root-controlled dist switch overlapped browser workers; immutable-artifact cleanup correctly rejected two tests. Frozen final artifact was rerun as a complete 13-case suite.",
+    "file": ".local-preview/dashboard-cockpit-20261029/overlapping-dist-production-browser-final.json",
+    "counted_in_final_passes": false
+  },
+  "source_sha256": {
+    "fastapi_be/app/dashboard.py": "43d4bdaa57639204644ab2c7486697ffb6b0bdfb1fd7d0d45aa826a770bf3803",
+    "fastapi_be/app/routers/dashboard.py": "8eb69fada92c85b3d49f1c73e0cfa018480848dfcbb21519cc1ae2ff630af658",
+    "fastapi_be/tests/test_dashboard.py": "072deebefa192721b90e43ec00a7f7397162b50317bd8f0cc43db3dfcd9602d4",
+    "fastapi_be/app/main.py": "12ffa333fa42a16887d0eef9b74f7dfde85763f89781a0cc3f7795652fc64ab6",
+    "fastapi_be/app/access_labels.py": "dbf03b5ae4295c3f685747c2c7493e34fdc07a06ce071cdd08ba3bf86662ce74",
+    "fastapi_be/app/access_route_map.json": "d4ef5ac7fd0b93e69b5624ba7a1f9f108dc4f1e19bf261b791a3c7914da51671",
+    "fastapi_be/rbac_matrix.json": "16a265a47b5875e89628c53884dcde7d7c8cc38aab35c21e3bcd4abed84ea5b1",
+    "vue3-new-ui/src/layouts/index.vue": "7620572e39561c8960b510f605be46a4da052f02a68a4e6468017620a81b76a1",
+    "vue3-new-ui/src/views/index/index.vue": "507ab7f52c76b167e5b5442a0335549be8553d099986f06c5f0442d717cb3d1e",
+    "vue3-new-ui/src/views/index/components/DashboardChart.vue": "ecf5d7b8d8e02d542701b044f2baa400bcd95c01a8a6e3ca9fdfacaa4dbc25d7",
+    "vue3-new-ui/src/views/index/dashboardPresentation.js": "79cd06f34ef6fa2c622bb5e0371a3c857400ea54afa0979636caf6cdb64467b0",
+    "vue3-new-ui/src/api/dashboard.js": "e2a129edf812eb1d62f2aa54a68136964655851899eafd7ca5405492190b85a1",
+    "vue3-new-ui/src/utils/request.js": "b50841802a5b7bfdecc28f5d5c7555aad402d1b476ee55005a6c945d1cab1463",
+    "vue3-new-ui/scripts/generate-element-plus-style-entry.cjs": "57fa5d257673d62f5d7158a925093210c5f0444291167399840d6afe8cd17195",
+    "vue3-new-ui/src/elementPlusUsedStyles.js": "f30e8b3f3d7cbaac02050aa9a33d635ca75a7c85a49a5da2b2c931110251f6b3",
+    "vue3-new-ui/tests/dashboardPresentation.test.cjs": "8bf46a95407d062e30e4d6c73d19d0d64aadc101aeb52b53d913465eb6fd87f0",
+    "vue3-new-ui/tests/accessRouteMap.test.cjs": "36b1de555569d8ea536d46df647d49a6d008b2423ab9dc41048627b68bff718f",
+    "vue3-new-ui/e2e/dashboard-cockpit.spec.js": "065e2c59c0a0fff2cbcab54c9387ddc1e03d03174d480658a0abd71a09ca8093",
+    "vue3-new-ui/e2e/icon-navigation.spec.js": "0b000c9a7eb900fed60ca944b55a902f9ec8001160ffd45c5266dbafc5c00994",
+    "vue3-new-ui/e2e/fixtures/dashboard-cockpit.cjs": "4a0ab43b7385a9e7e5f9619b5ccbea80448f434225edac224abba1ac4b9aa0cb"
+  },
+  "raw_artifact_directory": ".local-preview/dashboard-cockpit-20261029/",
+  "screenshots": {
+    "live_desktop": "live-home-1600.png",
+    "live_mobile": "live-home-390.png",
+    "clinician": "live-clinician.png",
+    "patient": "live-patient.png"
+  },
+  "passed": true
+}

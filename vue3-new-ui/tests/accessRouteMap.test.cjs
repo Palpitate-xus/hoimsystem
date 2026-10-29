@@ -94,7 +94,7 @@ function supports(evidence, code) {
   const separator = code.indexOf(' '), method = code.slice(0, separator), endpoint = code.slice(separator + 1);
   return evidence.some(item => item.method === method && new RegExp('^' + item.path.split('*').map(part => part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('[^/]+') + '$').test(endpoint));
 }
-const basicPages = ['Account', 'Index', 'HtmlEditor', 'Error401', 'Error404'];
+const basicPages = ['Account', 'HtmlEditor', 'Error401', 'Error404'];
 const publicPages = {
   Triage: { code: 'POST /api/triage/suggest', roles: ['patient', 'guide'] },
   CheckInPage: { code: 'GET /api/checkIn/getAppointments', roles: ['admin', 'patient'] },

@@ -3,7 +3,7 @@
 > 由 `fastapi_be/scripts/generate_rbac_matrix.py` 从源码自动生成，请勿手改。
 > `✓`=可访问 | `PUBLIC`=无需登录 | 留空=不可访问
 
-共 **1092** 个接口（PUBLIC 18 个 / 需登录 1074 个）。
+共 **1093** 个接口（PUBLIC 18 个 / 需登录 1075 个）。
 
 
 ### `admin.py`
@@ -910,6 +910,12 @@
 | POST | `/api/consumable/create` | ✓ | ✓ |  |  |  |  | ✓ |  |  |  |  |  |
 | POST | `/api/consumable/update` | ✓ | ✓ |  |  |  |  | ✓ |  |  |  |  |  |
 | POST | `/api/consumable/delete` | ✓ | ✓ |  |  |  |  | ✓ |  |  |  |  |  |
+
+### `dashboard.py`
+
+| 方法 | 路径 | admin | super_admin | director | doctor | nurse | cashier | pharmacist | guide | patient | lab_technician | registrar | PUBLIC |
+|------|------|------|------|------|------|------|------|------|------|------|------|------|------|
+| GET | `/api/dashboard/overview` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |
 
 ### `data_import_export.py`
 

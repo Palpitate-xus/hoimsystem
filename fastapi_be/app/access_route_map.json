@@ -7,7 +7,7 @@
     "GET /api/ai/admin/features"
   ],
   "Account": [],
-  "Index": [],
+  "Index": ["GET /api/dashboard/overview"],
   "Admin": [],
   "DoctorManagement": [
     "GET /api/doctorManagement/getList"

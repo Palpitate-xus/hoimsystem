@@ -5962,6 +5962,13 @@
   "path": "/api/consumable/delete"
  },
  {
+  "auth": "ANY",
+  "function": "dashboard_overview",
+  "method": "GET",
+  "module": "dashboard.py",
+  "path": "/api/dashboard/overview"
+ },
+ {
   "auth": [
    "admin",
    "super_admin"

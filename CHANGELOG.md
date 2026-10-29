@@ -4,11 +4,20 @@
 
 ## [Unreleased]
 
+### 依赖升级
+
+- Vue 与编译器保持最新稳定版 3.5.44，更新 10 项前端直接依赖和 8 项覆盖约束，迁移 Babel 8、Vue 3 拖拽组件及新版归档工具接口
+- SQLAlchemy 升级至 2.1.6，显式选择 PostgreSQL psycopg2 驱动并保留既有会话刷新行为
+- 升级 Torch 2.15.0+cpu、NumPy 2.5.4、CTranslate2 4.8.4、ONNX Runtime 1.31.1、PyAV 18.1.0 与 hf-xet 1.7.1，更新模型运行身份和完整哈希锁
+- 更新 Node.js 24.22.2、NGINX 与 Redis 镜像摘要，补齐前端 Docker 构建的本地布局依赖与 npm 缓存
+- 锁文件工具支持 `--update --upgrade`，主动解析兼容版本；升级与验证记录见[依赖升级验证](doc/validation/2026-10-29-dependency-refresh.md)
+- 迁移测试结束后恢复进程日志配置，隔离真实 Alembic 配置对后续日志检查的影响
+
 ### 依赖审计
 
 - 新增 GitHub Actions 依赖审计，覆盖 PR、master 推送、每周及手动执行；Dependabot 同步检查 Action 更新
 - 审计核对全部包及精确版本，拒绝缺失、损坏、漏包、跳过或重复报告；锁清单必须覆盖每个 requirements 环境
-- 增加 40 项审计门禁回归，保存 18 份 Python 锁文件、PyPI/OSV 与 npm 的本轮对照记录
+- 增加 41 项审计与锁文件门禁回归，保存 18 份 Python 锁文件、PyPI/OSV 与 npm 的本轮对照记录
 
 ### 模型调用与故障恢复
 

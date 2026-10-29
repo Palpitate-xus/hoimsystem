@@ -129,8 +129,8 @@ See the [capability catalog](doc/ai-capabilities.md) for inputs, outputs and def
 
 | Layer | Technologies |
 |:-----:|:-------------|
-| Frontend | Vue 3.5+ / Element Plus 2.x / Vuex 4 / Vue Router 5 / Axios / Rspack 2 |
-| Backend | FastAPI 0.111+ / SQLAlchemy 2.x / Pydantic 2.x / Alembic |
+| Frontend | Vue 3.5.44 / Element Plus 2.x / Vuex 4 / Vue Router 5 / Axios / Rspack 2 |
+| Backend | FastAPI 0.162.0 / SQLAlchemy 2.1.6 / Pydantic 2.x / Alembic |
 | Database | SQLite (development only) / PostgreSQL (required in production) |
 | Containerization | Docker / Docker Compose |
 | Code Quality | ruff (Python) / Prettier (JavaScript) |
@@ -160,7 +160,7 @@ The following steps run the frontend and backend separately for development.
 
 | Component | Version |
 |:---------:|:-------:|
-| Node.js | 24.x (container: 24.22.1) |
+| Node.js | 24.x (container: 24.22.2) |
 | npm | ≥ 10.0.0 |
 | Python | 3.12.x (container: 3.12.16) |
 | Database | SQLite included (no install needed) |
@@ -380,4 +380,4 @@ Issues and Pull Requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for
 
 **Contact**: palpitate.xus@outlook.com
 
-Dependency locks, audit commands and image maintenance are documented in [dependency maintenance](doc/dependencies.md). Release checks and local version management are in the [release process](doc/release-process.md).
+Dependency locks, audit commands and image maintenance are documented in [dependency maintenance](doc/dependencies.md), with current versions and results in the [dependency upgrade record](doc/validation/2026-10-29-dependency-refresh.md). Release checks and local version management are in the [release process](doc/release-process.md).

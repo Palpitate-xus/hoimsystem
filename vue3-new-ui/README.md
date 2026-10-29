@@ -38,7 +38,7 @@ vue3-new-ui/
 
 ## 本地启动
 
-使用符合 `^20.19.0 || >=22.12.0` 的 Node.js 和 npm 10 或以上版本。
+推荐 Node.js 24.22.2，支持 `^22.22.0 || ^24.11.0 || >=26.0.0`，配合 npm 10 或以上版本。Vue 与 SFC 编译器固定为 3.5.44。
 
 ```bash
 git clone https://github.com/Palpitate-xus/hoimsystem.git

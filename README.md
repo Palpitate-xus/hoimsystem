@@ -231,8 +231,8 @@ LLM 任务按认证、限流、服务故障和响应格式等原因显示处理�
 
 | 层级 | 技术 |
 |:----:|:-----|
-| 前端 | Vue 3.5+ / Element Plus 2.x / Vuex 4 / Vue Router 5 / Axios / Rspack 2 |
-| 后端 | FastAPI 0.111+ / SQLAlchemy 2.x / Pydantic 2.x / Alembic |
+| 前端 | Vue 3.5.44 / Element Plus 2.x / Vuex 4 / Vue Router 5 / Axios / Rspack 2 |
+| 后端 | FastAPI 0.162.0 / SQLAlchemy 2.1.6 / Pydantic 2.x / Alembic |
 | 数据库 | SQLite（仅开发）/ PostgreSQL（生产强制） |
 | 容器化 | Docker / Docker Compose |
 | 代码质量 | ruff (Python) / Prettier (JavaScript) |
@@ -359,7 +359,7 @@ python scripts/local_preview.py start
 
 | 组件 | 版本 |
 |:----:|:----:|
-| Node.js | 24.x（容器固定 24.22.1） |
+| Node.js | 24.x（容器固定 24.22.2） |
 | npm | ≥ 10.0.0 |
 | Python | 3.12.x（容器固定 3.12.16） |
 | 数据库 | 内置 SQLite，无需安装 |
@@ -590,4 +590,4 @@ docker compose down -v
 
 **联系方式**：palpitate.xus@outlook.com
 
-依赖锁定、审计与镜像维护见 [依赖维护](doc/dependencies.md)；版本校验与本地发布步骤见 [发布流程](doc/release-process.md)。
+依赖锁定、审计与镜像维护见 [依赖维护](doc/dependencies.md)，当前版本与执行结果见 [依赖升级验证](doc/validation/2026-10-29-dependency-refresh.md)；版本校验与本地发布步骤见 [发布流程](doc/release-process.md)。

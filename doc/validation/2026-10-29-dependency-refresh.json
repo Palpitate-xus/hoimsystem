@@ -1,0 +1,1790 @@
+{
+  "schema_version": "hoim_dependency_refresh_validation_v1",
+  "checked_at_utc": "2026-10-29T08:21:45.085397+00:00",
+  "source_commit_before_report": "7eb539dfcd35009068ee2136e3501fe0e8d44809",
+  "github_open_alerts": {
+    "count": 0,
+    "source": "user confirmation before this upgrade"
+  },
+  "vue": {
+    "installed": "3.5.44",
+    "compiler_sfc": "3.5.44",
+    "latest_stable_checked": "3.5.44",
+    "prerelease": "3.6.0-rc.13",
+    "sources": [
+      "https://registry.npmjs.org/vue/latest",
+      "https://github.com/vuejs/core/releases"
+    ]
+  },
+  "frontend_declaration_changes": [
+    {
+      "section": "dependencies",
+      "name": "@babel/runtime",
+      "before": "7.29.10",
+      "after": "8.0.8"
+    },
+    {
+      "section": "dependencies",
+      "name": "qs",
+      "before": "^6.17.0",
+      "after": "^6.17.1"
+    },
+    {
+      "section": "dependencies",
+      "name": "vuedraggable",
+      "before": "^2.24.3",
+      "after": "^4.1.0"
+    },
+    {
+      "section": "devDependencies",
+      "name": "@babel/core",
+      "before": "^7.29.7",
+      "after": "^8.0.9"
+    },
+    {
+      "section": "devDependencies",
+      "name": "@babel/plugin-transform-runtime",
+      "before": "7.29.7",
+      "after": "8.0.6"
+    },
+    {
+      "section": "devDependencies",
+      "name": "@babel/preset-env",
+      "before": "^7.29.7",
+      "after": "^8.0.7"
+    },
+    {
+      "section": "devDependencies",
+      "name": "archiver",
+      "before": "^7.0.1",
+      "after": "^8.0.0"
+    },
+    {
+      "section": "devDependencies",
+      "name": "chalk",
+      "before": "4.1.2",
+      "after": "6.0.1"
+    },
+    {
+      "section": "devDependencies",
+      "name": "chokidar",
+      "before": "^5.0.0",
+      "after": "^6.0.0"
+    },
+    {
+      "section": "devDependencies",
+      "name": "sass",
+      "before": "1.106.1",
+      "after": "1.107.0"
+    },
+    {
+      "section": "overrides",
+      "name": "browserslist",
+      "before": "^4.28.8",
+      "after": "^4.29.5"
+    },
+    {
+      "section": "overrides",
+      "name": "fast-uri",
+      "before": "3.1.9",
+      "after": "4.2.3"
+    },
+    {
+      "section": "overrides",
+      "name": "minimatch",
+      "before": "^10.2.5",
+      "after": "^11.0.3"
+    },
+    {
+      "section": "overrides",
+      "name": "nanoid",
+      "before": "^3.3.18",
+      "after": "^6.0.2"
+    },
+    {
+      "section": "overrides",
+      "name": "postcss",
+      "before": "^8.5.25",
+      "after": "^8.5.32"
+    },
+    {
+      "section": "overrides",
+      "name": "postcss-selector-parser",
+      "before": "7.1.6",
+      "after": "7.1.7"
+    },
+    {
+      "section": "overrides",
+      "name": "picomatch",
+      "before": "^4.0.4",
+      "after": "^4.0.7"
+    },
+    {
+      "section": "overrides",
+      "name": "serialize-javascript",
+      "before": "^7.0.5",
+      "after": "^7.1.4"
+    }
+  ],
+  "python_upgrades": [
+    {
+      "name": "SQLAlchemy",
+      "before": "2.0.55",
+      "after": "2.1.6"
+    },
+    {
+      "name": "torch",
+      "before": "2.14.1+cpu",
+      "after": "2.15.0+cpu"
+    },
+    {
+      "name": "numpy",
+      "before": "2.4.4",
+      "after": "2.5.4"
+    },
+    {
+      "name": "ctranslate2",
+      "before": "4.8.3",
+      "after": "4.8.4"
+    },
+    {
+      "name": "onnxruntime",
+      "before": "1.31.0",
+      "after": "1.31.1"
+    },
+    {
+      "name": "av",
+      "before": "16.1.0",
+      "after": "18.1.0"
+    },
+    {
+      "name": "hf-xet",
+      "before": "1.7.0",
+      "after": "1.7.1"
+    }
+  ],
+  "compatibility": {
+    "python": "3.12.13",
+    "policy": "Upgrade stable releases within declared upstream requirements; retain historical result identities without rewriting proof artifacts.",
+    "selected_model_versions": {
+      "torch": "2.15.0+cpu",
+      "numpy": "2.5.4",
+      "safetensors": "0.8.0",
+      "faster-whisper": "1.2.1",
+      "ctranslate2": "4.8.4",
+      "onnxruntime": "1.31.1",
+      "av": "18.1.0",
+      "tokenizers": "0.23.3"
+    },
+    "latest_exclusions": [
+      {
+        "name": "mpmath",
+        "current_and_selected": "1.3.0",
+        "latest": "1.4.1",
+        "blocking_dependency": "sympy==1.14.0",
+        "blocking_requires_dist": "mpmath<1.4,>=1.1.0",
+        "source": "https://pypi.org/pypi/sympy/1.14.0/json",
+        "decision": "Respect upstream constraint; no forced override."
+      },
+      {
+        "name": "av",
+        "before": "16.1.0",
+        "selected": "18.1.0",
+        "latest": "19.0.2",
+        "blocking_dependency": "faster-whisper==1.2.1",
+        "runtime_incompatibility": "Released faster_whisper.audio.decode_audio passes metadata_errors to av.open; PyAV 19 removes that parameter. Latest compatible stable PyAV 18.1.0 still accepts it.",
+        "sources": [
+          "https://raw.githubusercontent.com/SYSTRAN/faster-whisper/v1.2.1/faster_whisper/audio.py",
+          "https://raw.githubusercontent.com/PyAV-Org/PyAV/v18.1.0/av/container/core.py",
+          "https://github.com/PyAV-Org/PyAV/releases/tag/v19.0.0",
+          "https://github.com/SYSTRAN/faster-whisper/issues/1589",
+          "https://pypi.org/pypi/av/18.1.0/json"
+        ],
+        "wheel": "av-18.1.0-cp311-abi3-manylinux_2_28_x86_64.whl",
+        "decision": "Upgrade to stable PyAV18.1.0; verify actual released faster-whisper WAV decode. Do not patch third-party installed source or pin an unreleased Git commit."
+      }
+    ],
+    "identity_reference_locations": [
+      "fastapi_be/app/ai/ecg_config.py",
+      "fastapi_be/app/ai/imaging_config.py",
+      "fastapi_be/app/ai/speech_config.py",
+      "fastapi_be/app/ai/imaging_probe.py",
+      "fastapi_be/app/ai/schemas.py",
+      "fastapi_be/scripts/convert_imaging_weights.py"
+    ],
+    "historical_policy": {
+      "supported_torch_numpy_pairs": [
+        [
+          "2.14.1+cpu",
+          "2.4.4"
+        ],
+        [
+          "2.15.0+cpu",
+          "2.5.4"
+        ]
+      ],
+      "new_service_pair": [
+        "2.15.0+cpu",
+        "2.5.4"
+      ],
+      "unchanged": [
+        "model revisions",
+        "model file sizes and hashes",
+        "preprocessing recipes",
+        "fixed real-weight logits oracle",
+        "historical doc proof artifacts"
+      ],
+      "new_runtime_digest": "Actual engine versions and changed implementation file hashes generate a different digest; queued jobs with the previous model_version cannot silently execute against the upgraded runtime."
+    },
+    "real_weight_validation": "No optional public ASR/ECG/imaging model weights installed or downloaded during this refresh; synthetic CPU/library checks are tracked separately."
+  },
+  "audits": {
+    "status": "passed",
+    "python_locks": 18,
+    "python": [
+      {
+        "locks": [
+          "requirements-aki.lock",
+          "requirements-forecast.lock",
+          "requirements-news2.lock",
+          "requirements-qsofa.lock"
+        ],
+        "lock_sha256": "8644fa35b12df15d7af1e30f1734e4b04675c9b0c097e9c6b79835a3c37fd90a",
+        "packages": 19,
+        "advisory_aliases": [],
+        "exit_code": 0,
+        "skipped": [],
+        "report_errors": [],
+        "vulnerabilities": 0
+      },
+      {
+        "locks": [
+          "requirements-bed.lock",
+          "requirements-inventory.lock",
+          "requirements-roster.lock",
+          "requirements-sofa.lock",
+          "requirements-supply.lock",
+          "requirements-surgery.lock"
+        ],
+        "lock_sha256": "495de2780055cc56679bda4412328bdc87c86410c1628a416f07fda66bf68eb3",
+        "packages": 16,
+        "advisory_aliases": [],
+        "exit_code": 0,
+        "skipped": [],
+        "report_errors": [],
+        "vulnerabilities": 0
+      },
+      {
+        "locks": [
+          "requirements-build.lock"
+        ],
+        "lock_sha256": "a5156dc41a4a00784002d063a17d6fcdb3e6922dd650046fd907b80173a502a7",
+        "packages": 1,
+        "advisory_aliases": [],
+        "exit_code": 0,
+        "skipped": [],
+        "report_errors": [],
+        "vulnerabilities": 0
+      },
+      {
+        "locks": [
+          "requirements-ecg-verification.lock"
+        ],
+        "lock_sha256": "4068c4e8dce28ff51cba5f821b9defb2cc2e387f3272f0853c54f5fbb1652a21",
+        "packages": 33,
+        "advisory_aliases": [],
+        "exit_code": 0,
+        "skipped": [],
+        "report_errors": [],
+        "vulnerabilities": 0
+      },
+      {
+        "locks": [
+          "requirements-ecg.lock",
+          "requirements-imaging.lock"
+        ],
+        "lock_sha256": "fded73b3ee46e0f596bfa4e6b9cd36ce3843c9ff12af42026aaa82acace68cc3",
+        "packages": 12,
+        "advisory_aliases": [
+          {
+            "name": "torch",
+            "installed_version": "2.15.0+cpu",
+            "advisory_version": "2.15.0"
+          }
+        ],
+        "exit_code": 0,
+        "skipped": [],
+        "report_errors": [],
+        "vulnerabilities": 0
+      },
+      {
+        "locks": [
+          "requirements-imaging-service.lock"
+        ],
+        "lock_sha256": "db4f058a356cd8f125203a22c53c03c67db07f0c49df68655ad396c295fd50e7",
+        "packages": 37,
+        "advisory_aliases": [
+          {
+            "name": "torch",
+            "installed_version": "2.15.0+cpu",
+            "advisory_version": "2.15.0"
+          }
+        ],
+        "exit_code": 0,
+        "skipped": [],
+        "report_errors": [],
+        "vulnerabilities": 0
+      },
+      {
+        "locks": [
+          "requirements-speech.lock"
+        ],
+        "lock_sha256": "d3a8417d0dcbaf6744581ea25d107a542dc09e87fd2ee1ed915622a3859a1e89",
+        "packages": 23,
+        "advisory_aliases": [],
+        "exit_code": 0,
+        "skipped": [],
+        "report_errors": [],
+        "vulnerabilities": 0
+      },
+      {
+        "locks": [
+          "requirements-test.lock"
+        ],
+        "lock_sha256": "1e6f0a85a42c01624ba8bb771d9fcf7535df1836057fe4a168b467ce2df2437d",
+        "packages": 54,
+        "advisory_aliases": [],
+        "exit_code": 0,
+        "skipped": [],
+        "report_errors": [],
+        "vulnerabilities": 0
+      },
+      {
+        "locks": [
+          "requirements.lock"
+        ],
+        "lock_sha256": "09958a511575260268ac1ff2ab0412e9d54dec3257332c882df41f993f5ed114",
+        "packages": 52,
+        "advisory_aliases": [],
+        "exit_code": 0,
+        "skipped": [],
+        "report_errors": [],
+        "vulnerabilities": 0
+      }
+    ],
+    "npm_exit_code": 0,
+    "npm_report_errors": []
+  },
+  "backend": {
+    "initial_full": {
+      "exit_code": 1,
+      "expected_count": 14985,
+      "collection_unique_count": 14985,
+      "elapsed_seconds": 770.874,
+      "initial_source_digest": {
+        "sha256": "da4f04c59203b407eaac3d9dd1006acf7d3691738444b55e90e1a50e22b8cc85",
+        "files": 1614
+      },
+      "final_source_digest": {
+        "sha256": "da4f04c59203b407eaac3d9dd1006acf7d3691738444b55e90e1a50e22b8cc85",
+        "files": 1614
+      },
+      "source_unchanged": true,
+      "actual_count": 14985,
+      "unique_junit_keys": 14985,
+      "statuses": {
+        "passed": 14902,
+        "skipped": 80,
+        "failure": 3
+      },
+      "exact_coverage": true,
+      "missing": [],
+      "extra": [],
+      "duplicate_junit_keys": [],
+      "failures": [
+        {
+          "classname": "tests.test_ai_generic_storage_recovery",
+          "name": "test_second_storage_failure_is_redacted_and_existing_recovery_finishes_without_replay",
+          "message": "AssertionError: assert 'phase=store_failure error_type=RuntimeError' in ''\n +  where '' = <_pytest.logging.LogCaptureFixture object at 0x7d5c7e8bd760>.text"
+        },
+        {
+          "classname": "tests.test_ai_generic_storage_recovery",
+          "name": "test_final_session_creation_failure_also_settles_in_a_fresh_session",
+          "message": "assert (1 == 1 and 'phase=store_transaction error_type=RuntimeError' in '')\n[+2 more lines; full report in element text]"
+        },
+        {
+          "classname": "tests.test_ai_generic_storage_recovery",
+          "name": "test_once_exits_with_safe_log_and_no_exception_traceback",
+          "message": "AssertionError: assert 'phase=worker_exit error_type=RuntimeError' in ''\n +  where '' = <_pytest.logging.LogCaptureFixture object at 0x7d5c7f3b1fa0>.text"
+        }
+      ],
+      "skip_reasons": {
+        "set HOIM_IMAGING_REAL_MODEL to a prepared fixed public model; synthetic smoke only": 1,
+        "HOIM_TEST_POSTGRES_DDL_URL must explicitly select an isolated loopback PostgreSQL benchmark database": 37,
+        "set HOIM_TEST_POSTGRES_URL to the isolated local hoimsystem_benchmark database": 13,
+        "requires the explicitly isolated local PostgreSQL benchmark database": 4,
+        "requires explicit isolated local benchmark PostgreSQL": 15,
+        "HOIM_TEST_POSTGRES_DDL_URL must select the isolated loopback benchmark database": 6,
+        "Requires explicitly prepared pinned imaging weights and optional offline CPU runtime": 1,
+        "Requires explicitly prepared pinned ECG weights and optional CPU runtime": 1,
+        "Requires explicitly prepared local weights and optional speech runtime": 1,
+        "set HOIM_IMAGING_REAL_MODEL for optional public-model synthetic inference": 1
+      }
+    },
+    "final_full": {
+      "exit_code": 0,
+      "expected_count": 14987,
+      "collection_unique_count": 14987,
+      "elapsed_seconds": 733.42,
+      "initial_source_digest": {
+        "sha256": "f9609b65010a8a318de4ef6740bd879bbebf8a7e75ec6dfe76d2e621779ff5bf",
+        "files": 1615
+      },
+      "final_source_digest": {
+        "sha256": "f9609b65010a8a318de4ef6740bd879bbebf8a7e75ec6dfe76d2e621779ff5bf",
+        "files": 1615
+      },
+      "source_unchanged": true,
+      "actual_count": 14987,
+      "unique_junit_keys": 14987,
+      "statuses": {
+        "passed": 14907,
+        "skipped": 80
+      },
+      "exact_coverage": true,
+      "missing": [],
+      "extra": [],
+      "duplicate_junit_keys": [],
+      "failures": [],
+      "skip_reasons": {
+        "set HOIM_IMAGING_REAL_MODEL to a prepared fixed public model; synthetic smoke only": 1,
+        "HOIM_TEST_POSTGRES_DDL_URL must explicitly select an isolated loopback PostgreSQL benchmark database": 37,
+        "requires the explicitly isolated local PostgreSQL benchmark database": 4,
+        "set HOIM_TEST_POSTGRES_URL to the isolated local hoimsystem_benchmark database": 13,
+        "requires explicit isolated local benchmark PostgreSQL": 15,
+        "Requires explicitly prepared local weights and optional speech runtime": 1,
+        "Requires explicitly prepared pinned ECG weights and optional CPU runtime": 1,
+        "Requires explicitly prepared pinned imaging weights and optional offline CPU runtime": 1,
+        "HOIM_TEST_POSTGRES_DDL_URL must select the isolated loopback benchmark database": 6,
+        "set HOIM_IMAGING_REAL_MODEL for optional public-model synthetic inference": 1
+      }
+    },
+    "failure_resolution": {
+      "schema_version": 1,
+      "generated_at_utc": "2026-10-29T08:21:24.959545+00:00",
+      "status": "passed",
+      "baseline": {
+        "collected": 14985,
+        "unique_collected": 14985,
+        "nodeid_sha256": "ad4307637a7e915c14245e06083d070190303c0bba3c571fc7055dc99bd42798",
+        "test_files": 714,
+        "git_head_at_start": "86270f97fe3049d24edd3e76e7ead9320504eff6",
+        "exit_code": 1,
+        "counts": {
+          "passed": 14902,
+          "skipped": 80,
+          "failure": 3
+        },
+        "source_unchanged": true,
+        "source_before": {
+          "sha256": "da4f04c59203b407eaac3d9dd1006acf7d3691738444b55e90e1a50e22b8cc85",
+          "files": 1614
+        },
+        "source_after": {
+          "sha256": "da4f04c59203b407eaac3d9dd1006acf7d3691738444b55e90e1a50e22b8cc85",
+          "files": 1614
+        },
+        "exact_coverage": true,
+        "actual_junit_count": 14985,
+        "unique_junit_keys": 14985,
+        "missing": [],
+        "extra": [],
+        "duplicates": [],
+        "elapsed_seconds_including_collection": 770.874,
+        "failures": [
+          {
+            "classname": "tests.test_ai_generic_storage_recovery",
+            "name": "test_second_storage_failure_is_redacted_and_existing_recovery_finishes_without_replay",
+            "message": "AssertionError: assert 'phase=store_failure error_type=RuntimeError' in ''\n +  where '' = <_pytest.logging.LogCaptureFixture object at 0x7d5c7e8bd760>.text"
+          },
+          {
+            "classname": "tests.test_ai_generic_storage_recovery",
+            "name": "test_final_session_creation_failure_also_settles_in_a_fresh_session",
+            "message": "assert (1 == 1 and 'phase=store_transaction error_type=RuntimeError' in '')\n[+2 more lines; full report in element text]"
+          },
+          {
+            "classname": "tests.test_ai_generic_storage_recovery",
+            "name": "test_once_exits_with_safe_log_and_no_exception_traceback",
+            "message": "AssertionError: assert 'phase=worker_exit error_type=RuntimeError' in ''\n +  where '' = <_pytest.logging.LogCaptureFixture object at 0x7d5c7f3b1fa0>.text"
+          }
+        ],
+        "test_descendants_cleaned": [],
+        "artifacts": {
+          ".collection.json": {
+            "path": ".local-preview/dependency-refresh-20261029/backend-full.collection.json",
+            "sha256": "3ab9190afdfc66fa6571166693349171118ea8fc0044f7d33d251647fe48aca5",
+            "bytes": 1926790
+          },
+          ".log": {
+            "path": ".local-preview/dependency-refresh-20261029/backend-full.log",
+            "sha256": "f3c7e75c05d8247c747e5763df52972af8890fe53d1349dc5a817a14e17a3e92",
+            "bytes": 3991230
+          },
+          ".xml": {
+            "path": ".local-preview/dependency-refresh-20261029/backend-full.xml",
+            "sha256": "9c5ceabaf2b4d112bbf8e90ad617dd66223679ebe45b4fa3e8ef6ff03a8f0019",
+            "bytes": 2452759
+          },
+          ".audit.json": {
+            "path": ".local-preview/dependency-refresh-20261029/backend-full.audit.json",
+            "sha256": "51bf85983b34c99bd2128e2dea358dee0b7ce4fcacd77d90cbd3fc9398a2df46",
+            "bytes": 24562
+          },
+          ".run.json": {
+            "path": ".local-preview/dependency-refresh-20261029/backend-full.run.json",
+            "sha256": "ea19cd2877154414590bfd4b17077ac692283ad3dcb7436254787aaec40f681f",
+            "bytes": 33974
+          },
+          ".schedule.json": {
+            "path": ".local-preview/dependency-refresh-20261029/backend-full.schedule.json",
+            "sha256": "1929a42827bef72ae9969da16b5d49c07ea081a9fbcc5c694168f531715bf955",
+            "bytes": 74549
+          },
+          ".runner.py": {
+            "path": ".local-preview/dependency-refresh-20261029/backend-full.runner.py",
+            "sha256": "d329ae720093eab9c64ef6d3ecc22fe02d0a49848492937cea4bb39262692bf7",
+            "bytes": 9510
+          }
+        }
+      },
+      "logging_isolation": {
+        "root_cause": "Alembic fileConfig disables existing ai.runtime/ai.worker loggers and replaces root handlers inside the shared pytest process",
+        "minimal_polluting_node": "tests/test_dose_rule_units.py::test_unit_migration_keeps_historical_rule_unit_unknown",
+        "fix_commit": "7eb539dfcd35009068ee2136e3501fe0e8d44809",
+        "production_behavior_unchanged": true,
+        "original_safe_logging_assertions_unchanged": true,
+        "reports": {
+          "backend-full.failure-file-isolated": {
+            "tests": 26,
+            "unique_junit_keys": 26,
+            "passed": 26,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "evidence": {
+              "path": ".local-preview/dependency-refresh-20261029/backend-full.failure-file-isolated.xml",
+              "sha256": "75c3f8ed2cd14391f2364e0a911526ad340298a3bc82244c8e6afaa1fc679d91",
+              "bytes": 4424
+            }
+          },
+          "backend-full.failure-induced-before": {
+            "tests": 27,
+            "unique_junit_keys": 27,
+            "passed": 24,
+            "failures": 3,
+            "errors": 0,
+            "skipped": 0,
+            "evidence": {
+              "path": ".local-preview/dependency-refresh-20261029/backend-full.failure-induced-before.xml",
+              "sha256": "866c9b2398e67bad5f7f51ba8cb7b215c6ddc85c7e7b0949775daf7b4450ab3d",
+              "bytes": 6954
+            }
+          },
+          "backend-full.failure-induced-after": {
+            "tests": 27,
+            "unique_junit_keys": 27,
+            "passed": 27,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "evidence": {
+              "path": ".local-preview/dependency-refresh-20261029/backend-full.failure-induced-after.xml",
+              "sha256": "171c44ec7e3411eb3b7a00f2d664844e53c7f0d4705bfc510faa1e21fe8fc4e4",
+              "bytes": 4551
+            }
+          },
+          "backend-full.logging-isolation-verified": {
+            "tests": 105,
+            "unique_junit_keys": 105,
+            "passed": 105,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "evidence": {
+              "path": ".local-preview/dependency-refresh-20261029/backend-full.logging-isolation-verified.xml",
+              "sha256": "30f88845e6885c1e8ebf8fa36dc97b8c946bf187aff49a12b425f5c2e11b6999",
+              "bytes": 16159
+            }
+          },
+          "backend-full.logging-isolation-independent": {
+            "tests": 2,
+            "unique_junit_keys": 2,
+            "passed": 2,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "evidence": {
+              "path": ".local-preview/dependency-refresh-20261029/backend-full.logging-isolation-independent.xml",
+              "sha256": "208dd6335de32c40275e2be668f663e5dd104c1acfe68741846bb7ac7f467649",
+              "bytes": 512
+            }
+          }
+        },
+        "reproduction_logs": {
+          "backend-full.failure-file-isolated": {
+            "path": ".local-preview/dependency-refresh-20261029/backend-full.failure-file-isolated.log",
+            "sha256": "b6a964cd9f94abdb9b2313fe434f02ef4dc69f2cfb2457543f3a1d2c537a6e52",
+            "bytes": 110
+          },
+          "backend-full.failure-induced-before": {
+            "path": ".local-preview/dependency-refresh-20261029/backend-full.failure-induced-before.log",
+            "sha256": "7f62f44481e9130c8b6c64665d67090e534166787eadf8b1d579636e1c1d9e6c",
+            "bytes": 2331
+          },
+          "backend-full.failure-induced-after": {
+            "path": ".local-preview/dependency-refresh-20261029/backend-full.failure-induced-after.log",
+            "sha256": "dffad970e0de2be0d91d49a5f40898b218522d0f4c1275b66487bf4347927bf0",
+            "bytes": 111
+          },
+          "backend-full.logging-isolation-verified": {
+            "path": ".local-preview/dependency-refresh-20261029/backend-full.logging-isolation-verified.log",
+            "sha256": "93433ff860606d701369f84ac43bb650f33160ff036d3359d8494c7a794786ec",
+            "bytes": 192
+          },
+          "backend-full.logging-isolation-independent": {
+            "path": ".local-preview/dependency-refresh-20261029/backend-full.logging-isolation-independent.log",
+            "sha256": "e489592344b3299e5d9af21dc76029ca700747ebdd696ded271c7c5f7ec669df",
+            "bytes": 109
+          }
+        }
+      },
+      "final": {
+        "collected": 14987,
+        "unique_collected": 14987,
+        "nodeid_sha256": "f8e1a3e5c4a3c74cc7767ba2257e541f8b5d0339645ccbe4b85bbd8a0cc116a3",
+        "test_files": 715,
+        "git_head_at_start": "7eb539dfcd35009068ee2136e3501fe0e8d44809",
+        "exit_code": 0,
+        "counts": {
+          "passed": 14907,
+          "skipped": 80
+        },
+        "source_unchanged": true,
+        "source_before": {
+          "sha256": "f9609b65010a8a318de4ef6740bd879bbebf8a7e75ec6dfe76d2e621779ff5bf",
+          "files": 1615
+        },
+        "source_after": {
+          "sha256": "f9609b65010a8a318de4ef6740bd879bbebf8a7e75ec6dfe76d2e621779ff5bf",
+          "files": 1615
+        },
+        "exact_coverage": true,
+        "actual_junit_count": 14987,
+        "unique_junit_keys": 14987,
+        "missing": [],
+        "extra": [],
+        "duplicates": [],
+        "elapsed_seconds_including_collection": 733.42,
+        "failures": [],
+        "test_descendants_cleaned": [],
+        "artifacts": {
+          ".collection.json": {
+            "path": ".local-preview/dependency-refresh-20261029/backend-full-final.collection.json",
+            "sha256": "fad0e7c80ccba1ac5ee583cf4729d28f2a08070832d674368bd3cd733e963173",
+            "bytes": 1926992
+          },
+          ".log": {
+            "path": ".local-preview/dependency-refresh-20261029/backend-full-final.log",
+            "sha256": "b6f2b0ea3251e30395fee0c32d0e46e1a6e6dcf186e65559e39d8d092652bed9",
+            "bytes": 3987567
+          },
+          ".xml": {
+            "path": ".local-preview/dependency-refresh-20261029/backend-full-final.xml",
+            "sha256": "dced698f89bae384a53a5d07becc11d3f021c3b3cdb218d793dbc7f766397e9f",
+            "bytes": 2448938
+          },
+          ".audit.json": {
+            "path": ".local-preview/dependency-refresh-20261029/backend-full-final.audit.json",
+            "sha256": "55ee211e2d7ff0d652939f4d5482373b9988238d1481f79a8c81acb2364f3cec",
+            "bytes": 23566
+          },
+          ".run.json": {
+            "path": ".local-preview/dependency-refresh-20261029/backend-full-final.run.json",
+            "sha256": "9f449106675d2b96c6bd4d5120595a7b845b2a3e98d022958d790b0d4862cdf5",
+            "bytes": 34032
+          },
+          ".schedule.json": {
+            "path": ".local-preview/dependency-refresh-20261029/backend-full-final.schedule.json",
+            "sha256": "f3d63641cf0d42fd4f6924e2afcba8172feefa1b2800516ae6009c67940e1df1",
+            "bytes": 74627
+          },
+          ".runner.py": {
+            "path": ".local-preview/dependency-refresh-20261029/backend-full-final.runner.py",
+            "sha256": "aa30fabc5a82551e57b85d8a4658b14f71d5568d59a1e5be2052029310e4d9dc",
+            "bytes": 9516
+          }
+        }
+      },
+      "environment": {
+        "versions": {
+          "pytest": "9.2.0",
+          "pytest-xdist": "3.8.0",
+          "execnet": "2.1.2",
+          "sqlalchemy": "2.1.6",
+          "torch": "2.15.0+cpu",
+          "numpy": "2.5.4",
+          "onnxruntime": "1.31.1",
+          "av": "18.1.0",
+          "ctranslate2": "4.8.4",
+          "tokenizers": "0.23.3"
+        },
+        "thread_limits": {
+          "OMP_NUM_THREADS": "1",
+          "OPENBLAS_NUM_THREADS": "1",
+          "MKL_NUM_THREADS": "1",
+          "NUMEXPR_NUM_THREADS": "1"
+        },
+        "workers": 32,
+        "distribution": "loadfile",
+        "loadscope_reorder": false,
+        "postgres_urls_set_for_primary_lane": false
+      },
+      "postgres_supplement": {
+        "report": {
+          "tests": 75,
+          "unique_junit_keys": 75,
+          "passed": 75,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "evidence": {
+            "path": ".local-preview/dependency-refresh-20261029/sqlalchemy21-postgres-bootstrapped.xml",
+            "sha256": "a156cca5593aa3aa068b23f132b6f4914c9cebbff059d8077dd6d00e33877fa9",
+            "bytes": 13655
+          }
+        },
+        "log": {
+          "path": ".local-preview/dependency-refresh-20261029/sqlalchemy21-postgres-bootstrapped.log",
+          "sha256": "8d4733bd6d6ac692249ab94e364ff7053b893fce8146671c269a4ebe6b34055d",
+          "bytes": 191
+        },
+        "primary_skips_replaced": 75,
+        "exact_primary_skip_node_match": true,
+        "isolation": {
+          "container_name": "hoim-sqlalchemy21-postgres-test",
+          "loopback_port": 51947,
+          "database": "hoimsystem_benchmark",
+          "major": 16,
+          "tmpfs": true,
+          "container_stopped_and_auto_removed": true,
+          "ephemeral_credential_file_removed": true,
+          "preview_database_accessed": false
+        },
+        "sqlalchemy_version": "2.1.6",
+        "database_driver": "psycopg2",
+        "initial_unbootstrapped_harness_attempt_retained": "sqlalchemy21-postgres.log/xml; final 75-node run followed actual migration entrypoint bootstrap"
+      },
+      "real_model_weights_skipped": {
+        "count": 5,
+        "nodes": [
+          {
+            "classname": "tests.test_ai_imaging_model",
+            "name": "test_real_public_weights_synthetic_cpu_forward_only_when_explicitly_requested",
+            "message": "set HOIM_IMAGING_REAL_MODEL to a prepared fixed public model; synthetic smoke only"
+          },
+          {
+            "classname": "tests.test_ai_local_speech_real",
+            "name": "test_synthetic_audio_registration_to_actual_recognition_and_frozen_review",
+            "message": "Requires explicitly prepared local weights and optional speech runtime"
+          },
+          {
+            "classname": "tests.test_ai_local_ecg_real",
+            "name": "test_synthetic_ecg_registration_to_actual_cpu_classifier_and_frozen_preview",
+            "message": "Requires explicitly prepared pinned ECG weights and optional CPU runtime"
+          },
+          {
+            "classname": "tests.test_ai_local_imaging_real",
+            "name": "test_original_synthetic_dicom_to_actual_cpu_child_and_frozen_unvalidated_preview",
+            "message": "Requires explicitly prepared pinned imaging weights and optional offline CPU runtime"
+          },
+          {
+            "classname": "tests.test_ai_imaging_preprocessing",
+            "name": "test_real_public_weights_can_consume_prepared_synthetic_native_pixels_only_when_requested",
+            "message": "set HOIM_IMAGING_REAL_MODEL for optional public-model synthetic inference"
+          }
+        ],
+        "reason": "Pinned published offline model weights are not configured; installed current CPU engines and synthetic safetensor forward/decoding tests execute in the full lane"
+      },
+      "combined_unique_validation": {
+        "collected": 14987,
+        "passed": 14982,
+        "failures": 0,
+        "errors": 0,
+        "remaining_skipped": 5,
+        "counting_rule": "Each primary PostgreSQL skip is replaced by the same passed node from the isolated PostgreSQL lane; neither earlier full run nor targeted diagnostics are added to totals"
+      }
+    },
+    "sqlalchemy_and_postgres": {
+      "checked_at_utc": "2026-10-29T07:44:10.293865+00:00",
+      "sqlalchemy_version": "2.1.6",
+      "code_commit": "16a98ed4",
+      "database_driver": "psycopg2",
+      "reports": {
+        "core": {
+          "tests": 74,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "junit": "sqlalchemy21-core.xml"
+        },
+        "sqlite-regression": {
+          "tests": 209,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 43,
+          "junit": "sqlalchemy21-sqlite-regression.xml"
+        },
+        "postgres-bootstrapped": {
+          "tests": 75,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "junit": "sqlalchemy21-postgres-bootstrapped.xml"
+        },
+        "migrations": {
+          "tests": 203,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "junit": "sqlalchemy21-migrations.xml"
+        },
+        "benchmark-current": {
+          "tests": 24,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "junit": "sqlalchemy21-benchmark-current.xml"
+        }
+      },
+      "postgres_initialization": {
+        "migration_entrypoint": "app.db_migrate.migrate using an unqualified postgresql URL",
+        "first_run": "bootstrapped",
+        "second_run": "upgraded",
+        "tables": 270,
+        "initial_unbootstrapped_attempt": "preserved in sqlalchemy21-postgres.log/xml; gate fixtures expect pre-existing schema"
+      },
+      "isolation": {
+        "container_name": "hoim-sqlalchemy21-postgres-test",
+        "loopback_port": 51947,
+        "database": "hoimsystem_benchmark",
+        "major": 16,
+        "tmpfs": true,
+        "container_stopped_and_auto_removed": true,
+        "ephemeral_credential_file_removed": true,
+        "preview_database_accessed": false
+      }
+    },
+    "model_checks": {
+      "python": "3.12.13",
+      "installed_versions": {
+        "httpx": "0.28.1",
+        "cryptography": "50.0.2",
+        "uvicorn-worker": "0.4.0",
+        "safetensors": "0.8.0",
+        "faster-whisper": "1.2.1",
+        "annotated-doc": "0.0.5",
+        "pycparser": "3.12",
+        "pydicom": "3.0.2",
+        "pydantic-settings": "2.16.2",
+        "typing-inspection": "0.4.4",
+        "bcrypt": "5.0.0",
+        "python-dotenv": "1.2.4",
+        "torch": "2.15.0+cpu",
+        "click": "8.5.0",
+        "starlette": "1.10.0",
+        "httpcore2": "2.16.0",
+        "PyJWT": "2.15.1",
+        "Pygments": "2.21.0",
+        "protobuf": "7.36.2",
+        "fastapi": "0.162.0",
+        "websockets": "17.3",
+        "charset-normalizer": "3.5.2",
+        "flatbuffers": "25.12.19",
+        "truststore": "0.10.5",
+        "python-multipart": "0.0.32",
+        "ctranslate2": "4.8.4",
+        "iniconfig": "2.3.1",
+        "sympy": "1.14.0",
+        "pytest-asyncio": "1.4.1",
+        "prometheus_client": "0.26.0",
+        "anyio": "4.15.1",
+        "PyYAML": "6.0.3",
+        "tqdm": "4.70.1",
+        "cffi": "2.1.1",
+        "huggingface_hub": "2.3.0",
+        "typing_extensions": "4.16.0",
+        "tokenizers": "0.23.3",
+        "pydantic": "2.14.1",
+        "scipy": "1.18.1",
+        "urllib3": "2.8.0",
+        "watchfiles": "1.3.0",
+        "alembic": "1.20.1",
+        "et_xmlfile": "2.0.0",
+        "onnxruntime": "1.31.1",
+        "httpcore": "1.0.9",
+        "packaging": "26.3",
+        "networkx": "3.7",
+        "av": "18.1.0",
+        "psycopg2-binary": "2.9.13",
+        "httptools": "0.9.0",
+        "pluggy": "1.7.0",
+        "mpmath": "1.3.0",
+        "idna": "3.20",
+        "PyMySQL": "1.2.3",
+        "uvloop": "0.23.0",
+        "uvicorn": "0.54.0",
+        "redis": "8.1.0",
+        "setuptools": "84.2.1",
+        "h11": "0.16.0",
+        "pytest": "9.2.0",
+        "MarkupSafe": "3.0.4",
+        "openpyxl": "3.1.5",
+        "hf-xet": "1.7.1",
+        "SQLAlchemy": "2.1.6",
+        "Jinja2": "3.1.6",
+        "pydantic_core": "2.50.1",
+        "certifi": "2026.10.23",
+        "Mako": "1.4.3",
+        "fsspec": "2026.9.0",
+        "annotated-types": "0.8.0",
+        "requests": "2.34.2",
+        "opentelemetry-api": "1.45.1",
+        "httpx2": "2.16.0",
+        "numpy": "2.5.4",
+        "filelock": "4.2.4",
+        "gunicorn": "26.2.0"
+      },
+      "pip_check": "All installed packages are compatible (76 packages)",
+      "tests": {
+        "collected": 637,
+        "passed": 632,
+        "skipped": 5,
+        "failed": 0,
+        "errors": 0,
+        "duration_seconds": 53.2,
+        "junit": "models-runtime-tests-final.xml",
+        "log": "models-runtime-tests-final.log",
+        "skips": [
+          {
+            "classname": "tests.test_ai_imaging_model",
+            "name": "test_real_public_weights_synthetic_cpu_forward_only_when_explicitly_requested",
+            "reason": "set HOIM_IMAGING_REAL_MODEL to a prepared fixed public model; synthetic smoke only"
+          },
+          {
+            "classname": "tests.test_ai_imaging_preprocessing",
+            "name": "test_real_public_weights_can_consume_prepared_synthetic_native_pixels_only_when_requested",
+            "reason": "set HOIM_IMAGING_REAL_MODEL for optional public-model synthetic inference"
+          },
+          {
+            "classname": "tests.test_ai_local_ecg_real",
+            "name": "test_synthetic_ecg_registration_to_actual_cpu_classifier_and_frozen_preview",
+            "reason": "Requires explicitly prepared pinned ECG weights and optional CPU runtime"
+          },
+          {
+            "classname": "tests.test_ai_local_imaging_real",
+            "name": "test_original_synthetic_dicom_to_actual_cpu_child_and_frozen_unvalidated_preview",
+            "reason": "Requires explicitly prepared pinned imaging weights and optional offline CPU runtime"
+          },
+          {
+            "classname": "tests.test_ai_local_speech_real",
+            "name": "test_synthetic_audio_registration_to_actual_recognition_and_frozen_review",
+            "reason": "Requires explicitly prepared local weights and optional speech runtime"
+          }
+        ]
+      },
+      "actual_cpu_smoke": {
+        "actual_bundled_onnx_vad_speech_regions": [],
+        "actual_bundled_onnx_vad_synthetic_samples": 32000,
+        "ctranslate2_cpu_compute_types": [
+          "float32",
+          "int16",
+          "int8",
+          "int8_float32"
+        ],
+        "engine_versions": {
+          "av": "18.1.0",
+          "ctranslate2": "4.8.4",
+          "faster-whisper": "1.2.1",
+          "numpy": "2.5.4",
+          "onnxruntime": "1.31.1",
+          "safetensors": "0.8.0",
+          "tokenizers": "0.23.3",
+          "torch": "2.15.0+cpu"
+        },
+        "external_asr_ecg_imaging_weights_downloaded": false,
+        "machine": "x86_64",
+        "onnxruntime_providers": [
+          "AzureExecutionProvider",
+          "CPUExecutionProvider"
+        ],
+        "python": "3.12.13",
+        "torch_cuda": null
+      },
+      "historical_proofs_changed": false,
+      "external_model_weights_downloaded": false
+    }
+  },
+  "frontend": {
+    "source_browser": {
+      "passed": 22,
+      "failed": 0,
+      "log": "source-browser.log"
+    },
+    "workflow_browser": {
+      "passed": 2,
+      "failed": 0,
+      "log": "workflow-browser.log"
+    },
+    "scss_hmr": {
+      "passed": true,
+      "cleanup_verified": true,
+      "log": "style-hmr.log"
+    },
+    "final_docker": {
+      "runtime": {
+        "node": "v24.22.2",
+        "npm": "11.19.1",
+        "node_image": "public.ecr.aws/docker/library/node:24-bookworm-slim@sha256:c86ecead9e55a5210ac1727de38a4ca840bf03dcaf34dc9749addbf383b1920c",
+        "builder_image": "hoim-node24-frontend-builder:20261029",
+        "builder_image_id": "sha256:df33c184c0c041f91f1e74d0abae6139774b0912f24f18744cee82913e24e11c",
+        "local_preview": true
+      },
+      "network_failure": {
+        "successful_tarball_fetches": 475,
+        "failed_tarball": "https://registry.npmjs.org/call-bound/-/call-bound-1.0.4.tgz",
+        "error": "ECONNRESET socket hang up",
+        "debug_log": "npm-logs/2026-10-29T07_49_25_154Z-debug-0.log"
+      },
+      "cache_verification": {
+        "integrity_algorithm": "lockfile SRI SHA512",
+        "verified_package_bindings": 477,
+        "unique_tarballs": 429,
+        "bytes": 68072018,
+        "missing_required": 0,
+        "missing_optional_other_platform": 28
+      },
+      "docker_build": {
+        "dockerfile": "vue3-new-ui/Dockerfile",
+        "target": "builder",
+        "network": "none",
+        "lock_unchanged": true,
+        "strict_ssl": true,
+        "ignore_scripts": false,
+        "npm_ci_passed": true,
+        "production_build_passed": true,
+        "log": "frontend-builder-offline.log"
+      },
+      "checks": {
+        "unit": {
+          "passed": 323,
+          "failed": 0,
+          "execution": "Actual Node binary extracted from the image, host repository/dependencies/Python",
+          "log": "unit-node24.log"
+        },
+        "production_native": {
+          "passed": 26,
+          "failed": 0,
+          "seconds": 53.0,
+          "execution": "Actual Docker emitted artifact and extracted Node binary",
+          "log": "production-native-docker.log"
+        },
+        "budget": {
+          "largest_js": 662581,
+          "total_js": 5939400,
+          "total_assets": 6885791,
+          "limits_unchanged": true,
+          "log": "docker-budget.log"
+        }
+      },
+      "artifact": {
+        "canonical_directory": "vue3-new-ui/dist",
+        "index_sha256": "18bd94282b5eafefee19590dc0f82cf3f6b3811f1adf7d972f7901a3e13af3c7",
+        "old_index_sha256": "e2083c7971fadfa6dc548e62101f88e4fe72b732a24a9cb0cc9605b3dd579804",
+        "old_artifact_backup": ".local-preview/dependency-refresh-20261029/node24-diagnosis/host-dist-before-docker",
+        "file_count": 404,
+        "difference": "Only compiled update-time literal changed (35:51 to 51:48); its chunk hash, app chunk reference/hash and index link followed. All byte lengths and 401 other emitted files match."
+      },
+      "product_source_and_lock_frozen": true,
+      "test_servers_closed": true,
+      "diagnostic_container_removed": true,
+      "dockerfile_commit": "746d3f0b"
+    }
+  },
+  "container_audit": {
+    "recorded_at": "2026-10-29T08:09:52.974398+00:00",
+    "scanner": {
+      "application": "grype",
+      "buildDate": "2026-10-19T20:26:34Z",
+      "compiler": "gc",
+      "gitCommit": "afe2742527d98d822da06c9f32eed86fe3d193e0",
+      "gitDescription": "v0.121.0",
+      "goVersion": "go1.26.8",
+      "platform": "linux/amd64",
+      "supportedDbSchema": 6,
+      "syftVersion": "v1.55.0",
+      "version": "0.121.0"
+    },
+    "database": {
+      "schemaVersion": "v6.1.10",
+      "from": "https://grype.anchore.io/databases/v6/vulnerability-db_v6.1.10_2026-10-28T00:24:28Z_1793168610.tar.zst?checksum=sha256%3Ab08902b91738f1a9bc7fd61942f331d8e5e76a5df0c0b5f8c17c18bd787ee278",
+      "built": "2026-10-28T06:23:30Z",
+      "path": "/home/xusheng/workspace/hoimsystem/.local-preview/tools/grype-db/6/vulnerability.db",
+      "valid": true
+    },
+    "image_source": "local Docker image IDs captured before scanning; no images rebuilt or modified",
+    "upstream_review": {
+      "python_3_12_16_tempfile_race": {
+        "id": "CVE-2026-12345",
+        "raw_scanner_state": "fixed",
+        "assessment": "False positive for the scanned CPython3.12.16: official release announcement explicitly includes gh-157579 in 3.12.16. Raw match remains in backend.json.",
+        "source": "https://blog.python.org/2026/10/python-3152-31410-31318-31216-31118/",
+        "saved_source": "python-3.12.16-release.html",
+        "source_sha256": "d15b7366cb146410b0154f934f302aa730f6035a0c8b14d96cfc11d8a00a5155"
+      },
+      "other_python_fix_matches": "The six other raw matches list only later Python minor versions or pre-releases as fixed; these are not an available 3.12.x patch upgrade. No blanket false-positive exclusion applied.",
+      "direct_application_uses": "app/security.py and app/ai/document_evidence_contract.py call base64.b64decode(validate=True). No direct app/scripts references to imaplib, poplib, Morsel.js_output or pkgutil.get_data were found."
+    },
+    "images": {
+      "backend": {
+        "tag": "hoimsystem-preview-backend:local",
+        "image_id": "sha256:44641bb6e7c6e17ca15201f25d240bb60efbb82a774d30ecf0a1702977f8d42e",
+        "matches": 166,
+        "unique_vulnerability_ids": 74,
+        "by_severity": {
+          "High": 55,
+          "Medium": 54,
+          "Negligible": 47,
+          "Low": 10
+        },
+        "by_fix_state": {
+          "wont-fix": 112,
+          "fixed": 7,
+          "not-fixed": 47
+        },
+        "fix_version_reported_matches": 7,
+        "critical_or_high_with_fix_version": 0,
+        "fix_version_reported": [
+          {
+            "id": "CVE-2025-12781",
+            "severity": "Medium",
+            "package": "python",
+            "installed_version": "3.12.16",
+            "fix_state": "fixed",
+            "fixed_versions": [
+              "3.13.10",
+              "3.14.1",
+              "3.15.0a2"
+            ],
+            "source": "https://nvd.nist.gov/vuln/detail/CVE-2025-12781",
+            "namespace": "nvd:cpe"
+          },
+          {
+            "id": "CVE-2025-15366",
+            "severity": "Medium",
+            "package": "python",
+            "installed_version": "3.12.16",
+            "fix_state": "fixed",
+            "fixed_versions": [
+              "3.13.15",
+              "3.14.7",
+              "3.15.0a6"
+            ],
+            "source": "https://nvd.nist.gov/vuln/detail/CVE-2025-15366",
+            "namespace": "nvd:cpe"
+          },
+          {
+            "id": "CVE-2025-15367",
+            "severity": "Medium",
+            "package": "python",
+            "installed_version": "3.12.16",
+            "fix_state": "fixed",
+            "fixed_versions": [
+              "3.15.0a6"
+            ],
+            "source": "https://nvd.nist.gov/vuln/detail/CVE-2025-15367",
+            "namespace": "nvd:cpe"
+          },
+          {
+            "id": "CVE-2026-12345",
+            "severity": "Medium",
+            "package": "python",
+            "installed_version": "3.12.16",
+            "fix_state": "fixed",
+            "fixed_versions": [
+              "3.15.0rc3"
+            ],
+            "source": "https://nvd.nist.gov/vuln/detail/CVE-2026-12345",
+            "namespace": "nvd:cpe"
+          },
+          {
+            "id": "CVE-2026-3446",
+            "severity": "Medium",
+            "package": "python",
+            "installed_version": "3.12.16",
+            "fix_state": "fixed",
+            "fixed_versions": [
+              "3.13.13",
+              "3.14.4",
+              "3.15.0a8"
+            ],
+            "source": "https://nvd.nist.gov/vuln/detail/CVE-2026-3446",
+            "namespace": "nvd:cpe"
+          },
+          {
+            "id": "CVE-2026-6019",
+            "severity": "Medium",
+            "package": "python",
+            "installed_version": "3.12.16",
+            "fix_state": "fixed",
+            "fixed_versions": [
+              "3.13.14",
+              "3.14.5rc1",
+              "3.15.0b1"
+            ],
+            "source": "https://nvd.nist.gov/vuln/detail/CVE-2026-6019",
+            "namespace": "nvd:cpe"
+          },
+          {
+            "id": "CVE-2026-3479",
+            "severity": "Negligible",
+            "package": "python",
+            "installed_version": "3.12.16",
+            "fix_state": "fixed",
+            "fixed_versions": [
+              "3.13.13",
+              "3.14.4",
+              "3.15.0a8"
+            ],
+            "source": "https://nvd.nist.gov/vuln/detail/CVE-2026-3479",
+            "namespace": "nvd:cpe"
+          }
+        ],
+        "raw_report": "backend.json",
+        "run": {
+          "tag": "hoimsystem-preview-backend:local",
+          "image_id": "sha256:44641bb6e7c6e17ca15201f25d240bb60efbb82a774d30ecf0a1702977f8d42e",
+          "repo_digests": [
+            "hoimsystem-preview-backend@sha256:44641bb6e7c6e17ca15201f25d240bb60efbb82a774d30ecf0a1702977f8d42e"
+          ],
+          "created": "2026-10-29T07:42:17.655275624Z",
+          "os": "linux",
+          "architecture": "amd64",
+          "command": [
+            "/home/xusheng/workspace/hoimsystem/.local-preview/tools/grype",
+            "docker:sha256:44641bb6e7c6e17ca15201f25d240bb60efbb82a774d30ecf0a1702977f8d42e",
+            "-o",
+            "json"
+          ],
+          "started_at": "2026-10-29T08:05:08.033365+00:00",
+          "duration_seconds": 18.947,
+          "exit_code": 0
+        }
+      },
+      "frontend": {
+        "tag": "hoimsystem-preview-frontend:local",
+        "image_id": "sha256:ecd6c62306f4ed2c24bc894b5ac9ce2870c76872a0b35795776778bdae2e3d56",
+        "matches": 3,
+        "unique_vulnerability_ids": 1,
+        "by_severity": {
+          "Medium": 3
+        },
+        "by_fix_state": {
+          "unknown": 3
+        },
+        "fix_version_reported_matches": 0,
+        "critical_or_high_with_fix_version": 0,
+        "fix_version_reported": [],
+        "raw_report": "frontend.json",
+        "run": {
+          "tag": "hoimsystem-preview-frontend:local",
+          "image_id": "sha256:ecd6c62306f4ed2c24bc894b5ac9ce2870c76872a0b35795776778bdae2e3d56",
+          "repo_digests": [
+            "hoimsystem-preview-frontend@sha256:ecd6c62306f4ed2c24bc894b5ac9ce2870c76872a0b35795776778bdae2e3d56"
+          ],
+          "created": "2026-10-29T07:57:48.774417244Z",
+          "os": "linux",
+          "architecture": "amd64",
+          "command": [
+            "/home/xusheng/workspace/hoimsystem/.local-preview/tools/grype",
+            "docker:sha256:ecd6c62306f4ed2c24bc894b5ac9ce2870c76872a0b35795776778bdae2e3d56",
+            "-o",
+            "json"
+          ],
+          "started_at": "2026-10-29T08:05:08.033877+00:00",
+          "duration_seconds": 15.183,
+          "exit_code": 0
+        }
+      },
+      "redis": {
+        "tag": "public.ecr.aws/docker/library/redis:8-alpine@sha256:21090af93f8324db2f0f0f4f38a7c60369d47d917e000c3423d89d2ae2883537",
+        "image_id": "sha256:21090af93f8324db2f0f0f4f38a7c60369d47d917e000c3423d89d2ae2883537",
+        "matches": 4,
+        "unique_vulnerability_ids": 2,
+        "by_severity": {
+          "Medium": 3,
+          "Low": 1
+        },
+        "by_fix_state": {
+          "unknown": 4
+        },
+        "fix_version_reported_matches": 0,
+        "critical_or_high_with_fix_version": 0,
+        "fix_version_reported": [],
+        "raw_report": "redis.json",
+        "run": {
+          "tag": "public.ecr.aws/docker/library/redis:8-alpine@sha256:21090af93f8324db2f0f0f4f38a7c60369d47d917e000c3423d89d2ae2883537",
+          "image_id": "sha256:21090af93f8324db2f0f0f4f38a7c60369d47d917e000c3423d89d2ae2883537",
+          "repo_digests": [
+            "public.ecr.aws/docker/library/redis@sha256:21090af93f8324db2f0f0f4f38a7c60369d47d917e000c3423d89d2ae2883537"
+          ],
+          "created": "2026-10-26T16:42:40.352300269Z",
+          "os": "linux",
+          "architecture": "amd64",
+          "running_container": "hoim-preview-redis-1",
+          "command": [
+            "/home/xusheng/workspace/hoimsystem/.local-preview/tools/grype",
+            "docker:sha256:21090af93f8324db2f0f0f4f38a7c60369d47d917e000c3423d89d2ae2883537",
+            "-o",
+            "json"
+          ],
+          "started_at": "2026-10-29T08:11:38.501200+00:00",
+          "duration_seconds": 8.326,
+          "exit_code": 0
+        }
+      }
+    },
+    "correction": {
+      "recorded_at": "2026-10-29T08:11:46.830694+00:00",
+      "reason": "Initial Redis scan resolved the mutable redis:8-alpine local tag instead of the running container image. The corrected scan resolves hoim-preview-redis-1 .Image and scans that immutable ID. Backend/frontend scan image IDs were already correct and their scans were retained.",
+      "prior_tag_image_id": "sha256:47b08295737773de3b711fb86f13ae802f5074e96a9a2d29f5f80164ac08c046",
+      "actual_running_image_id": "sha256:21090af93f8324db2f0f0f4f38a7c60369d47d917e000c3423d89d2ae2883537",
+      "preserved_evidence": [
+        "prior-tag-redis.json",
+        "prior-tag-redis.stderr",
+        "prior-tag-redis-run.json",
+        "prior-tag-images.json",
+        "prior-tag-runs.json",
+        "prior-tag-summary.json"
+      ]
+    }
+  },
+  "preview": {
+    "url": "http://172.20.137.133:51891",
+    "bind": "0.0.0.0",
+    "frontend_port": 51891,
+    "backend_port": 51800,
+    "artifact": {
+      "passed": true,
+      "origin": "http://127.0.0.1:51891",
+      "index_sha256": "18bd94282b5eafefee19590dc0f82cf3f6b3811f1adf7d972f7901a3e13af3c7",
+      "expected_index_sha256": "18bd94282b5eafefee19590dc0f82cf3f6b3811f1adf7d972f7901a3e13af3c7"
+    },
+    "backend_runtime": {
+      "python": "3.12.16",
+      "sqlalchemy": "2.1.6",
+      "driver": "psycopg2"
+    },
+    "backend_sources": {
+      "passed": true,
+      "files": [
+        {
+          "path": "fastapi_be/app/database_url.py",
+          "source_sha256": "839dc4b1ed3da48a38b49131705a8c4526ea51e6fe78fcca3d6254d2348de748",
+          "deployed_sha256": "839dc4b1ed3da48a38b49131705a8c4526ea51e6fe78fcca3d6254d2348de748",
+          "same": true
+        },
+        {
+          "path": "fastapi_be/app/config.py",
+          "source_sha256": "9d980b9df46ebc2b9f051399904cbde3f0c9175814b16cb7ce575d87a7f62590",
+          "deployed_sha256": "9d980b9df46ebc2b9f051399904cbde3f0c9175814b16cb7ce575d87a7f62590",
+          "same": true
+        },
+        {
+          "path": "fastapi_be/app/database.py",
+          "source_sha256": "3e023f74c80d4699f8cde447de59b1fbb555f07fd498474724ee0bb18c1c8a9a",
+          "deployed_sha256": "3e023f74c80d4699f8cde447de59b1fbb555f07fd498474724ee0bb18c1c8a9a",
+          "same": true
+        },
+        {
+          "path": "fastapi_be/app/ai/ecg_config.py",
+          "source_sha256": "6f543387cdc3e5dc4127a3da6fb71126fb81bfcd8b51cbb64c3f0b34d4f60c08",
+          "deployed_sha256": "6f543387cdc3e5dc4127a3da6fb71126fb81bfcd8b51cbb64c3f0b34d4f60c08",
+          "same": true
+        },
+        {
+          "path": "fastapi_be/app/ai/imaging_config.py",
+          "source_sha256": "9cf9af1a5ae49438ce27cf037bb036a889d56fd1a4188ea0607f093c6ac83d73",
+          "deployed_sha256": "9cf9af1a5ae49438ce27cf037bb036a889d56fd1a4188ea0607f093c6ac83d73",
+          "same": true
+        },
+        {
+          "path": "fastapi_be/app/ai/speech_config.py",
+          "source_sha256": "bff72240359d901ee20c92ab05c0f1faaecaf57f981e7535bd83e04bd95a4abc",
+          "deployed_sha256": "bff72240359d901ee20c92ab05c0f1faaecaf57f981e7535bd83e04bd95a4abc",
+          "same": true
+        },
+        {
+          "path": "fastapi_be/app/ai/imaging_probe.py",
+          "source_sha256": "95252c7125fe96803ad457ce4d6edec40981aec1902c0ae7bcf429accd4169b1",
+          "deployed_sha256": "95252c7125fe96803ad457ce4d6edec40981aec1902c0ae7bcf429accd4169b1",
+          "same": true
+        },
+        {
+          "path": "fastapi_be/app/ai/schemas.py",
+          "source_sha256": "8d8a4ef715e0fd9046649ae87d14bb65d75cdab53894d5b6a302194d060c448b",
+          "deployed_sha256": "8d8a4ef715e0fd9046649ae87d14bb65d75cdab53894d5b6a302194d060c448b",
+          "same": true
+        },
+        {
+          "path": "fastapi_be/requirements.lock",
+          "source_sha256": "09958a511575260268ac1ff2ab0412e9d54dec3257332c882df41f993f5ed114",
+          "deployed_sha256": "09958a511575260268ac1ff2ab0412e9d54dec3257332c882df41f993f5ed114",
+          "same": true
+        }
+      ]
+    },
+    "services": {
+      "checked_at_utc": "2026-10-29T08:06:13.611803+00:00",
+      "services": [
+        {
+          "service": "backend",
+          "state": "running",
+          "health": "healthy",
+          "image": "hoimsystem-preview-backend:local",
+          "ports": "0.0.0.0:51800->8000/tcp"
+        },
+        {
+          "service": "db",
+          "state": "running",
+          "health": "healthy",
+          "image": "public.ecr.aws/docker/library/postgres:17-bookworm@sha256:839fbb5a4942a7758dd93e18b42ea5649807491a0545b5eeeb8f0b8bb11857a5",
+          "ports": "5432/tcp"
+        },
+        {
+          "service": "frontend",
+          "state": "running",
+          "health": "healthy",
+          "image": "hoimsystem-preview-frontend:local",
+          "ports": "0.0.0.0:51891->80/tcp"
+        },
+        {
+          "service": "redis",
+          "state": "running",
+          "health": "healthy",
+          "image": "public.ecr.aws/docker/library/redis:8-alpine@sha256:21090af93f8324db2f0f0f4f38a7c60369d47d917e000c3423d89d2ae2883537",
+          "ports": "6379/tcp"
+        },
+        {
+          "service": "scheduler",
+          "state": "running",
+          "health": "",
+          "image": "hoimsystem-preview-backend:local",
+          "ports": "8000/tcp"
+        },
+        {
+          "service": "simulator",
+          "state": "running",
+          "health": "healthy",
+          "image": "hoimsystem-preview-backend:local",
+          "ports": ""
+        },
+        {
+          "service": "worker",
+          "state": "running",
+          "health": "",
+          "image": "hoimsystem-preview-backend:local",
+          "ports": ""
+        }
+      ]
+    },
+    "browser": {
+      "passed": true,
+      "origin": "http://127.0.0.1:51891",
+      "checked_at": "2026-10-29T08:07:46.304Z",
+      "checks": [
+        "preview login prefill",
+        "authenticated AI workbench",
+        "real failed task history",
+        "specific backend guidance preserved",
+        "error code and HTTP/attempt details",
+        "no page errors"
+      ],
+      "history_count": 6,
+      "run_id": "18e85b76-c9e9-4371-9078-eb84ed4d2afc",
+      "errors": [],
+      "failedHTTP": [],
+      "aiWrites": 0,
+      "durations": [
+        {
+          "method": "GET",
+          "path": "/api/ai/features",
+          "status": 200,
+          "milliseconds_to_headers": 414
+        },
+        {
+          "method": "GET",
+          "path": "/api/ai/patients",
+          "status": 200,
+          "milliseconds_to_headers": 56
+        },
+        {
+          "method": "GET",
+          "path": "/api/ai/encounters",
+          "status": 200,
+          "milliseconds_to_headers": 32
+        },
+        {
+          "method": "GET",
+          "path": "/api/ai/runs",
+          "status": 200,
+          "milliseconds_to_headers": 5890
+        },
+        {
+          "method": "GET",
+          "path": "/api/ai/runs/18e85b76-c9e9-4371-9078-eb84ed4d2afc",
+          "status": 200,
+          "milliseconds_to_headers": 1044
+        }
+      ]
+    },
+    "api": {
+      "passed": true,
+      "cases": 4,
+      "simulated": true,
+      "report": ".local-preview/dependency-refresh-20261029/live-api.json"
+    }
+  },
+  "checks": {
+    "audit_and_lock_tests": 41,
+    "ruff": "passed",
+    "release_check": "passed",
+    "git_diff_check": "passed"
+  },
+  "evidence": [
+    {
+      "path": ".local-preview/dependency-refresh-20261029/backend-full.collection.json",
+      "bytes": 1926790,
+      "sha256": "3ab9190afdfc66fa6571166693349171118ea8fc0044f7d33d251647fe48aca5"
+    },
+    {
+      "path": ".local-preview/dependency-refresh-20261029/backend-full.log",
+      "bytes": 3991230,
+      "sha256": "f3c7e75c05d8247c747e5763df52972af8890fe53d1349dc5a817a14e17a3e92"
+    },
+    {
+      "path": ".local-preview/dependency-refresh-20261029/backend-full.xml",
+      "bytes": 2452759,
+      "sha256": "9c5ceabaf2b4d112bbf8e90ad617dd66223679ebe45b4fa3e8ef6ff03a8f0019"
+    },
+    {
+      "path": ".local-preview/dependency-refresh-20261029/backend-full.audit.json",
+      "bytes": 24562,
+      "sha256": "51bf85983b34c99bd2128e2dea358dee0b7ce4fcacd77d90cbd3fc9398a2df46"
+    },
+    {
+      "path": ".local-preview/dependency-refresh-20261029/backend-full-final.collection.json",
+      "bytes": 1926992,
+      "sha256": "fad0e7c80ccba1ac5ee583cf4729d28f2a08070832d674368bd3cd733e963173"
+    },
+    {
+      "path": ".local-preview/dependency-refresh-20261029/backend-full-final.log",
+      "bytes": 3987567,
+      "sha256": "b6f2b0ea3251e30395fee0c32d0e46e1a6e6dcf186e65559e39d8d092652bed9"
+    },
+    {
+      "path": ".local-preview/dependency-refresh-20261029/backend-full-final.xml",
+      "bytes": 2448938,
+      "sha256": "dced698f89bae384a53a5d07becc11d3f021c3b3cdb218d793dbc7f766397e9f"
+    },
+    {
+      "path": ".local-preview/dependency-refresh-20261029/backend-full-final.audit.json",
+      "bytes": 23566,
+      "sha256": "55ee211e2d7ff0d652939f4d5482373b9988238d1481f79a8c81acb2364f3cec"
+    },
+    {
+      "path": ".local-preview/dependency-refresh-20261029/backend-regression-summary.json",
+      "bytes": 14116,
+      "sha256": "514281a8a30b009e37707b3f9211e186d86c4ad8e7dfe72a592fb5b247cadff3"
+    },
+    {
+      "path": ".local-preview/dependency-refresh-20261029/sqlalchemy21-validation-summary.json",
+      "bytes": 1619,
+      "sha256": "35f486ead5ef66320a0ec8e8240b8a24f79e89b17cc05469772c5a85dcd46409"
+    },
+    {
+      "path": ".local-preview/dependency-refresh-20261029/sqlalchemy21-postgres-bootstrapped.xml",
+      "bytes": 13655,
+      "sha256": "a156cca5593aa3aa068b23f132b6f4914c9cebbff059d8077dd6d00e33877fa9"
+    },
+    {
+      "path": ".local-preview/dependency-refresh-20261029/models-runtime-verification.json",
+      "bytes": 7106,
+      "sha256": "9e2adc3ce7f2741b8867790f402054c993f90256a30581544e71e0d3ff87fbd8"
+    },
+    {
+      "path": ".local-preview/dependency-refresh-20261029/models-runtime-smoke.json",
+      "bytes": 573,
+      "sha256": "f0196f822208bf2aad14a340b3f4c4b406410639c8e696c73bfa170ae34ad0b4"
+    },
+    {
+      "path": ".local-preview/dependency-refresh-20261029/models-runtime-tests-final.xml",
+      "bytes": 102380,
+      "sha256": "298eaf08f7bc0ffce6831b9d8834bd90b16e06ab4cf67c12790dbe317f854165"
+    },
+    {
+      "path": ".local-preview/dependency-refresh-20261029/all-lock-audits/summary.json",
+      "bytes": 3524,
+      "sha256": "2f4a7340db2d96723a19c7bae3504680c86b3fd1dfc15be20048482c729a7642"
+    },
+    {
+      "path": ".local-preview/dependency-refresh-20261029/audit-tool-tests.xml",
+      "bytes": 6413,
+      "sha256": "c488807cb58177d809ecfcd2513ea2258605023c5b3062858344e23aacd5b7a8"
+    },
+    {
+      "path": ".local-preview/dependency-refresh-20261029/ruff-final.log",
+      "bytes": 19,
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "path": ".local-preview/dependency-refresh-20261029/release-check-final.log",
+      "bytes": 1085,
+      "sha256": "c93c379f58aecb9178544b6f8eae5247a140a8b3dca5698da8d2929d009324d4"
+    },
+    {
+      "path": ".local-preview/dependency-refresh-20261029/container-audit/summary.json",
+      "bytes": 71526,
+      "sha256": "7ac1bad9a0649667e0458e952c4952bd9620dd14e8a14ecafc6662f47e140dc8"
+    },
+    {
+      "path": ".local-preview/dependency-refresh-20261029/container-audit/running-image-bindings.json",
+      "bytes": 844,
+      "sha256": "9b4872215f928d21d7a756869522a83af8b1523aff3aa909795ae7366389578b"
+    },
+    {
+      "path": ".local-preview/dependency-refresh-20261029/container-audit/database-status.json",
+      "bytes": 376,
+      "sha256": "c0373fb4da1b5bb23cdbb9e9db2dcd1ea517aa233b5193e0f83354a4179dedf3"
+    },
+    {
+      "path": ".local-preview/dependency-refresh-20261029/container-audit/python-3.12.16-release.html",
+      "bytes": 50000,
+      "sha256": "d15b7366cb146410b0154f934f302aa730f6035a0c8b14d96cfc11d8a00a5155"
+    },
+    {
+      "path": ".local-preview/dependency-refresh-20261029/container-audit/backend.json",
+      "bytes": 772116,
+      "sha256": "299cacb6b322a431dd7ae9357b668fb939848178a7ca2bbe1ecfd4d25687c235"
+    },
+    {
+      "path": ".local-preview/dependency-refresh-20261029/container-audit/frontend.json",
+      "bytes": 37010,
+      "sha256": "9245d1aa389d9bb9b4520648f42b1383b93c6aa7a4b3c17884d4105ea41027e1"
+    },
+    {
+      "path": ".local-preview/dependency-refresh-20261029/container-audit/redis.json",
+      "bytes": 29226,
+      "sha256": "87b038fffbc72c1ae44e4494d1aa71c6860f130e07cd8f8bd4c063038c063a1f"
+    },
+    {
+      "path": ".local-preview/dependency-refresh-20261029/node24-diagnosis/summary.json",
+      "bytes": 2550,
+      "sha256": "7881aacc1bccddc2fcf2c73734a766114fc6e869f996d6ccd31287dceb1ec252"
+    },
+    {
+      "path": ".local-preview/dependency-refresh-20261029/node24-diagnosis/frontend-builder-offline.log",
+      "bytes": 70232,
+      "sha256": "17d1ff3d6260381424c806d7ff34fdf716ac80909b296ed18d1b1b9f58a26dc6"
+    },
+    {
+      "path": ".local-preview/dependency-refresh-20261029/node24-diagnosis/unit-node24.log",
+      "bytes": 32319,
+      "sha256": "db9ff952a7bf19e2ca9312c3f722539d035b11698770c90a5a150f94cfafab50"
+    },
+    {
+      "path": ".local-preview/dependency-refresh-20261029/node24-diagnosis/production-native-docker.log",
+      "bytes": 4699,
+      "sha256": "85bad008349d2a0202daabe987ffcfe7e39d02d95089184eeab7f8c01ffb9edb"
+    },
+    {
+      "path": ".local-preview/dependency-refresh-20261029/node24-diagnosis/docker-budget.log",
+      "bytes": 363,
+      "sha256": "878d355b3f1699948396d600515ecd0ad01c022d85b8ac8e232ba5116e7fb8f6"
+    },
+    {
+      "path": ".local-preview/dependency-refresh-20261029/live-browser-original-failure.log",
+      "bytes": 6968,
+      "sha256": "ee53c382ca7bbe08a900fdad88b8d695574d0efe82daa3cd2193a1d889812447"
+    },
+    {
+      "path": ".local-preview/dependency-refresh-20261029/live-artifact.json",
+      "bytes": 240,
+      "sha256": "3bf753ba5344f333156996bbd619dc99af949f7b0aa17fa180e28a185fc3ec70"
+    },
+    {
+      "path": ".local-preview/dependency-refresh-20261029/live-backend-runtime.json",
+      "bytes": 67,
+      "sha256": "34f1f01e09a9cbcf769f8aeb1c38ab163be103c3a86e9bd7d7a3e5d22d283eab"
+    },
+    {
+      "path": ".local-preview/dependency-refresh-20261029/live-backend-sources.json",
+      "bytes": 2414,
+      "sha256": "f60f498ea97fa2720e0ddc4f249c2fd22ee54545cc628f8b0d548a0f2b0ef6b3"
+    },
+    {
+      "path": ".local-preview/dependency-refresh-20261029/live-services.json",
+      "bytes": 1446,
+      "sha256": "885e74abe311cc613ffd2e1ec5f6da0ef82cdeb5c683cf5d2009752fd786df37"
+    },
+    {
+      "path": ".local-preview/dependency-refresh-20261029/live-api.json",
+      "bytes": 3490,
+      "sha256": "0984247bce11df395ef16ee427fcabb7471f6c3bf02ad0d3528c398c77873ff8"
+    },
+    {
+      "path": ".local-preview/dependency-refresh-20261029/live-browser.json",
+      "bytes": 1143,
+      "sha256": "5411afbea6d49365ef73b6ef40c2120b896c060669063742844421466ccbc713"
+    },
+    {
+      "path": ".local-preview/frontend-stable-upgrade-20261029/planned-changes.json",
+      "bytes": 2049,
+      "sha256": "9c23bf8de3fe9b8e7b36f0d763456cd47471d3f8ed3f81d8f9f65db66f67f171"
+    },
+    {
+      "path": ".local-preview/frontend-stable-upgrade-20261029/registry-metadata.json",
+      "bytes": 132486,
+      "sha256": "454febd3e663165898df9249865c4ec349ae2bdc795e221663f9cef23152b5d6"
+    },
+    {
+      "path": ".local-preview/frontend-stable-upgrade-20261029/source-browser.log",
+      "bytes": 3746,
+      "sha256": "24f489dace4ad102d0f056905da2373c3a31317f5d57fbeb03d9adc536943aa0"
+    },
+    {
+      "path": ".local-preview/frontend-stable-upgrade-20261029/workflow-browser.log",
+      "bytes": 641,
+      "sha256": "7eca060251c9ec5d6e2a6badc820997b985b5b3da22bb8c8b2a6898fe51160d5"
+    },
+    {
+      "path": ".local-preview/frontend-stable-upgrade-20261029/style-hmr.log",
+      "bytes": 324,
+      "sha256": "afd73f8e234505e6a055145438240ba7726594373d7cf76f4400655544592053"
+    },
+    {
+      "path": ".local-preview/frontend-stable-upgrade-20261029/audit-after.json",
+      "bytes": 365,
+      "sha256": "47f491e7ffbdc338d1030a8552e7c6f77528603c5f9429651e39de70e8e7c267"
+    }
+  ]
+}

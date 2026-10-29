@@ -26,14 +26,16 @@ async function assertMedical(svg, name) {
   await expect(svg).toHaveAttribute('data-icon-name', name);
   const result = await svg.evaluate(node => {
     const rect = node.getBoundingClientRect(), shape = node.getBBox();
+    const style = getComputedStyle(node);
     return {
       name: node.dataset.iconName, viewBox: node.getAttribute('viewBox'), fill: node.getAttribute('fill'), stroke: node.getAttribute('stroke'),
       width: node.getAttribute('stroke-width'), cap: node.getAttribute('stroke-linecap'), join: node.getAttribute('stroke-linejoin'),
       paths: [...node.querySelectorAll('path')].map(path => path.getAttribute('d')), uses: node.querySelectorAll('use').length,
       drawn: shape.width > 0 && shape.height > 0, bounded: rect.width >= 12 && rect.width <= 40 && rect.height >= 12 && rect.height <= 40,
+      renderedFill: style.fill, renderedStroke: style.stroke !== 'none' && parseFloat(style.strokeOpacity) > 0, renderedStrokeWidth: parseFloat(style.strokeWidth),
     };
   });
-  expect(result).toEqual({ name, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', width: '1.75', cap: 'round', join: 'round', paths: expect.any(Array), uses: 0, drawn: true, bounded: true });
+  expect(result).toEqual({ name, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', width: '1.75', cap: 'round', join: 'round', paths: expect.any(Array), uses: 0, drawn: true, bounded: true, renderedFill: 'none', renderedStroke: true, renderedStrokeWidth: 1.75 });
   expect(result.paths.length).toBeGreaterThan(0);
   expect(result.paths.every(path => typeof path === 'string' && path.trim().length)).toBe(true);
   return result.paths;
@@ -66,13 +68,13 @@ for (const item of [
     await settledNavigation(page, state);
     const side = page.locator('.side-container'), leaf = side.locator(`[data-route-name="${item.route}"]`);
     await expect(leaf).toHaveClass(/is-active/);
-    await assertMedical(side.locator(`[data-navigation-group="${item.group}"] > .el-sub-menu__title svg`), item.groupIcon);
+    await assertMedical(side.locator(`[data-navigation-group="${item.group}"] > .el-sub-menu__title .vab-fas-icon svg`), item.groupIcon);
     expect(await assertMedical(leaf.locator('svg'), item.icon)).toEqual(quickGeometry);
     const title = await leaf.locator('.menu-label').innerText();
     expect(await assertMedical(page.getByRole('tab', { name: title, exact: true }).locator('svg'), item.icon)).toEqual(quickGeometry);
     await page.getByRole('button', { name: '收起菜单', exact: true }).click();
     await expect(side).toHaveClass(/is-collapse/);
-    await assertMedical(side.locator(`[data-navigation-group="${item.group}"] > .el-sub-menu__title svg`), item.groupIcon);
+    await assertMedical(side.locator(`[data-navigation-group="${item.group}"] > .el-sub-menu__title .vab-fas-icon svg`), item.groupIcon);
     await page.getByRole('button', { name: '展开菜单', exact: true }).click();
     await expect(side).not.toHaveClass(/is-collapse/);
     await settledLayout(page);
@@ -92,7 +94,7 @@ test('390px护理菜单使用护理手托十字图形，抽屉反复打开与关
   await page.getByRole('button', { name: '展开菜单', exact: true }).click();
   await expect.poll(() => side.evaluate(node => node.hasAttribute('inert'))).toBe(false);
   await settledLayout(page);
-  const group = side.locator('[data-navigation-group="nursing"] > .el-sub-menu__title svg');
+  const group = side.locator('[data-navigation-group="nursing"] > .el-sub-menu__title .vab-fas-icon svg');
   const leaf = side.locator('[data-route-name="NursingStation"]');
   const geometry = await assertMedical(group, 'HoimNursing');
   expect(await assertMedical(leaf.locator('svg'), 'HoimNursing')).toEqual(geometry);

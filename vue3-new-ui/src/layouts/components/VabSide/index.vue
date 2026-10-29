@@ -1,5 +1,10 @@
 <template>
-  <el-scrollbar :class="{ 'is-collapse': collapse }" class="side-container">
+  <el-scrollbar
+    :class="{ 'is-collapse': collapse }"
+    :inert="mobile && collapse ? true : undefined"
+    :aria-hidden="mobile && collapse ? 'true' : undefined"
+    class="side-container"
+  >
     <vab-logo />
     <div v-if="!collapse" class="menu-search">
       <el-input
@@ -14,7 +19,7 @@
       ref="menu"
       active-text-color=" hsla(0, 0%, 100%, 0.95)"
       background-color="#21252b"
-      :collapse="collapse"
+      :collapse="collapse && !mobile"
       :collapse-transition="false"
       :default-active="activeMenu"
       :default-openeds="defaultOpens"
@@ -47,6 +52,9 @@ const menu = ref(null);
 const query = ref("");
 
 const collapse = computed(() => store.getters["settings/collapse"]);
+// Mobile uses a drawer. Keep inline submenus when it closes so Element Plus
+// cannot turn a hovered group into a popup outside the hidden drawer.
+const mobile = computed(() => store.getters["settings/device"] === "mobile");
 const navigation = computed(() => store.getters["routes/navigation"]);
 const routes = computed(() => filterNavigation(navigation.value, query.value));
 

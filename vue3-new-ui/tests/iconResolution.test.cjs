@@ -10,6 +10,19 @@ const { renderToString } = require('@vue/server-renderer');
 const installedIcons = require('@element-plus/icons-vue');
 
 const root = path.resolve(__dirname, '..');
+const medicalSource = fs.readFileSync(path.join(root, 'src/components/medicalIcons.js'), 'utf8');
+const medicalCompiled = babel.transformSync(medicalSource, {
+  configFile: false,
+  babelrc: false,
+  presets: [[require.resolve('@babel/preset-env'), { targets: { node: 'current' }, modules: 'commonjs' }]],
+}).code;
+const medicalModule = { exports: {} };
+vm.runInNewContext(medicalCompiled, {
+  module: medicalModule, exports: medicalModule.exports,
+  require(name) { assert.equal(name, 'vue', 'local medical SVG components only depend on Vue'); return vue; },
+}, { filename: 'src/components/medicalIcons.js' });
+const medicalIcons = medicalModule.exports;
+const configuredIcons = { ...installedIcons, ...medicalIcons };
 const resolverSource = fs.readFileSync(path.join(root, 'src/utils/icons.js'), 'utf8');
 const compiledResolver = babel.transformSync(resolverSource, {
   configFile: false,
@@ -23,8 +36,9 @@ function loadResolver(polluted = false) {
     module: moduleValue,
     exports: moduleValue.exports,
     require(name) {
-      assert.equal(name, '@element-plus/icons-vue', 'resolver must only load its explicit icon dependency');
-      return installedIcons;
+      if (name === '@element-plus/icons-vue') return installedIcons;
+      assert.equal(name, '@/components/medicalIcons', 'resolver only loads explicitly reviewed SVG dependencies');
+      return medicalIcons;
     },
   });
   if (polluted) vm.runInContext('Object.prototype.injectedIcon = { name: "WrongInheritedIcon" };', context);
@@ -34,7 +48,7 @@ function loadResolver(polluted = false) {
 
 const resolveIcon = loadResolver();
 const resolverAst = parse(resolverSource, { sourceType: 'module' });
-const iconImports = resolverAst.program.body.filter(node => node.type === 'ImportDeclaration' && node.source.value === '@element-plus/icons-vue');
+const iconImports = resolverAst.program.body.filter(node => node.type === 'ImportDeclaration' && ['@element-plus/icons-vue', '@/components/medicalIcons'].includes(node.source.value));
 const declaredIconNames = iconImports.flatMap(node => node.specifiers.map(specifier => {
   assert.equal(specifier.type, 'ImportSpecifier', 'icons use explicit named imports rather than a full-library namespace');
   return specifier.imported.name;
@@ -83,12 +97,12 @@ function collectRouteIcons(routes, parentPath = '') {
 }
 for (const routes of routeArrays.values()) collectRouteIcons(routes);
 
-test('all configured route icons resolve to their exact installed SVG component', () => {
+test('all configured route icons resolve to their exact registered SVG component', () => {
   assert.equal(routeArrays.size, 2);
   assert.ok(routeIcons.length > 0, 'configured routes contain menu icons');
   for (const route of routeIcons) {
-    assert.ok(Object.hasOwn(installedIcons, route.name), `${route.path}: unknown icon ${route.name}`);
-    assert.equal(resolveIcon(route.name), installedIcons[route.name], `${route.path}: ${route.name} must not fall back`);
+    assert.ok(Object.hasOwn(configuredIcons, route.name), `${route.path}: unknown icon ${route.name}`);
+    assert.equal(resolveIcon(route.name), configuredIcons[route.name], `${route.path}: ${route.name} must not fall back`);
   }
 });
 
@@ -111,7 +125,7 @@ test('configured PascalCase names, kebab-case names and FA arrays share the same
   for (const name of names) {
     const kebab = name.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase();
     for (const input of [name, kebab, kebab.replaceAll('-', '_'), ` ${kebab} `, ['fas', kebab]]) {
-      assert.equal(resolveIcon(input), installedIcons[name], `${name} must retain its SVG across supported representations`);
+      assert.equal(resolveIcon(input), configuredIcons[name], `${name} must retain its SVG across supported representations`);
     }
   }
 });
@@ -165,9 +179,21 @@ test('each distinct route icon and the unknown fallback actually renders SVG geo
       render: () => vue.h(resolveIcon(name), { class: 'resolved-icon', 'aria-label': name }),
     }));
     assert.match(markup, /^<svg\b/, name);
-    assert.match(markup, /viewBox="0 0 1024 1024"/, name);
+    assert.match(markup, medicalIcons[name] ? /viewBox="0 0 24 24"/ : /viewBox="0 0 1024 1024"/, name);
     assert.match(markup, /<path\b[^>]*\bd="[^\"]+"/, `${name} needs visible geometry`);
     assert.match(markup, /class="resolved-icon"/, `${name} forwards caller attributes`);
     assert.match(markup, new RegExp(`aria-label="${name}"`));
+  }
+});
+
+test('each medical component is explicitly imported and registered by its own exact name', () => {
+  const imports = iconImports.filter(node => node.source.value === '@/components/medicalIcons').flatMap(node => node.specifiers.map(item => item.imported.name));
+  const names = Object.keys(medicalIcons).filter(name => name.startsWith('Hoim'));
+  assert.ok(names.length >= 18, 'medical workflows have their own glyphs');
+  assert.deepEqual([...imports].sort(), [...names].sort(), 'no unregistered local medical SVG or whole-library namespace import');
+  for (const name of names) {
+    assert.equal(medicalIcons[name].name, name);
+    assert.equal(resolveIcon(name), medicalIcons[name], name);
+    assert.equal(loadResolver(true)(name), medicalIcons[name], `${name}: prototype pollution cannot replace registered local glyphs`);
   }
 });

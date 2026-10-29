@@ -1,7 +1,7 @@
 const { selectManagementTab } = require('./fixtures/ai-management-navigation.cjs');
 const { test, expect } = require("@playwright/test");
 
-async function managementSession(page, role = "super_admin", { providers: initialProviders = [] } = {}) {
+async function managementSession(page, role = "super_admin", { providers: initialProviders = [], boundProviderId = null } = {}) {
   const calls = [];
   const providers = structuredClone(initialProviders);
   const features = Array.from({ length: 80 }, (_, index) => ({
@@ -13,6 +13,7 @@ async function managementSession(page, role = "super_admin", { providers: initia
     revision: 0, provider_id: null, daily_limit: 100,
     setup_check: { ready: false, issues: [{ code: "MODEL_UNASSIGNED", message: "尚未选择模型服务" }], scope_note: "实际执行仍按患者、科室、问题和资料范围重新核验。" },
   }));
+  features[4].provider_id = boundProviderId;
   await page.addInitScript(() => localStorage.setItem("hoim-token", "isolated-ui-test-token"));
   await page.route("**/api/**", async route => {
     const path = new URL(route.request().url()).pathname;
@@ -130,9 +131,68 @@ function syntheticProvider(overrides = {}) {
 async function openProviders(page, providers = []) {
   const calls = await managementSession(page, "super_admin", { providers });
   await page.goto("/#/ai/manage");
-  await selectManagementTab(page, '模型服务');
+  await page.getByRole('button', { name: '模型配置', exact: true }).click();
   return calls;
 }
+
+async function openDraftFeature(page) {
+  const calls = await managementSession(page, 'super_admin', { providers: [syntheticProvider()], boundProviderId: 7 });
+  await page.goto('/#/ai/manage');
+  await page.getByPlaceholder('搜索名称或功能编号').fill('治疗路径推荐');
+  await page.getByRole('button', { name: '配置', exact: true }).click();
+  const dialog = page.getByRole('dialog', { name: '治疗路径推荐：功能配置', exact: true });
+  await dialog.locator('.el-form-item').filter({ hasText: '验证记录' }).getByRole('textbox').fill('尚未保存的审核记录与适用范围');
+  await dialog.locator('.el-form-item').filter({ hasText: '每日调用上限' }).getByRole('spinbutton').fill('321');
+  const doctor = dialog.getByRole('checkbox', { name: '医生', exact: true });
+  await doctor.locator('xpath=ancestor::label[1]').click();
+  await expect(doctor).not.toBeChecked();
+  const enabled = dialog.getByRole('switch');
+  await enabled.locator('xpath=ancestor::div[contains(@class,"el-switch")][1]').click();
+  await expect(enabled).toBeChecked();
+  return { calls, dialog };
+}
+
+async function expectDraftPreserved(dialog) {
+  await expect(dialog).toBeVisible();
+  await expect(dialog.locator('.el-form-item').filter({ hasText: '验证记录' }).getByRole('textbox')).toHaveValue('尚未保存的审核记录与适用范围');
+  await expect(dialog.locator('.el-form-item').filter({ hasText: '每日调用上限' }).getByRole('spinbutton')).toHaveValue('321');
+  await expect(dialog.getByRole('checkbox', { name: '医生', exact: true })).not.toBeChecked();
+  await expect(dialog.getByRole('switch')).toBeChecked();
+  await expect(dialog.locator('.feature-provider-field .el-select')).toContainText('合成管理表单服务');
+}
+
+test('从功能配置新建模型后取消仍保留未保存的角色、限额、启用及审核记录', async ({ page }) => {
+  const { calls, dialog } = await openDraftFeature(page);
+  await dialog.getByRole('button', { name: '新增模型服务', exact: true }).click();
+  const provider = page.getByRole('dialog', { name: '新增模型服务', exact: true });
+  await provider.locator('.el-form-item').filter({ hasText: '服务名称' }).getByRole('textbox').fill('将取消的模型服务草稿');
+  await provider.getByRole('button', { name: '取消', exact: true }).click();
+  await expect(provider).not.toBeVisible();
+  await expectDraftPreserved(dialog);
+  expect(calls.every(call => call.method === 'GET')).toBe(true);
+});
+
+test('从功能配置保存新模型后保留原绑定与草稿，选择新服务须显式保存功能', async ({ page }) => {
+  const { calls, dialog } = await openDraftFeature(page);
+  await dialog.getByRole('button', { name: '新增模型服务', exact: true }).click();
+  const provider = page.getByRole('dialog', { name: '新增模型服务', exact: true });
+  await provider.locator('.el-form-item').filter({ hasText: '服务名称' }).getByRole('textbox').fill('新建后可明确选择的模型');
+  await provider.getByPlaceholder('例如 http://localhost:11434/v1', { exact: true }).fill('http://synthetic.invalid/v1');
+  await provider.getByPlaceholder('服务端实际提供的模型名称', { exact: true }).fill('synthetic-nested-only');
+  await provider.getByRole('button', { name: '保存服务', exact: true }).click();
+  await expect(provider).not.toBeVisible();
+  await expectDraftPreserved(dialog);
+  expect(calls.filter(call => call.method === 'POST' && call.path === '/api/ai/admin/providers')).toHaveLength(1);
+  expect(calls.filter(call => call.method === 'GET' && call.path === '/api/ai/admin/providers').length).toBeGreaterThanOrEqual(2);
+  expect(calls.some(call => call.method === 'PUT' && call.path.includes('/features/'))).toBe(false);
+  await dialog.locator('.feature-provider-field').getByRole('combobox').locator('xpath=ancestor::div[contains(@class,"el-select__wrapper")][1]').click();
+  await page.getByRole('option', { name: '新建后可明确选择的模型', exact: true }).click();
+  await expect(dialog.locator('.feature-provider-field .el-select')).toContainText('新建后可明确选择的模型');
+  expect(calls.some(call => call.method === 'PUT' && call.path.includes('/features/'))).toBe(false);
+  await dialog.getByRole('button', { name: '保存配置', exact: true }).click();
+  await expect(dialog).not.toBeVisible();
+  expect(calls.find(call => call.method === 'PUT' && call.path.endsWith('/features/treatment_pathway')).body).toMatchObject({ provider_id: 19, expected_revision: 0, validation_note: '尚未保存的审核记录与适用范围', daily_limit: 321, allowed_roles: ['super_admin'], enabled: true });
+});
 
 function attemptField(dialog) {
   return dialog.locator('.el-form-item').filter({ hasText: "最多尝试次数（含首次）" });

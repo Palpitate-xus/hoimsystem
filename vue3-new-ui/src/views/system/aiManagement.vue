@@ -7,6 +7,7 @@
       <el-radio-group :model-value="activeManagementGroup" aria-label="管理分组" @update:model-value="selectManagementGroup">
         <el-radio-button v-for="group in availableManagementGroups" :key="group.key" :value="group.key">{{ group.label }}</el-radio-button>
       </el-radio-group>
+      <el-button v-if="canCheckForecast" type="primary" :aria-pressed="tab === 'providers'" @click="selectManagementTab('providers')">模型配置</el-button>
       <el-select :model-value="tab" filterable aria-label="查找管理入口" placeholder="搜索全部管理入口" class="management-entry-select" @update:model-value="selectManagementTab">
         <el-option-group v-for="group in availableManagementGroups" :key="group.key" :label="group.label">
           <el-option v-for="entry in group.entries" :key="entry.name" :value="entry.name" :label="entry.label" />
@@ -143,7 +144,12 @@
         <el-form-item v-if="selectedFeature.setup_check?.issues?.length" label="当前待补齐"><div><p v-for="item in selectedFeature.setup_check.issues" :key="item.code">{{ item.message }}</p></div></el-form-item>
         <el-form-item label="需要的资料"><span>{{ selectedFeature.inputs.join('、') }}</span></el-form-item>
         <el-form-item label="输出要求"><span>{{ selectedFeature.deliverables.join('；') }}</span></el-form-item>
-        <el-form-item label="模型服务"><el-select v-model="featureForm.provider_id" clearable placeholder="选择已配置的服务"><el-option v-for="item in providers" :key="item.provider_id" :label="item.name" :value="item.provider_id" /></el-select></el-form-item>
+        <el-form-item label="模型服务">
+          <div class="feature-provider-field">
+            <el-select v-model="featureForm.provider_id" clearable placeholder="选择已配置的服务"><el-option v-for="item in providers" :key="item.provider_id" :label="item.name" :value="item.provider_id" /></el-select>
+            <el-button v-if="canCheckForecast" link type="primary" @click="editProvider()">新增模型服务</el-button>
+          </div>
+        </el-form-item>
         <el-form-item label="使用角色"><el-checkbox-group v-model="featureForm.allowed_roles"><el-checkbox v-for="role in selectedFeature.default_roles" :key="role" :value="role">{{ roles[role] || role }}</el-checkbox></el-checkbox-group></el-form-item>
         <el-form-item label="验证状态"><el-select v-model="featureForm.validation_status"><el-option v-for="(label, value) in validations" :key="value" :label="label" :value="value" /></el-select></el-form-item>
         <el-form-item label="验证记录"><el-input v-model="featureForm.validation_note" type="textarea" :rows="4" maxlength="5000" :placeholder="selectedFeature.key==='clinical_training'?'说明合成教学材料、适用对象、模型处理许可和反馈审核范围':selectedFeature.requires_operational_validation ? '记录实际科室、输入覆盖、离线回放与边界验证结果、负责人和依据；普通运营执行与启用前须完成验证' : '记录适用范围、病例验证结果、负责人和依据；临床启用前需要完成验证'" /></el-form-item>
@@ -751,6 +757,8 @@ onMounted(refresh);
 .summary-value { margin: 8px 0 0; font-size: 24px; font-weight: 600; line-height: 1.2; color: var(--el-text-color-primary); }
 .management-navigation { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-bottom: 16px; }
 .management-entry-select { width: min(360px, 100%); }
+.feature-provider-field { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; width: 100%; }
+.feature-provider-field .el-select { flex: 1 1 220px; }
 .management-content-tabs > :deep(.el-tabs__header) { display: none; }
 .ai-management :deep(.el-card) { box-shadow: none !important; border: 1px solid var(--el-border-color-lighter); border-radius: 6px; }
 @media (max-width: 640px) {

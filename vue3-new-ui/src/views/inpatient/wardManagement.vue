@@ -1,11 +1,11 @@
 <template>
-  <div class="app-container">
+  <div class="app-container page-workspace patient-workspace">
     <div v-if="canUseOperationalAI" class="page-toolbar"><ai-action label="AI 床位占用与流转预测" title="AI 床位占用与实际流转辅助" :feature-keys="['bed_forecast', 'operations_qa']" initial-feature="bed_forecast" :initial-input="currentWard?.department_id ? { department_id: currentWard.department_id, ward_id: currentWard.ward_id } : {}" /></div>
-    <el-row :gutter="20">
-      <el-col :span="8">
-        <el-card>
+    <el-row :gutter="20" class="page-split-workspace">
+      <el-col :xs="24" :md="8" :lg="6" class="workspace-sidebar">
+        <el-card shadow="never" class="workspace-panel">
           <template #header>
-            <div style="display: flex; justify-content: space-between; align-items: center;">
+            <div class="workspace-panel-header">
               <span>病区列表</span>
               <el-button type="primary" size="small" @click="openWardDialog()">新增病区</el-button>
             </div>
@@ -27,18 +27,15 @@
           </el-table>
         </el-card>
       </el-col>
-      <el-col :span="16">
-        <el-card>
+      <el-col :xs="24" :md="16" :lg="18" class="workspace-main">
+        <el-card shadow="never" class="workspace-panel">
           <template #header>
-            <div style="display: flex; justify-content: space-between; align-items: center;">
+            <div class="workspace-panel-header">
               <span>{{ currentWard ? currentWard.name + ' - 床位管理' : '请选择病区' }}</span>
               <el-button v-if="currentWard" type="primary" size="small" @click="openBedDialog()">新增床位</el-button>
             </div>
           </template>
-          <div v-if="!currentWard" style="text-align: center; padding: 40px; color: #999;">
-            <el-icon :size="40" style="margin-bottom: 10px;"><OfficeBuilding /></el-icon>
-            <div>请从左侧选择一个病区</div>
-          </div>
+          <el-empty v-if="!currentWard" class="workspace-empty" description="选择病区后管理床位" :image-size="96" />
           <div v-else>
             <div style="margin-bottom: 15px;">
               <el-tag>总床位: {{ currentWard.bed_total }}</el-tag>
@@ -133,7 +130,7 @@
 <script setup>
 import { ref, computed, onMounted } from "vue";
 import { ElMessage, ElMessageBox } from "element-plus";
-import { OfficeBuilding, Search } from "@element-plus/icons-vue";
+import { Search } from "@element-plus/icons-vue";
 import { getWardList, createWard, updateWard, deleteWard as apiDeleteWard, getBedList, createBed, updateBed, deleteBed as apiDeleteBed } from "@/api/ward";
 import { getDepartmentList } from "@/api/admin";
 import AiAction from "@/components/AIAction/index.vue";

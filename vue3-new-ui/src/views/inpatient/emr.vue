@@ -1,8 +1,8 @@
 <template>
-  <div class="app-container">
-    <el-row :gutter="20">
-      <el-col :span="5">
-        <el-card>
+  <div class="app-container page-workspace patient-workspace">
+    <el-row :gutter="20" class="page-split-workspace">
+      <el-col :xs="24" :md="8" :lg="6" class="workspace-sidebar">
+        <el-card shadow="never" class="workspace-panel">
           <template #header><span>在院患者</span></template>
           <el-input v-model="patientKeyword" placeholder="搜索患者" clearable size="small" style="margin-bottom: 10px;" />
           <el-table :data="filteredInpatients" size="small" highlight-current-row @current-change="onPatientSelect" empty-text="暂无在院患者">
@@ -12,10 +12,10 @@
           </el-table>
         </el-card>
       </el-col>
-      <el-col :span="19">
-        <el-card v-if="currentPatient">
+      <el-col :xs="24" :md="16" :lg="18" class="workspace-main">
+        <el-card v-if="currentPatient" shadow="never" class="workspace-panel">
           <template #header>
-            <div style="display: flex; justify-content: space-between; align-items: center;">
+            <div class="workspace-panel-header">
               <span>{{ currentPatient.patient_name }} - {{ currentPatient.bed_no }}床</span>
               <div>
                 <el-button type="primary" size="small" @click="openRecordDialog()">书写病历</el-button>
@@ -79,8 +79,8 @@
             </el-tab-pane>
           </el-tabs>
         </el-card>
-        <el-card v-else style="text-align: center; padding: 60px; color: #999;">
-          <div>请从左侧选择一个在院患者</div>
+        <el-card v-else shadow="never" class="workspace-panel workspace-empty">
+          <el-empty description="选择患者后查看病历" :image-size="96" />
         </el-card>
       </el-col>
     </el-row>

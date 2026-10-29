@@ -1,10 +1,10 @@
 <template>
-  <div class="app-container">
-    <el-row :gutter="20">
+  <div class="app-container page-workspace patient-workspace">
+    <el-row :gutter="20" class="page-split-workspace">
       <el-col :span="8">
-        <el-card>
+        <el-card shadow="never" class="workspace-panel">
           <template #header>
-            <div style="display: flex; justify-content: space-between; align-items: center;">
+            <div class="workspace-panel-header">
               <span>在院患者</span>
               <el-input v-model="patientKeyword" placeholder="搜索" clearable size="small" style="width: 120px;" />
             </div>
@@ -17,16 +17,16 @@
           </el-table>
         </el-card>
       </el-col>
-      <el-col :span="16">
-        <el-card v-if="currentPatient">
+      <el-col :xs="24" :md="16" :lg="18" class="workspace-main">
+        <el-card v-if="currentPatient" shadow="never" class="workspace-panel">
           <template #header>
-            <div style="display: flex; justify-content: space-between; align-items: center;">
+            <div class="workspace-panel-header">
               <span>{{ currentPatient.patient_name }} - 出院信息</span>
               <el-button type="danger" @click="openDischargeDialog">办理出院</el-button>
             </div>
           </template>
           <el-row :gutter="20" style="margin-bottom: 20px;">
-            <el-col :span="6"><el-statistic title="住院天数" :value="currentPatient.days" /></el-col>
+            <el-col :xs="24" :md="8" :lg="6" class="workspace-sidebar"><el-statistic title="住院天数" :value="currentPatient.days" /></el-col>
             <el-col :span="6"><el-statistic title="总费用" :value="dailyBill.total_amount" prefix="¥" /></el-col>
             <el-col :span="6"><el-statistic title="押金" :value="dailyBill.deposit_amount" prefix="¥" /></el-col>
             <el-col :span="6"><el-statistic title="应退/补" :value="dailyBill.refund" prefix="¥" /></el-col>
@@ -41,8 +41,8 @@
             <el-descriptions-item label="入院诊断" :span="2">{{ currentPatient.admission_diagnosis || '-' }}</el-descriptions-item>
           </el-descriptions>
         </el-card>
-        <el-card v-else style="text-align: center; padding: 60px; color: #999;">
-          <div>请从左侧选择一个在院患者</div>
+        <el-card v-else shadow="never" class="workspace-panel workspace-empty">
+          <el-empty description="选择患者后办理出院" :image-size="96" />
         </el-card>
       </el-col>
     </el-row>

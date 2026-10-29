@@ -1,5 +1,5 @@
 <template>
-  <section aria-label="固定风险规则与评估来源治理">
+  <section class="app-container" aria-label="固定风险规则与评估来源治理">
     <p v-if="!allowed">仅超级管理员可治理固定风险规则和全院评估来源。</p>
     <template v-else>
       <p>分别选择NEWS2、成人KDIGO AKI或qSOFA规则版本进行审核。</p>

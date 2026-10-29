@@ -1,5 +1,5 @@
 <template>
-  <section aria-label="检验项目映射与来源治理" class="laboratory-management">
+  <section aria-label="检验项目映射与来源治理" class="app-container laboratory-management">
     <p v-if="!allowed">仅超级管理员可管理检验项目映射及全院来源审计。</p>
     <template v-else>
       <p>映射审核仅核对来源系统、项目身份、单位、方法和标本；不验证临床模型，不转换原值，不自动启用AI。草稿、发布和撤销保留版本，变更须另建映射。</p>

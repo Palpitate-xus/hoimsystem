@@ -1,5 +1,5 @@
 <template>
-  <section class="observation-governance" aria-label="AI住院观测窗管理">
+  <section class="app-container observation-governance" aria-label="AI住院观测窗管理">
     <p v-if="!allowed">仅超级管理员可管理全院观测窗。</p>
     <template v-else>
       <p>按患者和住院记录查询观测窗口。</p>

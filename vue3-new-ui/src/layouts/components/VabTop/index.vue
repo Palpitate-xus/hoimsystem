@@ -56,6 +56,7 @@ import { useStore } from "vuex";
 import { useRoute } from "vue-router";
 import variables from "@/styles/variables.scss";
 import { Refresh } from "@element-plus/icons-vue";
+import { activeNavigationPath } from "@/navigation";
 
 defineOptions({
   name: "VabTop",
@@ -70,18 +71,12 @@ const menuTrigger = ref("hover");
 let timeOutID = null;
 
 // 计算属性
-const routes = computed(() => store.getters["routes/routes"]);
+const routes = computed(() => store.getters["routes/navigation"]);
 const visitedRoutes = computed(() => store.getters["tabsBar/visitedRoutes"]);
 const collapse = computed(() => store.getters["settings/collapse"]);
 const defaultOpens = computed(() => []);
 
-const activeMenu = computed(() => {
-  const { meta, path } = route;
-  if (meta.activeMenu) {
-    return meta.activeMenu;
-  }
-  return path;
-});
+const activeMenu = computed(() => activeNavigationPath(routes.value, route));
 
 // 方法
 const refreshRoute = async () => {
@@ -146,11 +141,6 @@ onBeforeUnmount(() => {
             .el-menu-item,
             .el-sub-menu__title {
               padding: 0 8px;
-            }
-
-            li:nth-child(4),
-            li:nth-child(5) {
-              display: none !important;
             }
           }
 

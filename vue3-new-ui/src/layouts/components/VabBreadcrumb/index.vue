@@ -7,20 +7,14 @@
 </template>
 
 <script>
+import { findNavigationTrail } from "@/navigation";
+
 export default {
   name: "VabBreadcrumb",
-  data() {
-    return {
-      list: this.getBreadcrumb(),
-    };
-  },
-  watch: {
-    $route() {
-      this.list = this.getBreadcrumb();
-    },
-  },
-  methods: {
-    getBreadcrumb() {
+  computed: {
+    list() {
+      const trail = findNavigationTrail(this.$store.getters["routes/navigation"], this.$route);
+      if (trail.length) return trail;
       return this.$route.matched.filter((item) => item.name && item.meta.title);
     },
   },

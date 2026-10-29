@@ -1,5 +1,10 @@
 <template>
-  <el-menu-item :index="handlePath(routeChildren.path)" @click="handleLink">
+  <el-menu-item
+    :index="handlePath(routeChildren.path)"
+    :data-route-name="routeChildren.name"
+    :data-route-path="handlePath(routeChildren.path)"
+    @click="handleLink"
+  >
     <el-icon
       v-if="routeChildren.meta && routeChildren.meta.icon"
       class="vab-fas-icon"
@@ -7,7 +12,9 @@
     >
       <component :is="getIconComponent(routeChildren.meta.icon)" />
     </el-icon>
-    <template #title><span>{{ routeChildren.meta.title }}</span></template>
+    <template #title>
+      <span class="menu-label" :title="routeChildren.meta.title">{{ routeChildren.meta.title }}</span>
+    </template>
   </el-menu-item>
 </template>
 
@@ -15,7 +22,8 @@
 import { isExternal } from "@/utils/validate";
 import path from "path";
 import { faToElIcon } from "@/utils/vab";
-import { useRouter, useRoute } from "vue-router";
+import { isNavigationFailure, useRouter, useRoute } from "vue-router";
+import { useStore } from "vuex";
 
 defineOptions({
   name: "VabMenuItem",
@@ -23,6 +31,7 @@ defineOptions({
 
 const router = useRouter();
 const route = useRoute();
+const store = useStore();
 
 const props = defineProps({
   routeChildren: {
@@ -49,7 +58,7 @@ const handlePath = (routePath) => {
   return path.resolve(props.fullPath, routePath);
 };
 
-const handleLink = () => {
+const handleLink = async () => {
   const routePath = props.routeChildren.path;
   const target = props.routeChildren.meta.target;
 
@@ -67,8 +76,19 @@ const handleLink = () => {
       window.location.href = routePath;
     } else if (isExternal(props.fullPath)) {
       window.location.href = props.fullPath;
-    } else if (route.path !== path.resolve(props.fullPath, routePath)) {
-      router.push(path.resolve(props.fullPath, routePath));
+    } else {
+      const destination = path.resolve(props.fullPath, routePath);
+      if (route.path !== destination) {
+        try {
+          const failure = await router.push(destination);
+          if (isNavigationFailure(failure) || route.path !== destination) return;
+        } catch {
+          return;
+        }
+      }
+      if (store.getters["settings/device"] === "mobile") {
+        await store.dispatch("settings/foldSideBar");
+      }
     }
   }
 };

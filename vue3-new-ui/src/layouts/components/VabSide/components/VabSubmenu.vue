@@ -2,13 +2,14 @@
   <el-sub-menu
     ref="subMenu"
     :index="handlePath(item.path)"
+    :data-navigation-group="item.navigationGroup"
     :popper-append-to-body="false"
   >
     <template #title>
       <el-icon v-if="item.meta && item.meta.icon" class="vab-fas-icon" aria-hidden="true">
         <component :is="getIconComponent(item.meta.icon)" />
       </el-icon>
-      <span>{{ item.meta.title }}</span>
+      <span class="menu-label" :title="item.meta.title">{{ item.meta.title }}</span>
     </template>
     <slot />
   </el-sub-menu>

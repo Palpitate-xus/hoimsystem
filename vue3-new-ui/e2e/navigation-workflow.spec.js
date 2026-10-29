@@ -69,13 +69,19 @@ async function drawIcons(container) {
   const result = await container.locator('.vab-fas-icon:visible').evaluateAll(nodes => nodes.map(node => {
     const svg = node.querySelector('svg'), use = svg?.querySelector('use');
     const rect = svg?.getBoundingClientRect(), box = svg?.getBBox();
-    return { href: use?.getAttribute('href'), svg: svg?.namespaceURI === 'http://www.w3.org/2000/svg', drawn: !!box?.width && !!box?.height, width: rect?.width, height: rect?.height };
+    return {
+      name: svg?.dataset.iconName || use?.getAttribute('href')?.split('#icon-')[1], svg: svg?.namespaceURI === 'http://www.w3.org/2000/svg',
+      drawn: !!box?.width && !!box?.height, width: rect?.width, height: rect?.height,
+      viewBox: svg?.getAttribute('viewBox'), fill: svg?.getAttribute('fill'), stroke: svg?.getAttribute('stroke'), strokeWidth: svg?.getAttribute('stroke-width'),
+      cap: svg?.getAttribute('stroke-linecap'), join: svg?.getAttribute('stroke-linejoin'), paths: svg?.querySelectorAll('path[d]').length,
+    };
   }));
   expect(result.length).toBeGreaterThan(0);
   for (const icon of result) {
     expect(icon.svg && icon.drawn, JSON.stringify(icon)).toBe(true);
-    expect(icon.href).toMatch(/#icon-[A-Za-z0-9]+$/);
-    expect(icon.href).not.toMatch(/#icon-(?:More|MoreFilled|QuestionFilled)$/);
+    expect(icon.name).toMatch(/^Hoim[A-Za-z0-9]+$/);
+    expect(icon).toMatchObject({ viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: '1.75', cap: 'round', join: 'round' });
+    expect(icon.paths).toBeGreaterThan(0);
     expect(icon.width).toBeGreaterThanOrEqual(12);
     expect(icon.height).toBeGreaterThanOrEqual(12);
     expect(icon.width).toBeLessThanOrEqual(40);

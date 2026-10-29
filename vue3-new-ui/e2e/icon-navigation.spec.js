@@ -5,22 +5,22 @@ const { dashboardOverview, overviewPath } = require('./fixtures/dashboard-cockpi
 let server;
 const token = 'synthetic-icon-navigation-read-only';
 const topIcons = {
-  '首页': 'House',
-  '运营分析': 'DataAnalysis',
-  '门诊运行': 'Tickets',
-  '收费财务': 'Wallet',
-  '门诊诊疗': 'FirstAidKit',
-  '住院诊疗': 'OfficeBuilding',
-  '护理病区': 'Service',
-  '急诊': 'WarningFilled',
-  '医技检查': 'Collection',
-  '药事管理': 'Box',
-  '病案科研': 'DocumentChecked',
-  '医疗质量': 'CircleCheck',
-  'AI 业务助手': 'ChatLineSquare',
-  '基础资料': 'Management',
-  '消息中心': 'Message',
-  '系统设置': 'Setting',
+  '首页': 'HoimHome',
+  '运营分析': 'HoimChart',
+  '门诊运行': 'HoimReception',
+  '收费财务': 'HoimWallet',
+  '门诊诊疗': 'HoimStethoscope',
+  '住院诊疗': 'HoimHospital',
+  '护理病区': 'HoimNursing',
+  '急诊': 'HoimEmergency',
+  '医技检查': 'HoimLab',
+  '药事管理': 'HoimPharmacy',
+  '病案科研': 'HoimRecords',
+  '医疗质量': 'HoimShield',
+  'AI 业务助手': 'HoimAssistant',
+  '基础资料': 'HoimResources',
+  '消息中心': 'HoimMessage',
+  '系统设置': 'HoimSettings',
 };
 const overview = dashboardOverview();
 overview.metrics.find(metric => metric.key === 'net_receipts').value = '12.50';
@@ -39,15 +39,26 @@ test.afterAll(async ({}, info) => {
 });
 
 async function openHome(page, { layout } = {}) {
-  const state = { errors: [], unexpected: [], bootstrap: [], reads: [] };
+  const state = { errors: [], console_errors: [], asset_failures: [], external: [], unexpected: [], bootstrap: [], reads: [] };
   page.on('pageerror', error => state.errors.push(error.message));
+  page.on('console', message => {
+    if (message.type() === 'error' && !/ResizeObserver loop (?:limit exceeded|completed with undelivered notifications)/i.test(message.text())) state.console_errors.push(message.text());
+  });
+  page.on('response', response => {
+    const url = new URL(response.url());
+    if (url.origin === server.origin && !url.pathname.startsWith('/api/') && response.status() >= 400) state.asset_failures.push({ path: url.pathname, status: response.status() });
+  });
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.addInitScript(({ value, layout }) => {
     localStorage.clear();
     localStorage.setItem('hoim-token', value);
     if (layout) localStorage.setItem('hoim-theme', JSON.stringify({ layout }));
   }, { value: token, layout });
-  await page.context().route('**/*', route => new URL(route.request().url()).origin === server.origin ? route.continue() : route.abort('blockedbyclient'));
+  await page.context().route('**/*', route => {
+    if (new URL(route.request().url()).origin === server.origin) return route.continue();
+    state.external.push(route.request().url());
+    return route.abort('blockedbyclient');
+  });
   await page.route('**/api/**', async route => {
     const request = route.request(), path = new URL(request.url()).pathname, method = request.method();
     if (path === '/api/userInfo' && method === 'POST') {
@@ -72,6 +83,9 @@ async function openHome(page, { layout } = {}) {
 
 function checked(state) {
   expect(state.errors).toEqual([]);
+  expect(state.console_errors).toEqual([]);
+  expect(state.asset_failures).toEqual([]);
+  expect(state.external).toEqual([]);
   expect(state.unexpected).toEqual([]);
   expect(state.bootstrap).toEqual([{ method: 'POST', path: '/api/userInfo', body: { accesstoken: token } }]);
 }
@@ -87,6 +101,24 @@ async function assertDrawn(svg, { minimum = 10, maximum = 40 } = {}) {
   expect(size.height).toBeGreaterThanOrEqual(minimum);
   expect(size.width).toBeLessThanOrEqual(maximum);
   expect(size.height).toBeLessThanOrEqual(maximum);
+  const medical = await svg.evaluate(node => ({
+    name: node.dataset.iconName, viewBox: node.getAttribute('viewBox'), fill: node.getAttribute('fill'),
+    stroke: node.getAttribute('stroke'), width: node.getAttribute('stroke-width'), cap: node.getAttribute('stroke-linecap'), join: node.getAttribute('stroke-linejoin'),
+    paths: node.querySelectorAll('path[d]').length, uses: node.querySelectorAll('use').length,
+  }));
+  if (medical.name?.startsWith('Hoim')) {
+    expect(medical).toEqual({ name: medical.name, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', width: '1.75', cap: 'round', join: 'round', paths: expect.any(Number), uses: 0 });
+    expect(medical.paths).toBeGreaterThan(0);
+  }
+}
+
+async function resolvedName(svg) {
+  return await svg.getAttribute('data-icon-name') || (await svg.locator('use').getAttribute('href'))?.split('#icon-')[1];
+}
+
+async function expectIcon(svg, name) {
+  if (name.startsWith('Hoim')) await expect(svg).toHaveAttribute('data-icon-name', name);
+  else await expect(svg.locator('use')).toHaveAttribute('href', new RegExp('#icon-' + name + '$'));
 }
 
 async function assertNoUnresolvedIcons(page) {
@@ -104,12 +136,12 @@ test('生产超级管理员侧栏逐项显示业务图标，展开后的叶子�
   await expect(entries).toHaveCount(Object.keys(topIcons).length);
   const actual = await entries.evaluateAll(nodes => nodes.map(node => ({
     title: node.querySelector('span')?.textContent.trim(),
-    href: node.querySelector('.vab-fas-icon svg use')?.getAttribute('href'),
+    icon: node.querySelector('.vab-fas-icon svg')?.dataset.iconName || node.querySelector('.vab-fas-icon svg use')?.getAttribute('href')?.split('#icon-')[1],
   })));
   expect(actual.map(item => item.title).sort()).toEqual(Object.keys(topIcons).sort());
-  for (const item of actual) expect(item.href).toMatch(new RegExp('#icon-' + topIcons[item.title] + '$'));
-  expect(new Set(actual.map(item => item.href)).size).toBe(actual.length);
-  expect(actual.some(item => /#icon-(?:More|MoreFilled|QuestionFilled)$/.test(item.href))).toBe(false);
+  for (const item of actual) expect(item.icon).toBe(topIcons[item.title]);
+  expect(new Set(actual.map(item => item.icon)).size).toBe(actual.length);
+  expect(actual.some(item => /^(?:More|MoreFilled|QuestionFilled)$/.test(item.icon))).toBe(false);
   for (let index = 0; index < await entries.count(); index++) {
     await assertDrawn(entries.nth(index).locator('.vab-fas-icon svg'));
   }
@@ -122,15 +154,15 @@ test('生产超级管理员侧栏逐项显示业务图标，展开后的叶子�
     leafCount += await groupLeafIcons.count();
     for (let leaf = 0; leaf < await groupLeafIcons.count(); leaf++) {
       await assertDrawn(groupLeafIcons.nth(leaf));
-      expect(await groupLeafIcons.nth(leaf).locator('use').getAttribute('href')).not.toMatch(/#icon-(?:More|MoreFilled|QuestionFilled)$/);
+      expect(await resolvedName(groupLeafIcons.nth(leaf))).toMatch(/^Hoim[A-Za-z0-9]+$/);
     }
   }
   expect(leafCount).toBeGreaterThan(90);
   const cards = page.locator('.index-container .stat-card');
-  for (const [index, name] of ['Tickets', 'Calendar', 'Wallet', 'OfficeBuilding'].entries()) {
+  for (const [index, name] of ['HoimRegistration', 'HoimCalendar', 'HoimWallet', 'HoimHospital'].entries()) {
     const svg = cards.nth(index).locator('.stat-icon svg');
     await assertDrawn(svg, { minimum: 26, maximum: 30 });
-    await expect(svg.locator('use')).toHaveAttribute('href', new RegExp('#icon-' + name + '$'));
+    await expectIcon(svg, name);
   }
   await assertNoUnresolvedIcons(page);
   checked(state);
@@ -138,12 +170,13 @@ test('生产超级管理员侧栏逐项显示业务图标，展开后的叶子�
 
 test('生产侧栏支持键盘收起展开，收起后首页图标保留且与页签图标一致', async ({ page }) => {
   const state = await openHome(page);
-  const home = page.locator(".side-container .el-menu").first().locator(':scope > .el-menu-item:has(.vab-fas-icon use[href$="#icon-House"])');
+  const home = page.locator(".side-container .el-menu").first().locator(':scope > .el-menu-item[data-route-name="Index"]');
   const tab = page.getByRole('tab', { name: '首页', exact: true });
   await assertDrawn(home.locator('.vab-fas-icon svg'));
   await assertDrawn(tab.locator('.tab-icon svg'));
-  const href = await home.locator('svg use').getAttribute('href');
-  await expect(tab.locator('.tab-icon svg use')).toHaveAttribute('href', href);
+  const iconName = await resolvedName(home.locator('svg'));
+  expect(iconName).toBe('HoimHome');
+  await expectIcon(tab.locator('.tab-icon svg'), iconName);
   const collapse = page.getByRole('button', { name: '收起菜单', exact: true });
   await expect(collapse).toHaveAttribute('aria-expanded', 'true');
   await expect(collapse.locator('svg use')).toHaveAttribute('href', /#icon-DArrowLeft$/);
@@ -155,7 +188,7 @@ test('生产侧栏支持键盘收起展开，收起后首页图标保留且与�
   await expect(expand.locator('svg use')).toHaveAttribute('href', /#icon-DArrowRight$/);
   await assertDrawn(expand.locator('svg'), { minimum: 18, maximum: 24 });
   await assertDrawn(home.locator('.vab-fas-icon svg'));
-  await expect(home.locator('svg use')).toHaveAttribute('href', href);
+  await expectIcon(home.locator('svg'), iconName);
   await expand.focus();
   await page.keyboard.press('Space');
   await expect(page.getByRole('button', { name: '收起菜单', exact: true })).toHaveAttribute('aria-expanded', 'true');
@@ -207,7 +240,7 @@ test('生产横向布局菜单与工具图标实际绘制，20px 工具在深色
   for (let index = 0; index < await menuIcons.count(); index++) {
     const svg = menuIcons.nth(index);
     await assertDrawn(svg);
-    expect(await svg.locator('use').getAttribute('href')).not.toMatch(/#icon-(?:More|MoreFilled|QuestionFilled)$/);
+    expect(await resolvedName(svg)).toMatch(/^Hoim[A-Za-z0-9]+$/);
   }
   for (const [label, name] of Object.entries({ '进入全屏': 'FullScreen', '主题配置': 'Brush', '刷新页面': 'Refresh' })) {
     const button = top.getByRole('button', { name: label, exact: true });

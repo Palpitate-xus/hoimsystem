@@ -244,9 +244,14 @@ test('键盘能收起展开菜单，展开后当前叶项与业务图标仍可�
 
 test('390px从患者菜单进入缴费后自动收起，页面与菜单均无横向溢出', async ({ page }, info) => {
   const state = await open(page, 'patient', { viewport: { width: 390, height: 844 } });
-  await expect(page.locator('.side-container')).toHaveClass(/is-collapse/);
+  const side = page.locator('.side-container');
+  await expect(side).toHaveClass(/is-collapse/);
+  await expect.poll(() => side.evaluate(node => node.inert)).toBe(true);
+  await expect(side).toHaveAttribute('aria-hidden', 'true');
   await page.getByRole('button', { name: '展开菜单', exact: true }).click();
-  await expect(page.locator('.side-container')).not.toHaveClass(/is-collapse/);
+  await expect(side).not.toHaveClass(/is-collapse/);
+  await expect.poll(() => side.evaluate(node => node.hasAttribute('inert'))).toBe(false);
+  await expect.poll(() => side.getAttribute('aria-hidden')).toBeNull();
   await expandGroups(menu(page));
   const payment = menu(page).locator('[data-route-name="PatientCharge"]');
   await expect(payment).toBeVisible();
@@ -256,7 +261,21 @@ test('390px从患者菜单进入缴费后自动收起，页面与菜单均无横
   await expect(page.locator('.app-main-height').getByPlaceholder('搜索待缴费用', { exact: true })).toBeVisible();
   await settledNavigation(page, state);
   await expect(page.locator('.app-main-container .dashboard-cockpit')).toHaveCount(0);
-  await expect.poll(() => page.locator('.side-container').evaluate(node => node.getBoundingClientRect().width), { message: '手机侧栏收起动画应完全结束' }).toBeLessThanOrEqual(1);
+  await expect.poll(() => side.evaluate(node => node.getBoundingClientRect().width), { message: '手机侧栏收起动画应完全结束' }).toBeLessThanOrEqual(1);
+  await expect.poll(() => side.evaluate(node => node.inert)).toBe(true);
+  await expect(side).toHaveAttribute('aria-hidden', 'true');
+  await expect(page.locator('.hoim-wrapper .mask')).toHaveCount(0);
+  await expect(page.locator('.el-menu--popup:visible')).toHaveCount(0);
+  // Reopening restores actual keyboard/pointer access and the selected page.
+  await page.getByRole('button', { name: '展开菜单', exact: true }).click();
+  await expect.poll(() => side.evaluate(node => node.hasAttribute('inert'))).toBe(false);
+  await expect.poll(() => side.getAttribute('aria-hidden')).toBeNull();
+  await expect(payment).toBeVisible();
+  await expect(payment).toHaveClass(/is-active/);
+  await page.getByRole('button', { name: '收起菜单', exact: true }).click();
+  await expect.poll(() => side.evaluate(node => node.getBoundingClientRect().width)).toBeLessThanOrEqual(1);
+  await expect.poll(() => side.evaluate(node => node.inert)).toBe(true);
+  await expect(side).toHaveAttribute('aria-hidden', 'true');
   await expect(page.locator('.hoim-wrapper .mask')).toHaveCount(0);
   await expect(page.locator('.el-menu--popup:visible')).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);

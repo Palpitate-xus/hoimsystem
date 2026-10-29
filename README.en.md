@@ -39,6 +39,8 @@ The home dashboard combines key metrics, 7/30-day trends, department activity, b
 
 Navigation keeps Home first, then prioritizes each role’s work: outpatient care for doctors, wards and nursing for nurses, pharmacy for pharmacists, billing for cashiers, and operational analysis for super administrators. It supports menu search, automatic expansion of the current group, and closing the mobile drawer after selection. Duplicate registration and patient-payment entries are consolidated. See the [navigation verification](doc/validation/2026-10-29-navigation.md).
 
+Business entries use consistent rounded line icons: a stethoscope, bed, caring hand, microscope and capsule distinguish clinical care, inpatient care, nursing, diagnostics and pharmacy. The sidebar, tabs and home shortcuts share icon configuration. See the [medical icon verification](doc/validation/2026-10-29-medical-icons.md).
+
 Business pages share a consistent workspace: cards extend with the viewport, empty lists retain headers, a centered illustration and pagination, and inpatient workspaces stack on phones. Selection and permission states use specific messages. See the [page layout verification](doc/validation/2026-10-29-page-layout.md).
 
 ### Core Business (9 Domains / 40+ Modules)

@@ -1,0 +1,942 @@
+{
+  "checked_at": "2026-10-29T23:19:02.341551+00:00",
+  "scope": "Medical line icons across role navigation, business routes, tabs and dashboard: 45 local glyphs, 144 route metadata fields and 15 workflow groups",
+  "source": {
+    "baseline": "9699ce5e",
+    "tested_head": "3fcdf1063839b2f58af6307b98c665f2128b5d9f",
+    "audit": {
+      "baseline": "9699ce5e",
+      "router_non_icon_source_bytes_identical": true,
+      "route_icon_fields": 144,
+      "glyph_count": 45,
+      "invalid_references": [],
+      "stroke_grid_outliers": [],
+      "console_errors": [],
+      "original_gallery_and_dependencies_unchanged": true,
+      "geometry": [
+        {
+          "name": "HoimAlert",
+          "x": 2,
+          "y": 2,
+          "width": 20,
+          "height": 19
+        },
+        {
+          "name": "HoimAssistant",
+          "x": 1,
+          "y": 2,
+          "width": 22,
+          "height": 19
+        },
+        {
+          "name": "HoimBlood",
+          "x": 4,
+          "y": 2,
+          "width": 16,
+          "height": 21
+        },
+        {
+          "name": "HoimCalendar",
+          "x": 3,
+          "y": 2,
+          "width": 18,
+          "height": 19
+        },
+        {
+          "name": "HoimCard",
+          "x": 2,
+          "y": 4,
+          "width": 20,
+          "height": 16
+        },
+        {
+          "name": "HoimChart",
+          "x": 3,
+          "y": 3,
+          "width": 18,
+          "height": 18
+        },
+        {
+          "name": "HoimCheckIn",
+          "x": 3.000216245651245,
+          "y": 3.0623631477355957,
+          "width": 18,
+          "height": 18.000001907348633
+        },
+        {
+          "name": "HoimClipboard",
+          "x": 5,
+          "y": 2,
+          "width": 14,
+          "height": 20
+        },
+        {
+          "name": "HoimDatabase",
+          "x": 2.999999523162842,
+          "y": 2.0013809204101562,
+          "width": 18,
+          "height": 19.997238159179688
+        },
+        {
+          "name": "HoimDocument",
+          "x": 5,
+          "y": 2,
+          "width": 14,
+          "height": 20
+        },
+        {
+          "name": "HoimEmergency",
+          "x": 2,
+          "y": 4,
+          "width": 20,
+          "height": 16
+        },
+        {
+          "name": "HoimEquipment",
+          "x": 3,
+          "y": 2,
+          "width": 18,
+          "height": 19
+        },
+        {
+          "name": "HoimGuide",
+          "x": 3,
+          "y": 3,
+          "width": 18,
+          "height": 18
+        },
+        {
+          "name": "HoimHealth",
+          "x": 2.008545398712158,
+          "y": 3.1005048751831055,
+          "width": 19.98291015625,
+          "height": 17.899494171142578
+        },
+        {
+          "name": "HoimHome",
+          "x": 3,
+          "y": 3,
+          "width": 18,
+          "height": 18
+        },
+        {
+          "name": "HoimHospital",
+          "x": 3,
+          "y": 3,
+          "width": 18,
+          "height": 18
+        },
+        {
+          "name": "HoimImaging",
+          "x": 5,
+          "y": 2,
+          "width": 14,
+          "height": 20
+        },
+        {
+          "name": "HoimInfusion",
+          "x": 7,
+          "y": 2,
+          "width": 12,
+          "height": 19
+        },
+        {
+          "name": "HoimInvoice",
+          "x": 5,
+          "y": 2,
+          "width": 14,
+          "height": 20
+        },
+        {
+          "name": "HoimKey",
+          "x": 3,
+          "y": 3,
+          "width": 19,
+          "height": 18
+        },
+        {
+          "name": "HoimLab",
+          "x": 5,
+          "y": 2,
+          "width": 14.082763671875,
+          "height": 19.082761764526367
+        },
+        {
+          "name": "HoimMessage",
+          "x": 3,
+          "y": 3,
+          "width": 18,
+          "height": 19
+        },
+        {
+          "name": "HoimMonitor",
+          "x": 3,
+          "y": 3,
+          "width": 18,
+          "height": 18
+        },
+        {
+          "name": "HoimNetwork",
+          "x": 2,
+          "y": 2,
+          "width": 20,
+          "height": 20
+        },
+        {
+          "name": "HoimNursing",
+          "x": 3,
+          "y": 3,
+          "width": 18.019615173339844,
+          "height": 19
+        },
+        {
+          "name": "HoimPackage",
+          "x": 3,
+          "y": 2,
+          "width": 18,
+          "height": 20
+        },
+        {
+          "name": "HoimPharmacy",
+          "x": 2.7949740886688232,
+          "y": 2.794973850250244,
+          "width": 15.410052299499512,
+          "height": 15.410053253173828
+        },
+        {
+          "name": "HoimPhone",
+          "x": 2,
+          "y": 2,
+          "width": 20,
+          "height": 20
+        },
+        {
+          "name": "HoimPrescription",
+          "x": 5,
+          "y": 2,
+          "width": 14,
+          "height": 20
+        },
+        {
+          "name": "HoimQueue",
+          "x": 2,
+          "y": 3,
+          "width": 20,
+          "height": 18
+        },
+        {
+          "name": "HoimReception",
+          "x": 3,
+          "y": 3,
+          "width": 18,
+          "height": 18
+        },
+        {
+          "name": "HoimRecords",
+          "x": 3,
+          "y": 4,
+          "width": 18,
+          "height": 16
+        },
+        {
+          "name": "HoimRegistration",
+          "x": 3,
+          "y": 4,
+          "width": 18,
+          "height": 16
+        },
+        {
+          "name": "HoimResources",
+          "x": 2,
+          "y": 3,
+          "width": 20,
+          "height": 18
+        },
+        {
+          "name": "HoimSettings",
+          "x": 4,
+          "y": 3,
+          "width": 16,
+          "height": 18
+        },
+        {
+          "name": "HoimShield",
+          "x": 4,
+          "y": 2,
+          "width": 16,
+          "height": 20
+        },
+        {
+          "name": "HoimStar",
+          "x": 2,
+          "y": 2,
+          "width": 20,
+          "height": 20
+        },
+        {
+          "name": "HoimStethoscope",
+          "x": 4,
+          "y": 3,
+          "width": 17,
+          "height": 17.998271942138672
+        },
+        {
+          "name": "HoimSurgery",
+          "x": 2,
+          "y": 2,
+          "width": 19,
+          "height": 20
+        },
+        {
+          "name": "HoimSyringe",
+          "x": 2,
+          "y": 3,
+          "width": 19,
+          "height": 19
+        },
+        {
+          "name": "HoimThermometer",
+          "x": 7.000000476837158,
+          "y": 2,
+          "width": 14,
+          "height": 21
+        },
+        {
+          "name": "HoimTransfer",
+          "x": 3,
+          "y": 3,
+          "width": 18,
+          "height": 18
+        },
+        {
+          "name": "HoimUser",
+          "x": 4,
+          "y": 3,
+          "width": 16,
+          "height": 18
+        },
+        {
+          "name": "HoimUsers",
+          "x": 2,
+          "y": 3,
+          "width": 20.009626388549805,
+          "height": 18
+        },
+        {
+          "name": "HoimWallet",
+          "x": 3,
+          "y": 4,
+          "width": 17,
+          "height": 16
+        }
+      ]
+    },
+    "sha256": {
+      "vue3-new-ui/e2e/icon-navigation.spec.js": "80a95e41736229aa0ffc0b8fcef0aac03f8977a477880484153f9e4d3685a646",
+      "vue3-new-ui/e2e/medical-icons.spec.js": "e8bd3c20a9c2fe2064278dcf4fde2e2171d23d9e673fc8e2c8f6732e1f813c84",
+      "vue3-new-ui/e2e/navigation-workflow.spec.js": "fb3d73f59d5eb3825c308dc09ce8fc55e7a617182531fde416f8429f4e844afd",
+      "vue3-new-ui/scripts/generate-element-plus-style-entry.cjs": "ddda8d7440255172ed753bec9f0117d26760cc41bbb7a6238241c9c5e57213c5",
+      "vue3-new-ui/src/components/medicalIcons.js": "ca93499c209bd019106024b326c4ced058133a37f3780ba82a1d2cff8546009c",
+      "vue3-new-ui/src/elementPlusUsedStyles.js": "74dff17e0f812fe6e5a9528d1b76cb3e47cb947bd5c5681030cc75020c87c39e",
+      "vue3-new-ui/src/layouts/components/VabTabs/index.vue": "6a8440f084964513937f657522a127162a12c1205bc3b9588d5d8820e869bb94",
+      "vue3-new-ui/src/navigation/index.js": "21f7074ad62ea53d7f4a9df6514662fb2f60d512b4fd8bf9d61adeadd27541f9",
+      "vue3-new-ui/src/router/index.js": "e5bd7c77aa793af63860ce8c008132c970d4c5f1404241ff2da937499d1d386d",
+      "vue3-new-ui/src/utils/icons.js": "9ba8bbddd8137fe56c67c4b79e311c97f31188fb09f99c8e3e9e71da3e7df0b6",
+      "vue3-new-ui/src/views/index/index.vue": "0cf2c947d9df87a640cf5683422cedefd83a3b29509f351adabb01fbef54c8cc",
+      "vue3-new-ui/tests/iconResolution.test.cjs": "174f89c4b6fa0aacdae0852b1be7ece18d34d7659715d2b6de9bd8eb849d8947",
+      "vue3-new-ui/tests/medicalIcons.test.cjs": "d42944a55d07b83b024a4bd80aa5804fc686a6a82eeea8927843fcca54cff975"
+    }
+  },
+  "unit": {
+    "passed": 351,
+    "failed": 0,
+    "skipped": 0,
+    "icon_contract_cases": 14,
+    "node": "24.22.2",
+    "command": ".local-preview/dependency-refresh-20261029/node24-diagnosis/node-bin/node --test vue3-new-ui/scripts/*.test.cjs vue3-new-ui/tests/*.test.cjs"
+  },
+  "browser": {
+    "generated_at": "2026-10-29T23:18:36.631Z",
+    "validation_status": "passed",
+    "validation": "Frozen production dist; actual ASGI userInfo and narrowed AccessPolicy against identity-only disposable SQLite; strict SVG geometry, rendered outline, layout and zero-error assertions.",
+    "coverage_sources": {
+      "full_run": {
+        "report": "medical-icons-verified-report.json",
+        "independent_passing_cases": 29,
+        "stats": {
+          "startTime": "2026-10-29T23:15:03.547Z",
+          "duration": 124976.20300000001,
+          "expected": 29,
+          "skipped": 0,
+          "unexpected": 1,
+          "flaky": 0
+        }
+      },
+      "targeted_complete_scenario": {
+        "report": "medical-icons-mobile-verified-report.json",
+        "independent_passing_cases": 1,
+        "reason": "The complete mobile payment scenario explicitly opens patient-care after unique-opened group traversal, then preserves every visibility, normal-click, target-content, inert, popup and repeated-open/close assertion.",
+        "stats": {
+          "startTime": "2026-10-29T23:17:36.964Z",
+          "duration": 15825.866999999998,
+          "expected": 1,
+          "skipped": 0,
+          "unexpected": 0,
+          "flaky": 0
+        }
+      },
+      "counting": "The targeted mobile scenario replaces the same failed case in the full run. It is not counted twice."
+    },
+    "unique_cases": 30,
+    "final_passed": 30,
+    "final_failed": 0,
+    "source_reports": [
+      "medical-icons-verified-report.json",
+      "medical-icons-mobile-verified-report.json"
+    ],
+    "same_dist": true,
+    "index_html_sha256": [
+      "1bb8c585b5d6ad95c227c631db321cfd414789995f58e1de53469e7fe640e3a4"
+    ],
+    "medical_glyphs": 45,
+    "router_icon_assignments": 144,
+    "unit_icons": {
+      "passed": 14,
+      "failed": 0,
+      "log": "unit-icon-contract.log"
+    },
+    "roles": [
+      {
+        "role": "patient",
+        "leaf_count": 16,
+        "groups": [
+          "patient-care",
+          "patient-records"
+        ]
+      },
+      {
+        "role": "guide",
+        "leaf_count": 5,
+        "groups": [
+          "reception"
+        ]
+      },
+      {
+        "role": "registrar",
+        "leaf_count": 4,
+        "groups": [
+          "reception"
+        ]
+      },
+      {
+        "role": "cashier",
+        "leaf_count": 11,
+        "groups": [
+          "finance",
+          "reception"
+        ]
+      },
+      {
+        "role": "pharmacist",
+        "leaf_count": 16,
+        "groups": [
+          "pharmacy"
+        ]
+      },
+      {
+        "role": "lab_technician",
+        "leaf_count": 6,
+        "groups": [
+          "diagnostics"
+        ]
+      },
+      {
+        "role": "nurse",
+        "leaf_count": 26,
+        "groups": [
+          "nursing",
+          "inpatient",
+          "emergency"
+        ]
+      },
+      {
+        "role": "doctor",
+        "leaf_count": 37,
+        "groups": [
+          "clinic",
+          "inpatient",
+          "emergency",
+          "diagnostics",
+          "nursing",
+          "records",
+          "reception"
+        ]
+      },
+      {
+        "role": "director",
+        "leaf_count": 44,
+        "groups": [
+          "clinic",
+          "inpatient",
+          "records",
+          "analytics",
+          "diagnostics",
+          "pharmacy",
+          "emergency",
+          "nursing",
+          "reception"
+        ]
+      },
+      {
+        "role": "admin",
+        "leaf_count": 108,
+        "groups": [
+          "reception",
+          "finance",
+          "analytics",
+          "clinic",
+          "pharmacy",
+          "inpatient",
+          "nursing",
+          "emergency",
+          "diagnostics",
+          "records",
+          "quality",
+          "resources",
+          "platform"
+        ]
+      },
+      {
+        "role": "super_admin",
+        "leaf_count": 109,
+        "groups": [
+          "analytics",
+          "reception",
+          "finance",
+          "clinic",
+          "inpatient",
+          "nursing",
+          "emergency",
+          "diagnostics",
+          "pharmacy",
+          "records",
+          "quality",
+          "resources",
+          "platform"
+        ]
+      }
+    ],
+    "cleanup": [
+      {
+        "source": "medical-icons-verified-report.json",
+        "static_closed": true,
+        "unhandled": []
+      },
+      {
+        "source": "medical-icons-verified-report.json",
+        "static_closed": true,
+        "unhandled": []
+      },
+      {
+        "source": "medical-icons-verified-report.json",
+        "backend_closed": true,
+        "static_closed": true,
+        "unhandled": []
+      },
+      {
+        "source": "medical-icons-verified-report.json",
+        "backend_closed": true,
+        "static_closed": true,
+        "unhandled": []
+      },
+      {
+        "source": "medical-icons-verified-report.json",
+        "backend_closed": true,
+        "static_closed": true,
+        "unhandled": []
+      },
+      {
+        "source": "medical-icons-verified-report.json",
+        "backend_closed": true,
+        "static_closed": true,
+        "unhandled": []
+      },
+      {
+        "source": "medical-icons-verified-report.json",
+        "backend_closed": true,
+        "static_closed": true,
+        "unhandled": []
+      },
+      {
+        "source": "medical-icons-mobile-verified-report.json",
+        "backend_closed": true,
+        "static_closed": true,
+        "unhandled": []
+      }
+    ],
+    "safety_assertions": [
+      "No pageerror or Vue console error",
+      "No failed asset or API response",
+      "No external request or business write",
+      "Medical SVGs use 24x24 inline paths and real 1.75 rounded outline; no generic fallback",
+      "Medical identities and path geometry match home shortcut, menu and tab",
+      "Desktop fold and horizontal layout retain visible drawn icons",
+      "Mobile nursing and payment drawers close fully with inert/aria-hidden and no orphan popup",
+      "API, router out-in transition and menu subtree animations settle before measurements"
+    ],
+    "screenshots": [
+      "doctor-medical-icons.png",
+      "pharmacist-medical-icons.png",
+      "lab_technician-medical-icons.png",
+      "nurse-medical-menu-mobile-open.png",
+      "nurse-medical-menu-mobile-closed.png",
+      "new-menu-prescription-workflow.png",
+      "patient-navigation-mobile.png"
+    ],
+    "historical_reports": [
+      {
+        "report": "medical-icons-browser-report.json",
+        "reason": "New medical test selectors initially included submenu control arrows; corrected to business glyph containers."
+      },
+      {
+        "report": "medical-icons-final-report.json",
+        "reason": "An icon measurement caught a closing submenu during animation; added real subtree-animation completion wait."
+      }
+    ],
+    "cases": [
+      {
+        "title": "生产超级管理员侧栏逐项显示业务图标，展开后的叶子项和首页卡片均绘制真实 SVG",
+        "source": "medical-icons-verified-report.json",
+        "status": "passed",
+        "duration_ms": 12677,
+        "errors": []
+      },
+      {
+        "title": "生产侧栏支持键盘收起展开，收起后首页图标保留且与页签图标一致",
+        "source": "medical-icons-verified-report.json",
+        "status": "passed",
+        "duration_ms": 1949,
+        "errors": []
+      },
+      {
+        "title": "生产导航工具保留约 20px 的真实图标，键盘可打开主题和全屏并刷新首页",
+        "source": "medical-icons-verified-report.json",
+        "status": "passed",
+        "duration_ms": 2942,
+        "errors": []
+      },
+      {
+        "title": "生产横向布局菜单与工具图标实际绘制，20px 工具在深色背景保持清楚可见",
+        "source": "medical-icons-verified-report.json",
+        "status": "passed",
+        "duration_ms": 1962,
+        "errors": []
+      },
+      {
+        "title": "doctor的医疗业务图标在首页快捷入口、侧栏与页签保持同一几何",
+        "source": "medical-icons-verified-report.json",
+        "status": "passed",
+        "duration_ms": 12585,
+        "errors": []
+      },
+      {
+        "title": "pharmacist的医疗业务图标在首页快捷入口、侧栏与页签保持同一几何",
+        "source": "medical-icons-verified-report.json",
+        "status": "passed",
+        "duration_ms": 4258,
+        "errors": []
+      },
+      {
+        "title": "lab_technician的医疗业务图标在首页快捷入口、侧栏与页签保持同一几何",
+        "source": "medical-icons-verified-report.json",
+        "status": "passed",
+        "duration_ms": 12190,
+        "errors": []
+      },
+      {
+        "title": "390px护理菜单使用护理手托十字图形，抽屉反复打开与关闭不产生悬浮菜单",
+        "source": "medical-icons-verified-report.json",
+        "status": "passed",
+        "duration_ms": 3259,
+        "errors": []
+      },
+      {
+        "title": "真实125页原始路由均保留，隐藏页与错误页不能成为菜单叶入口",
+        "source": "medical-icons-verified-report.json",
+        "status": "passed",
+        "duration_ms": 91,
+        "errors": []
+      },
+      {
+        "title": "patient：首页置顶、主工作区优先、全部授权入口无遗漏或重复",
+        "source": "medical-icons-verified-report.json",
+        "status": "passed",
+        "duration_ms": 10946,
+        "errors": []
+      },
+      {
+        "title": "guide：首页置顶、主工作区优先、全部授权入口无遗漏或重复",
+        "source": "medical-icons-verified-report.json",
+        "status": "passed",
+        "duration_ms": 1755,
+        "errors": []
+      },
+      {
+        "title": "registrar：首页置顶、主工作区优先、全部授权入口无遗漏或重复",
+        "source": "medical-icons-verified-report.json",
+        "status": "passed",
+        "duration_ms": 1844,
+        "errors": []
+      },
+      {
+        "title": "cashier：首页置顶、主工作区优先、全部授权入口无遗漏或重复",
+        "source": "medical-icons-verified-report.json",
+        "status": "passed",
+        "duration_ms": 2503,
+        "errors": []
+      },
+      {
+        "title": "pharmacist：首页置顶、主工作区优先、全部授权入口无遗漏或重复",
+        "source": "medical-icons-verified-report.json",
+        "status": "passed",
+        "duration_ms": 1874,
+        "errors": []
+      },
+      {
+        "title": "lab_technician：首页置顶、主工作区优先、全部授权入口无遗漏或重复",
+        "source": "medical-icons-verified-report.json",
+        "status": "passed",
+        "duration_ms": 1868,
+        "errors": []
+      },
+      {
+        "title": "nurse：首页置顶、主工作区优先、全部授权入口无遗漏或重复",
+        "source": "medical-icons-verified-report.json",
+        "status": "passed",
+        "duration_ms": 3570,
+        "errors": []
+      },
+      {
+        "title": "doctor：首页置顶、主工作区优先、全部授权入口无遗漏或重复",
+        "source": "medical-icons-verified-report.json",
+        "status": "passed",
+        "duration_ms": 8496,
+        "errors": []
+      },
+      {
+        "title": "director：首页置顶、主工作区优先、全部授权入口无遗漏或重复",
+        "source": "medical-icons-verified-report.json",
+        "status": "passed",
+        "duration_ms": 10934,
+        "errors": []
+      },
+      {
+        "title": "admin：首页置顶、主工作区优先、全部授权入口无遗漏或重复",
+        "source": "medical-icons-verified-report.json",
+        "status": "passed",
+        "duration_ms": 16324,
+        "errors": []
+      },
+      {
+        "title": "super_admin：首页置顶、主工作区优先、全部授权入口无遗漏或重复",
+        "source": "medical-icons-verified-report.json",
+        "status": "passed",
+        "duration_ms": 24348,
+        "errors": []
+      },
+      {
+        "title": "实际撤销门诊病历及整个收费工作区后，入口与空分组同时消失",
+        "source": "medical-icons-verified-report.json",
+        "status": "passed",
+        "duration_ms": 15046,
+        "errors": []
+      },
+      {
+        "title": "撤销共享挂号读取权限后，两个别名入口均按实际授权隐藏",
+        "source": "medical-icons-verified-report.json",
+        "status": "passed",
+        "duration_ms": 1822,
+        "errors": []
+      },
+      {
+        "title": "registrar保留旧书签 /charge/registrarService，合并后的主入口正确高亮",
+        "source": "medical-icons-verified-report.json",
+        "status": "passed",
+        "duration_ms": 1347,
+        "errors": []
+      },
+      {
+        "title": "patient保留旧书签 /charge/chargeList，合并后的主入口正确高亮",
+        "source": "medical-icons-verified-report.json",
+        "status": "passed",
+        "duration_ms": 1786,
+        "errors": []
+      },
+      {
+        "title": "撤权页面的旧URL仍由原路由守卫拒绝，菜单投影不改成404或扩大权限",
+        "source": "medical-icons-verified-report.json",
+        "status": "passed",
+        "duration_ms": 1887,
+        "errors": []
+      },
+      {
+        "title": "搜索支持短名及原始标题，撤权项不被搜索补回，无结果及Esc清空可用",
+        "source": "medical-icons-verified-report.json",
+        "status": "passed",
+        "duration_ms": 16839,
+        "errors": []
+      },
+      {
+        "title": "直接进入处方页展开新工作区，点击检查申请保留真实URL、面包屑与高亮",
+        "source": "medical-icons-verified-report.json",
+        "status": "passed",
+        "duration_ms": 3001,
+        "errors": []
+      },
+      {
+        "title": "键盘能收起展开菜单，展开后当前叶项与业务图标仍可辨识",
+        "source": "medical-icons-verified-report.json",
+        "status": "passed",
+        "duration_ms": 2645,
+        "errors": []
+      },
+      {
+        "title": "390px从患者菜单进入缴费后自动收起，页面与菜单均无横向溢出",
+        "source": "medical-icons-mobile-verified-report.json",
+        "status": "passed",
+        "duration_ms": 12651,
+        "errors": []
+      },
+      {
+        "title": "横向布局也提供首页和全部新分组，业务入口不因固定位置样式被隐藏",
+        "source": "medical-icons-verified-report.json",
+        "status": "passed",
+        "duration_ms": 9328,
+        "errors": []
+      }
+    ]
+  },
+  "release": {
+    "passed": true,
+    "command": "python scripts/check_release.py"
+  },
+  "bundle": {
+    "largestJavaScript": {
+      "file": "element-plus.391050f3.js",
+      "bytes": 664608
+    },
+    "totalJavaScript": 5988811,
+    "totalAssets": 6969470,
+    "limits": {
+      "largestJavaScript": 700000,
+      "totalJavaScript": 6000000,
+      "totalAssets": 7000000
+    }
+  },
+  "preview": {
+    "bind": "0.0.0.0:51891",
+    "url": "http://172.20.137.133:51891",
+    "index_sha256": "1bb8c585b5d6ad95c227c631db321cfd414789995f58e1de53469e7fe640e3a4",
+    "passed": true,
+    "desktop_width": 1440,
+    "mobile_width": 390,
+    "live_roles": [
+      {
+        "username": "super01",
+        "route": "/admin/doctorManagement",
+        "active_name": "DoctorManagement",
+        "icon_name": "HoimStethoscope",
+        "breadcrumb": "基础资料\n>\n医生管理"
+      },
+      {
+        "username": "admin",
+        "route": "/equipment/index",
+        "active_name": "EquipmentIndex",
+        "icon_name": "HoimEquipment",
+        "breadcrumb": "基础资料\n>\n设备与耗材"
+      },
+      {
+        "username": "director01",
+        "route": "/report/reports",
+        "active_name": "Reports",
+        "icon_name": "HoimChart",
+        "breadcrumb": "运营分析\n>\n统计报表"
+      },
+      {
+        "username": "doctor1",
+        "route": "/doctor/medicalRecord",
+        "active_name": "DoctorMedicalRecord",
+        "icon_name": "HoimDocument",
+        "breadcrumb": "门诊诊疗\n>\n门诊病历"
+      },
+      {
+        "username": "patient1",
+        "route": "/patient/appointment",
+        "active_name": "Appointment",
+        "icon_name": "HoimCalendar",
+        "breadcrumb": "就诊服务\n>\n预约挂号"
+      },
+      {
+        "username": "nurse01",
+        "route": "/inpatient/nursingStation",
+        "active_name": "NursingStation",
+        "icon_name": "HoimNursing",
+        "breadcrumb": "护理病区\n>\n护士工作站"
+      },
+      {
+        "username": "cashier01",
+        "route": "/charge/chargeList",
+        "active_name": "ChargeList",
+        "icon_name": "HoimWallet",
+        "breadcrumb": "收费财务\n>\n费用管理"
+      },
+      {
+        "username": "pharmacist01",
+        "route": "/pharmacy/pharmaceutical",
+        "active_name": "Pharmaceutical",
+        "icon_name": "HoimPharmacy",
+        "breadcrumb": "药事管理\n>\n药品管理"
+      },
+      {
+        "username": "guide01",
+        "route": "/queue/triageDesk",
+        "active_name": "TriageDesk",
+        "icon_name": "HoimReception",
+        "breadcrumb": "导诊分诊\n>\n分诊台管理"
+      },
+      {
+        "username": "lab01",
+        "route": "/lab/labResult",
+        "active_name": "LabResult",
+        "icon_name": "HoimLab",
+        "breadcrumb": "医技检查\n>\n检查结果录入"
+      },
+      {
+        "username": "registrar01",
+        "route": "/charge/windowRegistration",
+        "active_name": "WindowRegistration",
+        "icon_name": "HoimRegistration",
+        "breadcrumb": "挂号服务\n>\n窗口挂号"
+      }
+    ],
+    "browser_closed": true,
+    "pageerrors": [],
+    "console_errors": [],
+    "api_failures": [],
+    "business_writes": [],
+    "asset_failures": []
+  },
+  "evidence_directory": ".local-preview/medical-icons-20261029/",
+  "raw_reports": [
+    "unit.log",
+    "medical-icons-verified-report.json",
+    "medical-icons-mobile-verified-report.json",
+    "medical-icons-summary.json",
+    "live-browser.json",
+    "release.log",
+    "bundle.json",
+    "source-audit.json",
+    "gallery-geometry.json",
+    "build.log"
+  ]
+}

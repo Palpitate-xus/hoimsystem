@@ -8,6 +8,8 @@ The application covers outpatient registration and doctor workstations, inpatien
 
 The sidebar keeps Home first and orders workflow groups by role, with system settings near the end. It supports title search, deep-link expansion, duplicate-entry consolidation, and closing the mobile drawer after selection. The projection in `src/navigation/` uses the current authorized route tree; existing URLs retain their router guards. See the [navigation verification](../doc/validation/2026-10-29-navigation.md).
 
+Medical business icons live in `src/components/medicalIcons.js` on a shared 24px grid with rounded 1.75px strokes. They are explicitly registered in `src/utils/icons.js` and shared by routes, workflow groups, tabs and dashboard entries. See the [medical icon verification](../doc/validation/2026-10-29-medical-icons.md).
+
 ## Stack and structure
 
 | Purpose | Technology |

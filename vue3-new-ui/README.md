@@ -8,6 +8,8 @@ HOIM 医院信息管理系统的 Web 前端，位于 [hoimsystem](https://github
 
 左侧菜单首页置顶，业务分组按岗位调整顺序，系统设置集中在后部。支持中文菜单搜索、深链分组展开、重复入口合并和手机选页后收起。导航投影位于 `src/navigation/`，输入为当前授权路由；旧地址继续使用原路由与权限守卫。完整岗位顺序和测试见[导航验证](../doc/validation/2026-10-29-navigation.md)。
 
+医疗业务图标位于 `src/components/medicalIcons.js`，统一使用 24px 网格、1.75px 圆角描边；`src/utils/icons.js` 显式注册，供路由、分组、页签及驾驶舱共用。相关检查见[医疗图标验证](../doc/validation/2026-10-29-medical-icons.md)。
+
 ## 技术栈与目录
 
 | 用途 | 技术 |

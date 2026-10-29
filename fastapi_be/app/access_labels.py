@@ -1,6 +1,7 @@
 """Business labels for the permission directory; grants remain method/path keys."""
 
 MODULE_LABELS = {
+    "dashboard": "首页驾驶舱",
     "user": "账号",
     "admin": "基础资料",
     "system": "系统",
@@ -396,6 +397,7 @@ FUNCTION_ACTIONS = {
 
 # These endpoints need a business object more specific than their router module.
 ENDPOINT_LABELS = {
+    ("GET", "/api/dashboard/overview"): "查看本人授权范围的首页驾驶舱",
     ("POST", "/api/mdro/release"): "解除多重耐药菌隔离",
     ("POST", "/api/insurance/drg/autoGroup"): "执行DRG自动分组",
     ("POST", "/api/ai/admin/document-changes/target-snapshot"): "读取指南变更目标快照",

@@ -2,12 +2,12 @@
   <div class="app-container">
     <el-tabs v-model="tab">
       <!-- CSSD -->
-      <el-tab-pane label="CSSD 器械包" name="cssd">
+      <el-tab-pane label="CSSD 器械包" name="cssd" v-if="canCall('GET /api/cssd/getList')">
         <div class="page-toolbar">
           <el-select v-model="cssdQuery.status" placeholder="状态" clearable style="width: 130px" @change="loadCssd">
             <el-option v-for="(t, k) in cssdStatus" :key="k" :label="t" :value="Number(k)" />
           </el-select>
-          <el-button type="primary" @click="cssdDialogVisible = true">登记器械包</el-button>
+          <el-button v-if="canCall('POST /api/cssd/create')" type="primary" @click="cssdDialogVisible = true">登记器械包</el-button>
         </div>
         <el-table :data="cssdData" v-loading="cssdLoading" border empty-text="暂无器械包">
           <el-table-column prop="package_code" label="包内卡号" width="110" />
@@ -26,16 +26,16 @@
           <el-table-column prop="current_location" label="位置" width="90" />
           <el-table-column label="流转" width="90">
             <template #default="{ row }">
-              <el-button size="small" @click="openCssdTransition(row)">流转</el-button>
+              <el-button v-if="canCall('POST /api/cssd/transition')" size="small" @click="openCssdTransition(row)">流转</el-button>
             </template>
           </el-table-column>
         </el-table>
       </el-tab-pane>
 
       <!-- PIVAS -->
-      <el-tab-pane label="PIVAS 批次" name="pivas">
+      <el-tab-pane label="PIVAS 批次" name="pivas" v-if="canCall('GET /api/pivas/getList')">
         <div class="page-toolbar">
-          <el-button type="primary" @click="pivasDialogVisible = true">创建批次</el-button>
+          <el-button v-if="canCall('POST /api/pivas/create')" type="primary" @click="pivasDialogVisible = true">创建批次</el-button>
         </div>
         <el-table :data="pivasData" v-loading="pivasLoading" border empty-text="暂无批次">
           <el-table-column prop="batch_no" label="批次号" width="100" />
@@ -52,14 +52,14 @@
           <el-table-column prop="receive_time" label="签收时间" width="160" />
           <el-table-column label="流转" width="90">
             <template #default="{ row }">
-              <el-button size="small" :disabled="row.status === 5" @click="openPivasTransition(row)">流转</el-button>
+              <el-button v-if="canCall('POST /api/pivas/transition')" size="small" :disabled="row.status === 5" @click="openPivasTransition(row)">流转</el-button>
             </template>
           </el-table-column>
         </el-table>
       </el-tab-pane>
 
       <!-- ICU 评分 -->
-      <el-tab-pane label="ICU/PACU 评分" name="score">
+      <el-tab-pane label="ICU/PACU 评分" name="score" v-if="canCall('GET /api/icuScore/getList')">
         <div class="page-toolbar">
           <el-select v-model="scoreQuery.score_type" placeholder="评分类型" clearable style="width: 140px" @change="loadScores">
             <el-option label="APACHE II" value="apache2" />
@@ -68,7 +68,7 @@
             <el-option label="Aldrete" value="aldrete" />
             <el-option label="Steward" value="steward" />
           </el-select>
-          <el-button type="primary" @click="openScoreDialog">新建评分</el-button>
+          <el-button v-if="canCall('POST /api/icuScore/create')" type="primary" @click="openScoreDialog">新建评分</el-button>
         </div>
         <el-table :data="scoreData" v-loading="scoreLoading" border empty-text="暂无评分记录">
           <el-table-column prop="patient_name" label="患者" width="90" />
@@ -84,7 +84,7 @@
       </el-tab-pane>
 
       <!-- 临床路径 -->
-      <el-tab-pane label="临床路径执行" name="pathway">
+      <el-tab-pane label="临床路径执行" name="pathway" v-if="canCall('GET /api/pathwayEnrollment/getList')">
         <div class="page-toolbar">
           <el-select v-model="pathwayQuery.status" placeholder="状态" clearable style="width: 110px" @change="loadPathways">
             <el-option label="在径" :value="1" />
@@ -92,7 +92,7 @@
             <el-option label="完成出径" :value="3" />
             <el-option label="退出" :value="4" />
           </el-select>
-          <el-button type="primary" @click="pathwayDialogVisible = true">患者入组</el-button>
+          <el-button v-if="canCall('POST /api/pathwayEnrollment/enroll')" type="primary" @click="pathwayDialogVisible = true">患者入组</el-button>
         </div>
         <el-table :data="pathwayData" v-loading="pathwayLoading" border empty-text="暂无入组记录">
           <el-table-column prop="pathway_name" label="路径" min-width="140" />
@@ -112,10 +112,10 @@
           <el-table-column prop="variation_reason" label="变异原因" min-width="120" show-overflow-tooltip />
           <el-table-column label="操作" width="420">
             <template #default="{ row }">
-              <el-button v-if="row.status === 1 || row.status === 2" size="small" @click="handleRecordProgress(row)">登记进度</el-button>
-              <el-button v-if="row.status === 1" size="small" type="warning" @click="handleVariation(row)">变异</el-button>
-              <el-button v-if="row.status === 1 || row.status === 2" size="small" type="success" @click="handleExit(row, 3)">出径</el-button>
-              <el-button v-if="row.status === 1 || row.status === 2" size="small" type="danger" @click="handleExit(row, 4)">退出</el-button>
+              <el-button v-if="(row.status === 1 || row.status === 2) && canCall('POST /api/pathwayEnrollment/record')" size="small" @click="handleRecordProgress(row)">登记进度</el-button>
+              <el-button v-if="(row.status === 1) && canCall('POST /api/pathwayEnrollment/variation')" size="small" type="warning" @click="handleVariation(row)">变异</el-button>
+              <el-button v-if="(row.status === 1 || row.status === 2) && canCall('POST /api/pathwayEnrollment/exit')" size="small" type="success" @click="handleExit(row, 3)">出径</el-button>
+              <el-button v-if="(row.status === 1 || row.status === 2) && canCall('POST /api/pathwayEnrollment/exit')" size="small" type="danger" @click="handleExit(row, 4)">退出</el-button>
               <ai-action v-if="canUsePathwayAI" label="AI 路径复评" title="AI 原入径记录与疗效复评" :patient-id="row.patient_id" :encounter-ref="row.admission_id || ''" :feature-keys="['response_review', 'treatment_pathway', 'patient_summary', 'progress_note', 'discharge_summary']" initial-feature="response_review" :initial-input="{ pathway_enrollment_id: String(row.enrollment_id), pathway_id: String(row.pathway_id) }" />
             </template>
           </el-table-column>
@@ -124,7 +124,7 @@
     </el-tabs>
 
     <!-- CSSD 对话框 -->
-    <el-dialog v-model="cssdDialogVisible" title="登记器械包" width="480px">
+    <el-dialog v-if="canCall('POST /api/cssd/create')" v-model="cssdDialogVisible" title="登记器械包" width="480px">
       <el-form :model="cssdForm" label-width="100px" class="dialog-form">
         <el-form-item label="器械包名"><el-input v-model="cssdForm.package_name" /></el-form-item>
         <el-form-item label="包内卡号"><el-input v-model="cssdForm.package_code" placeholder="唯一，可扫码生成" /></el-form-item>
@@ -141,7 +141,7 @@
       <template #footer><el-button @click="cssdDialogVisible = false">取消</el-button><el-button type="primary" @click="handleCreateCssd">登记</el-button></template>
     </el-dialog>
 
-    <el-dialog v-model="cssdTransitionVisible" title="器械包流转" width="440px">
+    <el-dialog v-if="canCall('POST /api/cssd/transition')" v-model="cssdTransitionVisible" title="器械包流转" width="440px">
       <el-form label-width="110px">
         <el-form-item label="目标状态">
           <el-select v-model="cssdTransitionForm.status">
@@ -171,7 +171,7 @@
     </el-dialog>
 
     <!-- PIVAS 对话框 -->
-    <el-dialog v-model="pivasDialogVisible" title="创建调配批次" width="460px">
+    <el-dialog v-if="canCall('POST /api/pivas/create')" v-model="pivasDialogVisible" title="创建调配批次" width="460px">
       <el-form :model="pivasForm" label-width="100px" class="dialog-form">
         <el-form-item label="批次号"><el-input v-model="pivasForm.batch_no" placeholder="如 0801-A" /></el-form-item>
         <el-form-item label="调配日期">
@@ -185,7 +185,7 @@
       <template #footer><el-button @click="pivasDialogVisible = false">取消</el-button><el-button type="primary" @click="handleCreatePivas">创建</el-button></template>
     </el-dialog>
 
-    <el-dialog v-model="pivasTransitionVisible" title="批次流转" width="400px">
+    <el-dialog v-if="canCall('POST /api/pivas/transition')" v-model="pivasTransitionVisible" title="批次流转" width="400px">
       <el-alert :closable="false" :title="`当前状态：${pivasCurrent.status_text}；配置与核对须双人`" type="info" />
       <el-form label-width="100px" style="margin-top: 12px">
         <el-form-item label="目标状态">
@@ -198,7 +198,7 @@
     </el-dialog>
 
     <!-- 评分对话框：仅汇总已明确录入的全部人工分项。 -->
-    <el-dialog v-model="scoreDialogVisible" title="新建专科评分" width="620px" @closed="closeScoreDialog">
+    <el-dialog v-if="canCall('POST /api/icuScore/create')" v-model="scoreDialogVisible" title="新建专科评分" width="620px" @closed="closeScoreDialog">
       <el-form :model="scoreForm" label-width="120px" class="dialog-form" @submit.prevent>
         <el-form-item label="患者ID"><el-input-number v-model="scoreForm.patient_id" aria-label="评分患者ID" :min="1" :controls="false" :precision="0" placeholder="必填" @change="changeScorePatient" /></el-form-item>
         <el-form-item label="住院ID"><el-input v-model="scoreForm.admission_id" aria-label="评分住院ID" placeholder="可空；仅填写真实住院标识，保存时核实归属" @input="resetScoreValues" /></el-form-item>
@@ -216,7 +216,7 @@
     </el-dialog>
 
     <!-- 路径入组对话框 -->
-    <el-dialog v-model="pathwayDialogVisible" title="患者入组临床路径" width="460px">
+    <el-dialog v-if="canCall('POST /api/pathwayEnrollment/enroll')" v-model="pathwayDialogVisible" title="患者入组临床路径" width="460px">
       <el-form :model="pathwayForm" label-width="100px" class="dialog-form">
         <el-form-item label="路径ID"><el-input v-model="pathwayForm.pathway_id" placeholder="临床路径模板编号" /></el-form-item>
         <el-form-item label="患者ID"><el-input v-model="pathwayForm.patient_id" /></el-form-item>
@@ -275,6 +275,9 @@ export default {
     };
   },
   computed: {
+    permissionCodes() { return this.$store.getters["user/authorization"]?.permission_codes || []; },
+    authorizationKey() { return JSON.stringify([this.$store.getters["user/accessToken"], this.$store.getters["user/authorization"]?.version]); },
+    readableTabs() { return [{ name: "cssd", code: "GET /api/cssd/getList" }, { name: "pivas", code: "GET /api/pivas/getList" }, { name: "score", code: "GET /api/icuScore/getList" }, { name: "pathway", code: "GET /api/pathwayEnrollment/getList" }].filter(tab => this.canCall(tab.code)); },
     canUseNursingAI() { return this.$store.getters["user/permissions"].some(role => ["super_admin", "doctor", "director", "nurse"].includes(role)); },
     currentScoreFields() { return scoreFields[this.scoreForm.score_type] ?? []; },
     canUsePathwayAI() { return this.$store.getters["user/permissions"].some(role => ["super_admin", "doctor", "director"].includes(role)); },
@@ -289,52 +292,74 @@ export default {
   },
   deactivated() { this.scoreEpoch++; this.scoreLoadSequence++; this.scoreDialogVisible = false; this.scoreForm = newScoreForm(); this.scoreLoading = false; },
   beforeUnmount() { this.scoreEpoch++; this.scoreLoadSequence++; },
-  created() {
-    this.loadCssd();
-    this.loadPivas();
-    this.loadScores();
-    this.loadPathways();
+  watch: {
+    authorizationKey: {
+      immediate: true,
+      handler() {
+        this.cssdData = []; this.pivasData = []; this.scoreData = []; this.pathwayData = [];
+        this.cssdLoading = false; this.pivasLoading = false; this.scoreLoading = false; this.pathwayLoading = false;
+        this.cssdDialogVisible = false; this.cssdTransitionVisible = false; this.pivasDialogVisible = false; this.pivasTransitionVisible = false; this.scoreDialogVisible = false; this.pathwayDialogVisible = false;
+        this.scoreEpoch++; this.scoreLoadSequence++;
+        if (!this.readableTabs.some(tab => tab.name === this.tab)) this.tab = this.readableTabs[0]?.name || "";
+        this.loadCssd(); this.loadPivas(); this.loadScores(); this.loadPathways();
+      },
+    },
   },
   methods: {
+    canCall(code) { return this.permissionCodes.includes(code); },
     async loadCssd() {
+      if (!this.canCall("GET /api/cssd/getList")) { this.cssdData = []; return; }
+      const session = this.authorizationKey;
       this.cssdLoading = true;
-      try { const res = await getCssdList(this.cssdQuery); this.cssdData = res.data || []; } finally { this.cssdLoading = false; }
+      try { const res = await getCssdList(this.cssdQuery); if (session === this.authorizationKey && this.canCall("GET /api/cssd/getList")) this.cssdData = res.data || []; }
+      catch (error) { if (session === this.authorizationKey) ElMessage.error(error?.msg || "器械包加载失败"); }
+      finally { if (session === this.authorizationKey) this.cssdLoading = false; }
     },
     async handleCreateCssd() {
+      if (!this.canCall("POST /api/cssd/create")) return;
       const res = await createCssd(this.cssdForm);
       if (res.code === 200) { ElMessage.success("已登记"); this.cssdDialogVisible = false; this.cssdForm = { sterilize_method: "压力蒸汽" }; this.loadCssd(); }
       else ElMessage.error(res.msg);
     },
     openCssdTransition(row) {
+      if (!this.canCall("POST /api/cssd/transition")) return;
       this.cssdCurrentItem = row;
       this.cssdTransitionForm = { status: (this.cssdFlow[row.status] || [])[0] };
       this.cssdTransitionVisible = true;
     },
     async handleCssdTransition() {
+      if (!this.canCall("POST /api/cssd/transition")) return;
       const res = await transitionCssd({ instrument_id: this.cssdCurrentItem.instrument_id, ...this.cssdTransitionForm });
       if (res.code === 200) { ElMessage.success("已流转"); this.cssdTransitionVisible = false; this.loadCssd(); }
       else ElMessage.error(res.msg);
     },
     async loadPivas() {
+      if (!this.canCall("GET /api/pivas/getList")) { this.pivasData = []; return; }
+      const session = this.authorizationKey;
       this.pivasLoading = true;
-      try { const res = await getPivasList({}); this.pivasData = res.data || []; } finally { this.pivasLoading = false; }
+      try { const res = await getPivasList({}); if (session === this.authorizationKey && this.canCall("GET /api/pivas/getList")) this.pivasData = res.data || []; }
+      catch (error) { if (session === this.authorizationKey) ElMessage.error(error?.msg || "PIVAS批次加载失败"); }
+      finally { if (session === this.authorizationKey) this.pivasLoading = false; }
     },
     async handleCreatePivas() {
+      if (!this.canCall("POST /api/pivas/create")) return;
       const res = await createPivas(this.pivasForm);
       if (res.code === 200) { ElMessage.success("批次已创建"); this.pivasDialogVisible = false; this.pivasForm = { label_count: 0 }; this.loadPivas(); }
       else ElMessage.error(res.msg);
     },
     openPivasTransition(row) {
+      if (!this.canCall("POST /api/pivas/transition")) return;
       this.pivasCurrent = row;
       this.pivasTransitionStatus = row.status + 1;
       this.pivasTransitionVisible = true;
     },
     async handlePivasTransition() {
+      if (!this.canCall("POST /api/pivas/transition")) return;
       const res = await transitionPivas({ batch_id: this.pivasCurrent.batch_id, status: this.pivasTransitionStatus });
       if (res.code === 200) { ElMessage.success("已流转"); this.pivasTransitionVisible = false; this.loadPivas(); }
       else ElMessage.error(res.msg);
     },
-    openScoreDialog() { this.scoreEpoch++; this.scoreForm = newScoreForm(); this.scoreDialogVisible = true; },
+    openScoreDialog() { if (!this.canCall("POST /api/icuScore/create")) return; this.scoreEpoch++; this.scoreForm = newScoreForm(); this.scoreDialogVisible = true; },
     closeScoreDialog() { this.scoreEpoch++; this.scoreForm = newScoreForm(); },
     resetScoreValues() { this.scoreEpoch++; this.scoreForm.detail = Object.fromEntries(this.currentScoreFields.map(field => [field.key, null])); this.scoreForm.assessed_at = ""; },
     changeScorePatient() { this.scoreForm.admission_id = ""; this.resetScoreValues(); },
@@ -344,13 +369,15 @@ export default {
       return Object.entries(detail).map(([key, value]) => `${scoreFields[row.score_type]?.find(field => field.key === key)?.label ?? key}：${value ?? '未记录'}`).join("；") || "原分项未记录";
     },
     async loadScores() {
+      if (!this.canCall("GET /api/icuScore/getList")) { this.scoreData = []; return; }
       const sequence = ++this.scoreLoadSequence;
       this.scoreLoading = true;
-      try { const res = await getIcuScoreList(this.scoreQuery); if (sequence === this.scoreLoadSequence) this.scoreData = res.data ?? []; }
+      try { const res = await getIcuScoreList(this.scoreQuery); if (sequence === this.scoreLoadSequence && this.canCall("GET /api/icuScore/getList")) this.scoreData = res.data ?? []; }
       catch (error) { if (sequence === this.scoreLoadSequence) ElMessage.error(error?.msg || "评分记录加载失败"); }
       finally { if (sequence === this.scoreLoadSequence) this.scoreLoading = false; }
     },
     async handleCreateScore() {
+      if (!this.canCall("POST /api/icuScore/create")) return;
       if (this.scoreSubmitting) return;
       if (!Number.isSafeInteger(this.scoreForm.patient_id) || this.scoreForm.patient_id < 1) { ElMessage.warning("请填写有效的患者ID"); return; }
       const fields = this.currentScoreFields;
@@ -369,15 +396,21 @@ export default {
       } catch (error) { ElMessage.error(error?.msg || "评分保存失败"); } finally { this.scoreSubmitting = false; }
     },
     async loadPathways() {
+      if (!this.canCall("GET /api/pathwayEnrollment/getList")) { this.pathwayData = []; return; }
+      const session = this.authorizationKey;
       this.pathwayLoading = true;
-      try { const res = await getPathwayEnrollmentList(this.pathwayQuery); this.pathwayData = res.data || []; } finally { this.pathwayLoading = false; }
+      try { const res = await getPathwayEnrollmentList(this.pathwayQuery); if (session === this.authorizationKey && this.canCall("GET /api/pathwayEnrollment/getList")) this.pathwayData = res.data || []; }
+      catch (error) { if (session === this.authorizationKey) ElMessage.error(error?.msg || "临床路径加载失败"); }
+      finally { if (session === this.authorizationKey) this.pathwayLoading = false; }
     },
     async handleEnroll() {
+      if (!this.canCall("POST /api/pathwayEnrollment/enroll")) return;
       const res = await enrollPathway(this.pathwayForm);
       if (res.code === 200) { ElMessage.success("已入组"); this.pathwayDialogVisible = false; this.pathwayForm = { total_items: 0 }; this.loadPathways(); }
       else ElMessage.error(res.msg);
     },
     async handleRecordProgress(row) {
+      if (!this.canCall("POST /api/pathwayEnrollment/record")) return;
       const { value } = await ElMessageBox.prompt(`已完成节点数（0-${row.total_items}）`, "登记进度", {
         inputPattern: /^\d+$/, inputValue: String(row.completed_items || 0),
         inputErrorMessage: "请输入数字",
@@ -387,6 +420,7 @@ export default {
       else ElMessage.error(res.msg);
     },
     async handleVariation(row) {
+      if (!this.canCall("POST /api/pathwayEnrollment/variation")) return;
       const { value } = await ElMessageBox.prompt("变异原因", "登记变异", { inputPattern: /\S+/, inputErrorMessage: "必填" });
       const types = ["病情变异", "医方变异", "患方变异", "系统变异"];
       const { value: vtype } = await ElMessageBox.prompt(`变异类型（${types.join("/")}）`, "变异类型", { inputValue: "病情变异" });
@@ -395,6 +429,7 @@ export default {
       else ElMessage.error(res.msg);
     },
     async handleExit(row, status) {
+      if (!this.canCall("POST /api/pathwayEnrollment/exit")) return;
       if (status === 3) {
         await ElMessageBox.confirm("确认完成出径？（须全部节点完成）", "完成出径");
         const res = await exitPathway({ enrollment_id: row.enrollment_id, status: 3 });

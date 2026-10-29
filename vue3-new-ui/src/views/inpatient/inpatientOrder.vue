@@ -6,16 +6,17 @@
           <template #header>
             <span>在院患者</span>
           </template>
-          <el-input v-model="patientKeyword" placeholder="搜索患者" clearable size="small" style="margin-bottom: 10px;" />
-          <el-table :data="filteredInpatients" size="small" highlight-current-row @current-change="onPatientSelect" empty-text="暂无在院患者">
+          <el-input v-if="canReadInpatients" v-model="patientKeyword" placeholder="搜索患者" clearable size="small" style="margin-bottom: 10px;" />
+          <el-table v-if="canReadInpatients" :data="filteredInpatients" size="small" highlight-current-row @current-change="onPatientSelect" empty-text="暂无在院患者">
             <el-table-column prop="bed_no" label="床号" width="60" />
             <el-table-column prop="patient_name" label="姓名" width="80" />
             <el-table-column prop="admission_diagnosis" label="诊断" show-overflow-tooltip />
           </el-table>
+          <el-empty v-else description="未授权在院患者列表" :image-size="72" />
         </el-card>
       </el-col>
       <el-col :xs="24" :md="16" :lg="18" class="workspace-main">
-        <el-card v-if="currentPatient" shadow="never" class="workspace-panel">
+        <el-card v-if="canReadInpatients && currentPatient" shadow="never" class="workspace-panel">
           <template #header>
             <div class="workspace-panel-header">
               <span>{{ currentPatient.patient_name }} - {{ currentPatient.bed_no }}床 - 医嘱列表</span>
@@ -73,7 +74,7 @@
           </el-table>
         </el-card>
         <el-card v-else shadow="never" class="workspace-panel workspace-empty">
-          <el-empty description="选择患者后查看医嘱" :image-size="96" />
+          <el-empty :description="canReadInpatients ? '选择患者后查看医嘱' : '未授权在院患者列表'" :image-size="96" />
         </el-card>
       </el-col>
     </el-row>
@@ -160,11 +161,16 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from "vue";
+import { ref, computed, watch } from "vue";
+import { useStore } from "vuex";
 import { ElMessage, ElMessageBox } from "element-plus";
 import { getInpatientList } from "@/api/admission";
 import { getInpatientOrderList, createInpatientOrder, auditInpatientOrder, stopInpatientOrder, cancelInpatientOrder } from "@/api/inpatientOrder";
 
+const store = useStore();
+const authorization = computed(() => store.getters["user/authorization"]);
+const canReadInpatients = computed(() => authorization.value?.permission_codes?.includes("GET /api/admission/getInpatientList") === true);
+const inpatientSessionKey = () => JSON.stringify([store.getters["user/accessToken"], authorization.value?.version]);
 const inpatients = ref([]);
 const patientKeyword = ref("");
 const currentPatient = ref(null);
@@ -188,12 +194,14 @@ const filteredOrders = computed(() => {
 });
 
 const loadInpatients = async () => {
-  const res = await getInpatientList({});
-  inpatients.value = res.data || [];
+  if (!canReadInpatients.value) return;
+  const session = inpatientSessionKey();
+  try { const res = await getInpatientList({}); if (session === inpatientSessionKey() && canReadInpatients.value) inpatients.value = res.data || []; }
+  catch (error) { if (session === inpatientSessionKey() && canReadInpatients.value) ElMessage.error(error?.msg || "在院患者加载失败"); }
 };
 
 const onPatientSelect = async (row) => {
-  if (!row) return;
+  if (!row || !canReadInpatients.value) return;
   currentPatient.value = row;
   await loadOrders(row.admission_id);
 };
@@ -274,7 +282,8 @@ const cancelOrder = async (row) => {
   }
 };
 
-onMounted(() => {
-  loadInpatients();
-});
+watch(inpatientSessionKey, () => {
+  inpatients.value = []; currentPatient.value = null; orders.value = [];
+  if (canReadInpatients.value) loadInpatients();
+}, { immediate: true });
 </script>

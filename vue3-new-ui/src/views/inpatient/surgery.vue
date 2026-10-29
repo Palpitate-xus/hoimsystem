@@ -3,7 +3,7 @@
     <el-card>
       <template #header>
         <div class="page-toolbar">
-          <el-button type="primary" @click="openApplyDialog()">手术申请</el-button>
+          <el-button v-if="canApplySurgery" type="primary" @click="openApplyDialog()">手术申请</el-button>
           <el-button type="success" @click="openScheduleDialog()">手术排台</el-button>
           <ai-action v-if="canOptimizeSurgery" label="AI 排台分析" title="AI 手术排台资料与资源分析" :feature-keys="['surgery_scheduling']" initial-feature="surgery_scheduling" />
           <ai-action v-if="canOptimizeSurgery&&surgeryCohort.length" label="核对所选病例的完整排程场景" title="明确原病例队列的受审排程场景" :disabled="surgeryCohort.length>256" :initial-input="{surgery_application_ids:surgeryCohort}" :feature-keys="['surgery_scheduling']" initial-feature="surgery_scheduling" />
@@ -91,7 +91,7 @@
       </el-table>
     </el-card>
 
-    <el-dialog v-model="applyDialogVisible" title="手术申请" width="500px">
+    <el-dialog v-if="canApplySurgery" v-model="applyDialogVisible" title="手术申请" width="500px">
       <el-form :model="applyForm" label-width="100px">
         <el-form-item label="患者" required>
           <el-select v-model="applyForm.patient_id" placeholder="选择在院患者" filterable class="form-full-width" @change="onPatientChange">
@@ -215,6 +215,10 @@ import {supportId} from '@/api/inpatientSupport';
 const AiSurgerySources=defineAsyncComponent(()=>import('@/components/AISurgerySources.vue'));
 
 const store = useStore();
+const authorization = computed(() => store.getters["user/authorization"]);
+const canReadInpatients = computed(() => authorization.value?.permission_codes?.includes("GET /api/admission/getInpatientList") === true);
+const canApplySurgery = computed(() => canReadInpatients.value && authorization.value?.permission_codes?.includes("POST /api/surgeryApplication/create") === true);
+const inpatientSessionKey = () => JSON.stringify([store.getters["user/accessToken"], authorization.value?.version]);
 const canOptimizeSurgery = computed(() => surgeryViewActive.value&&!!store.state.user.accessToken&&(store.getters["user/permissions"]||[]).some(role => ["super_admin", "admin", "director"].includes(role)));
 const canRecordSurgeryOriginal=computed(()=>surgeryViewActive.value&&!!store.state.user.accessToken&&(store.getters['user/permissions']||[]).some(role=>['super_admin','admin','director','doctor'].includes(role)));
 const canRecordSurgeryBusy=computed(()=>surgeryViewActive.value&&!!store.state.user.accessToken&&(store.getters['user/permissions']||[]).includes('super_admin'));
@@ -268,8 +272,10 @@ const loadPerioperative = async () => { const res = await getPerioperativeAntibi
 const loadAntibioticDrugs = async () => { const res = await getPharmaceuticalList(); antibioticDrugs.value = (res.data || []).filter(item => item.antibiotic_level > 0); };
 
 const loadInpatients = async () => {
-  const res = await getInpatientList({});
-  inpatients.value = res.data || [];
+  if (!canReadInpatients.value) return;
+  const session = inpatientSessionKey();
+  try { const res = await getInpatientList({}); if (session === inpatientSessionKey() && canReadInpatients.value) inpatients.value = res.data || []; }
+  catch (error) { if (session === inpatientSessionKey() && canReadInpatients.value) ElMessage.error(error?.msg || "在院患者加载失败"); }
 };
 
 const loadDoctors = async () => {
@@ -287,6 +293,7 @@ const onPatientChange = (pid) => {
 };
 
 const openApplyDialog = () => {
+  if (!canApplySurgery.value) return;
   applyForm.value = { surgery_level: 1, anesthesia_type: "局部麻醉" };
   applyDialogVisible.value = true;
 };
@@ -296,6 +303,7 @@ const submitPerioperative = async () => { if (!perioperativeForm.value.applicati
 const administerPerioperative = async row => { try { await updatePerioperativeAntibioticStatus({ perioperative_id: row.perioperative_id, status: 1 }); ElMessage.success("已记录执行"); await loadPerioperative(); } catch (e) { ElMessage.error(e.msg || "执行失败"); } };
 
 const submitApply = async () => {
+  if (!canApplySurgery.value) return;
   if (!applyForm.value.patient_id || !applyForm.value.surgery_name) {
     ElMessage.warning("请填写完整信息");
     return;
@@ -390,10 +398,13 @@ const submitAnesthesia = async () => {
   }
 };
 
+watch(inpatientSessionKey, () => {
+  inpatients.value = []; applyDialogVisible.value = false; applyForm.value = { surgery_level: 1, anesthesia_type: "局部麻醉" };
+  if (canReadInpatients.value) loadInpatients();
+}, { immediate: true });
 onMounted(() => {
   loadApplications();
   loadSchedules();
-  loadInpatients();
   loadDoctors();
   loadPerioperative();
 });

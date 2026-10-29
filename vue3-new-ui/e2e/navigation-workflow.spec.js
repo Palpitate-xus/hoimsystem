@@ -272,7 +272,11 @@ test('390px从患者菜单进入缴费后自动收起，页面与菜单均无横
   await expect.poll(() => side.getAttribute('aria-hidden')).toBeNull();
   await expect(payment).toBeVisible();
   await expect(payment).toHaveClass(/is-active/);
-  await page.getByRole('button', { name: '收起菜单', exact: true }).click();
+  const mask = page.locator('.hoim-wrapper .mask');
+  await expect(mask).toBeVisible();
+  // The drawer covers the top navigation's toggle. Use the reachable backdrop
+  // to close it, as a person would on this phone viewport.
+  await mask.click({ position: { x: 378, y: 90 } });
   await expect.poll(() => side.evaluate(node => node.getBoundingClientRect().width)).toBeLessThanOrEqual(1);
   await expect.poll(() => side.evaluate(node => node.inert)).toBe(true);
   await expect(side).toHaveAttribute('aria-hidden', 'true');

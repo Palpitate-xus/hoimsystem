@@ -17,7 +17,7 @@
           <el-icon v-if="getTabIcon(item)" class="tab-icon">
             <component :is="getTabIcon(item)"></component>
           </el-icon>
-          <span>{{ item.meta.title }}</span>
+          <span>{{ getTabTitle(item) }}</span>
         </template>
       </el-tab-pane>
     </el-tabs>
@@ -54,6 +54,7 @@
 <script>
 import path from "path";
 import { faToElIcon } from "@/utils/vab";
+import { findNavigationTrail } from "@/navigation";
 import { mapGetters } from "vuex";
 import {
   ArrowDown,
@@ -83,6 +84,7 @@ export default {
     ...mapGetters({
       visitedRoutes: "tabsBar/visitedRoutes",
       routes: "routes/routes",
+      navigation: "routes/navigation",
     }),
   },
   watch: {
@@ -105,6 +107,9 @@ export default {
     //console.log(this.visitedRoutes);
   },
   methods: {
+    getTabTitle(item) {
+      return findNavigationTrail(this.navigation, item).at(-1)?.meta.title || item.meta.title;
+    },
     async handleTabRemove(tabActive) {
       let view;
       this.visitedRoutes.forEach((item, index) => {

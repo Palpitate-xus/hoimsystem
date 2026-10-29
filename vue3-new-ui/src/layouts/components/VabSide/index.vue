@@ -1,29 +1,41 @@
 <template>
   <el-scrollbar :class="{ 'is-collapse': collapse }" class="side-container">
     <vab-logo />
+    <div v-if="!collapse" class="menu-search">
+      <el-input
+        v-model="query"
+        aria-label="搜索菜单"
+        placeholder="搜索菜单"
+        clearable
+        @keydown.esc="query = ''"
+      />
+    </div>
     <el-menu
+      ref="menu"
       active-text-color=" hsla(0, 0%, 100%, 0.95)"
       background-color="#21252b"
       :collapse="collapse"
       :collapse-transition="false"
       :default-active="activeMenu"
       :default-openeds="defaultOpens"
+      :unique-opened="uniqueOpened && !query.trim()"
       text-color=" hsla(0, 0%, 100%, 0.95)"
       mode="vertical"
     >
-      <template v-for="route in routes">
+      <template v-for="route in routes" :key="route.path">
         <vab-side-item :full-path="route.path" :item="route" />
       </template>
     </el-menu>
+    <p v-if="query.trim() && !routes.length" class="menu-empty" role="status">未找到菜单</p>
   </el-scrollbar>
 </template>
 
 <script setup>
-import variables from "@/styles/variables.scss";
-import { computed } from "vue";
+import { computed, nextTick, ref, watch } from "vue";
 import { useStore } from "vuex";
 import { useRoute } from "vue-router";
-import { defaultOopeneds } from "@/config";
+import { uniqueOpened } from "@/config";
+import { activeNavigationPath, filterNavigation, findNavigationTrail } from "@/navigation";
 
 defineOptions({
   name: "VabSide",
@@ -31,21 +43,33 @@ defineOptions({
 
 const store = useStore();
 const route = useRoute();
+const menu = ref(null);
+const query = ref("");
 
 const collapse = computed(() => store.getters["settings/collapse"]);
-const routes = computed(() => store.getters["routes/routes"]);
+const navigation = computed(() => store.getters["routes/navigation"]);
+const routes = computed(() => filterNavigation(navigation.value, query.value));
 
 const defaultOpens = computed(() => {
-  // 使用配置文件中的defaultOopeneds
-  return defaultOopeneds;
+  if (query.value.trim()) return routes.value.filter((item) => item.children?.length).map((item) => item.path);
+  const current = findNavigationTrail(navigation.value, route).find((item) => item.children?.length);
+  const first = routes.value.find((item) => item.children?.length);
+  return current ? [current.path] : first ? [first.path] : [];
 });
 
-const activeMenu = computed(() => {
-  const { meta, path } = route;
-  if (meta.activeMenu) {
-    return meta.activeMenu;
+const activeMenu = computed(() => activeNavigationPath(navigation.value, route));
+
+watch([defaultOpens, collapse], async ([open, collapsed], previous) => {
+  await nextTick();
+  if (collapsed) return;
+  for (const path of previous?.[0] || []) {
+    if (!open.includes(path)) menu.value?.close(path);
   }
-  return path;
+  for (const path of open) menu.value?.open(path);
+}, { immediate: true });
+
+watch(() => route.fullPath, () => {
+  query.value = "";
 });
 </script>
 
@@ -74,6 +98,20 @@ const activeMenu = computed(() => {
   background: $base-menu-background;
   box-shadow: 2px 0 6px rgba(0, 21, 41, 0.35);
   transition: width $base-transition-time;
+
+  .menu-search {
+    padding: 0 16px 12px;
+
+    :deep(.el-input__wrapper) {
+      background: rgba(255, 255, 255, 0.08);
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.15) inset;
+    }
+
+    :deep(.el-input__inner) { color: #f1f5f9; }
+    :deep(.el-input__inner::placeholder) { color: #aab4c4; }
+  }
+
+  .menu-empty { padding: 12px 20px; color: #b9c3d2; font-size: 13px; }
 
   &.is-collapse {
     width: $base-left-menu-width-min;
@@ -111,8 +149,19 @@ const activeMenu = computed(() => {
 
     .el-menu-item,
     .el-sub-menu__title {
-      height: $base-menu-item-height;
-      line-height: $base-menu-item-height;
+      height: 44px;
+      line-height: 44px;
+    }
+
+    .menu-label {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .el-sub-menu__title .menu-label {
+      padding-right: 20px;
     }
 
     .el-menu-item {

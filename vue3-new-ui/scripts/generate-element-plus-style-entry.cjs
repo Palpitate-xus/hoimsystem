@@ -18,10 +18,10 @@ const hash = value => crypto.createHash('sha256').update(value).digest('hex');
 const AUDITED_DYNAMIC = /* AUDITED_DYNAMIC */ {
   "src/layouts/components/VabFullScreen/index.vue|template|isFullscreen ? 'ScaleToOriginal' : 'FullScreen'": "473de7ad3bb231a7cf89e7dbfd889c80b75b152f8625917c363f56dcc7aff0d9",
   "src/layouts/components/VabNav/index.vue|template|collapse ? DArrowRight : DArrowLeft": "41145858fb955b401d395486946408f822aeee710bdfd13ff19a4c65def32e1b",
-  "src/layouts/components/VabSide/components/VabMenuItem.vue|template|getIconComponent(routeChildren.meta.icon)": "b34d50edc8414d99d8a96e1016bb8a5d49c1c5419847a5f97a0e68366f445788",
+  "src/layouts/components/VabSide/components/VabMenuItem.vue|template|getIconComponent(routeChildren.meta.icon)": "cc267d367f4c0b59bb70f9342cce58523daf92dcd7c84a9bda351d11041bd612",
   "src/layouts/components/VabSide/components/VabSideItem.vue|template|menuComponent": "783e4d710e0324a3a0ce7cd0ace917134a78901d15ee39cdb857bd84530e877a",
   "src/layouts/components/VabSide/components/VabSubmenu.vue|template|getIconComponent(item.meta.icon)": "cd03d090402bd4a2686a7cefbf2a712a07af365e0172471dd276da9e82f49d10",
-  "src/layouts/components/VabTabs/index.vue|template|getTabIcon(item)": "5fcab77e94236dd674195100491ac3e84dceba48be59f0942723b7a21229c9ef",
+  "src/layouts/components/VabTabs/index.vue|template|getTabIcon(item)": "10ab47e5f8500e4975023d26a9b7bf7dfa7ea92c0ce340247bbd7d19991adda7",
   "src/plugins/index.js|render|iconComponent": "20f6f3e70c4a25a596334482d25ac1124a2f02a4e2ff084042139f0950d23b99",
   "src/views/vab/campaign.vue|template|getCampaignIcon(row.type)": "aee9877eadedd00e41e503c9273a68cafe2ed164bd0ee2dd2f3c2ddbb896b007",
   "src/views/vab/campaign.vue|template|getCampaignIcon(detailCampaign.type)": "aee9877eadedd00e41e503c9273a68cafe2ed164bd0ee2dd2f3c2ddbb896b007",

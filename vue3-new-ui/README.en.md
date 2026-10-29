@@ -6,6 +6,8 @@ The Web frontend for the HOIM hospital information management system. It lives i
 
 The application covers outpatient registration and doctor workstations, inpatient and nursing workflows, pharmacy and inventory, laboratory and imaging, health examinations, billing, patient services, operational reports, and administration. Menus and actions follow the signed-in user's role and business permissions.
 
+The sidebar keeps Home first and orders workflow groups by role, with system settings near the end. It supports title search, deep-link expansion, duplicate-entry consolidation, and closing the mobile drawer after selection. The projection in `src/navigation/` uses the current authorized route tree; existing URLs retain their router guards. See the [navigation verification](../doc/validation/2026-10-29-navigation.md).
+
 ## Stack and structure
 
 | Purpose | Technology |
@@ -25,6 +27,7 @@ vue3-new-ui/
 │   ├── components/     # Business components, shared assistant and domain AI panels
 │   ├── api/            # API clients and source/result contracts
 │   ├── router/         # Routes and role metadata
+│   ├── navigation/     # Authorized menu workflows, role order and search
 │   ├── store/          # Session and application state
 │   ├── config/         # Title, port and network settings
 │   └── styles/         # Shared styles

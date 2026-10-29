@@ -1,0 +1,520 @@
+{
+  "checked_at": "2026-10-29T14:25:52.331913+00:00",
+  "scope": "Authorized sidebar and horizontal navigation: clinical workflow grouping, role order, duplicate entries, search, active selection, breadcrumbs, tabs and mobile drawer",
+  "source": {
+    "baseline": "308078fa",
+    "tested_head": "43acd83cd0b0c15c85914c4c8585237311372dbd",
+    "original_routes_and_backend_unchanged": true,
+    "sha256": {
+      "vue3-new-ui/e2e/fixtures/navigation-workflow.cjs": "ba346a9c62570c39a2abc55057b11756a4fb1cdba88ed028d00aa476ad682f53",
+      "vue3-new-ui/e2e/fixtures/page-layout-empty-backend.py": "0b761ca8ad2adb87a6fbb323c82c93d1f4188d992e58d0f8f97ca811dd465913",
+      "vue3-new-ui/e2e/fixtures/page-layout-empty.cjs": "a5c1a4343041fff7859c4b5455b295a1fe45e6e1bfe41f492d26689092247714",
+      "vue3-new-ui/e2e/icon-navigation.spec.js": "e7cd09311d0a7065242c2bd8fa3debd2b202f7705831e172b259d5a9910cc542",
+      "vue3-new-ui/e2e/navigation-workflow.spec.js": "c2e087131c874145cc4f05daf15e4e0a7e715b5ddf24119b5646d4f87aefc8fe",
+      "vue3-new-ui/scripts/generate-element-plus-style-entry.cjs": "d5b4cd86d532d62b85b703e7978dd03921d258a8117a884bcd47eaa1c3a87f08",
+      "vue3-new-ui/src/config/setting.config.js": "26762b52c74fe1597b860532f7fb2fa2076c1d95d92de372a8d71019fbc27f3e",
+      "vue3-new-ui/src/elementPlusUsedStyles.js": "11c75d389a10752ae218db8c61849b3a804e3c80581345a1a5cad69f68bcb295",
+      "vue3-new-ui/src/layouts/components/VabBreadcrumb/index.vue": "9687146cae864bfe5dc7647c7778a1a1c2f5ec0e73763eb086c2684f9522e31d",
+      "vue3-new-ui/src/layouts/components/VabSide/components/VabMenuItem.vue": "6b6115e3f2e1bfbf43541823d46a29af557616afd9768b66883acb21a7f4283f",
+      "vue3-new-ui/src/layouts/components/VabSide/components/VabSubmenu.vue": "06fbd64af8badd1bd4508a43e7fb179a7fb84a07b4b84cbe47b30a9c4bbf4fe9",
+      "vue3-new-ui/src/layouts/components/VabSide/index.vue": "255bfac8109e58914b5a8069abdb64fe0644fd52e55d0f8bbcf11b3e69b85752",
+      "vue3-new-ui/src/layouts/components/VabTabs/index.vue": "49a9aa03b148d7bc5678051ef2c14155491ae9feb138dd133f69bb60b551d3d3",
+      "vue3-new-ui/src/layouts/components/VabTop/index.vue": "baea894ba6ccf256aa3b3039032a0ab9101af091ed2d305c1aa1129537da0ad2",
+      "vue3-new-ui/src/navigation/index.js": "666c5dcd9ac580d24ffef8d23ad306715672c2b62f2297588fa9f3def626437b",
+      "vue3-new-ui/src/router/index.js": "6fd9dd5dc1df8b4526be6b141386d08ee1986919ecf8a03fd76368dbf454be90",
+      "vue3-new-ui/src/store/modules/routes.js": "358ff7d6c2e5e3a8f656e7bcc588f13061c001030a6727392d45159db1c96c5f",
+      "vue3-new-ui/tests/navigationWorkflow.test.cjs": "8931f99a171085a472d5a6ced979287349301741f2e4ba62c94fd70d4524726f"
+    }
+  },
+  "unit": {
+    "passed": 347,
+    "failed": 0,
+    "navigation_cases": 20,
+    "skipped": 0,
+    "command": ".local-preview/dependency-refresh-20261029/node24-diagnosis/node-bin/node --test vue3-new-ui/scripts/*.test.cjs vue3-new-ui/tests/*.test.cjs",
+    "node": "24.22.2"
+  },
+  "browser": {
+    "generated_at": "2026-10-29T14:25:14.751Z",
+    "validation_status": "passed",
+    "validation": "One complete final 26-case run against frozen production dist, actual ASGI userInfo and AccessPolicy, disposable SQLite identity-only rows, and strict zero-error checks.",
+    "source_report": "navigation-final-verified-report.json",
+    "unique_cases": 26,
+    "final_passed": 26,
+    "final_failed": 0,
+    "full_run": {
+      "start": "2026-10-29T14:23:53.162Z",
+      "duration_ms": 61322.796,
+      "stats": {
+        "startTime": "2026-10-29T14:23:53.162Z",
+        "duration": 61322.796,
+        "expected": 26,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "workers": 2
+    },
+    "same_dist": true,
+    "index_html_sha256": [
+      "0054a761ff85b09febc04c03c490f51667f5518a306a30e889504acc36ddeccf"
+    ],
+    "roles": [
+      {
+        "role": "patient",
+        "leaf_count": 16,
+        "groups": [
+          "patient-care",
+          "patient-records"
+        ]
+      },
+      {
+        "role": "guide",
+        "leaf_count": 5,
+        "groups": [
+          "reception"
+        ]
+      },
+      {
+        "role": "registrar",
+        "leaf_count": 4,
+        "groups": [
+          "reception"
+        ]
+      },
+      {
+        "role": "cashier",
+        "leaf_count": 11,
+        "groups": [
+          "finance",
+          "reception"
+        ]
+      },
+      {
+        "role": "pharmacist",
+        "leaf_count": 16,
+        "groups": [
+          "pharmacy"
+        ]
+      },
+      {
+        "role": "lab_technician",
+        "leaf_count": 6,
+        "groups": [
+          "diagnostics"
+        ]
+      },
+      {
+        "role": "nurse",
+        "leaf_count": 26,
+        "groups": [
+          "nursing",
+          "inpatient",
+          "emergency"
+        ]
+      },
+      {
+        "role": "doctor",
+        "leaf_count": 37,
+        "groups": [
+          "clinic",
+          "inpatient",
+          "emergency",
+          "diagnostics",
+          "nursing",
+          "records",
+          "reception"
+        ]
+      },
+      {
+        "role": "director",
+        "leaf_count": 44,
+        "groups": [
+          "clinic",
+          "inpatient",
+          "records",
+          "analytics",
+          "diagnostics",
+          "pharmacy",
+          "emergency",
+          "nursing",
+          "reception"
+        ]
+      },
+      {
+        "role": "admin",
+        "leaf_count": 108,
+        "groups": [
+          "reception",
+          "finance",
+          "analytics",
+          "clinic",
+          "pharmacy",
+          "inpatient",
+          "nursing",
+          "emergency",
+          "diagnostics",
+          "records",
+          "quality",
+          "resources",
+          "platform"
+        ]
+      },
+      {
+        "role": "super_admin",
+        "leaf_count": 109,
+        "groups": [
+          "analytics",
+          "reception",
+          "finance",
+          "clinic",
+          "inpatient",
+          "nursing",
+          "emergency",
+          "diagnostics",
+          "pharmacy",
+          "records",
+          "quality",
+          "resources",
+          "platform"
+        ]
+      }
+    ],
+    "cleanup": [
+      {
+        "static_closed": true,
+        "unhandled": []
+      },
+      {
+        "static_closed": true,
+        "unhandled": []
+      },
+      {
+        "backend_closed": true,
+        "static_closed": true,
+        "unhandled": []
+      },
+      {
+        "backend_closed": true,
+        "static_closed": true,
+        "unhandled": []
+      }
+    ],
+    "safety_assertions": [
+      "No pageerror",
+      "No Vue/console error",
+      "No failed assets",
+      "No external request",
+      "No business writes",
+      "No failed API response",
+      "Visible menu icons are drawn SVG without generic fallback",
+      "Destination content mounted with completed API reads, transition and loading",
+      "Closed mobile drawer has width <= 1px, inert, aria-hidden, no mask or visible popup",
+      "Reopened drawer restores access and selected payment entry; backdrop closes it normally"
+    ],
+    "screenshots": [
+      "new-menu-prescription-workflow.png",
+      "patient-navigation-mobile.png"
+    ],
+    "historical_reports": [
+      {
+        "report": "navigation-browser-report.json",
+        "note": "Initial baseline; old tab title expectation corrected."
+      },
+      {
+        "report": "navigation-label-rerun-report.json",
+        "note": "Targeted updated title verification."
+      },
+      {
+        "report": "navigation-settled-rerun-report.json",
+        "note": "Stronger settled checks discovered real residual mobile popup."
+      },
+      {
+        "report": "navigation-mobile-popup-failure-report.json",
+        "note": "Preserved failing screenshot of actual popup before product fix."
+      },
+      {
+        "report": "navigation-final-report.json",
+        "note": "Fixed popup verified; last test close action incorrectly targeted toggle covered by drawer."
+      }
+    ],
+    "cases": [
+      {
+        "title": "生产超级管理员侧栏逐项显示业务图标，展开后的叶子项和首页卡片均绘制真实 SVG",
+        "status": "passed",
+        "duration_ms": 10318,
+        "errors": []
+      },
+      {
+        "title": "生产侧栏支持键盘收起展开，收起后首页图标保留且与页签图标一致",
+        "status": "passed",
+        "duration_ms": 1899,
+        "errors": []
+      },
+      {
+        "title": "生产导航工具保留约 20px 的真实图标，键盘可打开主题和全屏并刷新首页",
+        "status": "passed",
+        "duration_ms": 2644,
+        "errors": []
+      },
+      {
+        "title": "生产横向布局菜单与工具图标实际绘制，20px 工具在深色背景保持清楚可见",
+        "status": "passed",
+        "duration_ms": 1708,
+        "errors": []
+      },
+      {
+        "title": "真实125页原始路由均保留，隐藏页与错误页不能成为菜单叶入口",
+        "status": "passed",
+        "duration_ms": 78,
+        "errors": []
+      },
+      {
+        "title": "patient：首页置顶、主工作区优先、全部授权入口无遗漏或重复",
+        "status": "passed",
+        "duration_ms": 10435,
+        "errors": []
+      },
+      {
+        "title": "guide：首页置顶、主工作区优先、全部授权入口无遗漏或重复",
+        "status": "passed",
+        "duration_ms": 1751,
+        "errors": []
+      },
+      {
+        "title": "registrar：首页置顶、主工作区优先、全部授权入口无遗漏或重复",
+        "status": "passed",
+        "duration_ms": 1795,
+        "errors": []
+      },
+      {
+        "title": "cashier：首页置顶、主工作区优先、全部授权入口无遗漏或重复",
+        "status": "passed",
+        "duration_ms": 1970,
+        "errors": []
+      },
+      {
+        "title": "pharmacist：首页置顶、主工作区优先、全部授权入口无遗漏或重复",
+        "status": "passed",
+        "duration_ms": 1868,
+        "errors": []
+      },
+      {
+        "title": "lab_technician：首页置顶、主工作区优先、全部授权入口无遗漏或重复",
+        "status": "passed",
+        "duration_ms": 1878,
+        "errors": []
+      },
+      {
+        "title": "nurse：首页置顶、主工作区优先、全部授权入口无遗漏或重复",
+        "status": "passed",
+        "duration_ms": 2537,
+        "errors": []
+      },
+      {
+        "title": "doctor：首页置顶、主工作区优先、全部授权入口无遗漏或重复",
+        "status": "passed",
+        "duration_ms": 4200,
+        "errors": []
+      },
+      {
+        "title": "director：首页置顶、主工作区优先、全部授权入口无遗漏或重复",
+        "status": "passed",
+        "duration_ms": 4666,
+        "errors": []
+      },
+      {
+        "title": "admin：首页置顶、主工作区优先、全部授权入口无遗漏或重复",
+        "status": "passed",
+        "duration_ms": 6679,
+        "errors": []
+      },
+      {
+        "title": "super_admin：首页置顶、主工作区优先、全部授权入口无遗漏或重复",
+        "status": "passed",
+        "duration_ms": 14336,
+        "errors": []
+      },
+      {
+        "title": "实际撤销门诊病历及整个收费工作区后，入口与空分组同时消失",
+        "status": "passed",
+        "duration_ms": 6154,
+        "errors": []
+      },
+      {
+        "title": "撤销共享挂号读取权限后，两个别名入口均按实际授权隐藏",
+        "status": "passed",
+        "duration_ms": 1759,
+        "errors": []
+      },
+      {
+        "title": "registrar保留旧书签 /charge/registrarService，合并后的主入口正确高亮",
+        "status": "passed",
+        "duration_ms": 1431,
+        "errors": []
+      },
+      {
+        "title": "patient保留旧书签 /charge/chargeList，合并后的主入口正确高亮",
+        "status": "passed",
+        "duration_ms": 1729,
+        "errors": []
+      },
+      {
+        "title": "撤权页面的旧URL仍由原路由守卫拒绝，菜单投影不改成404或扩大权限",
+        "status": "passed",
+        "duration_ms": 1978,
+        "errors": []
+      },
+      {
+        "title": "搜索支持短名及原始标题，撤权项不被搜索补回，无结果及Esc清空可用",
+        "status": "passed",
+        "duration_ms": 6588,
+        "errors": []
+      },
+      {
+        "title": "直接进入处方页展开新工作区，点击检查申请保留真实URL、面包屑与高亮",
+        "status": "passed",
+        "duration_ms": 3067,
+        "errors": []
+      },
+      {
+        "title": "键盘能收起展开菜单，展开后当前叶项与业务图标仍可辨识",
+        "status": "passed",
+        "duration_ms": 2224,
+        "errors": []
+      },
+      {
+        "title": "390px从患者菜单进入缴费后自动收起，页面与菜单均无横向溢出",
+        "status": "passed",
+        "duration_ms": 3709,
+        "errors": []
+      },
+      {
+        "title": "横向布局也提供首页和全部新分组，业务入口不因固定位置样式被隐藏",
+        "status": "passed",
+        "duration_ms": 2395,
+        "errors": []
+      }
+    ]
+  },
+  "release": {
+    "passed": true,
+    "command": "python scripts/check_release.py"
+  },
+  "bundle": {
+    "largestJavaScript": {
+      "file": "element-plus.391050f3.js",
+      "bytes": 664608
+    },
+    "totalJavaScript": 5982833,
+    "totalAssets": 6963492,
+    "limits": {
+      "largestJavaScript": 700000,
+      "totalJavaScript": 6000000,
+      "totalAssets": 7000000
+    }
+  },
+  "preview": {
+    "bind": "0.0.0.0:51891",
+    "url": "http://172.20.137.133:51891",
+    "index_sha256": "0054a761ff85b09febc04c03c490f51667f5518a306a30e889504acc36ddeccf",
+    "live_roles": [
+      {
+        "username": "super01",
+        "route": "/admin/doctorManagement",
+        "active_name": "DoctorManagement",
+        "breadcrumb": "基础资料\n>\n医生管理"
+      },
+      {
+        "username": "admin",
+        "route": "/equipment/index",
+        "active_name": "EquipmentIndex",
+        "breadcrumb": "基础资料\n>\n设备与耗材"
+      },
+      {
+        "username": "director01",
+        "route": "/report/reports",
+        "active_name": "Reports",
+        "breadcrumb": "运营分析\n>\n统计报表"
+      },
+      {
+        "username": "doctor1",
+        "route": "/doctor/medicalRecord",
+        "active_name": "DoctorMedicalRecord",
+        "breadcrumb": "门诊诊疗\n>\n门诊病历"
+      },
+      {
+        "username": "patient1",
+        "route": "/patient/appointment",
+        "active_name": "Appointment",
+        "breadcrumb": "就诊服务\n>\n预约挂号"
+      },
+      {
+        "username": "nurse01",
+        "route": "/inpatient/nursingStation",
+        "active_name": "NursingStation",
+        "breadcrumb": "护理病区\n>\n护士工作站"
+      },
+      {
+        "username": "cashier01",
+        "route": "/charge/chargeList",
+        "active_name": "ChargeList",
+        "breadcrumb": "收费财务\n>\n费用管理"
+      },
+      {
+        "username": "pharmacist01",
+        "route": "/pharmacy/pharmaceutical",
+        "active_name": "Pharmaceutical",
+        "breadcrumb": "药事管理\n>\n药品管理"
+      },
+      {
+        "username": "guide01",
+        "route": "/queue/triageDesk",
+        "active_name": "TriageDesk",
+        "breadcrumb": "导诊分诊\n>\n分诊台管理"
+      },
+      {
+        "username": "lab01",
+        "route": "/lab/labResult",
+        "active_name": "LabResult",
+        "breadcrumb": "医技检查\n>\n检查结果录入"
+      },
+      {
+        "username": "registrar01",
+        "route": "/charge/windowRegistration",
+        "active_name": "WindowRegistration",
+        "breadcrumb": "挂号服务\n>\n窗口挂号"
+      }
+    ],
+    "desktop_width": 1440,
+    "mobile_width": 390,
+    "passed": true,
+    "browser_closed": true,
+    "pageerrors": [],
+    "console_errors": [],
+    "api_failures": [],
+    "business_writes": [],
+    "asset_failures": [],
+    "backend_health": {
+      "status": "ready"
+    }
+  },
+  "evidence_directory": ".local-preview/menu-navigation-20261029/",
+  "raw_reports": [
+    "unit-final.log",
+    "navigation-final-verified.log",
+    "navigation-final-verified-report.json",
+    "release-final.log",
+    "bundle-final.json",
+    "live-browser.json",
+    "build-mobile-fix.log"
+  ],
+  "history": {
+    "initial_browser": "25 passed; one stale tab-title expectation corrected",
+    "settled_mobile_failure": "Actual payment page showed an orphaned popup after drawer closure; fixed by keeping mobile submenus inline and isolating the hidden drawer with inert/aria-hidden",
+    "final_mobile_fixture": "Use the reachable backdrop to close the open mobile drawer; retain strict target-page, width, inert, mask, popup and reopened-selection checks",
+    "stale_preview_image": "First deployment hash check detected the old frontend image; recreated frontend and reran the complete 11-role live smoke against the matching final artifact",
+    "raw_failures_preserved": true,
+    "final_counts_use_single_complete_run": true
+  }
+}

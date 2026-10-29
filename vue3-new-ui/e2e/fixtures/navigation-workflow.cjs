@@ -1,6 +1,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { parse } = require('@babel/parser');
+const { expect } = require('@playwright/test');
 const { setupEmptyPage, startEmptyBackend, startEmptyProductionServer, roles } = require('./page-layout-empty.cjs');
 
 // Read the original router inventory independently of the menu projection.
@@ -58,8 +59,20 @@ async function setupNavigationPage(page, server, backend, role, { viewport = { w
 async function settledNavigation(page, state) {
   await page.waitForLoadState('networkidle');
   if (!state.userInfo) throw new Error('Navigation must use the actual backend authorization snapshot');
-  if (state.pending) await page.waitForFunction(() => document.querySelector('.app-main-height'));
+  // A same-document navigation may still be in out-in transition after the
+  // previous page reached networkidle. Wait for the real API bridge and the
+  // rendered view together, including requests started by the entering page.
+  await expect.poll(async () => ({
+    pending: state.pending,
+    ...await page.evaluate(() => {
+      const root = document.querySelector('.app-main-container');
+      const transition = !!root?.querySelector('[class*="fade-transform-enter"], [class*="fade-transform-leave"]');
+      const loading = [...(root?.querySelectorAll('.el-loading-mask') || [])].some(node => node.getClientRects().length && getComputedStyle(node).visibility !== 'hidden' && getComputedStyle(node).display !== 'none');
+      return { transition, loading, mounted: !root || !!root.querySelector(':scope > .app-main-height') };
+    }),
+  }), { message: '导航目标页须完成 API、挂载、out-in 过渡和加载状态', timeout: 30000 }).toEqual({ pending: 0, transition: false, loading: false, mounted: true });
   await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  await expect.poll(() => state.pending, { message: '进入页面后的实际请求应已完成' }).toBe(0);
 }
 
 function navigationSafety(state) {

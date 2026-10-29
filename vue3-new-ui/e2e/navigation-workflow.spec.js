@@ -6,6 +6,13 @@ const {
 
 let server, backend;
 test.beforeAll(async () => { [server, backend] = await Promise.all([startEmptyProductionServer(), startEmptyBackend()]); });
+test.afterEach(async ({ page }, info) => {
+  if (info.status !== info.expectedStatus) {
+    const filename = info.outputPath('navigation-failure.png');
+    await page.screenshot({ path: filename, fullPage: true });
+    await info.attach('navigation-failure', { path: filename, contentType: 'image/png' });
+  }
+});
 test.afterAll(async ({}, info) => {
   try { expect(server?.unhandled || []).toEqual([]); }
   finally {
@@ -213,7 +220,10 @@ test('直接进入处方页展开新工作区，点击检查申请保留真实UR
   await expect(next).toHaveClass(/is-active/);
   await expect(current).not.toHaveClass(/is-active/);
   await expect(page.getByRole('tab', { name: prescriptionTitle, exact: true })).toBeVisible();
+  await expect(page.locator('.app-main-height').getByPlaceholder('搜索检查申请', { exact: true })).toBeVisible();
   await settledNavigation(page, state);
+  await expect(page.locator('.app-main-height[class*="fade-transform-enter"], .app-main-height[class*="fade-transform-leave"]')).toHaveCount(0);
+  await expect(page.locator('.app-main-container .el-loading-mask:visible')).toHaveCount(0);
   assertSafety(state);
   await info.attach('new-menu-prescription-workflow', { body: await page.screenshot({ fullPage: true }), contentType: 'image/png' });
 });
@@ -243,7 +253,12 @@ test('390px从患者菜单进入缴费后自动收起，页面与菜单均无横
   await payment.click();
   await expect(page).toHaveURL(/#\/patient\/charge$/);
   await expect(page.locator('.side-container')).toHaveClass(/is-collapse/);
+  await expect(page.locator('.app-main-height').getByPlaceholder('搜索待缴费用', { exact: true })).toBeVisible();
   await settledNavigation(page, state);
+  await expect(page.locator('.app-main-container .dashboard-cockpit')).toHaveCount(0);
+  await expect.poll(() => page.locator('.side-container').evaluate(node => node.getBoundingClientRect().width), { message: '手机侧栏收起动画应完全结束' }).toBeLessThanOrEqual(1);
+  await expect(page.locator('.hoim-wrapper .mask')).toHaveCount(0);
+  await expect(page.locator('.el-menu--popup:visible')).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
   assertSafety(state);
   await info.attach('patient-navigation-mobile', { body: await page.screenshot({ fullPage: true }), contentType: 'image/png' });

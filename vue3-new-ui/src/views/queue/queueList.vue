@@ -30,7 +30,7 @@
         </el-table-column>
         <el-table-column label="操作" width="280">
           <template #default="{row}">
-            <el-button size="small" type="primary" @click="callNext(row)">叫号</el-button>
+            <el-button size="small" type="primary" @click="callN(row)">叫号</el-button>
             <el-button size="small" @click="pass(row)">过号</el-button>
             <el-button size="small" @click="skip(row)">跳过</el-button>
             <el-button size="small" type="danger" @click="emergency(row)">急诊优先</el-button>

@@ -263,6 +263,9 @@ test('390px从患者菜单进入缴费后自动收起，页面与菜单均无横
   await expect.poll(() => side.evaluate(node => node.hasAttribute('inert'))).toBe(false);
   await expect.poll(() => side.getAttribute('aria-hidden')).toBeNull();
   await expandGroups(menu(page));
+  const care = menu(page).locator('[data-navigation-group="patient-care"]');
+  if (!await care.evaluate(node => node.classList.contains('is-opened'))) await care.locator(':scope > .el-sub-menu__title').click();
+  await drawIcons(menu(page));
   const payment = menu(page).locator('[data-route-name="PatientCharge"]');
   await expect(payment).toBeVisible();
   await payment.click();

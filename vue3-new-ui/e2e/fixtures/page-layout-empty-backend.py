@@ -32,6 +32,8 @@ from sqlalchemy.orm import sessionmaker  # noqa: E402
 from sqlalchemy.pool import StaticPool  # noqa: E402
 
 from app import database  # noqa: E402
+from app.access_control import base_permissions  # noqa: E402
+from app.access_models import AccessPolicy  # noqa: E402
 from app.database import Base, get_db  # noqa: E402
 from app.main import app  # noqa: E402
 from app.models import Department, Doctor, Patient, User  # noqa: E402
@@ -54,7 +56,7 @@ backup.BACKUP_DIR = temporary.name
 token = None
 
 
-def reset(role):
+def reset(role, denied_routes=None):
     global token
     Base.metadata.drop_all(engine)
     Base.metadata.create_all(engine)
@@ -65,6 +67,13 @@ def reset(role):
         user = User(username=username, password="unused-test-identity", user_role=role)
         db.add(user)
         db.flush()
+        if denied_routes:
+            requirements = json.loads((Path(__file__).resolve().parents[3] / "fastapi_be/app/access_route_map.json").read_text())
+            unknown = set(denied_routes) - requirements.keys()
+            if unknown:
+                raise ValueError(f"Unknown route permission requirements: {sorted(unknown)}")
+            removed = {code for name in denied_routes for code in requirements[name]}
+            db.add(AccessPolicy(kind="user", subject_key=str(user.user_id), allowed_json=json.dumps(sorted(base_permissions(role) - removed))))
         if role == "patient":
             db.add(Patient(name="空库测试身份", identity=username, permission="allow", prepaid_balance=0))
         elif role in {"doctor", "director"}:
@@ -79,7 +88,7 @@ def reset(role):
 
 async def respond(message, client):
     if message.get("action") == "reset":
-        return {"status": 200, "json": reset(message["role"])}
+        return {"status": 200, "json": reset(message["role"], message.get("denied_routes"))}
     method, path = message["method"], message["path"]
     if method == "POST" and path == "/api/userInfo":
         response = await client.post(path, json={"accesstoken": token})

@@ -6,7 +6,6 @@
     <p v-else-if="error" role="alert">{{ error }}</p>
     <p v-else-if="closed">结果已关闭，请显式重新读取完整账目结果。</p>
     <template v-else-if="accepted && source">
-      <p>请结合原始账目和收费依据核对以下问题。</p>
       <p aria-label="完整冻结五类账目计数"
         >{{ counts.map((r) => r.label + r.count + "条").join("、") }} 条记录。</p
       >
@@ -15,9 +14,7 @@
           associations.map((r) => associationName(r.state) + r.count + "条").join("、")
         }}。逐行分摊关系待核实。</p
       >
-      <p
-        >已记录的结算、退费状态和押金汇总不能证明实际资金收退；币种、历史价目与收费适用依据尚缺。</p
-      >
+
       <p v-if="run" aria-label="本件账目任务状态"
         >{{ stateName(run.status) }}；任务{{ run.run_id }}。</p
       >
@@ -67,9 +64,7 @@
               question.referenced_source_ids.length
             }}条原记录。</p
           >
-          <p v-if="!question.citations.length"
-            >本项未提供逐字引文，现有证据不足，不能视为已确认。</p
-          >
+          <p v-if="!question.citations.length">本项缺少原文引用。</p>
           <el-table v-else :data="question.citations" aria-label="本项模型投影逐字引文"
             ><el-table-column prop="source_id" label="原记录引用" /><el-table-column
               label="显示字段"
@@ -87,9 +82,6 @@
         </section>
       </template>
       <template v-if="projection"
-        ><p
-          >{{ fieldName(projection.field) }} · [{{ projection.start }},
-          {{ projection.end }})，位置按模型所见文字的Unicode码点计算。</p
         >><pre
           aria-label="精确模型字段投影定位">{{projection.prefix}}<mark>{{projection.quote}}</mark>{{projection.suffix}}</pre>
       </template>
@@ -106,7 +98,6 @@
         showPublic ? "收起本组模型可见字段" : "展开本组模型可见字段"
       }}</el-button>
       <template v-if="showPublic"
-        ><p>以下为模型接收的字段。</p
         ><el-table
           :data="source[group].slice(memberPage * 20, memberPage * 20 + 20)"
           aria-label="完整模型可见原记录分页"
@@ -123,20 +114,7 @@
           >下一页模型原记录</el-button
         ></template
       >
-      <details
-        ><summary>账目来源与数值核验详情</summary><p>原记录时区未知，金额按数据库实际保存值显示。</p
-        ><p aria-label="本件账目可见哈希范围"
-          >完整原件、公开投影、来源绑定和已接受结果按当前可见内容核对；任务原始输入、证据及元数据的字节SHA仅为服务端锚点。{{
-            accepted.trace
-              ? "本次Super审计另有原始JSON字节与Prompt/Provider摘要，已逐字核对。"
-              : "本任务的原始响应字节未保存。"
-          }}</p
-        >
-        <p
-          >公开投影SHA {{ packet.charge_binding.projection_hash }}；完整原件SHA
-          {{ packet.charge_binding.content_hash }}。</p
-        ></details
-      >
+
       <el-button @click="inspect">查看完整账目来源依据</el-button
       ><el-button @click="showPrivate = !showPrivate">{{
         showPrivate ? "收起完整院内账目原件" : "展开完整院内账目原件"
@@ -148,7 +126,6 @@
         ><el-button @click="showTrace = !showTrace">{{
           showTrace ? "收起Super原始任务字节" : "展开Super原始任务字节"
         }}</el-button
-        ><p v-if="showTrace">以下以JSON转义形式展示原始字节字符串；核验使用字符串的原UTF8字节。</p
         ><pre v-if="showTrace" aria-label="Super原始任务JSON字节">{{
           JSON.stringify(accepted.trace.raw_frozen_json, null, 2)
         }}</pre>

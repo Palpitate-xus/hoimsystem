@@ -5,12 +5,7 @@
     ><p v-if="v.busy" role="status">正在核对事件资料与调查草稿。</p
     ><el-button v-if="v.busy" @click="v.close">关闭RCA核验并清除</el-button>
     <template v-if="v.value && v.authorized"
-      ><el-button @click="v.close">关闭并清除RCA结果</el-button
-      ><p
-        >本任务 {{ v.value.run.run_id }}：{{
-          v.value.run.status
-        }}。仅部分待调查假设，不确认因果、责任、调查完整或整改成效，不自动写回RCA或PDCA。</p
-      >
+      ><el-button @click="v.close">关闭并清除RCA结果</el-button>
       <p aria-label="RCA实际用量"
         >输入 {{ shown(v.value.run.input_tokens) }} / 输出
         {{ shown(v.value.run.output_tokens) }}；回执
@@ -20,13 +15,6 @@
       <p
         >本次资料 {{ v.value.parts.source.items.length }} 件；人工时间线
         {{ v.value.parts.source.timeline.length }} 条。</p
-      ><details
-        ><summary>来源核验详情</summary
-        ><p
-          >完整成员
-          {{ v.value.parts.source.members.length }}
-          根。已核对完整Case与可见投影；原终态22字段摘要仅作为服务端锚，未声称浏览器重建不可见字段。</p
-        ></details
       >
       <details v-if="v.value.parts.result"
         ><summary>任务摘要原文</summary
@@ -40,8 +28,7 @@
           ><div v-for="(q, i) in [...h.supporting_quotes, ...h.conflicting_quotes]" :key="i"
             ><p>{{ i < h.supporting_quotes.length ? "支持引文" : "冲突引文" }}</p
             ><details
-              ><summary>查看引文及上下文</summary
-              ><p>资料标识 {{ q.item_id }}；Unicode码点 [{{ q.start }},{{ q.end }})</p>><pre
+              ><summary>查看引文及上下文</summary>><pre
                 v-if="v.quote(q)"
                 aria-label="RCA逐字引文定位">{{v.quote(q).before}}<mark>{{v.quote(q).quote}}</mark>{{v.quote(q).after}}</pre>
             </details></div
@@ -74,12 +61,6 @@
       }}</el-button
       ><pre v-if="v.showPrivate" aria-label="RCA完整私有Case">{{ pretty(v.value.parts.case) }}</pre>
       <template v-if="v.value.trace"
-        ><details
-          ><summary>任务审计核验详情</summary
-          ><p
-            >已按实际UTF8原字符串核对3项任务JSON及其SHA、固定System/实际Task
-            Prompt、模型快照和精确AuditPK；这不认证因果。</p
-          ></details
         ><el-button @click="v.showTrace = !v.showTrace">{{
           v.showTrace ? "收起原任务JSON审计" : "显式展开原任务JSON审计"
         }}</el-button

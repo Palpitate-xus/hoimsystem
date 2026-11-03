@@ -2,7 +2,6 @@
   <section aria-label="评价证据来源与治理">
     <p v-if="!allowed">当前身份不能读取评价证据来源。</p>
     <template v-else>
-      <p>分别核对评价条数、有效评分和人工摘录。</p>
       <el-form inline @submit.prevent="load">
         <el-form-item label="明确评价范围"
           ><el-select
@@ -42,7 +41,7 @@
           >读取完整范围目录</el-button
         >
       </el-form>
-      <p>日期按原记录显示，时区未知。无挂号关联时采用医生当前科室，审核时间保留原值。</p>
+
       <div v-if="scopeKind === 'explicit_doctor_cohort' && doctors"
         ><span>实际医生目录第 {{ doctorPage }} 页，共 {{ doctors.total }} 名。</span
         ><el-button :disabled="doctorPage <= 1" @click="loadDoctors(doctorPage - 1)"
@@ -99,13 +98,8 @@
         @update:model-value="(value) => !value && clearDetail()"
         @closed="() => !detailOpen && clearDetail()"
       >
-        <p v-if="inspecting" role="status">正在核对完整安全胶囊、全部版本摘要和 SHA。</p>
         <article v-if="detail" aria-label="已核对完整评价证据">
-          <p>原件 {{ detail.source_id }}；受保护原件锚 {{ detail.content_hash }}。</p
-          ><p
-            >普通视图不含原评论或患者／就诊身份，不能由安全胶囊重建受保护整件
-            SHA；完整原件由服务端核验。</p
-          >
+          <p>原件 {{ detail.source_id }}；受保护原件锚 {{ detail.content_hash }}。</p>
           <p v-if="!detail.eligible">当前不可执行：{{ detail.exclusion_reasons.join("、") }}。</p>
           <template v-if="detail.safe_snapshot">
             <p
@@ -130,10 +124,7 @@
                 fraction(detail.safe_snapshot.known_period_statistics.mean_valid_score)
               }}，与未知日期成员单独陈述。</p
             >
-            <p
-              >完整安全投影 SHA {{ detail.safe_projection_hash }}；全成员摘要 SHA
-              {{ detail.safe_snapshot.member_manifest_hash }}。</p
-            >
+
             <el-table
               :data="
                 detail.safe_snapshot.member_manifest.slice(
@@ -162,7 +153,7 @@
               :key="excerpt.excerpt_token"
               >已选人工摘录：{{ excerpt.text }}（隐私和原意审核记录）</p
             > </template
-          ><p v-else>原件当前仅可返回技术元数据；失效、拒绝或撤销正文及自由备注已隐藏。</p>
+          ><p v-else>当前无权读取来源正文。</p>
           <el-button
             v-if="selectable && !auditOnly && detail.eligible && !detail.audit_only"
             :loading="inspecting"
@@ -178,7 +169,6 @@
             v-if="protectedVisible && detail.snapshot && superUser"
             aria-label="Super 受保护评价原文"
           >
-            <p>受保护冻结原文仅供超级管理员技术审计，含原评价及实际身份绑定；不会发送给模型。</p>
             <el-table
               :data="detail.snapshot.collection.reviews.slice(rawPage * 20, rawPage * 20 + 20)"
               border
@@ -233,10 +223,6 @@
               @click="govern('revoke')"
               >撤销本件</el-button
             >
-            <p>发布前仍需完成人工隐私与原意审核。</p
-            ><details
-              ><summary>资料核验详情</summary><p>请填写撤销原因，最多1000字、4000字节。</p></details
-            >
           </div>
         </article>
       </el-dialog>
@@ -247,14 +233,8 @@
         @closed="() => !creating && closeCreate()"
       >
         <template v-if="creating"
-          ><p
-            >固定本次明确范围和日期，捕获所有评价及所有摘录版本；不按旧截止回放、不自动选择最新或有利版本。</p
           ><el-button :loading="previewing" @click="capture">核对完整安全集合</el-button>
-          <template v-if="preview"
-            ><p
-              >完整 {{ preview.safe_snapshot.member_manifest.length }} 个根，集合 SHA
-              {{ preview.collection_digest }}。</p
-            ><p>仅明确选择的当前合格人工摘录可进入模型；不选摘录仍可核对独立评分统计。</p>
+          <template v-if="preview">
             <el-checkbox-group v-model="selectedExcerptIds" aria-label="明确选择受审人工摘录"
               ><div
                 v-for="option in preview.excerpt_options.slice(

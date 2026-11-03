@@ -1,6 +1,6 @@
 <template>
   <section aria-label="事件RCA明确Case选择">
-    <p v-if="!v.valid" role="alert">仅接受本项规范Case引用和明确原事件范围；不会转回旧RCA问答。</p
+    <p v-if="!v.valid" role="alert">事件引用或范围无效，请重新选择。</p
     ><p v-else-if="!v.authorized" role="status">仅当前超级管理员可选择；仍须独立事件与患者用途。</p>
     <template v-else
       ><el-button

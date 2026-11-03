@@ -1,7 +1,5 @@
 <template>
   <section aria-label="有限病例来源与本地统计治理">
-    <p>按所选患者和上报记录汇总；缺少监测人群总数时，仅显示例数。</p>
-    <p>统计前需取得各患者的感染监测资料处理许可。</p>
     <p v-if="!allowed">当前身份不能读取此域来源。</p>
     <template v-else>
       <el-select v-model="kind" aria-label="治理来源类型"
@@ -45,7 +43,7 @@
       />
       <div v-if="record" aria-label="已核对来源证明">
         <p v-if="piece || record.payload">已核对原件摘要和审核状态。</p
-        ><p v-else>仅核对撤回技术回执及原不透明SHA锚；没有恢复来源正文或重建未提供的审核依据。</p>
+        ><p v-else>来源已撤回，正文不可读。</p>
         <p
           >{{ record.record_id ?? record.snapshot_id ?? record.scenario_id ?? record.profile_id }} ·
           {{ record.governance?.status ?? record.status ?? "完整来源快照" }}</p
@@ -103,7 +101,6 @@
         ><pre>{{ JSON.stringify(configuration, null, 2) }}</pre>
       </div>
       <div v-if="currentSchema" aria-label="明确来源治理表单"
-        ><p>请逐项填写参数，核对隐私审核和原意审核记录后提交。</p
         ><InfectionFields
           v-model="form"
           :schema="currentSchema"

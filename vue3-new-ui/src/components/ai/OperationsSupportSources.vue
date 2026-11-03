@@ -1,10 +1,5 @@
 <template>
   <section aria-label="受审运维资料来源">
-    <el-alert
-      title="提交前请核对材料中的敏感信息，系统不会自动脱敏。"
-      type="info"
-      :closable="false"
-    />
     <p v-if="!v.allowed">当前身份或会话不可读取运维来源。</p>
     <template v-else>
       <div
@@ -213,7 +208,7 @@
             :model-value="v.form.body.released_version === null"
             @change="(value) => (v.form.body.released_version = value ? null : '')"
             >发布版本未知</el-checkbox
-          ><p>原件UUID和完整SHA已绑定，不能更换为其它材料。遮盖位置使用Unicode码点，左闭右开。</p>
+          >
           <el-button
             @click="
               v.form.body.redactions.push({ start_codepoint: 0, end_codepoint: 0, method: 'mask' })
@@ -245,9 +240,6 @@
           ><p v-else>请修正重叠、逆序或超出原文的范围。</p>
         </template>
         <template v-else-if="v.form.kind === 'review'">
-          <p
-            >必须由当前独立超级管理员核查，原件登记者及草稿作者不可代签。后端仍核验真实当前身份。</p
-          >
           <label
             >核查决定<el-select
               v-model="v.form.body.decision"

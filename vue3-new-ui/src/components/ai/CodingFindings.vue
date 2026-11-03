@@ -3,7 +3,6 @@
     <p v-if="checking">正在核对完整原件、投影与逐字引文……</p>
     <el-alert v-else-if="error" :title="error" type="error" :closable="false" />
     <template v-else-if="accepted">
-      <el-alert title="请逐项核对模型意见、引用和编码适用范围" type="warning" :closable="false" />
       <p
         >单份首页及同次住院，共
         {{ source.code_bindings.length }} 项编码绑定。字典发行版本和历史分组规则待补充。</p
@@ -67,7 +66,7 @@
           <p v-if="selected.claim.clarification_question"
             >待核实问题：{{ selected.claim.clarification_question }}</p
           >
-          <p v-if="!selected.claim.citations.length">本项没有逐字引文，不能当作文书支持已确认。</p>
+          <p v-if="!selected.claim.citations.length">本项缺少原文引用。</p>
           <el-table v-else :data="selected.claim.citations" aria-label="本项模型逐字引文">
             <el-table-column label="投影文书"
               ><template #default="{ row }">{{
@@ -92,7 +91,7 @@
         <p v-else>本项尚无已接受的模型意见。</p>
       </section>
       <h4>本次模型可见文书投影</h4>
-      <p>以下位置对应模型接收的文字，完整原文保存在院内。</p>
+
       <el-button
         v-for="document in source.documents"
         :key="document.source_id"
@@ -101,8 +100,6 @@
       >
       <template v-if="document"
         ><p>{{ fieldName(document.field) }}</p
-        ><details
-          ><summary>文书核验标识</summary><p>UTF-8 SHA256 {{ document.text_hash }}</p></details
         >><pre
           aria-label="可定位的模型可见文书投影">{{ highlight.prefix }}<mark v-if="highlight.quote">{{ highlight.quote }}</mark>{{ highlight.suffix }}</pre>
       </template>

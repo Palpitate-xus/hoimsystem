@@ -1,10 +1,7 @@
 <template>
   <section aria-label="受审运维材料专用任务">
-    <p v-if="!compatible" role="alert"
-      >当前功能、身份或入口不符合受审运维材料模式，未读取其它来源或生成通用任务。</p
-    >
+    <p v-if="!compatible" role="alert">当前配置、账号或来源不可用。</p>
     <template v-else>
-      <p>根据所选材料整理排查线索，供人工核对；不会连接系统或执行命令。</p>
       <p v-if="error" role="alert">{{ error }}</p>
       <OperationsSupportInput
         v-for="instance in [inputKey]"
@@ -29,9 +26,7 @@
       <el-button v-if="role === 'super_admin'" :disabled="!canPreview" @click="create(true)"
         >以当前配置创建实际模型预览任务</el-button
       >
-      <p v-if="role === 'super_admin'"
-        >预览会创建真实排队任务并可能产生模型用量；不自动保存配置、发布来源或启用功能。</p
-      >
+      <p v-if="role === 'super_admin'">本次预览将调用模型。</p>
       <OperationsSupportFindings
         v-if="runId"
         :key="runId"

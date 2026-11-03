@@ -3,11 +3,6 @@
     <p v-if="checking">正在核对完整原件、单位、冻结任务与逐日库存和费用证明……</p>
     <el-alert v-else-if="error" type="error" :closable="false" :title="error" />
     <template v-else-if="accepted">
-      <el-alert
-        type="info"
-        :closable="false"
-        title="比较所选采购方案，未来数量采用审核后的情景值。"
-      />
       <p
         >院内物资 {{ local.item_kind }} · {{ local.item_id }}；声明数量单位
         {{ local.original_unit_text ?? "未知（null）" }}；声明成本单位
@@ -21,10 +16,7 @@
         个业务日；IANA 时区 {{ source.timezone }}。资料截止 {{ source.as_of }}。</p
       >
       <p v-if="accepted.run">冻结任务状态：{{ taskState(accepted.run.status) }}。</p>
-      <p
-        >声明候选 {{ source.candidates.length }} 件，零订单原件
-        {{ zeroOrderCount }} 件。每件方案整体比较，不重组订单行，也不自动补造零单基线。</p
-      >
+
       <p
         >受审规则状态
         {{
@@ -33,13 +25,6 @@
       >
       <el-button @click="emit('inspect', source.source_id)">核对本次完整库存与候选依据</el-button>
       <template v-if="analysis">
-        <details
-          ><summary>计算与模型核验详情</summary
-          ><p
-            >比较已与服务器冻结的 Prompt
-            摘要及模型版本对齐；逐日原量、守恒和费用在浏览器独立重算。</p
-          ></details
-        >
         <p
           >本次核对 {{ analysis.candidate_count }} 件：已核可行
           {{ analysis.known_feasible_count }} 件、已核不满足约束
@@ -57,7 +42,7 @@
         <p v-if="analysis.all_declared_candidates_proven_infeasible"
           >所选候选方案均未满足全部约束，详情见各方案的约束检查。</p
         >
-        <p>成本口径：采购数量×单价，加订单或方案固定费。请在候选列表中选择方案。</p>
+
         <el-table
           :data="analysis.candidate_results.slice((candidatePage - 1) * 10, candidatePage * 10)"
           aria-label="完整采购候选比较"
@@ -169,9 +154,7 @@
               ></el-table-column
             >
           </el-table>
-          <p v-else
-            >原库存、到货、数量或明确政策仍有未知，未补造逐日库存账。已知成本轴可独立核对。</p
-          >
+          <p v-else>库存、到货、数量或库存策略存在缺项。</p>
           <el-pagination
             v-if="selected.daily?.length > 10"
             v-model:current-page="dayPage"
@@ -181,10 +164,9 @@
           />
         </template>
       </template>
-      <p v-else>已核对完整冻结原件；该任务没有已接受的比较结果，不显示最优或可行性结论。</p>
+      <p v-else>本次暂无比较结果。</p>
       <el-collapse
         ><el-collapse-item title="查看院内完整原件与公开比较证明"
-          ><p>院内原件只在当前获准会话中展开；独立计算服务仅接收受控公开原量和匿名技术标识。</p
           ><el-button @click="showPrivate = !showPrivate"
             >{{ showPrivate ? "收起" : "展开" }}完整院内原件</el-button
           ><pre v-if="showPrivate" aria-label="完整院内库存原件">{{

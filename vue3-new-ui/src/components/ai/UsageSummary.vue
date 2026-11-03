@@ -1,8 +1,5 @@
 <template>
   <section v-if="allowed" aria-label="AI调用统计">
-    <p
-      >按任务绑定的具体用量审计记录核对身份、租约与计数；来源正文和结果内容由原业务权限另行核验。历史未核验记录保留为未知。</p
-    >
     <el-button :loading="loading" @click="load">刷新调用统计</el-button>
     <p v-if="summary"
       >本次完整覆盖 {{ summary.coverage.scanned }} 项任务；输入和输出用量分别计数。</p
@@ -17,7 +14,6 @@
         ><template #default="{ row }">{{ cell(row, column[0]) }}</template></el-table-column
       >
     </el-table>
-    <p>本地计算的外部模型Token与计算耗时分别记录；未知耗时不计入已知毫秒合计。</p>
   </section>
 </template>
 

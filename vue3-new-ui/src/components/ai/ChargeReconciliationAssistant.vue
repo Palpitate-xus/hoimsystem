@@ -9,8 +9,7 @@
       >重新打开完整账目核对</el-button
     >
     <template v-if="active">
-      <p>请结合原始账目逐项核对问题，并在收费流程中处理。</p
-      ><el-button @click="close">关闭并清除完整账目任务</el-button>
+      <el-button @click="close">关闭并清除完整账目任务</el-button>
       <charge-reconciliation-input
         :key="inputKey"
         :patient-id="patientId"
@@ -93,7 +92,6 @@
       destroy-on-close
     >
       <template v-if="previewData && active"
-        ><p>账目范围：本次住院已记账明细。</p
         ><charge-reconciliation-findings
           :context="previewData"
           :expected-patient-id="patientId"

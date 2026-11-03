@@ -1,6 +1,5 @@
 <template>
   <section aria-label="运维原生任务技术目录">
-    <p>可查看此前的任务；打开时会重新检查材料访问权限。</p>
     <el-button :disabled="!allowed || busy" @click="load">读取当前任务目录</el-button
     ><p v-if="error" role="alert">{{ error }}</p>
     <el-table v-if="allowed && directory" :data="directory.items" empty-text="暂无当前目录项"

@@ -1,8 +1,5 @@
 <template>
   <section aria-label="本地病例统计独立审计">
-    <p
-      >技术目录、真实用量和不透明SHA不授予正文权限。即使超级管理员，读取任何完整来源、任务或结果仍须当前逐患者感染监测处理许可；没有冻结正文旁路。</p
-    >
     <template v-if="allowed"
       ><el-button v-if="directoryEnabled" :loading="busy" @click="refresh"
         >读取病例统计技术任务目录</el-button
@@ -43,7 +40,6 @@
               ? "真实用量审计PK " + metadata.receipt_event_id
               : "实际CPU回执尚待记录，不视为零"
           }}。</p
-        ><p>来源SHA{{ metadata.source_hash }}是服务端不透明锚；本条尚未因此获得临床来源读取资格。</p
         ><el-button :disabled="busy" @click="inspect(metadata, { clinical: true })"
           >以当前逐患者许可读取全部拆分件</el-button
         ></div

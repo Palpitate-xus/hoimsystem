@@ -1,12 +1,7 @@
 <template>
   <section aria-label="本地有限病例关联统计助手">
-    <p v-if="!modeValid" role="alert"
-      >当前功能、引用或业务范围不属于受审本地病例统计，旧通用入口已关闭。</p
-    >
+    <p v-if="!modeValid" role="alert">病例统计配置或引用无效。</p>
     <template v-else-if="authenticated">
-      <p
-        >本地固定精确统计，无外部Provider、不调用LLM。明确有限病例集内比较；没有人群分母、发生率、患者风险、暴发诊断或自动处置。</p
-      >
       <InfectionInput
         v-if="executionRole"
         :key="childKey"

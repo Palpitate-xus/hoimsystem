@@ -1,6 +1,5 @@
 <template>
   <section aria-label="完整运维材料任务核对与草稿">
-    <p>本任务只阅读明确受审材料，不观察实时环境，不执行命令，不把模型假设当作故障或兼容性结论。</p>
     <el-button v-if="allowed" :disabled="busy || !operationsId(runId)" @click="refresh"
       >重新核对当前任务</el-button
     >
@@ -27,16 +26,8 @@
               : "是否调用未知"
         }}。{{ bundle.metadata.receipt_pending ? "原在途调用实际回执尚未返回。" : "" }}</p
       >
-      <p v-if="!bundle.parts" aria-label="运维仅技术范围"
-        >当前只能查看任务状态和已记录用量；已撤回或无权读取的材料不会恢复显示。</p
-      >
+      <p v-if="!bundle.parts" aria-label="运维仅技术范围">当前仅可查看任务状态与用量。</p>
       <template v-else>
-        <details
-          ><summary>来源与任务核验详情</summary
-          ><p
-            >完整公开Source、实际Prompt版本、原始TEXT与具体回执主键已核对；隐藏原件与终态SQL摘要仍是服务端不透明锚。</p
-          ></details
-        >
         <p
           >目标：{{ objectives[bundle.metadata.binding.objective] }}；材料{{
             source.documents.length
@@ -58,7 +49,6 @@
           <article v-for="(row, i) in result.hypotheses" :key="'h' + i" aria-label="未核实故障假设"
             ><h4>{{ row.title }}</h4
             ><p>{{ row.explanation }}</p
-            ><p>未核实假设，需管理员复核。</p
             ><el-button v-for="(span, j) in row.evidence" :key="j" @click="show(span)"
               >核对假设{{ i + 1 }}的逐字引文{{ j + 1 }}</el-button
             ></article
@@ -68,7 +58,6 @@
             :key="'c' + i"
             aria-label="手册原操作参考"
             ><p>{{ row.purpose }}</p
-            ><p>仅受审手册原引用，不自动执行；当前适用性与影响尚未核实。</p
             ><el-button @click="show(row.instruction_reference)"
               >核对检查{{ i + 1 }}的手册原文</el-button
             ></article
@@ -115,9 +104,6 @@
         }
       "
       ><template v-if="evidence"
-        ><p
-          >{{ evidence.document.title }}；原Unicode码点范围[{{ evidence.start_codepoint }},
-          {{ evidence.end_codepoint }})。</p
         ><blockquote>{{ evidence.quote }}</blockquote
         ><pre>{{ evidence.document.text }}</pre>
       </template></el-dialog
@@ -132,9 +118,8 @@
           done();
         }
       "
-      ><template v-if="rawTask"
-        ><p>以下均为原分件字符串，未把重新序列化对象称为原TEXT。Source撤回后不能借审计恢复。</p
-        ><pre v-for="(text, key) in rawTask.raw" :key="key" :aria-label="key">{{ text }}</pre
+      ><template v-if="rawTask">
+        <pre v-for="(text, key) in rawTask.raw" :key="key" :aria-label="key">{{ text }}</pre
         ><pre aria-label="原始Prompt快照TEXT">{{ rawTask.prompt_snapshot_json }}</pre
         ><pre aria-label="原始执行快照TEXT">{{ rawTask.execution_snapshot_json }}</pre>
       </template></el-dialog

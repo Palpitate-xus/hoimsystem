@@ -1,13 +1,6 @@
 <template>
   <section aria-label="事件RCA来源治理">
-    <el-alert
-      type="info"
-      :closable="false"
-      title="仅有限事件受审文字与人工时间线；登记、逐字引用和技术发布均不认证因果、责任或整改成效，不自动改写旧RCA或推进PDCA。"
-    />
-    <p v-if="!v.authorized" role="status"
-      >仅当前超级管理员可管理本项；仍须本人独立事件用途与实际关联患者用途许可。</p
-    >
+    <p v-if="!v.authorized" role="status">当前账号无权管理该事件来源。</p>
     <p v-if="v.error" role="alert">{{ v.error }}</p>
     <el-button v-if="v.error && !v.authorized" @click="v.retryScope"
       >显式重新核对当前用途</el-button
@@ -50,7 +43,6 @@
           ></el-table-column
         ></el-table
       >
-      <p>已核对完整分页，仅目录技术元数据不授予正文或模型执行资格。</p>
     </template>
     <el-dialog
       v-model="v.detailOpen"
@@ -59,11 +51,6 @@
       :close-on-click-modal="false"
     >
       <template v-if="v.detail">
-        <p
-          >完整content SHA：<code>{{ v.detail.content_hash }}</code></p
-        ><p
-          >完整治理SHA：<code>{{ v.detail.governance_hash }}</code></p
-        >
         <p
           >当前记录状态 {{ v.detail.governance.status }}；{{
             v.detailKind === "grants"
@@ -81,10 +68,7 @@
         <pre v-if="v.showBody" aria-label="RCA本件完整私有原件">{{
           pretty(v.detailKind === "grants" ? v.detail.identity : v.detail.immutable)
         }}</pre>
-        <details
-          ><summary>资料核验详情</summary
-          ><p>原记录时区未提供，登记和审核时间采用服务器UTC。</p></details
-        >
+
         <template v-if="v.detailKind !== 'grants' && v.detail.governance.status === 'draft'">
           <fieldset
             ><legend>逐项明确原文审核，不默认确认</legend>
@@ -163,11 +147,6 @@
           >明确读取本事件完整当前集合</el-button
         >
         <template v-if="v.capture"
-          ><p
-            >全部旧RCA {{ v.capture.rcas.length }} 件；全部人工原件
-            {{ v.capture.originals.length }} 件；完整集合SHA：<code>{{
-              v.capture.collection_hash
-            }}</code></p
           ><el-button @click="v.showCapture = !v.showCapture">{{
             v.showCapture ? "收起完整集合" : "显式展开完整捕获集合"
           }}</el-button
@@ -196,26 +175,16 @@
             }
           "
       /></label>
-      <p v-if="v.createKind === 'originals'"
-        >文件载入保留BOM和CRLF；在文本控件重新编辑会形成新的人工录入文字，应重新核对本次完整提供稿。</p
-      >
+
       <template
         v-if="
           v.createKind === 'originals' && v.form.provenance?.method === 'human_declared_derivative'
         "
         ><el-button :disabled="!v.capture || v.busy" @click="v.readWitness"
           >读取所选完整旧原件并绑定其SHA</el-button
-        ><p v-if="v.witness"
-          >已核对完整旧原件SHA：{{ v.witness.raw_hash }}。人工提供稿仍须单独逐字审核。</p
         ></template
       >
-      <details
-        ><summary>资料核验详情</summary
-        ><p
-          >所有原文保留BOM、CRLF、空值与Unicode
-          codepoint；单原文上限4MiB，完整请求/各响应8MiB，超限拒绝而不裁剪。不会自动发布、推断原因或调用模型。</p
-        ></details
-      >
+
       <p v-if="v.formError" role="alert">{{ v.formError }}</p>
       <template #footer
         ><el-button @click="v.createOpen = false">取消本次登记</el-button

@@ -1,6 +1,5 @@
 <template>
   <section aria-label="明确有限病例统计场景入口">
-    <p>请从目录选择统计场景，核对比较范围、时间窗口和显著性阈值后再计算。</p>
     <p v-if="!valid" role="alert">场景引用无效，请重新选择。</p>
     <template v-if="allowed"
       ><details

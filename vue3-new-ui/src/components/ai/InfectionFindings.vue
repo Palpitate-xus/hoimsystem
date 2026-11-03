@@ -1,6 +1,5 @@
 <template>
   <section aria-label="有限病例集本地关联统计详情">
-    <p>按所选病例的科室和时间统计例数。</p>
     <el-button :disabled="!readable || busy" @click="verify">核对并查看本次完整统计</el-button
     ><el-button @click="close">关闭统计并清除来源</el-button
     ><p v-if="error" role="alert">{{ error }}</p>
@@ -9,12 +8,7 @@
         >任务{{ verified.metadata.run_id }} · {{ statusLabel(verified.metadata.status) }} ·
         本地统计，不调用外部模型。</p
       >
-      <details
-        ><summary>资料核验详情</summary
-        ><p
-          >只核对已获准读取的完整拆分件、SHA及精确整数统计。隐去的SQL私钥、原始Task审计与来源当前权限由服务端核验，浏览器不宣称独立重建HMAC或匿名保证。</p
-        ></details
-      >
+
       <p aria-label="实际本地计算用量"
         >外部输入/输出tokens均为0；模型调用明确否。CPU尝试：{{
           tri(verified.metadata.usage?.calculation_attempted)
@@ -51,7 +45,7 @@
           }}、未知{{ analysis.unknown_records }}。全部候选保留，分页仅控制显示。</p
         >
         <p v-if="analysis.status === 'inference_unavailable_repeated_eligible_subject'" role="alert"
-          >同一患者存在多个可纳入记录，独立性不成立，本次全部推断不可用；原记录和计数全部保留，没有自动去重。</p
+          >同一患者存在重复记录，本次统计推断不可用。</p
         >
         <el-table :data="visibleCandidates" row-key="candidate_id" aria-label="完整比较族分页"
           ><el-table-column prop="department_token" label="服务端不透明科室token" /><el-table-column
@@ -122,9 +116,7 @@
         /></template>
       </template>
       <p v-else>本任务没有已接受的成功结果；未知计算尝试不解释为未计算。</p>
-      <p
-        >Bonferroni只针对本次完整声明族；没有控制看过数据后选族、重复监测、采集变化或共同暴露。实际临床使用仍需本地验证。</p
-      >
+
       <el-button @click="sourceOpen = !sourceOpen">{{
         sourceOpen ? "收起完整公开来源及参数" : "显式展开完整公开来源及参数"
       }}</el-button

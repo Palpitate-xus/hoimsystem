@@ -2,7 +2,6 @@
   <section aria-label="完整住院账目核对入口">
     <p v-if="!allowed">当前身份不能使用完整账目核对。</p>
     <template v-else>
-      <p>请选择患者、本次住院和一份已发布的完整账目。</p>
       <p v-if="!scopeReady">请从已授权患者的真实住院记录进入，不能猜测患者或住院标识。</p>
       <template v-else>
         <el-button @click="refresh" :loading="checking">重新核对账目范围</el-button

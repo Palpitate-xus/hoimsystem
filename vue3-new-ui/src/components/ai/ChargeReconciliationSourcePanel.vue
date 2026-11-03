@@ -2,9 +2,6 @@
   <section aria-label="完整住院账目来源治理">
     <p v-if="!allowed">当前身份不能读取账目依据。</p>
     <template v-else>
-      <p
-        >保留本次住院全部收费、医嘱、原项目、执行和eMAR记录。已结算或已退费只是原记录状态，实收、实退、币种和收费资格仍需独立证据；不会自动收费或退款。</p
-      >
       <p v-if="!scopeReady && !auditOnly">请从已授权患者的真实住院记录进入，不能猜测标识。</p>
       <p v-if="auditOnly">审计范围：全院。</p>
       <el-button :loading="loading" @click="reload">重新读取账目目录</el-button>
@@ -43,11 +40,6 @@
           >当前不可用于新任务：{{ detail.ineligibility_reasons.join("、") }}。</p
         >
         <template v-if="detail.snapshot">
-          <p
-            >完整原件SHA {{ detail.content_hash }}；完整{{
-              detail.snapshot.collection.member_manifest.length
-            }}个成员。</p
-          >
           <el-select v-model="group" aria-label="完整账目原集合" @change="memberPage = 0"
             ><el-option
               v-for="[key, label] in groups"
@@ -71,9 +63,7 @@
             @click="memberPage++"
             >下一页原记录</el-button
           >
-          <p
-            >旧时间的时区依据未知；数量保留数据库读取的原表示、NULL与零，不将其当作现金或自动计费依据。</p
-          >
+
           <el-button @click="showRaw = !showRaw">{{
             showRaw ? "收起院内完整原件" : "展开院内完整原件"
           }}</el-button
@@ -81,7 +71,7 @@
             JSON.stringify(detail.snapshot, null, 2)
           }}</pre>
         </template>
-        <p v-else>本件原文与审核说明当前不可读。展示的是元数据及保留哈希锚点，没有恢复隐藏正文。</p>
+        <p v-else>当前无权读取原文与审核说明。</p>
         <el-button v-if="!auditOnly && detail.eligible" @click="selectDetail" :loading="inspecting"
           >选择本件完整账目</el-button
         >
@@ -127,11 +117,7 @@
           }}。捕获全部成员，不从未记录推断零、不按同患者和时间猜执行关联。</p
         >
         <el-button :loading="previewing" @click="capture">重新捕获完整五类原件</el-button>
-        <p v-if="preview" aria-label="完整账目捕获摘要"
-          >已核对{{ preview.member_manifest.length }}个成员；{{
-            groups.map(([key, label]) => label + preview[key].length + "条").join("、")
-          }}。集合SHA {{ preview.collection_digest }}</p
-        >
+
         <el-form-item label="本次登记说明"
           ><el-input
             v-model="note"

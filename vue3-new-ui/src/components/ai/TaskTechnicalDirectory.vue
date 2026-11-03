@@ -1,8 +1,5 @@
 <template>
   <div v-if="allowed" class="task-technical-directory">
-    <p
-      >此处查看全院任务技术状态；来源与执行溯源在“任务与反馈”按原权限核验。未核验的用量不会计为零。</p
-    >
     <form class="page-toolbar" @submit.prevent="load(true)">
       <el-select
         v-model="filters.feature_key"
@@ -67,9 +64,8 @@
       destroy-on-close
       @close="selected = null"
     >
-      <pre v-if="selected">{{ JSON.stringify(selected, null, 2) }}</pre
-      ><p>技术归属记录不授予来源正文或模型执行权限；用量尚未核验。</p></el-dialog
-    >
+      <pre v-if="selected">{{ JSON.stringify(selected, null, 2) }}</pre>
+    </el-dialog>
   </div>
 </template>
 

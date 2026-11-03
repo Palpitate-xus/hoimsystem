@@ -49,7 +49,7 @@
           {{ source.safe_snapshot.all_member_statistics.histogram[String(score)] }} 条；</span
         ></p
       >
-      <p>统计单位为评价记录条数。</p>
+
       <template v-if="result">
         <details
           ><summary>任务摘要原文</summary><p>{{ result.summary }}</p></details
@@ -94,9 +94,6 @@
       </template>
       <p v-else>本任务尚无已接收的完整主题结果。</p>
       <el-button :loading="evidenceChecking" @click="openEvidence">核对本次安全冻结依据</el-button>
-      <details
-        ><summary>来源核验详情</summary><p>原评论摘要用于核对来源，全文保存在院内。</p></details
-      >
     </article>
     <el-dialog
       :model-value="evidence !== null || evidenceChecking"
@@ -110,12 +107,6 @@
     >
       <article v-if="evidence" aria-label="已核对安全冻结依据"
         ><p>{{ evidence.title }}</p
-        ><details
-          ><summary>来源核验标识</summary
-          ><p>完整安全投影 SHA：{{ evidence.source.safe_projection_hash }}</p></details
-        ><p
-          >原件治理状态 {{ evidence.case.status }}；原始发布投影保持冻结。受保护原评论未返回，原文
-          SHA 无法从安全视图重建。</p
         ><section v-for="excerpt in shownExcerpts" :key="excerpt.excerpt_token"
           ><p>实际受审摘录 {{ excerpt.excerpt_token }}</p
           ><pre>{{ excerpt.text }}</pre></section

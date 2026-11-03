@@ -1,16 +1,14 @@
 <template>
   <section aria-label="完整评价证据分析任务">
     <p v-if="!mode" role="alert">请由超级管理员配置完整评价证据分析模式。</p
-    ><p v-else-if="!scopeValid || !initialValid" role="alert"
-      >本入口只接受明确评价原件和可选问题，不能混入患者、就诊或其他来源。</p
+    ><p v-else-if="!scopeValid || !initialValid" role="alert">评价来源引用无效，请重新选择。</p
     ><p v-else-if="!userAllowed" role="alert">当前身份不能使用本次评价证据。</p
     ><p v-if="error" role="alert">{{ error }}</p>
     <el-button v-if="closed && mode && scopeValid && initialValid && userAllowed" @click="reopen"
       >重新打开评价证据分析</el-button
     >
     <template v-if="active">
-      <p>完整原评分由服务器精确统计；模型只提出部分人工摘录主题，含义和后续处理需人工核实。</p
-      ><el-button @click="close">关闭并清除评价任务</el-button>
+      <el-button @click="close">关闭并清除评价任务</el-button>
       <satisfaction-input
         :key="inputKey"
         :initial-references="initialReferences"

@@ -19,7 +19,7 @@ Module._load = function(name, parent, isMain) {
     if (${JSON.stringify(mode)} === 'callback_error') return callback(new Error('synthetic compile callback error'));
     callback(null, {toJson: () => ({errors: ['synthetic compile stats error']}), hasErrors: () => ${JSON.stringify(mode)} === 'stats_error', hasWarnings: () => false, toString: () => 'synthetic compile finished'});
   }})};
-  if (name === './layouts') return {donationConsole() {}};
+  if (name === './layouts') return {printProjectInfo() {}};
   if (name.endsWith('/rspack.config.js')) return {optimization: {}};
   return original.apply(this, arguments);
 };

@@ -151,6 +151,41 @@ test('390px 弹窗下拉保留可选项、选择和键盘关闭，页面不横�
   expectHealthyState(state);
 });
 
+test('390px 开立医嘱的六项分类完整可点击，切换后准确选中且取消不提交', async ({ page }, info) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const state = await setupEmptyPage(page, server, backend, 'doctor');
+  const patient = { admission_id: 'isolated-mobile-order-admission', patient_id: 901, doctor_id: 73, patient_name: '隔离医嘱布局患者', bed_no: 'A01', admission_no: 'LAYOUT-MOBILE-001', admission_diagnosis: '仅布局回归' };
+  await page.route('**/api/admission/getInpatientList*', route => route.fulfill({ json: { code: 200, data: [patient] } }));
+  await page.goto(server.origin + '/#/inpatient/inpatientOrder');
+  await settledWorkspace(page, state);
+  await page.locator('.workspace-sidebar').getByRole('row').filter({ hasText: patient.patient_name }).click();
+  await page.locator('.workspace-main').getByRole('button', { name: '开立医嘱', exact: true }).click();
+  const dialog = page.getByRole('dialog', { name: '开立医嘱', exact: true });
+  await expectInViewport(dialog, 390);
+  const category = dialog.locator('.el-form-item').filter({ hasText: '医嘱分类' });
+  const labels = ['药品', '治疗', '检查', '饮食', '护理', '其他'];
+  await expect(category.getByRole('radio')).toHaveCount(labels.length);
+  const measurements = [];
+  for (const label of labels) {
+    const control = category.getByText(label, { exact: true });
+    await control.scrollIntoViewIfNeeded();
+    const rect = await expectInViewport(control, 390);
+    expect(rect.y, label + ' 在可见视口内').toBeGreaterThanOrEqual(0);
+    expect(rect.y + rect.height, label + ' 在可见视口内').toBeLessThanOrEqual(845);
+    await control.click();
+    await expect(category.getByRole('radio', { name: label, exact: true })).toBeChecked();
+    await expect(category.locator('input:checked')).toHaveCount(1);
+    measurements.push({ label, ...rect });
+  }
+  expect(await dialog.evaluate(node => node.scrollWidth)).toBeLessThanOrEqual(358);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  await info.attach('mobile-order-category-controls', { body: JSON.stringify(measurements), contentType: 'application/json' });
+  await category.screenshot().then(body => info.attach('mobile-order-category', { body, contentType: 'image/png' }));
+  await dialog.getByRole('button', { name: '取消', exact: true }).click();
+  await expect(dialog).not.toBeVisible();
+  expectHealthyState(state);
+});
+
 test('主题颜色即时更新可见控件，保存后刷新仍保留选择', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
   const state = await openRoute(page, 'DoctorManagement', { preservePreferences: true });

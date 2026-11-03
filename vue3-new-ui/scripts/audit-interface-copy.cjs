@@ -32,7 +32,8 @@ for (const filename of files.filter(name => name.endsWith('.vue')).sort()) {
     if (node.type !== 1 && node.type !== 0) return;
     const props = node.props || [];
     const attr = name => props.find(item => item.type === 6 && item.name === name)?.value?.content;
-    const condition = props.find(item => item.type === 7 && ['if', 'else-if'].includes(item.name))?.exp?.content || inheritedCondition;
+    const branch = props.find(item => item.type === 7 && ['if', 'else-if', 'else'].includes(item.name));
+    const condition = branch ? branch.exp?.content || 'else' : inheritedCondition;
     const text = literalText(node)?.replace(/\s+/g, ' ').trim();
     const explanatoryClass = /(?:help|hint|intro|subtitle|description|notice|tip|note)(?:\s|-|$)/.test(attr('class') || '');
     const alert = node.tag === 'el-alert' && ['info', 'warning'].includes(attr('type') || 'info');

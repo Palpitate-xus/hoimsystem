@@ -55,6 +55,7 @@ export const asyncRoutes = [
       {
         path: "workbench",
         name: "AIWorkbench",
+        hidden: true,
         component: () => import("@/views/ai/workbench.vue"),
         meta: {
           title: "AI 业务助手",

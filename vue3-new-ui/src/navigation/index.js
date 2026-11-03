@@ -98,23 +98,22 @@ const roleOrder = [
 ];
 const workflows = {
   super_admin:
-    "analytics reception finance clinic inpatient nursing emergency diagnostics pharmacy records quality AIWorkbench resources MessageCenter platform",
+    "analytics reception finance clinic inpatient nursing emergency diagnostics pharmacy records quality resources MessageCenter platform",
   admin:
-    "reception finance analytics clinic pharmacy inpatient nursing emergency diagnostics records quality AIWorkbench resources MessageCenter platform",
+    "reception finance analytics clinic pharmacy inpatient nursing emergency diagnostics records quality resources MessageCenter platform",
   director:
-    "clinic inpatient records analytics diagnostics pharmacy emergency nursing reception quality AIWorkbench resources MessageCenter platform",
+    "clinic inpatient records analytics diagnostics pharmacy emergency nursing reception quality resources MessageCenter platform",
   doctor:
-    "clinic inpatient emergency diagnostics nursing records reception quality analytics pharmacy AIWorkbench resources MessageCenter platform",
-  nurse:
-    "nursing inpatient emergency diagnostics quality AIWorkbench resources MessageCenter platform",
-  pharmacist: "pharmacy AIWorkbench resources MessageCenter platform",
-  lab_technician: "diagnostics AIWorkbench quality resources MessageCenter platform",
-  cashier: "finance reception analytics AIWorkbench resources MessageCenter platform",
+    "clinic inpatient emergency diagnostics nursing records reception quality analytics pharmacy resources MessageCenter platform",
+  nurse: "nursing inpatient emergency diagnostics quality resources MessageCenter platform",
+  pharmacist: "pharmacy resources MessageCenter platform",
+  lab_technician: "diagnostics quality resources MessageCenter platform",
+  cashier: "finance reception analytics resources MessageCenter platform",
   registrar: "reception resources MessageCenter platform",
-  guide: "reception AIWorkbench resources MessageCenter platform",
-  patient: "patient-care patient-records AIWorkbench MessageCenter",
+  guide: "reception resources MessageCenter platform",
+  patient: "patient-care patient-records MessageCenter",
 };
-const standalone = new Set(["Index", "AIWorkbench", "MessageCenter"]);
+const standalone = new Set(["Index", "MessageCenter"]);
 const titles = {
   OpsExtension: "临床协同",
   DoctorMedicalRecord: "门诊病历",
@@ -154,7 +153,7 @@ export function buildNavigation(routes, roles = [], deniedNames = []) {
   const leaves = [];
   const collect = (nodes, parent = "/", ancestors = []) => {
     for (const node of nodes || []) {
-      if (node.hidden || denied.has(node.name)) continue;
+      if (node.hidden || node.name === "AIWorkbench" || denied.has(node.name)) continue;
       if (node.meta?.permissions && !roles.some((value) => node.meta.permissions.includes(value)))
         continue;
       const path = resolveNavigationPath(parent, node.path);
@@ -266,7 +265,6 @@ export function buildNavigation(routes, roles = [], deniedNames = []) {
     "Index",
     ...(workflows[role] || "").split(" "),
     ...groups.map((group) => group.id),
-    "AIWorkbench",
     "MessageCenter",
     ...menu.keys(),
   ];

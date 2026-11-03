@@ -86,7 +86,6 @@ export const staffShortcuts = [
   "LabResult",
   "QueueList",
   "AIManagement",
-  "AIWorkbench",
   "Reports",
 ];
 export const patientShortcuts = [
@@ -96,5 +95,4 @@ export const patientShortcuts = [
   "PatientPrescription",
   "HealthRecord",
   "QueueProgress",
-  "AIWorkbench",
 ];

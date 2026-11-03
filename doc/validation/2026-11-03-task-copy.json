@@ -1,0 +1,495 @@
+{
+  "date": "2026-11-03",
+  "recorded_at_utc": "2026-11-03T08:28:52.019318+00:00",
+  "baseline": "d5aa7b73",
+  "production_source_commit": "b071537ff18d89899e14d61fb840c03ced4b3053",
+  "production_source_sha256": "f561219a243dd58ea036b0e1bb5ff73492783c14fb8264f87b09471eb76a8720",
+  "index_sha256": "274bf8549dcedfe584777396c4de5148f9d1103d19d2a7cee956b5c8ebdbca64",
+  "scope": {
+    "vue_files_reviewed": 359,
+    "views_changed": 28,
+    "upper_component_files_changed": 78,
+    "ai_component_files_changed": 71,
+    "known_historical_notices_removed": 46
+  },
+  "audit_before": {
+    "files": 359,
+    "candidates": 809,
+    "unconditioned": 112,
+    "static_alerts": 74
+  },
+  "audit_after": {
+    "files": 359,
+    "candidates": 434,
+    "unconditioned": 20,
+    "static_alerts": 33
+  },
+  "frontend_unit": {
+    "passed": 386,
+    "failed": 0,
+    "skipped": 0,
+    "action_confirmation_cases_included": 15
+  },
+  "format": {
+    "check": true,
+    "inspected": 622,
+    "changed": 0,
+    "semantic_script_checks": "passed",
+    "files": []
+  },
+  "general_browser": {
+    "final_unique_test_cases": 314,
+    "unique_test_ids": 314,
+    "passed": 314,
+    "failed": 0,
+    "skipped": 0,
+    "flaky": 0,
+    "automatic_retries": 0,
+    "phases": [
+      {
+        "startTime": "2026-11-03T08:20:11.559Z",
+        "duration": 57271.502,
+        "expected": 16,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0,
+        "report": "smoke-report.json"
+      },
+      {
+        "startTime": "2026-11-03T08:22:03.286Z",
+        "duration": 134615.044,
+        "expected": 255,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0,
+        "report": "layout-report.json"
+      },
+      {
+        "startTime": "2026-11-03T08:22:03.251Z",
+        "duration": 117509.89499999999,
+        "expected": 43,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0,
+        "report": "navigation-report.json"
+      }
+    ],
+    "index_sha256": "274bf8549dcedfe584777396c4de5148f9d1103d19d2a7cee956b5c8ebdbca64",
+    "frozen_product_source_ref": "b071537f",
+    "layout_measurements": {
+      "routes": 250,
+      "unique_route_names": 125,
+      "viewports": [
+        390,
+        1440
+      ],
+      "roles": [
+        "admin",
+        "cashier",
+        "director",
+        "doctor",
+        "guide",
+        "lab_technician",
+        "nurse",
+        "patient",
+        "pharmacist",
+        "registrar",
+        "super_admin"
+      ],
+      "panes": 364,
+      "tab_activations": 114,
+      "toolbar_measurements": 258,
+      "sidebar_filter_measurements": 8,
+      "api_responses": 646,
+      "state_exceptions": {
+        "errors": 0,
+        "console_errors": 0,
+        "asset_failures": 0,
+        "external": 0,
+        "writes": 0,
+        "failures": 0
+      },
+      "cleanups": [
+        {
+          "backend_closed": true,
+          "static_closed": true,
+          "unhandled": [],
+          "api_calls": 167,
+          "resets": 63
+        },
+        {
+          "backend_closed": true,
+          "static_closed": true,
+          "unhandled": [],
+          "api_calls": 153,
+          "resets": 63
+        },
+        {
+          "backend_closed": true,
+          "static_closed": true,
+          "unhandled": [],
+          "api_calls": 178,
+          "resets": 64
+        },
+        {
+          "backend_closed": true,
+          "static_closed": true,
+          "unhandled": [],
+          "api_calls": 154,
+          "resets": 64
+        }
+      ]
+    },
+    "explicit_state_attachment_count": 254,
+    "explicit_state_error_counts": {
+      "errors": 0,
+      "console_errors": 0,
+      "asset_failures": 0,
+      "external": 0,
+      "writes": 0,
+      "failures": 0
+    },
+    "manifest_checks": [
+      {
+        "report": "smoke-report.json",
+        "name": "auth-assets-cleanup",
+        "backend_closed": null,
+        "static_closed": true,
+        "unhandled": [],
+        "index_sha256": "274bf8549dcedfe584777396c4de5148f9d1103d19d2a7cee956b5c8ebdbca64",
+        "asset_count": 402
+      },
+      {
+        "report": "smoke-report.json",
+        "name": "auth-assets-cleanup",
+        "backend_closed": null,
+        "static_closed": true,
+        "unhandled": [],
+        "index_sha256": "274bf8549dcedfe584777396c4de5148f9d1103d19d2a7cee956b5c8ebdbca64",
+        "asset_count": 402
+      },
+      {
+        "report": "smoke-report.json",
+        "name": "ui-consistency-cleanup",
+        "backend_closed": true,
+        "static_closed": true,
+        "unhandled": [],
+        "index_sha256": "274bf8549dcedfe584777396c4de5148f9d1103d19d2a7cee956b5c8ebdbca64",
+        "asset_count": 402
+      },
+      {
+        "report": "smoke-report.json",
+        "name": "ui-consistency-cleanup",
+        "backend_closed": true,
+        "static_closed": true,
+        "unhandled": [],
+        "index_sha256": "274bf8549dcedfe584777396c4de5148f9d1103d19d2a7cee956b5c8ebdbca64",
+        "asset_count": 402
+      },
+      {
+        "report": "layout-report.json",
+        "name": "empty-layout-cleanup",
+        "backend_closed": true,
+        "static_closed": true,
+        "unhandled": [],
+        "index_sha256": "274bf8549dcedfe584777396c4de5148f9d1103d19d2a7cee956b5c8ebdbca64",
+        "asset_count": 402
+      },
+      {
+        "report": "layout-report.json",
+        "name": "empty-layout-cleanup",
+        "backend_closed": true,
+        "static_closed": true,
+        "unhandled": [],
+        "index_sha256": "274bf8549dcedfe584777396c4de5148f9d1103d19d2a7cee956b5c8ebdbca64",
+        "asset_count": 402
+      },
+      {
+        "report": "layout-report.json",
+        "name": "empty-layout-cleanup",
+        "backend_closed": true,
+        "static_closed": true,
+        "unhandled": [],
+        "index_sha256": "274bf8549dcedfe584777396c4de5148f9d1103d19d2a7cee956b5c8ebdbca64",
+        "asset_count": 402
+      },
+      {
+        "report": "layout-report.json",
+        "name": "empty-layout-cleanup",
+        "backend_closed": true,
+        "static_closed": true,
+        "unhandled": [],
+        "index_sha256": "274bf8549dcedfe584777396c4de5148f9d1103d19d2a7cee956b5c8ebdbca64",
+        "asset_count": 402
+      },
+      {
+        "report": "navigation-report.json",
+        "name": "dashboard-production-cleanup",
+        "backend_closed": null,
+        "static_closed": null,
+        "unhandled": [],
+        "index_sha256": "274bf8549dcedfe584777396c4de5148f9d1103d19d2a7cee956b5c8ebdbca64",
+        "asset_count": 402
+      },
+      {
+        "report": "navigation-report.json",
+        "name": "dashboard-production-cleanup",
+        "backend_closed": null,
+        "static_closed": null,
+        "unhandled": [],
+        "index_sha256": "274bf8549dcedfe584777396c4de5148f9d1103d19d2a7cee956b5c8ebdbca64",
+        "asset_count": 402
+      },
+      {
+        "report": "navigation-report.json",
+        "name": "production-icon-server-cleanup",
+        "backend_closed": null,
+        "static_closed": null,
+        "unhandled": [],
+        "index_sha256": "274bf8549dcedfe584777396c4de5148f9d1103d19d2a7cee956b5c8ebdbca64",
+        "asset_count": 402
+      },
+      {
+        "report": "navigation-report.json",
+        "name": "production-icon-server-cleanup",
+        "backend_closed": null,
+        "static_closed": null,
+        "unhandled": [],
+        "index_sha256": "274bf8549dcedfe584777396c4de5148f9d1103d19d2a7cee956b5c8ebdbca64",
+        "asset_count": 402
+      },
+      {
+        "report": "navigation-report.json",
+        "name": "production-patient-icon-server-cleanup",
+        "backend_closed": null,
+        "static_closed": null,
+        "unhandled": [],
+        "index_sha256": "274bf8549dcedfe584777396c4de5148f9d1103d19d2a7cee956b5c8ebdbca64",
+        "asset_count": 402
+      },
+      {
+        "report": "navigation-report.json",
+        "name": "production-patient-icon-server-cleanup",
+        "backend_closed": null,
+        "static_closed": null,
+        "unhandled": [],
+        "index_sha256": "274bf8549dcedfe584777396c4de5148f9d1103d19d2a7cee956b5c8ebdbca64",
+        "asset_count": 402
+      },
+      {
+        "report": "navigation-report.json",
+        "name": "medical-icon-cleanup",
+        "backend_closed": true,
+        "static_closed": true,
+        "unhandled": [],
+        "index_sha256": "274bf8549dcedfe584777396c4de5148f9d1103d19d2a7cee956b5c8ebdbca64",
+        "asset_count": 402
+      },
+      {
+        "report": "navigation-report.json",
+        "name": "medical-icon-cleanup",
+        "backend_closed": true,
+        "static_closed": true,
+        "unhandled": [],
+        "index_sha256": "274bf8549dcedfe584777396c4de5148f9d1103d19d2a7cee956b5c8ebdbca64",
+        "asset_count": 402
+      },
+      {
+        "report": "navigation-report.json",
+        "name": "navigation-isolated-cleanup",
+        "backend_closed": true,
+        "static_closed": true,
+        "unhandled": [],
+        "index_sha256": "274bf8549dcedfe584777396c4de5148f9d1103d19d2a7cee956b5c8ebdbca64",
+        "asset_count": 402
+      },
+      {
+        "report": "navigation-report.json",
+        "name": "navigation-isolated-cleanup",
+        "backend_closed": true,
+        "static_closed": true,
+        "unhandled": [],
+        "index_sha256": "274bf8549dcedfe584777396c4de5148f9d1103d19d2a7cee956b5c8ebdbca64",
+        "asset_count": 402
+      }
+    ],
+    "unexpected_authentication_requests": 0,
+    "report_files": [
+      "smoke-report.json",
+      "layout-report.json",
+      "navigation-report.json"
+    ],
+    "counting": "Only this frozen-dist run counts:16 smoke+255 layout+43 navigation/icons/cockpit. Earlier validation runs are not accumulated."
+  },
+  "live_preview": {
+    "passed": true,
+    "roles": 11,
+    "viewports": [
+      1440,
+      390
+    ],
+    "auth_page_layouts": 4,
+    "pageerrors": [],
+    "console_errors": [],
+    "api_failures": [],
+    "asset_failures": []
+  },
+  "bundle": {
+    "largestJavaScript": {
+      "file": "element-plus.391050f3.js",
+      "bytes": 664608
+    },
+    "totalJavaScript": 5943777,
+    "totalAssets": 6759660,
+    "limits": {
+      "largestJavaScript": 700000,
+      "totalJavaScript": 6000000,
+      "totalAssets": 7000000
+    }
+  },
+  "release_check": "passed",
+  "deployment": {
+    "bind": "0.0.0.0",
+    "frontend_port": 51891,
+    "served_index_sha256": "274bf8549dcedfe584777396c4de5148f9d1103d19d2a7cee956b5c8ebdbca64"
+  },
+  "ai_browser": {
+    "index_sha256": "274bf8549dcedfe584777396c4de5148f9d1103d19d2a7cee956b5c8ebdbca64",
+    "unique_tests": 130,
+    "latest_status_counts": {
+      "passed": 130,
+      "failed": 0,
+      "skipped": 0
+    },
+    "runs": [
+      {
+        "report": "ai-acceptance.xml",
+        "counts": {
+          "passed": 124,
+          "failed": 6
+        }
+      },
+      {
+        "report": "ai-rerun.xml",
+        "counts": {
+          "passed": 17,
+          "failed": 1
+        }
+      },
+      {
+        "report": "ai-surgery-rerun.xml",
+        "counts": {
+          "passed": 1
+        }
+      }
+    ],
+    "note": "First run preserved; only obsolete copy expectations and ambiguous/covered test selectors updated. Business requests, numeric evidence, permissions and rejection assertions retained."
+  },
+  "evidence": [
+    {
+      "path": ".local-preview/task-copy-20261103/copy-before.json",
+      "sha256": "3655bb637147fdcbf867eef8ac156637e40eec580b5f24a40aeb4b49ca5299fa",
+      "bytes": 240998
+    },
+    {
+      "path": ".local-preview/task-copy-20261103/copy-after.json",
+      "sha256": "a92cd7fbbc0235c2b36ea714df4621478429426fd10f342d319e560a94e19617",
+      "bytes": 121354
+    },
+    {
+      "path": ".local-preview/task-copy-20261103/historical-notices-removed.json",
+      "sha256": "bdd4f7b67d9100b4c0e32c240f64bc6dd5bd87193ee56df997217abe974f5895",
+      "bytes": 13664
+    },
+    {
+      "path": ".local-preview/task-copy-20261103/format-check.json",
+      "sha256": "bf253ed7d4a8033c54571d9962a07305e0e9b9bb5184a52c464cd91345f02963",
+      "bytes": 109
+    },
+    {
+      "path": ".local-preview/task-copy-20261103/unit.log",
+      "sha256": "bb005f670b71c9e0256e9626a8af9e1798c2bcf8e28277a814d7d4e5adb0c255",
+      "bytes": 38686
+    },
+    {
+      "path": ".local-preview/task-copy-20261103/build.log",
+      "sha256": "9e09f9ff3ceb593ccfd0f32d5175e6d5c0a796955cb8c8c70c59e1559912db0a",
+      "bytes": 68801
+    },
+    {
+      "path": ".local-preview/task-copy-20261103/build-source.json",
+      "sha256": "ed5539f3f7ad37d606c762f434352d1c1559eebbeada5b7f3ea6fbb89de1bec7",
+      "bytes": 98785
+    },
+    {
+      "path": ".local-preview/task-copy-20261103/generate-text.log",
+      "sha256": "95df2a02c168a6fe3664fd728392f922f2089cf1baa55d9b2a51f83b93d2898a",
+      "bytes": 290
+    },
+    {
+      "path": ".local-preview/task-copy-20261103/generate-style.log",
+      "sha256": "a59eee6670c0fc75beef22223d5eac8f8ce837e407a720f168a36d6bfa15f1ce",
+      "bytes": 234
+    },
+    {
+      "path": ".local-preview/task-copy-20261103/bundle.json",
+      "sha256": "da1515262a8bbe0bbbbda9ac563f89120cf420b84c5307e68f74aae988f38ee4",
+      "bytes": 260
+    },
+    {
+      "path": ".local-preview/task-copy-20261103/release.log",
+      "sha256": "cdacf3db715ee76df3b2bdc119638ab0f78f4c661c3b1787d18be5343f141a57",
+      "bytes": 1085
+    },
+    {
+      "path": ".local-preview/task-copy-20261103/browser-summary.json",
+      "sha256": "5d8d763332e2f073fbd5187c5beab0d117e9870c3aa49729c4bc388af1065eb1",
+      "bytes": 8021
+    },
+    {
+      "path": ".local-preview/task-copy-20261103/browser-cases.json",
+      "sha256": "6eb299d3a2683768a96638f1a65847db7c712ffcdadda96864e2d4b7ee896068",
+      "bytes": 104062
+    },
+    {
+      "path": ".local-preview/task-copy-20261103/smoke-report.json",
+      "sha256": "2cf837c3cbe6409adf0d6aab3e185bb2e8e29fc957399bffdce41f37832d45b5",
+      "bytes": 772425
+    },
+    {
+      "path": ".local-preview/task-copy-20261103/layout-report.json",
+      "sha256": "c0bf381482b26a2b7a2952b5ce7954cad045f3a7ee6733b95d10ae98cee018d3",
+      "bytes": 2225097
+    },
+    {
+      "path": ".local-preview/task-copy-20261103/navigation-report.json",
+      "sha256": "d607a93d72e1eece805256bbcd7d8eb1af17c5364f3192244941018fb8d0ebeb",
+      "bytes": 1172892
+    },
+    {
+      "path": ".local-preview/task-copy-20261103/live-browser.json",
+      "sha256": "e396dc7615e89c36fae5a1d2fee24035b8cb3abb2435fbe0cdadf8dae27b00ed",
+      "bytes": 15337
+    },
+    {
+      "path": ".local-preview/task-copy-20261103/ai-summary.json",
+      "sha256": "27c9b28cdd7c76f40bc1a32dbded2198bc594caa2ade4329564965878b9d9db0",
+      "bytes": 740
+    },
+    {
+      "path": ".local-preview/task-copy-20261103/ai-acceptance.json",
+      "sha256": "6e8ed8f024586427b36db42d2c76f71303cff96c2bc405caf6f72188a13e77e9",
+      "bytes": 835666
+    },
+    {
+      "path": ".local-preview/task-copy-20261103/ai-rerun.json",
+      "sha256": "9ca2ad53006f445bc559ed97b227d378d8d1dda84177d5a533a6a5365e59d05f",
+      "bytes": 27629
+    },
+    {
+      "path": ".local-preview/task-copy-20261103/ai-surgery-rerun.json",
+      "sha256": "74577e8dd31245abacd47c06186ca6ca7a078ecee13211271b7c59fea7e4b599",
+      "bytes": 4096
+    }
+  ]
+}

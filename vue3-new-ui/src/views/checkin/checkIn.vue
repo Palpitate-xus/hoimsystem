@@ -12,12 +12,12 @@
       <div v-if="step === 0" style="margin-top: 20px; text-align: center; max-width: 500px; margin-left: auto; margin-right: auto;">
         <el-form :model="form" label-width="0">
           <el-form-item>
-            <el-input
+            <el-input class="form-full-width"
               v-model="form.identity"
               placeholder="请输入患者身份证号"
               size="large"
               clearable
-              style="width: 100%"
+              
               @keyup.enter="queryAppointments"
             >
               <template #prefix>
@@ -26,18 +26,18 @@
             </el-input>
           </el-form-item>
           <el-form-item>
-            <el-input
+            <el-input class="form-full-width"
               v-model="form.phoneTail"
               placeholder="请输入预留手机号后4位"
               size="large"
               maxlength="4"
               clearable
-              style="width: 100%"
+              
               @keyup.enter="queryAppointments"
             />
           </el-form-item>
           <el-form-item>
-            <el-button type="primary" size="large" style="width: 100%" @click="queryAppointments" :loading="loading">
+            <el-button class="form-full-width" type="primary" size="large"  @click="queryAppointments" :loading="loading">
               查询预约
             </el-button>
           </el-form-item>

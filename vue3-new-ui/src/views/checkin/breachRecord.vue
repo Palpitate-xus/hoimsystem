@@ -1,7 +1,7 @@
 <template>
   <div class="app-container">
     <el-card>
-      <el-form :inline="true" class="page-toolbar">
+      <el-form :inline="true" class="page-toolbar page-filter-row">
         <el-form-item label="患者姓名">
           <el-input v-model="searchKeyword" placeholder="输入患者姓名筛选" clearable style="width:200px" @keyup.enter="loadData" />
         </el-form-item>

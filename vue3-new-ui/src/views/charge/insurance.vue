@@ -22,11 +22,15 @@
       </el-tab-pane>
       <el-tab-pane label="分组规则" name="rules">
         <div class="page-toolbar">
-          <el-select v-model="ruleQuery.payment_method" clearable placeholder="支付方式" style="width: 140px" @change="loadRules">
+          <div class="page-filter-row">
+            <el-select v-model="ruleQuery.payment_method" clearable placeholder="支付方式" style="width: 140px" @change="loadRules">
             <el-option label="DRG" value="DRG" /><el-option label="DIP" value="DIP" />
           </el-select>
-          <el-button @click="loadRules">刷新</el-button>
-          <el-button v-if="canManageRules" type="primary" @click="openRule()">新增规则</el-button>
+            <el-button @click="loadRules">刷新</el-button>
+          </div>
+          <div class="page-actions">
+            <el-button v-if="canManageRules" type="primary" @click="openRule()">新增规则</el-button>
+          </div>
         </div>
         <el-table :data="rules" v-loading="rulesLoading" border empty-text="暂无分组规则">
           <el-table-column prop="payment_method" label="方式" width="75" /><el-table-column prop="group_code" label="组编码" width="130" />
@@ -37,7 +41,7 @@
           <el-table-column label="状态" width="75"><template #default="{ row }"><el-tag :type="row.status === 1 ? 'success' : 'info'">{{ row.status === 1 ? "启用" : "停用" }}</el-tag></template></el-table-column>
           <el-table-column v-if="canManageRules" label="操作" width="90" fixed="right"><template #default="{ row }"><el-button link type="primary" @click="openRule(row)">编辑</el-button></template></el-table-column>
         </el-table>
-        <el-pagination v-model:current-page="ruleQuery.page" v-model:page-size="ruleQuery.page_size" :total="ruleTotal" layout="total, prev, pager, next" style="margin-top: 12px" @current-change="loadRules" />
+        <el-pagination class="pagination-wrapper" v-model:current-page="ruleQuery.page" v-model:page-size="ruleQuery.page_size" :total="ruleTotal" layout="total, prev, pager, next"  @current-change="loadRules" />
       </el-tab-pane>
       <el-tab-pane label="DRG/DIP 分析" name="drg">
         <el-descriptions v-if="drg" :column="5" border>
@@ -66,18 +70,18 @@
     </el-tabs>
 
     <el-dialog v-model="ruleDialog" :title="ruleForm.rule_id ? '编辑分组规则' : '新增分组规则'" width="680px">
-      <el-form :model="ruleForm" label-width="100px"><el-row :gutter="16">
-        <el-col :span="12"><el-form-item label="支付方式"><el-select v-model="ruleForm.payment_method" style="width: 100%"><el-option label="DRG" value="DRG" /><el-option label="DIP" value="DIP" /></el-select></el-form-item></el-col>
-        <el-col :span="12"><el-form-item label="版本"><el-input v-model="ruleForm.version" /></el-form-item></el-col>
-        <el-col :span="12"><el-form-item label="组编码"><el-input v-model="ruleForm.group_code" /></el-form-item></el-col>
-        <el-col :span="12"><el-form-item label="组名称"><el-input v-model="ruleForm.group_name" /></el-form-item></el-col>
-        <el-col :span="12"><el-form-item label="诊断前缀"><el-input v-model="ruleForm.diagnosis_prefix" placeholder="如 J15" /></el-form-item></el-col>
-        <el-col :span="12"><el-form-item label="手术前缀"><el-input v-model="ruleForm.procedure_prefix" placeholder="选填" /></el-form-item></el-col>
-        <el-col :span="12"><el-form-item label="标准支付额"><el-input-number v-model="ruleForm.expected_amount" :min="0" :precision="2" :controls="false" style="width: 100%" /></el-form-item></el-col>
-        <el-col :span="12"><el-form-item label="优先级"><el-input-number v-model="ruleForm.priority" :min="-1000" :max="1000" style="width: 100%" /></el-form-item></el-col>
-        <el-col :span="12"><el-form-item label="生效日期"><el-date-picker v-model="ruleForm.effective_from" value-format="YYYY-MM-DD" style="width: 100%" /></el-form-item></el-col>
-        <el-col :span="12"><el-form-item label="失效日期"><el-date-picker v-model="ruleForm.effective_to" value-format="YYYY-MM-DD" style="width: 100%" /></el-form-item></el-col>
-        <el-col :span="12"><el-form-item label="状态"><el-switch v-model="ruleForm.status" :active-value="1" :inactive-value="0" /></el-form-item></el-col>
+      <el-form class="dialog-form" :model="ruleForm" label-width="100px"><el-row :gutter="16">
+        <el-col :xs="24" :sm="12" ><el-form-item label="支付方式"><el-select class="form-full-width" v-model="ruleForm.payment_method" ><el-option label="DRG" value="DRG" /><el-option label="DIP" value="DIP" /></el-select></el-form-item></el-col>
+        <el-col :xs="24" :sm="12" ><el-form-item label="版本"><el-input v-model="ruleForm.version" /></el-form-item></el-col>
+        <el-col :xs="24" :sm="12" ><el-form-item label="组编码"><el-input v-model="ruleForm.group_code" /></el-form-item></el-col>
+        <el-col :xs="24" :sm="12" ><el-form-item label="组名称"><el-input v-model="ruleForm.group_name" /></el-form-item></el-col>
+        <el-col :xs="24" :sm="12" ><el-form-item label="诊断前缀"><el-input v-model="ruleForm.diagnosis_prefix" placeholder="如 J15" /></el-form-item></el-col>
+        <el-col :xs="24" :sm="12" ><el-form-item label="手术前缀"><el-input v-model="ruleForm.procedure_prefix" placeholder="选填" /></el-form-item></el-col>
+        <el-col :xs="24" :sm="12" ><el-form-item label="标准支付额"><el-input-number class="form-full-width" v-model="ruleForm.expected_amount" :min="0" :precision="2" :controls="false"  /></el-form-item></el-col>
+        <el-col :xs="24" :sm="12" ><el-form-item label="优先级"><el-input-number class="form-full-width" v-model="ruleForm.priority" :min="-1000" :max="1000"  /></el-form-item></el-col>
+        <el-col :xs="24" :sm="12" ><el-form-item label="生效日期"><el-date-picker class="form-full-width" v-model="ruleForm.effective_from" value-format="YYYY-MM-DD"  /></el-form-item></el-col>
+        <el-col :xs="24" :sm="12" ><el-form-item label="失效日期"><el-date-picker class="form-full-width" v-model="ruleForm.effective_to" value-format="YYYY-MM-DD"  /></el-form-item></el-col>
+        <el-col :xs="24" :sm="12" ><el-form-item label="状态"><el-switch v-model="ruleForm.status" :active-value="1" :inactive-value="0" /></el-form-item></el-col>
       </el-row></el-form>
       <template #footer><el-button @click="ruleDialog = false">取消</el-button><el-button type="primary" :loading="ruleSaving" @click="submitRule">保存</el-button></template>
     </el-dialog>

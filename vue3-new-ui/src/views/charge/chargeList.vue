@@ -3,13 +3,15 @@
     <el-card>
 
       <div class="page-toolbar">
-        <el-input
+        <div class="page-filter-row">
+          <el-input
           v-model="searchQuery"
           placeholder="搜索收费记录"
           clearable
           class="page-search-input"
         ></el-input>
-        <el-button type="primary" @click="fetchList">搜索</el-button>
+          <el-button type="primary" @click="fetchList">搜索</el-button>
+        </div>
       </div>
       <el-table :data="paginatedList" v-loading="loading" border empty-text="暂无数据">
         <el-table-column prop="patient_name" label="患者姓名" min-width="100">
@@ -77,7 +79,7 @@
 
     <!-- 支付方式选择 -->
     <el-dialog v-model="payChannelVisible" title="选择支付方式" width="400px">
-      <el-form label-width="80px">
+      <el-form class="dialog-form" label-width="80px">
         <el-form-item label="支付金额">
           <span style="font-size: 18px; color: #f56c6c; font-weight: bold;">¥ {{ payForm.amount }}</span>
         </el-form-item>

@@ -2,9 +2,13 @@
   <div class="app-container">
     <el-card>
       <div class="page-toolbar">
-        <el-input v-model="keyword" placeholder="卡号、患者姓名或身份证号" clearable class="page-search-input" @keyup.enter="loadCards" />
-        <el-button type="primary" :loading="loading" @click="loadCards">查询</el-button>
-        <el-button v-if="canIssue" type="success" @click="issueDialog = true">办理就诊卡</el-button>
+        <div class="page-filter-row">
+          <el-input v-model="keyword" placeholder="卡号、患者姓名或身份证号" clearable class="page-search-input" @keyup.enter="loadCards" />
+          <el-button type="primary" :loading="loading" @click="loadCards">查询</el-button>
+        </div>
+        <div class="page-actions">
+          <el-button v-if="canIssue" type="success" @click="issueDialog = true">办理就诊卡</el-button>
+        </div>
       </div>
       <el-table :data="cards" v-loading="loading" border empty-text="暂无就诊卡">
         <el-table-column prop="card_no" label="卡号" width="210" />
@@ -21,7 +25,7 @@
       </el-table>
     </el-card>
     <el-dialog v-model="issueDialog" title="办理就诊卡" width="460px">
-      <el-form :model="form" label-width="100px"><el-form-item label="身份证号" required><el-input v-model="form.identity" maxlength="20" placeholder="请输入患者身份证号" /></el-form-item></el-form>
+      <el-form class="dialog-form" :model="form" label-width="100px"><el-form-item label="身份证号" required><el-input v-model="form.identity" maxlength="20" placeholder="请输入患者身份证号" /></el-form-item></el-form>
       <template #footer><el-button @click="issueDialog = false">取消</el-button><el-button type="primary" :loading="saving" @click="issue">确认办理</el-button></template>
     </el-dialog>
   </div>

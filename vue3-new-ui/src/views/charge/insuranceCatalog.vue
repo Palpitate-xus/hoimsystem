@@ -2,14 +2,18 @@
   <div class="app-container">
     <el-card>
       <div class="page-toolbar">
-        <el-select v-model="query.local_item_type" placeholder="项目类型" clearable style="width: 130px" @change="load">
+        <div class="page-filter-row">
+          <el-select v-model="query.local_item_type" placeholder="项目类型" clearable style="width: 130px" @change="load">
           <el-option v-for="(t, k) in typeText" :key="k" :label="t" :value="k" />
         </el-select>
-        <el-input v-model="query.keyword" placeholder="本院项目/医保编码/名称" clearable style="width: 220px" @keyup.enter="load" />
-        <el-button type="primary" @click="load">查询</el-button>
-        <el-button type="success" @click="handleAdd">新增对照</el-button>
-        <el-button @click="downloadTemplate">下载导入模板</el-button>
-        <el-button @click="importDialogVisible = true">批量导入</el-button>
+          <el-input v-model="query.keyword" placeholder="本院项目/医保编码/名称" clearable style="width: 220px" @keyup.enter="load" />
+          <el-button type="primary" @click="load">查询</el-button>
+        </div>
+        <div class="page-actions">
+          <el-button type="success" @click="handleAdd">新增对照</el-button>
+          <el-button @click="downloadTemplate">下载导入模板</el-button>
+          <el-button @click="importDialogVisible = true">批量导入</el-button>
+        </div>
       </div>
       <el-table :data="tableData" v-loading="loading" border empty-text="暂无对照记录">
         <el-table-column prop="local_item_type_text" label="类型" width="80" />
@@ -58,7 +62,7 @@
           <el-slider v-model="ratioPercent" :min="0" :max="100" :step="5" show-input />
         </el-form-item>
         <el-form-item label="支付限价">
-          <el-input-number v-model="form.unit_price_limit" :min="0" :controls="false" style="width: 100%" />
+          <el-input-number class="form-full-width" v-model="form.unit_price_limit" :min="0" :controls="false"  />
         </el-form-item>
       </el-form>
       <template #footer>

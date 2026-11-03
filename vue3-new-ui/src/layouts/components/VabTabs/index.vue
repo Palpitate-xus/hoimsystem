@@ -222,13 +222,7 @@ export default {
       }
     },
     async toThisTag() {
-      const view = this.visitedRoutes.filter((item, index) => {
-        if (item.path === this.$route.fullPath) {
-          return item;
-        }
-      })[0];
-      if (this.$route.path !== view.path) this.$router.push(view);
-      return view;
+      return this.visitedRoutes.find((item) => item.path === this.$route.path) || this.$route;
     },
     getTabIcon(item) {
       const icon = findNavigationTrail(this.navigation, item).at(-1)?.meta.icon || item.meta?.icon;

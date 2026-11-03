@@ -3,7 +3,7 @@
     <div class="page-toolbar"><ai-action label="AI 库存分析" title="AI 库存原始资料与预测优化" :feature-keys="['inventory_optimization', 'supply_forecast']" initial-feature="inventory_optimization" /></div>
     <el-tabs v-model="activeTab">
       <el-tab-pane label="库存不足预警" name="lowStock">
-        <el-form :inline="true" class="page-toolbar">
+        <el-form :inline="true" class="page-toolbar page-filter-row">
           <el-form-item label="阈值">
             <el-input-number v-model="threshold" :min="1" :max="1000" />
           </el-form-item>
@@ -34,7 +34,7 @@
       </el-tab-pane>
 
       <el-tab-pane label="有效期预警" name="nearExpiry">
-        <el-form :inline="true" class="page-toolbar">
+        <el-form :inline="true" class="page-toolbar page-filter-row">
           <el-form-item label="提前天数">
             <el-input-number v-model="days" :min="7" :max="365" />
           </el-form-item>

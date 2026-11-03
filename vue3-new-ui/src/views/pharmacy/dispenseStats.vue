@@ -2,8 +2,10 @@
   <div class="app-container">
     <el-card>
       <div class="page-toolbar">
-        <el-date-picker v-model="dateRange" type="daterange" value-format="YYYY-MM-DD" start-placeholder="开始日期" end-placeholder="结束日期" />
-        <el-button type="primary" :loading="loading" @click="fetchStats">查询</el-button>
+        <div class="page-filter-row">
+          <el-date-picker v-model="dateRange" type="daterange" value-format="YYYY-MM-DD" start-placeholder="开始日期" end-placeholder="结束日期" />
+          <el-button type="primary" :loading="loading" @click="fetchStats">查询</el-button>
+        </div>
       </div>
       <el-row :gutter="16" style="margin-bottom: 18px;">
         <el-col :xs="24" :sm="12"><el-statistic title="发药处方数" :value="summary.prescription_count" /></el-col>

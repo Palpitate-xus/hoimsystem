@@ -19,7 +19,7 @@
     </el-card>
 
     <el-dialog v-model="dialogVisible" title="提交库存调整单" width="500px">
-      <el-form ref="formRef" :model="form" :rules="rules" label-width="90px">
+      <el-form class="dialog-form" ref="formRef" :model="form" :rules="rules" label-width="90px">
         <el-form-item label="药品" prop="pharmaceutical_id"><el-select v-model="form.pharmaceutical_id" filterable class="form-full-width"><el-option v-for="drug in drugs" :key="drug.id" :label="`${drug.name}（库存${drug.stock}）`" :value="drug.id" /></el-select></el-form-item>
         <el-form-item label="类型" prop="adjustment_type"><el-radio-group v-model="form.adjustment_type"><el-radio value="loss">报损</el-radio><el-radio value="gain">报溢</el-radio></el-radio-group></el-form-item>
         <el-form-item label="数量" prop="quantity"><el-input-number v-model="form.quantity" :min="1" /></el-form-item>

@@ -2,9 +2,13 @@
   <div class="app-container">
     <el-card>
       <div class="page-toolbar">
-        <el-button type="primary" @click="handleAdd">新增耗材</el-button>
-        <el-input v-model="searchQuery" placeholder="搜索耗材" clearable class="page-search-input" />
-        <el-button type="primary" @click="fetchList">搜索</el-button>
+        <div class="page-filter-row">
+          <el-input v-model="searchQuery" placeholder="搜索耗材" clearable class="page-search-input" />
+          <el-button type="primary" @click="fetchList">搜索</el-button>
+        </div>
+        <div class="page-actions">
+          <el-button type="primary" @click="handleAdd">新增耗材</el-button>
+        </div>
       </div>
 
       <el-table :data="list" v-loading="loading" empty-text="暂无记录">
@@ -38,7 +42,7 @@
           <el-input v-model="form.name" />
         </el-form-item>
         <el-form-item label="分类">
-          <el-select v-model="form.category" placeholder="选择分类" style="width: 100%;">
+          <el-select class="form-full-width" v-model="form.category" placeholder="选择分类" >
             <el-option label="注射类" value="注射类" />
             <el-option label="敷料类" value="敷料类" />
             <el-option label="检验类" value="检验类" />
@@ -47,13 +51,13 @@
           </el-select>
         </el-form-item>
         <el-form-item label="库存">
-          <el-input-number v-model="form.stock" :min="0" style="width: 100%;" />
+          <el-input-number class="form-full-width" v-model="form.stock" :min="0"  />
         </el-form-item>
         <el-form-item label="单位">
           <el-input v-model="form.unit" placeholder="个/包/支/套" />
         </el-form-item>
         <el-form-item label="单价">
-          <el-input-number v-model="form.price" :min="0" :precision="2" style="width: 100%;" />
+          <el-input-number class="form-full-width" v-model="form.price" :min="0" :precision="2"  />
         </el-form-item>
         <el-form-item label="供应商">
           <el-input v-model="form.supplier" />

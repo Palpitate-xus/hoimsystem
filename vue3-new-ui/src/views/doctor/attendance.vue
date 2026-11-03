@@ -36,7 +36,7 @@
       <template #header>
         <span>考勤记录</span>
       </template>
-      <el-form :inline="true" class="page-toolbar">
+      <el-form :inline="true" class="page-toolbar page-filter-row">
         <el-form-item label="开始日期">
           <el-date-picker v-model="searchForm.start_date" type="date" value-format="YYYY-MM-DD" />
         </el-form-item>

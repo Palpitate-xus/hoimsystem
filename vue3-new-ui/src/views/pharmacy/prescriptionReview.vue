@@ -2,8 +2,10 @@
   <div class="app-container">
     <el-card>
       <div class="page-toolbar">
-        <el-input v-model="keyword" placeholder="搜索处方" clearable class="page-search-input" />
-        <el-button type="primary" @click="loadData">搜索</el-button>
+        <div class="page-filter-row">
+          <el-input v-model="keyword" placeholder="搜索处方" clearable class="page-search-input" />
+          <el-button type="primary" @click="loadData">搜索</el-button>
+        </div>
       </div>
 
       <el-table :data="list" v-loading="loading" border empty-text="暂无数据">

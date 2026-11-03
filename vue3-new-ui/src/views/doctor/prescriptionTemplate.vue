@@ -20,7 +20,7 @@
     </el-card>
 
     <el-dialog v-model="dialogVisible" :title="editing ? '编辑处方模板' : '新建处方模板'" width="680px">
-      <el-form ref="formRef" :model="form" :rules="rules" label-width="90px">
+      <el-form class="dialog-form" ref="formRef" :model="form" :rules="rules" label-width="90px">
         <el-form-item label="模板名称" prop="name"><el-input v-model="form.name" maxlength="50" /></el-form-item>
         <el-form-item label="药品明细" prop="items">
           <div class="item-list">

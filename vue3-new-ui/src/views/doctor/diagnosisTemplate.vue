@@ -10,7 +10,7 @@
       </el-table>
     </el-card>
     <el-dialog v-model="dialogVisible" :title="editing ? '编辑诊断模板' : '新建诊断模板'" width="500px">
-      <el-form ref="formRef" :model="form" :rules="rules" label-width="100px">
+      <el-form class="dialog-form" ref="formRef" :model="form" :rules="rules" label-width="100px">
         <el-form-item label="ICD-10 编码" prop="code"><el-input v-model="form.code" maxlength="20" placeholder="如 I10" /></el-form-item>
         <el-form-item label="诊断名称" prop="name"><el-input v-model="form.name" maxlength="100" /></el-form-item>
       </el-form>

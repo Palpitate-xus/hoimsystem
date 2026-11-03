@@ -2,14 +2,18 @@
   <div class="app-container">
     <el-card>
       <div class="page-toolbar">
-        <el-button type="primary" @click="handleAdd">设置排班</el-button>
-        <el-input
+        <div class="page-filter-row">
+          <el-input
           v-model="searchQuery"
           placeholder="搜索姓名"
           clearable
           class="page-search-input"
         ></el-input>
-        <el-button type="primary" @click="fetchList">搜索</el-button>
+          <el-button type="primary" @click="fetchList">搜索</el-button>
+        </div>
+        <div class="page-actions">
+          <el-button type="primary" @click="handleAdd">设置排班</el-button>
+        </div>
       </div>
       <el-table :data="paginatedList" v-loading="loading" empty-text="暂无记录">
         <el-table-column prop="name" label="医生姓名"  sortable />

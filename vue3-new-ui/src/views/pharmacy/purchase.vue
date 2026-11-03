@@ -2,14 +2,18 @@
   <div class="app-container">
     <el-card>
       <div class="page-toolbar">
-        <el-button type="primary" @click="handleAdd">新建采购单</el-button>
-        <el-select v-model="filterStatus" placeholder="筛选状态" clearable class="page-search-input" @change="fetchList">
+        <div class="page-filter-row">
+          <el-select v-model="filterStatus" placeholder="筛选状态" clearable class="page-search-input" @change="fetchList">
           <el-option label="待审批" :value="0" />
           <el-option label="已审批" :value="1" />
           <el-option label="已入库" :value="2" />
           <el-option label="已取消" :value="3" />
         </el-select>
-        <el-button @click="fetchList">刷新</el-button>
+          <el-button @click="fetchList">刷新</el-button>
+        </div>
+        <div class="page-actions">
+          <el-button type="primary" @click="handleAdd">新建采购单</el-button>
+        </div>
       </div>
 
       <el-table :data="list" v-loading="loading" empty-text="暂无记录">

@@ -2,7 +2,8 @@
   <div class="app-container">
     <el-card>
       <div class="page-toolbar">
-        <el-select v-model="query.rule_type" placeholder="规则类型" clearable style="width: 150px" @change="load">
+        <div class="page-filter-row">
+          <el-select v-model="query.rule_type" placeholder="规则类型" clearable style="width: 150px" @change="load">
           <el-option label="配伍禁忌" value="interaction" />
           <el-option label="禁忌" value="contraindication" />
           <el-option label="剂量范围" value="dose" />
@@ -10,8 +11,11 @@
           <el-option label="过敏关键词" value="allergy_key" />
           <el-option label="患者条件" value="context" />
         </el-select>
-        <el-button v-if="canManage" type="primary" @click="handleAdd">新增规则</el-button>
-        <el-button @click="checkDialogVisible = true">处方预检</el-button>
+        </div>
+        <div class="page-actions">
+          <el-button v-if="canManage" type="primary" @click="handleAdd">新增规则</el-button>
+          <el-button @click="checkDialogVisible = true">处方预检</el-button>
+        </div>
       </div>
       <el-table :data="tableData" v-loading="loading" border empty-text="暂无规则，请点击「新增规则」录入">
         <el-table-column prop="rule_id" label="#" width="60" />
@@ -68,32 +72,32 @@
         <template v-if="form.rule_type === 'dose'">
           <el-form-item label="剂量单位" required><el-input v-model="form.dose_unit" maxlength="24" placeholder="与处方每次剂量一致的原始单位，如 mg" /></el-form-item>
           <el-form-item label="每次剂量下限">
-            <el-input-number v-model="form.min_dose" :min="0" :controls="false" style="width: 100%" />
+            <el-input-number class="form-full-width" v-model="form.min_dose" :min="0" :controls="false"  />
           </el-form-item>
           <el-form-item label="每次剂量上限">
-            <el-input-number v-model="form.max_dose" :min="0" :controls="false" style="width: 100%" />
+            <el-input-number class="form-full-width" v-model="form.max_dose" :min="0" :controls="false"  />
           </el-form-item>
           <el-form-item label="每日剂量上限">
-            <el-input-number v-model="form.max_daily_dose" :min="0" :controls="false" style="width: 100%" />
+            <el-input-number class="form-full-width" v-model="form.max_daily_dose" :min="0" :controls="false"  />
           </el-form-item>
         </template>
         <template v-if="form.rule_type === 'context'">
           <el-row :gutter="12">
-            <el-col :span="12"><el-form-item label="年龄范围"><el-input-number v-model="form.condition.min_age" :min="0" :max="150" placeholder="最小" style="width: 48%" /> ～ <el-input-number v-model="form.condition.max_age" :min="0" :max="150" placeholder="最大" style="width: 48%" /></el-form-item></el-col>
-            <el-col :span="12"><el-form-item label="体重范围"><el-input-number v-model="form.condition.min_weight" :min="0" placeholder="最小" style="width: 48%" /> ～ <el-input-number v-model="form.condition.max_weight" :min="0" placeholder="最大" style="width: 48%" /></el-form-item></el-col>
-            <el-col :span="12"><el-form-item label="eGFR 范围"><el-input-number v-model="form.condition.min_egfr" :min="0" :max="300" placeholder="最小" style="width: 48%" /> ～ <el-input-number v-model="form.condition.max_egfr" :min="0" :max="300" placeholder="最大" style="width: 48%" /></el-form-item></el-col>
-            <el-col :span="12"><el-form-item label="妊娠"><el-select v-model="form.condition.pregnant" clearable style="width: 100%"><el-option label="是" :value="true" /><el-option label="否" :value="false" /></el-select></el-form-item></el-col>
-            <el-col :span="12"><el-form-item label="性别"><el-select v-model="form.condition.sex" clearable style="width: 100%"><el-option label="女" :value="0" /><el-option label="男" :value="1" /></el-select></el-form-item></el-col>
-            <el-col :span="12"><el-form-item label="肝损害至少"><el-select v-model="form.condition.hepatic_min" clearable style="width: 100%"><el-option label="轻度" :value="1" /><el-option label="中度" :value="2" /><el-option label="重度" :value="3" /></el-select></el-form-item></el-col>
+            <el-col :xs="24" :sm="12" ><el-form-item label="年龄范围"><el-input-number v-model="form.condition.min_age" :min="0" :max="150" placeholder="最小" style="width: 48%" /> ～ <el-input-number v-model="form.condition.max_age" :min="0" :max="150" placeholder="最大" style="width: 48%" /></el-form-item></el-col>
+            <el-col :xs="24" :sm="12" ><el-form-item label="体重范围"><el-input-number v-model="form.condition.min_weight" :min="0" placeholder="最小" style="width: 48%" /> ～ <el-input-number v-model="form.condition.max_weight" :min="0" placeholder="最大" style="width: 48%" /></el-form-item></el-col>
+            <el-col :xs="24" :sm="12" ><el-form-item label="eGFR 范围"><el-input-number v-model="form.condition.min_egfr" :min="0" :max="300" placeholder="最小" style="width: 48%" /> ～ <el-input-number v-model="form.condition.max_egfr" :min="0" :max="300" placeholder="最大" style="width: 48%" /></el-form-item></el-col>
+            <el-col :xs="24" :sm="12" ><el-form-item label="妊娠"><el-select class="form-full-width" v-model="form.condition.pregnant" clearable ><el-option label="是" :value="true" /><el-option label="否" :value="false" /></el-select></el-form-item></el-col>
+            <el-col :xs="24" :sm="12" ><el-form-item label="性别"><el-select class="form-full-width" v-model="form.condition.sex" clearable ><el-option label="女" :value="0" /><el-option label="男" :value="1" /></el-select></el-form-item></el-col>
+            <el-col :xs="24" :sm="12" ><el-form-item label="肝损害至少"><el-select class="form-full-width" v-model="form.condition.hepatic_min" clearable ><el-option label="轻度" :value="1" /><el-option label="中度" :value="2" /><el-option label="重度" :value="3" /></el-select></el-form-item></el-col>
           </el-row>
           <el-form-item label="诊断关键词"><el-input v-model="conditionDiagnoses" placeholder="多个关键词用逗号分隔" /></el-form-item>
           <el-form-item label="检验条件 JSON"><el-input v-model="conditionLabs" type="textarea" :rows="2" placeholder='如 {"钾":{"min":5.5},"ALT":{"max":120}}' /></el-form-item>
         </template>
         <el-row :gutter="12">
-          <el-col :span="12"><el-form-item label="规则来源"><el-input v-model="form.source" placeholder="药事委员会/指南名称" /></el-form-item></el-col>
-          <el-col :span="12"><el-form-item label="版本"><el-input v-model="form.version" placeholder="如 2026.1" /></el-form-item></el-col>
-          <el-col :span="12"><el-form-item label="生效日期"><el-date-picker v-model="form.effective_from" value-format="YYYY-MM-DD" style="width: 100%" /></el-form-item></el-col>
-          <el-col :span="12"><el-form-item label="失效日期"><el-date-picker v-model="form.effective_to" value-format="YYYY-MM-DD" style="width: 100%" /></el-form-item></el-col>
+          <el-col :xs="24" :sm="12" ><el-form-item label="规则来源"><el-input v-model="form.source" placeholder="药事委员会/指南名称" /></el-form-item></el-col>
+          <el-col :xs="24" :sm="12" ><el-form-item label="版本"><el-input v-model="form.version" placeholder="如 2026.1" /></el-form-item></el-col>
+          <el-col :xs="24" :sm="12" ><el-form-item label="生效日期"><el-date-picker class="form-full-width" v-model="form.effective_from" value-format="YYYY-MM-DD"  /></el-form-item></el-col>
+          <el-col :xs="24" :sm="12" ><el-form-item label="失效日期"><el-date-picker class="form-full-width" v-model="form.effective_to" value-format="YYYY-MM-DD"  /></el-form-item></el-col>
         </el-row>
         <el-form-item label="严重程度">
           <el-radio-group v-model="form.severity">
@@ -113,7 +117,7 @@
     </el-dialog>
 
     <el-dialog v-model="checkDialogVisible" title="处方预检" width="640px">
-      <el-form label-width="90px">
+      <el-form class="dialog-form" label-width="90px">
         <el-form-item label="患者ID">
           <el-input v-model="checkForm.patient_id" placeholder="选填，用于过敏史匹配" style="width: 200px" />
           <el-button v-if="checkForm.patient_id" style="margin-left: 8px" @click="openProfile">维护临床档案</el-button>
@@ -162,11 +166,11 @@
 
     <el-dialog v-model="profileDialogVisible" title="患者临床档案" width="620px">
       <el-alert v-if="profileDerived.age !== undefined" type="info" :closable="false" style="margin-bottom: 12px" :title="`系统推导：年龄 ${profileDerived.age ?? '未知'} 岁，最近体重 ${profileDerived.weight ?? '未知'} kg`" />
-      <el-form :model="profileForm" label-width="110px" v-loading="profileLoading">
+      <el-form class="dialog-form" :model="profileForm" label-width="110px" v-loading="profileLoading">
         <el-row :gutter="12">
-          <el-col :span="12"><el-form-item label="妊娠状态"><el-select v-model="profileForm.pregnant" clearable style="width: 100%"><el-option label="是" :value="true" /><el-option label="否" :value="false" /></el-select></el-form-item></el-col>
-          <el-col :span="12"><el-form-item label="eGFR"><el-input-number v-model="profileForm.egfr" :min="0" :max="300" :controls="false" style="width: 100%" /></el-form-item></el-col>
-          <el-col :span="12"><el-form-item label="肝功能损害"><el-select v-model="profileForm.hepatic_impairment" style="width: 100%"><el-option label="无" :value="0" /><el-option label="轻度" :value="1" /><el-option label="中度" :value="2" /><el-option label="重度" :value="3" /></el-select></el-form-item></el-col>
+          <el-col :xs="24" :sm="12" ><el-form-item label="妊娠状态"><el-select class="form-full-width" v-model="profileForm.pregnant" clearable ><el-option label="是" :value="true" /><el-option label="否" :value="false" /></el-select></el-form-item></el-col>
+          <el-col :xs="24" :sm="12" ><el-form-item label="eGFR"><el-input-number class="form-full-width" v-model="profileForm.egfr" :min="0" :max="300" :controls="false"  /></el-form-item></el-col>
+          <el-col :xs="24" :sm="12" ><el-form-item label="肝功能损害"><el-select class="form-full-width" v-model="profileForm.hepatic_impairment" ><el-option label="无" :value="0" /><el-option label="轻度" :value="1" /><el-option label="中度" :value="2" /><el-option label="重度" :value="3" /></el-select></el-form-item></el-col>
         </el-row>
         <el-form-item label="结构化诊断"><el-input v-model="profileDiagnoses" type="textarea" :rows="3" placeholder="每行一个诊断" /></el-form-item>
         <el-form-item label="关键检验 JSON"><el-input v-model="profileLabs" type="textarea" :rows="3" placeholder='如 {"钾":4.2,"ALT":35}' /></el-form-item>

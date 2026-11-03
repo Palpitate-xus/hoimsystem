@@ -46,7 +46,7 @@
     </el-dialog>
     <el-dialog v-model="resolutionDialog" title="ADR处理结果核实" width="540px">
       <p>原上报 #{{ resolutionRow?.reaction_id }}。本次结果为人工处理记录，不自动认定药物因果关系或药物过敏。</p>
-      <el-form label-position="top" :disabled="resolutionSaving">
+      <el-form class="dialog-form" label-position="top" :disabled="resolutionSaving">
         <el-form-item label="明确处理结果"><el-select v-model="resolutionForm.resolution"><el-option v-if="resolutionRow?.status === 2" label="已处理" value="processed" /><el-option label="已排除ADR" value="excluded" /></el-select></el-form-item>
         <el-form-item label="核实依据或说明"><el-input v-model="resolutionForm.note" type="textarea" :rows="4" maxlength="1000" placeholder="填写查阅了哪些原记录、为何采用该处理结果" /></el-form-item>
       </el-form>

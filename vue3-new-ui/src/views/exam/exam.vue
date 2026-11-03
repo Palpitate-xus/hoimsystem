@@ -4,14 +4,18 @@
       <!-- 体检套餐 -->
       <el-tab-pane label="体检套餐" name="package">
         <div class="page-toolbar">
-          <el-button type="primary" @click="openPackageDialog()">新增套餐</el-button>
-          <el-input
+          <div class="page-filter-row">
+            <el-input
             v-model="packageSearch"
             placeholder="搜索套餐..."
             clearable
             class="page-search-input"
           />
-          <el-button type="primary" @click="fetchPackages">搜索</el-button>
+            <el-button type="primary" @click="fetchPackages">搜索</el-button>
+          </div>
+          <div class="page-actions">
+            <el-button type="primary" @click="openPackageDialog()">新增套餐</el-button>
+          </div>
         </div>
         <el-table :data="paginatedPackages" v-loading="packageLoading" empty-text="暂无记录">
           <el-table-column prop="name" label="套餐名称" sortable />
@@ -47,14 +51,18 @@
       <!-- 体检项目 -->
       <el-tab-pane label="体检项目" name="item">
         <div class="page-toolbar">
-          <el-button type="primary" @click="openItemDialog()">新增项目</el-button>
-          <el-input
+          <div class="page-filter-row">
+            <el-input
             v-model="itemSearch"
             placeholder="搜索项目..."
             clearable
             class="page-search-input"
           />
-          <el-button type="primary" @click="fetchItems">搜索</el-button>
+            <el-button type="primary" @click="fetchItems">搜索</el-button>
+          </div>
+          <div class="page-actions">
+            <el-button type="primary" @click="openItemDialog()">新增项目</el-button>
+          </div>
         </div>
         <el-table :data="paginatedItems" v-loading="itemLoading" empty-text="暂无记录">
           <el-table-column prop="name" label="项目名称" sortable />
@@ -92,20 +100,24 @@
       <!-- 体检预约 -->
       <el-tab-pane label="体检预约" name="appointment">
         <div class="page-toolbar">
-          <el-button type="primary" @click="openAppointmentDialog()">新增预约</el-button>
-          <el-select v-model="appointmentStatusFilter" placeholder="状态筛选" clearable style="width: 120px; margin-right: 10px;">
+          <div class="page-filter-row">
+            <el-select v-model="appointmentStatusFilter" placeholder="状态筛选" clearable style="width: 120px; margin-right: 10px;">
             <el-option label="待确认" value="0" />
             <el-option label="已确认" value="1" />
             <el-option label="已完成" value="2" />
             <el-option label="已取消" value="3" />
           </el-select>
-          <el-input
+            <el-input
             v-model="appointmentSearch"
             placeholder="搜索预约..."
             clearable
             class="page-search-input"
           />
-          <el-button type="primary" @click="fetchAppointments">搜索</el-button>
+            <el-button type="primary" @click="fetchAppointments">搜索</el-button>
+          </div>
+          <div class="page-actions">
+            <el-button type="primary" @click="openAppointmentDialog()">新增预约</el-button>
+          </div>
         </div>
         <el-table :data="paginatedAppointments" v-loading="appointmentLoading" empty-text="暂无记录">
           <el-table-column prop="patient_name" label="患者姓名" sortable />
@@ -141,14 +153,18 @@
       <!-- 体检记录 -->
       <el-tab-pane label="体检记录" name="record">
         <div class="page-toolbar">
-          <el-button type="primary" @click="openRecordDialog()">登记体检</el-button>
-          <el-input
+          <div class="page-filter-row">
+            <el-input
             v-model="recordSearch"
             placeholder="搜索记录..."
             clearable
             class="page-search-input"
           />
-          <el-button type="primary" @click="fetchRecords">搜索</el-button>
+            <el-button type="primary" @click="fetchRecords">搜索</el-button>
+          </div>
+          <div class="page-actions">
+            <el-button type="primary" @click="openRecordDialog()">登记体检</el-button>
+          </div>
         </div>
         <el-table :data="paginatedRecords" v-loading="recordLoading" empty-text="暂无记录">
           <el-table-column prop="patient_name" label="患者姓名" sortable />
@@ -194,7 +210,7 @@
           <el-input-number v-model="packageForm.price" :min="0" :precision="2" style="width: 200px;" />
         </el-form-item>
         <el-form-item label="包含项目">
-          <el-select v-model="packageForm.item_ids" multiple placeholder="选择体检项目" style="width: 100%;">
+          <el-select class="form-full-width" v-model="packageForm.item_ids" multiple placeholder="选择体检项目" >
             <el-option v-for="item in itemList" :key="item.id" :label="item.name" :value="item.id" />
           </el-select>
         </el-form-item>
@@ -215,7 +231,7 @@
           <el-input v-model="itemForm.name" />
         </el-form-item>
         <el-form-item label="分类" required>
-          <el-select v-model="itemForm.category" placeholder="选择分类" style="width: 100%;">
+          <el-select class="form-full-width" v-model="itemForm.category" placeholder="选择分类" >
             <el-option label="一般检查" value="一般检查" />
             <el-option label="内科" value="内科" />
             <el-option label="外科" value="外科" />
@@ -260,12 +276,12 @@
           <el-input v-model="appointmentForm.id_card" />
         </el-form-item>
         <el-form-item label="体检套餐" required>
-          <el-select v-model="appointmentForm.package_id" placeholder="选择体检套餐" style="width: 100%;">
+          <el-select class="form-full-width" v-model="appointmentForm.package_id" placeholder="选择体检套餐" >
             <el-option v-for="pkg in packageList" :key="pkg.id" :label="pkg.name" :value="pkg.id" />
           </el-select>
         </el-form-item>
         <el-form-item label="预约日期" required>
-          <el-date-picker v-model="appointmentForm.appointment_date" type="date" placeholder="选择日期" style="width: 100%;" value-format="YYYY-MM-DD" />
+          <el-date-picker class="form-full-width" v-model="appointmentForm.appointment_date" type="date" placeholder="选择日期"  value-format="YYYY-MM-DD" />
         </el-form-item>
         <el-form-item label="备注">
           <el-input v-model="appointmentForm.remark" type="textarea" :rows="3" />
@@ -284,7 +300,7 @@
           <el-input v-model="recordForm.patient_name" />
         </el-form-item>
         <el-form-item label="体检套餐" required>
-          <el-select v-model="recordForm.package_id" placeholder="选择体检套餐" style="width: 100%;" @change="onPackageChange">
+          <el-select class="form-full-width" v-model="recordForm.package_id" placeholder="选择体检套餐"  @change="onPackageChange">
             <el-option v-for="pkg in packageList" :key="pkg.id" :label="pkg.name" :value="pkg.id" />
           </el-select>
         </el-form-item>
@@ -292,7 +308,7 @@
           <el-input v-model="recordForm.doctor_name" />
         </el-form-item>
         <el-form-item label="体检日期" required>
-          <el-date-picker v-model="recordForm.exam_date" type="date" placeholder="选择日期" style="width: 100%;" value-format="YYYY-MM-DD" />
+          <el-date-picker class="form-full-width" v-model="recordForm.exam_date" type="date" placeholder="选择日期"  value-format="YYYY-MM-DD" />
         </el-form-item>
         <el-form-item label="备注">
           <el-input v-model="recordForm.remark" type="textarea" :rows="3" />

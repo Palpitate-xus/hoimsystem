@@ -2,14 +2,18 @@
   <div class="app-container">
     <el-card>
       <div class="page-toolbar">
-        <el-button type="primary" @click="handleAdd">新增随访计划</el-button>
-        <el-input
+        <div class="page-filter-row">
+          <el-input
           v-model="searchQuery"
           placeholder="搜索随访"
           clearable
           class="page-search-input"
         ></el-input>
-        <el-button type="primary" @click="fetchList">搜索</el-button>
+          <el-button type="primary" @click="fetchList">搜索</el-button>
+        </div>
+        <div class="page-actions">
+          <el-button type="primary" @click="handleAdd">新增随访计划</el-button>
+        </div>
       </div>
       <el-table :data="paginatedList" v-loading="loading" empty-text="暂无记录">
         <el-table-column prop="patient_name" label="患者"  sortable />
@@ -74,7 +78,7 @@
     </el-dialog>
 
     <el-dialog v-model="recordVisible" title="记录随访结果" width="600px">
-      <el-form :model="recordForm" label-width="100px">
+      <el-form class="dialog-form" :model="recordForm" label-width="100px">
         <el-form-item label="随访结果">
           <el-input v-model="recordForm.result" type="textarea" :rows="3" />
         </el-form-item>

@@ -3,10 +3,18 @@
     <el-row :gutter="16" style="margin-bottom: 16px"><el-col :xs="12" :sm="8"><el-card><div class="metric-label">质控总数</div><div class="metric-value">{{ summary.total }}</div></el-card></el-col><el-col :xs="12" :sm="8"><el-card><div class="metric-label">不通过</div><div class="metric-value danger">{{ summary.failed }}</div></el-card></el-col><el-col :xs="12" :sm="8"><el-card><div class="metric-label">通过率</div><div class="metric-value">{{ summary.pass_rate }}%</div></el-card></el-col></el-row>
     <el-card style="margin-bottom: 16px"><template #header><span>质控趋势图</span></template><div ref="chartRef" class="qc-chart"></div></el-card>
     <el-card>
-      <template #header><div class="page-toolbar"><el-input v-model="qcName" placeholder="搜索质控品" clearable size="small" style="width: 220px" @keyup.enter="loadAll" /><el-button size="small" type="primary" @click="loadAll">查询</el-button><el-button size="small" @click="openCreate">录入质控品</el-button></div></template>
+      <template #header><div class="page-toolbar">
+        <div class="page-filter-row">
+          <el-input v-model="qcName" placeholder="搜索质控品" clearable size="small" style="width: 220px" @keyup.enter="loadAll" />
+          <el-button size="small" type="primary" @click="loadAll">查询</el-button>
+        </div>
+        <div class="page-actions">
+          <el-button size="small" @click="openCreate">录入质控品</el-button>
+        </div>
+      </div></template>
       <el-table :data="records" v-loading="loading" size="small" empty-text="暂无质控记录"><el-table-column prop="qc_name" label="质控品" width="140" /><el-table-column prop="level" label="水平" width="90" /><el-table-column prop="target_value" label="靶值" width="80" /><el-table-column prop="measured_value" label="实测值" width="90" /><el-table-column prop="unit" label="单位" width="80" /><el-table-column label="结果" width="85"><template #default="{ row }"><el-tag :type="row.pass_flag ? 'success' : 'danger'" size="small">{{ row.pass_text }}</el-tag></template></el-table-column><el-table-column prop="operator_name" label="操作人" width="90" /><el-table-column prop="remark" label="备注" show-overflow-tooltip /></el-table>
     </el-card>
-    <el-dialog v-model="dialogVisible" title="录入质控品" width="520px"><el-form :model="form" label-width="90px"><el-form-item label="质控品" required><el-input v-model="form.qc_name" maxlength="100" /></el-form-item><el-form-item label="水平" required><el-input v-model="form.level" maxlength="30" placeholder="低值/中值/高值" /></el-form-item><el-form-item label="靶值" required><el-input-number v-model="form.target_value" /></el-form-item><el-form-item label="实测值" required><el-input-number v-model="form.measured_value" /></el-form-item><el-form-item label="单位"><el-input v-model="form.unit" maxlength="20" /></el-form-item><el-form-item label="备注"><el-input v-model="form.remark" maxlength="300" /></el-form-item></el-form><template #footer><el-button @click="dialogVisible = false">取消</el-button><el-button type="primary" @click="save">保存</el-button></template></el-dialog>
+    <el-dialog v-model="dialogVisible" title="录入质控品" width="520px"><el-form class="dialog-form" :model="form" label-width="90px"><el-form-item label="质控品" required><el-input v-model="form.qc_name" maxlength="100" /></el-form-item><el-form-item label="水平" required><el-input v-model="form.level" maxlength="30" placeholder="低值/中值/高值" /></el-form-item><el-form-item label="靶值" required><el-input-number v-model="form.target_value" /></el-form-item><el-form-item label="实测值" required><el-input-number v-model="form.measured_value" /></el-form-item><el-form-item label="单位"><el-input v-model="form.unit" maxlength="20" /></el-form-item><el-form-item label="备注"><el-input v-model="form.remark" maxlength="300" /></el-form-item></el-form><template #footer><el-button @click="dialogVisible = false">取消</el-button><el-button type="primary" @click="save">保存</el-button></template></el-dialog>
   </div>
 </template>
 

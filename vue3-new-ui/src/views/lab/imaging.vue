@@ -57,7 +57,7 @@
 
     <el-dialog v-model="imageAIVisible" title="影像辅助识别与原像素复核" width="min(1100px, 96vw)" destroy-on-close><ai-assistant v-if="imageAIVisible && imageAIOrder" :key="imageAIOrder.imaging_order_id" :patient-id="imageAIOrder.patient_id" initial-feature="imaging_detection" :feature-keys="['imaging_detection']" :initial-input="{ imaging_order_id: imageAIOrder.imaging_order_id }" /></el-dialog>
     <el-dialog v-model="orderDialog" title="新建影像申请" width="520px">
-      <el-form :model="orderForm" label-width="100px">
+      <el-form class="dialog-form" :model="orderForm" label-width="100px">
         <el-form-item label="患者" required><el-select v-model="orderForm.patient_id" filterable class="full-width"><el-option v-for="item in patients" :key="item.id" :label="`${item.name} (${item.identity || ''})`" :value="item.id" /></el-select></el-form-item>
         <el-form-item label="检查类型"><el-select v-model="orderForm.modality" class="full-width"><el-option v-for="item in modalities" :key="item" :label="item" :value="item" /></el-select></el-form-item>
         <el-form-item label="检查部位" required><el-input v-model="orderForm.body_part" /></el-form-item>
@@ -67,7 +67,7 @@
     </el-dialog>
 
     <el-dialog v-model="reportDialog" title="影像报告书写" width="620px">
-      <el-form :model="reportForm" label-width="100px">
+      <el-form class="dialog-form" :model="reportForm" label-width="100px">
         <el-form-item label="影像所见"><el-input v-model="reportForm.findings" type="textarea" :rows="5" /></el-form-item>
         <el-form-item label="诊断意见"><el-input v-model="reportForm.impression" type="textarea" :rows="4" /></el-form-item>
       </el-form>
@@ -75,11 +75,11 @@
     </el-dialog>
 
     <el-dialog v-model="templateDialog" title="新增影像报告模板" width="620px">
-      <el-form :model="templateForm" label-width="100px"><el-form-item label="名称"><el-input v-model="templateForm.name" /></el-form-item><el-form-item label="类型"><el-select v-model="templateForm.modality"><el-option v-for="item in modalities" :key="item" :label="item" :value="item" /></el-select></el-form-item><el-form-item label="内容"><el-input v-model="templateForm.content" type="textarea" :rows="6" /></el-form-item></el-form>
+      <el-form class="dialog-form" :model="templateForm" label-width="100px"><el-form-item label="名称"><el-input v-model="templateForm.name" /></el-form-item><el-form-item label="类型"><el-select v-model="templateForm.modality"><el-option v-for="item in modalities" :key="item" :label="item" :value="item" /></el-select></el-form-item><el-form-item label="内容"><el-input v-model="templateForm.content" type="textarea" :rows="6" /></el-form-item></el-form>
       <template #footer><el-button @click="templateDialog = false">取消</el-button><el-button type="primary" @click="saveTemplate">保存</el-button></template>
     </el-dialog>
     <el-dialog v-model="filmDialog" title="新建胶片申请" width="520px">
-      <el-form :model="filmForm" label-width="100px">
+      <el-form class="dialog-form" :model="filmForm" label-width="100px">
         <el-form-item label="影像检查" required><el-select v-model="filmForm.imaging_order_id" filterable class="full-width"><el-option v-for="item in orders" :key="item.imaging_order_id" :label="`${item.accession_no} - ${item.patient_name || '患者'}`" :value="item.imaging_order_id" /></el-select></el-form-item>
         <el-form-item label="交付方式"><el-radio-group v-model="filmForm.delivery_type"><el-radio label="print">实体胶片</el-radio><el-radio label="cloud">云胶片</el-radio></el-radio-group></el-form-item>
         <el-form-item label="份数"><el-input-number v-model="filmForm.copies" :min="1" :max="10" /></el-form-item>

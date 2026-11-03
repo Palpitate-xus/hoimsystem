@@ -3,7 +3,7 @@
     <el-card shadow="never" class="workspace-panel">
     <el-tabs v-model="activeTab">
       <el-tab-pane label="门诊量统计" name="outpatient">
-        <el-form :inline="true" :model="outpatientForm" class="page-toolbar">
+        <el-form :inline="true" :model="outpatientForm" class="page-toolbar page-filter-row">
           <el-form-item label="开始日期">
             <el-date-picker v-model="outpatientForm.start_date" type="date" value-format="YYYY-MM-DD" />
           </el-form-item>
@@ -42,7 +42,7 @@
       </el-tab-pane>
 
       <el-tab-pane label="财务统计" name="finance">
-        <el-form :inline="true" :model="financeForm" class="page-toolbar">
+        <el-form :inline="true" :model="financeForm" class="page-toolbar page-filter-row">
           <el-form-item label="开始日期">
             <el-date-picker v-model="financeForm.start_date" type="date" value-format="YYYY-MM-DD" />
           </el-form-item>
@@ -65,7 +65,7 @@
       </el-tab-pane>
 
       <el-tab-pane label="药品消耗统计" name="pharma">
-        <el-form :inline="true" :model="pharmaForm" class="page-toolbar">
+        <el-form :inline="true" :model="pharmaForm" class="page-toolbar page-filter-row">
           <el-form-item label="开始日期">
             <el-date-picker v-model="pharmaForm.start_date" type="date" value-format="YYYY-MM-DD" />
           </el-form-item>
@@ -92,7 +92,7 @@
       </el-tab-pane>
 
       <el-tab-pane label="医生工作量" name="workload">
-        <el-form :inline="true" :model="workloadForm" class="page-toolbar">
+        <el-form :inline="true" :model="workloadForm" class="page-toolbar page-filter-row">
           <el-form-item label="开始日期">
             <el-date-picker v-model="workloadForm.start_date" type="date" value-format="YYYY-MM-DD" />
           </el-form-item>
@@ -126,7 +126,7 @@
       </el-tab-pane>
 
       <el-tab-pane label="科室统计" name="department">
-        <el-form :inline="true" :model="departmentForm" class="page-toolbar">
+        <el-form :inline="true" :model="departmentForm" class="page-toolbar page-filter-row">
           <el-form-item label="开始日期">
             <el-date-picker v-model="departmentForm.start_date" type="date" value-format="YYYY-MM-DD" />
           </el-form-item>

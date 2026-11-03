@@ -2,13 +2,15 @@
   <div class="app-container queue-list">
     <el-card>
       <div class="page-toolbar">
-        <el-input
+        <div class="page-filter-row">
+          <el-input
           v-model="searchQuery"
           placeholder="搜索患者姓名或医生姓名"
           clearable
           class="page-search-input"
         ></el-input>
-        <el-button type="primary" @click="fetchList">搜索</el-button>
+          <el-button type="primary" @click="fetchList">搜索</el-button>
+        </div>
       </div>
       <el-table :data="paginatedList" v-loading="loading" border empty-text="暂无候诊患者">
         <el-table-column prop="queue_number" label="排队序号" width="100" align="center" />

@@ -15,19 +15,19 @@
             </el-form-item>
             <el-form-item label="生命体征">
               <el-row :gutter="10">
-                <el-col :span="12">
-                  <el-input-number v-model="form.temperature" :precision="1" :min="30" :max="45" placeholder="体温" style="width: 100%;" />
+                <el-col :xs="24" :sm="12" >
+                  <el-input-number class="form-full-width" v-model="form.temperature" :precision="1" :min="30" :max="45" placeholder="体温"  />
                 </el-col>
-                <el-col :span="12">
-                  <el-input-number v-model="form.pulse" :min="0" :max="300" placeholder="脉搏" style="width: 100%;" />
+                <el-col :xs="24" :sm="12" >
+                  <el-input-number class="form-full-width" v-model="form.pulse" :min="0" :max="300" placeholder="脉搏"  />
                 </el-col>
               </el-row>
               <el-row :gutter="10" style="margin-top: 10px;">
-                <el-col :span="12">
-                  <el-input-number v-model="form.blood_pressure_systolic" :min="0" :max="300" placeholder="收缩压" style="width: 100%;" />
+                <el-col :xs="24" :sm="12" >
+                  <el-input-number class="form-full-width" v-model="form.blood_pressure_systolic" :min="0" :max="300" placeholder="收缩压"  />
                 </el-col>
-                <el-col :span="12">
-                  <el-input-number v-model="form.blood_pressure_diastolic" :min="0" :max="200" placeholder="舒张压" style="width: 100%;" />
+                <el-col :xs="24" :sm="12" >
+                  <el-input-number class="form-full-width" v-model="form.blood_pressure_diastolic" :min="0" :max="200" placeholder="舒张压"  />
                 </el-col>
               </el-row>
             </el-form-item>
@@ -48,7 +48,7 @@
               </el-radio-group>
             </el-form-item>
             <el-form-item label="推荐科室">
-              <el-select v-model="form.department_id" placeholder="选择科室" clearable style="width: 100%;">
+              <el-select class="form-full-width" v-model="form.department_id" placeholder="选择科室" clearable >
                 <el-option v-for="d in departments" :key="d.id" :label="d.name" :value="d.id" />
               </el-select>
             </el-form-item>

@@ -2,9 +2,13 @@
   <div class="app-container">
     <el-card>
       <div class="page-toolbar">
-        <el-input v-model="query.period" placeholder="统计期 如 2026-08" clearable style="width: 150px" @keyup.enter="load" />
-        <el-button type="primary" @click="load">查询</el-button>
-        <el-button type="success" @click="openCreate">新建核算</el-button>
+        <div class="page-filter-row">
+          <el-input v-model="query.period" placeholder="统计期 如 2026-08" clearable style="width: 150px" @keyup.enter="load" />
+          <el-button type="primary" @click="load">查询</el-button>
+        </div>
+        <div class="page-actions">
+          <el-button type="success" @click="openCreate">新建核算</el-button>
+        </div>
       </div>
       <el-table :data="tableData" v-loading="loading" border empty-text="暂无核算记录">
         <el-table-column prop="period" label="统计期" width="90" />
@@ -39,7 +43,7 @@
 
     <!-- 新建/编辑 -->
     <el-dialog v-model="dialogVisible" :title="form.performance_id ? '编辑核算（草稿）' : '新建核算'" width="760px">
-      <el-form :model="form" label-width="100px">
+      <el-form class="dialog-form" :model="form" label-width="100px">
         <el-form-item label="统计期"><el-input v-model="form.period" placeholder="2026-08" style="width: 200px" /></el-form-item>
         <el-form-item label="科室">
           <el-select v-model="form.department_id" filterable style="width: 260px">
@@ -52,9 +56,9 @@
         <el-divider content-position="left">工作量明细（数量×单价 或直接填小计）</el-divider>
         <el-table :data="form.workload_items" size="small" border>
           <el-table-column label="项目"><template #default="{ row }"><el-input v-model="row['项目']" placeholder="门诊诊查/出院人次/手术台次" /></template></el-table-column>
-          <el-table-column label="数量" width="110"><template #default="{ row }"><el-input-number v-model="row['数量']" :controls="false" style="width: 100%" /></template></el-table-column>
-          <el-table-column label="单价" width="110"><template #default="{ row }"><el-input-number v-model="row['单价']" :controls="false" :precision="2" style="width: 100%" /></template></el-table-column>
-          <el-table-column label="小计(可直填)" width="130"><template #default="{ row }"><el-input-number v-model="row['小计']" :controls="false" :precision="2" style="width: 100%" /></template></el-table-column>
+          <el-table-column label="数量" width="110"><template #default="{ row }"><el-input-number class="form-full-width" v-model="row['数量']" :controls="false"  /></template></el-table-column>
+          <el-table-column label="单价" width="110"><template #default="{ row }"><el-input-number class="form-full-width" v-model="row['单价']" :controls="false" :precision="2"  /></template></el-table-column>
+          <el-table-column label="小计(可直填)" width="130"><template #default="{ row }"><el-input-number class="form-full-width" v-model="row['小计']" :controls="false" :precision="2"  /></template></el-table-column>
           <el-table-column width="60"><template #default="{ $index }"><el-button type="danger" circle size="small" @click="form.workload_items.splice($index, 1)">−</el-button></template></el-table-column>
         </el-table>
         <el-button size="small" style="margin: 6px 0" @click="form.workload_items.push({ 项目: '', 数量: null, 单价: null, 小计: null })">+ 工作量项</el-button>
@@ -62,7 +66,7 @@
         <el-divider content-position="left">成本分摊明细（按科目金额）</el-divider>
         <el-table :data="form.cost_items" size="small" border>
           <el-table-column label="科目"><template #default="{ row }"><el-input v-model="row['科目']" placeholder="人力成本/耗材分摊/折旧" /></template></el-table-column>
-          <el-table-column label="金额" width="160"><template #default="{ row }"><el-input-number v-model="row['金额']" :controls="false" :precision="2" style="width: 100%" /></template></el-table-column>
+          <el-table-column label="金额" width="160"><template #default="{ row }"><el-input-number class="form-full-width" v-model="row['金额']" :controls="false" :precision="2"  /></template></el-table-column>
           <el-table-column width="60"><template #default="{ $index }"><el-button type="danger" circle size="small" @click="form.cost_items.splice($index, 1)">−</el-button></template></el-table-column>
         </el-table>
         <el-button size="small" style="margin: 6px 0" @click="form.cost_items.push({ 科目: '', 金额: null })">+ 成本项</el-button>

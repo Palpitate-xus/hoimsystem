@@ -19,7 +19,7 @@
         <el-table-column prop="name" label="医生姓名"  sortable />
         <el-table-column prop="schedule" label="排班">
           <template #default="{row}">
-            <el-tag v-for="(s,i) in row.schedule" :key="i" style="margin-right:5px">{{ scheduleLabel(s) }}</el-tag>
+            <div class="page-filter-row"><el-tag v-for="(s,i) in row.schedule" :key="i">{{ scheduleLabel(s) }}</el-tag></div>
           </template>
         </el-table-column>
         <el-table-column prop="number" label="号源数"  sortable />

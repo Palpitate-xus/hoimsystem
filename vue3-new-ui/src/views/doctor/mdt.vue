@@ -9,16 +9,17 @@
         <el-table-column prop="diagnosis" label="初步诊断" show-overflow-tooltip />
         <el-table-column label="参与科室" min-width="220">
           <template #default="scope">
+            <div class="page-filter-row">
             <el-tag
               v-for="(name, idx) in scope.row.department_names"
               :key="idx"
               type="primary"
               effect="light"
-              style="margin-right: 4px; margin-bottom: 2px;"
             >
               {{ name }}
             </el-tag>
-            <span v-if="!scope.row.department_names || scope.row.department_names.length === 0" style="color:#999">-</span>
+            <span class="text-muted" v-if="!scope.row.department_names || scope.row.department_names.length === 0" >-</span>
+            </div>
           </template>
         </el-table-column>
         <el-table-column prop="status_text" label="状态" width="100">

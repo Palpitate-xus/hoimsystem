@@ -6,7 +6,7 @@
         <el-table-column prop="name" label="模板名称" width="180" />
         <el-table-column label="药品明细">
           <template #default="{ row }">
-            <el-tag v-for="item in row.items" :key="item.id" style="margin-right: 6px;">{{ item.name }} x{{ item.number }}</el-tag>
+            <div class="page-filter-row"><el-tag v-for="item in row.items" :key="item.id">{{ item.name }} x{{ item.number }}</el-tag></div>
           </template>
         </el-table-column>
         <el-table-column prop="update_time" label="更新时间" width="180" />

@@ -23,7 +23,7 @@
           <el-table-column prop="diagnosis" label="初步诊断" min-width="220" show-overflow-tooltip />
           <el-table-column label="参与科室" min-width="200">
             <template #default="{ row }">
-              <el-tag v-for="name in row.department_names" :key="name" size="small" style="margin-right: 4px">{{ name }}</el-tag>
+              <div class="page-filter-row"><el-tag v-for="name in row.department_names" :key="name" size="small">{{ name }}</el-tag></div>
             </template>
           </el-table-column>
           <el-table-column prop="applicant_name" label="申请人" width="120" />

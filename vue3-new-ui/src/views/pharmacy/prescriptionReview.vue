@@ -13,7 +13,7 @@
         <el-table-column prop="doctor_name" label="医生" />
         <el-table-column prop="phas" label="药品">
           <template #default="{row}">
-            <el-tag v-for="(p, i) in row.phas" :key="i" size="small" style="margin-right: 5px;">{{ p.name }} x{{ p.number }}</el-tag>
+            <div class="page-filter-row"><el-tag v-for="(p, i) in row.phas" :key="i" size="small">{{ p.name }} x{{ p.number }}</el-tag></div>
           </template>
         </el-table-column>
         <el-table-column label="操作" width="120">
@@ -24,7 +24,7 @@
       </el-table>
     </el-card>
 
-    <el-card v-if="reviewedList.length > 0" style="margin-top: 15px;">
+    <el-card v-if="reviewedList.length > 0">
       <template #header>已点评记录</template>
       <el-table :data="reviewedList" empty-text="暂无已点评记录">
         <el-table-column prop="patient_name" label="病人" />

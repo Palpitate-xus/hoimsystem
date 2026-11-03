@@ -1,19 +1,21 @@
 <template>
   <div class="app-container">
-    <el-row :gutter="20" style="margin-bottom: 20px;">
+    <el-row :gutter="16" class="attendance-summary">
       <el-col :xs="24" :md="12">
         <el-card>
           <template #header>
             <span>今日考勤</span>
           </template>
-          <div style="text-align: center; padding: 20px;">
-            <el-button type="primary" size="large" @click="handleCheckIn" :disabled="checkedIn">签到</el-button>
-            <el-button type="success" size="large" @click="handleCheckOut" :disabled="!checkedIn || checkedOut">签退</el-button>
-          </div>
-          <div v-if="todayRecord" style="margin-top: 15px;">
-            <p>签到时间：{{ todayRecord.check_in_time || "未签到" }}</p>
-            <p>签退时间：{{ todayRecord.check_out_time || "未签退" }}</p>
-            <p>状态：<el-tag :type="statusTagType(todayRecord.status_code)">{{ todayRecord.status }}</el-tag></p>
+          <div class="page-section">
+            <div class="page-actions">
+              <el-button type="primary" @click="handleCheckIn" :disabled="checkedIn">签到</el-button>
+              <el-button type="success" @click="handleCheckOut" :disabled="!checkedIn || checkedOut">签退</el-button>
+            </div>
+            <div v-if="todayRecord" class="attendance-record">
+              <div><span class="text-muted">签到时间：</span>{{ todayRecord.check_in_time || "未签到" }}</div>
+              <div><span class="text-muted">签退时间：</span>{{ todayRecord.check_out_time || "未签退" }}</div>
+              <div><span class="text-muted">状态：</span><el-tag :type="statusTagType(todayRecord.status_code)">{{ todayRecord.status }}</el-tag></div>
+            </div>
           </div>
         </el-card>
       </el-col>
@@ -128,3 +130,10 @@ const handleCheckOut = async () => {
 
 onMounted(loadRecords);
 </script>
+
+<style scoped>
+.attendance-summary { row-gap: 16px; }
+.attendance-summary > .el-col { display: flex; }
+.attendance-summary .el-card { flex: 1; }
+.attendance-record { display: grid; gap: 10px; line-height: 1.6; }
+</style>

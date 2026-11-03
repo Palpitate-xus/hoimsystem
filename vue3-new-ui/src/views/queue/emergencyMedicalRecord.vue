@@ -1,14 +1,14 @@
 <template>
   <div class="app-container">
     <el-card>
-      <el-form :model="form" label-width="90px">
-        <el-form-item label="急诊患者"><el-select v-model="form.triage_id" filterable placeholder="选择分诊记录" style="width: 280px"><el-option v-for="item in triages" :key="item.triage_id" :label="`${item.patient_name}（${item.triage_level_text}）`" :value="item.triage_id" /></el-select></el-form-item>
+      <el-form :model="form" label-position="top" class="form-grid">
+        <el-form-item label="急诊患者"><el-select v-model="form.triage_id" filterable placeholder="选择分诊记录"><el-option v-for="item in triages" :key="item.triage_id" :label="`${item.patient_name}（${item.triage_level_text}）`" :value="item.triage_id" /></el-select></el-form-item>
         <el-form-item label="主诉"><el-input v-model="form.chief_complaint" maxlength="500" placeholder="患者主要症状和就诊原因" /></el-form-item>
-        <el-form-item label="现病史"><el-input v-model="form.present_illness" type="textarea" maxlength="1000" /></el-form-item>
-        <el-form-item label="体格检查"><el-input v-model="form.physical_exam" type="textarea" maxlength="1000" /></el-form-item>
+        <el-form-item label="现病史" class="form-grid-wide"><el-input v-model="form.present_illness" type="textarea" maxlength="1000" /></el-form-item>
+        <el-form-item label="体格检查" class="form-grid-wide"><el-input v-model="form.physical_exam" type="textarea" maxlength="1000" /></el-form-item>
         <el-form-item label="诊断"><el-input v-model="form.diagnosis" maxlength="500" /></el-form-item>
-        <el-form-item label="处理计划"><el-input v-model="form.treatment_plan" type="textarea" maxlength="1000" /></el-form-item>
-        <el-form-item><el-button type="primary" :loading="submitting" @click="submit">保存急诊病历</el-button><el-button @click="load">刷新</el-button></el-form-item>
+        <el-form-item label="处理计划" class="form-grid-wide"><el-input v-model="form.treatment_plan" type="textarea" maxlength="1000" /></el-form-item>
+        <el-form-item class="form-grid-actions"><el-button type="primary" :loading="submitting" @click="submit">保存急诊病历</el-button><el-button @click="load">刷新</el-button></el-form-item>
       </el-form>
     </el-card>
     <el-card>

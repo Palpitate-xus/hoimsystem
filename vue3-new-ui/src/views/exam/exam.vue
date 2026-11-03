@@ -101,7 +101,7 @@
       <el-tab-pane label="体检预约" name="appointment">
         <div class="page-toolbar">
           <div class="page-filter-row">
-            <el-select v-model="appointmentStatusFilter" placeholder="状态筛选" clearable style="width: 120px; margin-right: 10px;">
+            <el-select v-model="appointmentStatusFilter" placeholder="状态筛选" clearable class="page-search-input">
             <el-option label="待确认" value="0" />
             <el-option label="已确认" value="1" />
             <el-option label="已完成" value="2" />
@@ -207,7 +207,7 @@
           <el-input v-model="packageForm.description" type="textarea" :rows="3" />
         </el-form-item>
         <el-form-item label="价格" required>
-          <el-input-number v-model="packageForm.price" :min="0" :precision="2" style="width: 200px;" />
+          <el-input-number v-model="packageForm.price" :min="0" :precision="2" />
         </el-form-item>
         <el-form-item label="包含项目">
           <el-select class="form-full-width" v-model="packageForm.item_ids" multiple placeholder="选择体检项目" >
@@ -251,7 +251,7 @@
           <el-input v-model="itemForm.reference_range" placeholder="如：120-140 / 3.9-6.1" />
         </el-form-item>
         <el-form-item label="单价" required>
-          <el-input-number v-model="itemForm.price" :min="0" :precision="2" style="width: 200px;" />
+          <el-input-number v-model="itemForm.price" :min="0" :precision="2" />
         </el-form-item>
         <el-form-item label="状态">
           <el-switch v-model="itemForm.status" :active-value="1" :inactive-value="0" active-text="启用" inactive-text="停用" />
@@ -330,22 +330,13 @@
           <span>{{ currentRecord.package_name }}</span>
         </el-form-item>
         <el-divider />
-        <div v-for="(item, index) in resultItems" :key="index" style="margin-bottom: 15px;">
-          <el-row :gutter="10">
-            <el-col :span="6">
-              <div style="line-height: 32px; text-align: right; padding-right: 10px;">{{ item.name }}</div>
-            </el-col>
-            <el-col :span="6">
-              <el-input v-model="item.result_value" placeholder="结果值" />
-            </el-col>
-            <el-col :span="4">
-              <el-input v-model="item.unit" placeholder="单位" disabled />
-            </el-col>
-            <el-col :span="8">
-              <el-input v-model="item.reference_range" placeholder="参考范围" disabled />
-            </el-col>
-          </el-row>
-        </div>
+        <el-form-item v-for="(item, index) in resultItems" :key="index" :label="item.name">
+          <div class="exam-result-fields">
+            <el-input v-model="item.result_value" placeholder="结果值" :aria-label="`${item.name}结果值`" />
+            <el-input v-model="item.unit" placeholder="单位" disabled :aria-label="`${item.name}单位`" />
+            <el-input v-model="item.reference_range" placeholder="参考范围" disabled :aria-label="`${item.name}参考范围`" />
+          </div>
+        </el-form-item>
       </el-form>
       <template #footer>
         <el-button @click="resultDialogVisible = false">取消</el-button>
@@ -763,6 +754,11 @@ onMounted(() => {
 <style scoped>
 .report-detail h4 {
   margin: 15px 0 10px;
-  color: #303133;
+  color: var(--el-text-color-primary);
+}
+.exam-result-fields { display: grid; grid-template-columns: minmax(0, 1fr) 80px minmax(0, 1.2fr); gap: 8px; width: 100%; }
+@media (max-width: 767px) {
+  .exam-result-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .exam-result-fields > .el-input:first-child { grid-column: 1 / -1; }
 }
 </style>

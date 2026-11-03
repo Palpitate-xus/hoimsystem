@@ -10,6 +10,8 @@ HOIM 医院信息管理系统的 Web 前端，位于 [hoimsystem](https://github
 
 医疗业务图标位于 `src/components/medicalIcons.js`，统一使用 24px 网格、1.75px 圆角描边；`src/utils/icons.js` 显式注册，供路由、分组、页签及驾驶舱共用。相关检查见[医疗图标验证](../doc/validation/2026-10-29-medical-icons.md)。
 
+页面共用配色、间距、控件尺寸和响应式布局；查询与操作分组、表单标签置顶、弹窗和空列表使用统一样式。开发时复用 `page-toolbar`、`form-grid` 等公共类，规则见[界面与代码约定](../doc/ui-design.md)。
+
 ## 技术栈与目录
 
 | 用途 | 技术 |
@@ -32,8 +34,9 @@ vue3-new-ui/
 │   ├── navigation/     # 授权菜单的业务分组、岗位排序与搜索
 │   ├── store/          # 登录会话和页面状态
 │   ├── config/         # 标题、端口、接口等配置
-│   └── styles/         # 公共样式
-├── layouts/            # 页面布局
+│   ├── layouts/        # 导航、页签、主题和页面外壳
+│   └── styles/         # 设计变量和公共布局
+├── layouts/            # 构建与权限工具
 ├── public/             # HTML 模板与静态文件
 ├── tests/              # Node.js 测试
 ├── scripts/            # 构建检查、数据生成及 Node.js 测试
@@ -117,6 +120,9 @@ VUE_APP_MOCK_ENABLE=true npm run serve:rspack
 | `npm run verify` | 依次执行依赖审计、生产构建和资源预算检查 |
 | `npm run build:zip` | 构建并生成 `dist/dist.zip` |
 | `npm run test:e2e -- <用例路径>` | 运行指定 Playwright 用例 |
+| `npm run test:unit` | 运行 Node.js 单元检查 |
+| `npm run format` | 统一手写源码格式，写入前核对脚本语法树 |
+| `npm run format:check` | 检查源码格式漂移 |
 
 Node.js 测试位于 `tests/` 和 `scripts/`，可以按文件运行，也可以执行两处测试集合：
 

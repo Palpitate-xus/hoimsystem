@@ -10,6 +10,8 @@ The sidebar keeps Home first and orders workflow groups by role, with system set
 
 Medical business icons live in `src/components/medicalIcons.js` on a shared 24px grid with rounded 1.75px strokes. They are explicitly registered in `src/utils/icons.js` and shared by routes, workflow groups, tabs and dashboard entries. See the [medical icon verification](../doc/validation/2026-10-29-medical-icons.md).
 
+Pages share design tokens, control sizes and responsive layouts for filters, actions, forms, dialogs and empty lists. Reuse classes such as `page-toolbar` and `form-grid`; see the [UI and code conventions](../doc/ui-design.md).
+
 ## Stack and structure
 
 | Purpose | Technology |
@@ -32,8 +34,9 @@ vue3-new-ui/
 │   ├── navigation/     # Authorized menu workflows, role order and search
 │   ├── store/          # Session and application state
 │   ├── config/         # Title, port and network settings
-│   └── styles/         # Shared styles
-├── layouts/            # Application layouts
+│   ├── layouts/        # Navigation, tabs, appearance settings and page shell
+│   └── styles/         # Design tokens and shared layouts
+├── layouts/            # Build and permission utilities
 ├── public/             # HTML template and static files
 ├── tests/              # Node.js tests
 ├── scripts/            # Build checks, data generation and Node.js tests
@@ -117,6 +120,9 @@ Run these commands from `vue3-new-ui/`:
 | `npm run verify` | Run the dependency audit, production build and bundle budget check in sequence |
 | `npm run build:zip` | Build and create `dist/dist.zip` |
 | `npm run test:e2e -- <test-path>` | Run selected Playwright tests |
+| `npm run test:unit` | Run Node.js unit checks |
+| `npm run format` | Format handwritten sources, checking script syntax trees before writing |
+| `npm run format:check` | Check source formatting |
 
 Node.js tests live in `tests/` and `scripts/`. Run individual files or both test collections:
 

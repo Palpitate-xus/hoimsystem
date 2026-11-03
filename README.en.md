@@ -25,7 +25,7 @@ LLM tasks show specific guidance for authentication, rate limits, service failur
 | Backend Router Modules | **136** mounted modules |
 | API Endpoints | **1,093** RBAC route methods; see the [access matrix](doc/api-rbac-matrix.md) |
 | Database Table Definitions | **269** ORM table definitions, including AI sources and governance |
-| Frontend Pages | **162** Vue page files |
+| Frontend Pages | **160** Vue page files |
 | User Roles | **11**, including super admin, lab technician, and registrar |
 | AI Capability Catalog | **80** capabilities, including **63** text LLM tasks |
 
@@ -42,6 +42,8 @@ Navigation keeps Home first, then prioritizes each role’s work: outpatient car
 Business entries use consistent rounded line icons: a stethoscope, bed, caring hand, microscope and capsule distinguish clinical care, inpatient care, nursing, diagnostics and pharmacy. The sidebar, tabs and home shortcuts share icon configuration. See the [medical icon verification](doc/validation/2026-10-29-medical-icons.md).
 
 Business pages share a consistent workspace: cards extend with the viewport, empty lists retain headers, a centered illustration and pagination, and inpatient workspaces stack on phones. Selection and permission states use specific messages. See the [page layout verification](doc/validation/2026-10-29-page-layout.md).
+
+Pages use shared colors, spacing, radii and control sizes, with consistent filters, actions, forms and dialogs. Appearance settings support blue, green and purple themes. Source formatting checks script syntax trees before writing changes; see the [UI and code conventions](doc/ui-design.md).
 
 ### Core Business (9 Domains / 40+ Modules)
 

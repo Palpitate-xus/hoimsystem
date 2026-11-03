@@ -163,7 +163,6 @@
                   </section>
                 </template>
               </template>
-              <p v-else>此记录保留原始审计内容。</p>
             </div>
           </el-tab-pane>
           <el-tab-pane label="完整审计原值" name="raw" lazy>
@@ -249,9 +248,7 @@
           </div>
           <p class="selection-count"
             >{{ inherit ? "继承策略" : `已选择 ${selected.length} 项` }} · 当前匹配
-            {{ filteredPermissions.length }} 项{{
-              !inherit && !selected.length ? " · 保存后禁止全部业务接口" : ""
-            }}</p
+            {{ filteredPermissions.length }} 项</p
           >
           <div class="permission-actions"
             ><el-button size="small" :disabled="!canSelect" @click="selectPage(true)"
@@ -543,13 +540,18 @@ async function submitPolicy() {
   const serial = generation,
     request = policyRequest,
     target = policy.value;
+  const allowed = inherit.value ? null : selected.value.filter((code) => available.value.has(code));
   saving.value = true;
   try {
+    if (allowed?.length === 0) {
+      await ElMessageBox.confirm(`将清空“${target.label}”的业务权限，确认保存？`, "清空权限", {
+        type: "warning",
+      });
+      if (serial !== generation || request !== policyRequest || target !== policy.value) return;
+    }
     await saveAccessPolicy(target.kind, target.key, {
       expected_version: target.version,
-      allowed_permissions: inherit.value
-        ? null
-        : selected.value.filter((code) => available.value.has(code)),
+      allowed_permissions: allowed,
       data_scope: scope.value,
       disabled: target.kind === "user" && disabled.value,
     });
@@ -558,6 +560,7 @@ async function submitPolicy() {
       await openPolicy(target.kind, target.key);
     }
   } catch (error) {
+    if (error === "cancel" || error === "close") return;
     if (serial === generation && request === policyRequest) {
       if (error?.response?.status === 409) conflict.value = true;
       else notify(error, "权限保存失败");

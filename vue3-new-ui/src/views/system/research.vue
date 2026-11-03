@@ -18,8 +18,7 @@
           />
         </el-form-item>
         <el-form-item label="脱敏模式">
-          <el-switch v-model="form.anonymize" active-text="开启(推荐)" inactive-text="关闭" />
-          <span class="field-help">开启后姓名/身份证/手机号会被 hash 处理</span>
+          <el-switch v-model="form.anonymize" active-text="开启" inactive-text="关闭" />
         </el-form-item>
         <el-form-item label="导出格式">
           <el-radio-group v-model="form.format">
@@ -57,7 +56,7 @@
 <script setup>
 import { ref, reactive, onMounted } from "vue";
 import { Download, Folder } from "@element-plus/icons-vue";
-import { ElMessage } from "element-plus";
+import { ElMessage, ElMessageBox } from "element-plus";
 import request from "@/utils/request";
 
 const loading = ref(false);
@@ -84,13 +83,24 @@ const fetchTables = async () => {
   tables.value = response.data || [];
 };
 
+const confirmExport = async (anonymize) => {
+  if (anonymize) return;
+  await ElMessageBox.confirm(
+    "导出文件将包含完整姓名、身份证号和手机号，确认继续？",
+    "导出未脱敏数据",
+    { type: "warning", confirmButtonText: "导出", cancelButtonText: "取消" }
+  );
+};
+
 const handleExport = async () => {
   if (!form.table) return ElMessage.warning("请选择要导出的数据表");
+  const anonymize = form.anonymize;
   loading.value = true;
   try {
+    await confirmExport(anonymize);
     const payload = {
       table: form.table,
-      anonymize: form.anonymize,
+      anonymize,
       format: form.format,
     };
     if (dateRange.value && dateRange.value.length === 2) {
@@ -114,6 +124,7 @@ const handleExport = async () => {
     window.URL.revokeObjectURL(url);
     ElMessage.success("导出成功");
   } catch (error) {
+    if (error === "cancel" || error === "close") return;
     ElMessage.error("导出失败: " + (error.message || "请重试"));
   } finally {
     loading.value = false;
@@ -121,9 +132,11 @@ const handleExport = async () => {
 };
 
 const handleExportPackage = async () => {
+  const anonymize = form.anonymize;
   loading.value = true;
   try {
-    const payload = { anonymize: form.anonymize, tables: tables.value.map((t) => t.table) };
+    await confirmExport(anonymize);
+    const payload = { anonymize, tables: tables.value.map((t) => t.table) };
     if (dateRange.value && dateRange.value.length === 2) {
       payload.from = dateRange.value[0];
       payload.to = dateRange.value[1];
@@ -144,6 +157,7 @@ const handleExportPackage = async () => {
     window.URL.revokeObjectURL(url);
     ElMessage.success("数据包导出成功");
   } catch (error) {
+    if (error === "cancel" || error === "close") return;
     ElMessage.error("导出失败: " + (error.message || "请重试"));
   } finally {
     loading.value = false;

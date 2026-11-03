@@ -111,12 +111,6 @@
           <el-button type="primary" @click="loadAntibiotic">统计</el-button>
         </div>
         <template v-if="abStats">
-          <el-alert
-            type="info"
-            :closable="false"
-            :title="abStats.rule"
-            style="margin-bottom: 12px"
-          />
           <el-descriptions :column="4" border>
             <el-descriptions-item label="已执行给药">{{
               abStats.total_executed
@@ -240,11 +234,6 @@
     </el-dialog>
 
     <el-dialog v-model="hqmsImportVisible" title="批量导入指标" width="640px">
-      <el-alert
-        type="info"
-        :closable="false"
-        title="按行粘贴（Tab 或逗号分隔）：统计期,指标编码,指标名称,分子,分母,单位,科室,备注"
-      />
       <el-input
         v-model="hqmsImportText"
         type="textarea"

@@ -2,9 +2,6 @@
   <section aria-label="检验项目映射与来源治理" class="app-container laboratory-management">
     <p v-if="!allowed">仅超级管理员可管理检验项目映射及全院来源审计。</p>
     <template v-else>
-      <p
-        >映射审核仅核对来源系统、项目身份、单位、方法和标本；不验证临床模型，不转换原值，不自动启用AI。草稿、发布和撤销保留版本，变更须另建映射。</p
-      >
       <el-tabs v-model="tab">
         <el-tab-pane label="项目映射" name="mappings">
           <div class="page-toolbar">
@@ -70,7 +67,7 @@
               >查询全院检验来源</el-button
             ></el-form
           >
-          <p>清单保留任务当时的检验记录；点击详情查看原值和当前来源状态。</p>
+
           <el-table :data="items" v-loading="loading" empty-text="本页没有匹配检验来源"
             ><el-table-column prop="lab_source_id" label="来源ID" min-width="250" /><el-table-column
               label="原患者与住院"
@@ -144,7 +141,7 @@
                 label="定性"
                 value="qualitative" /></el-select
           ></el-form-item>
-          <p>请填写原报告单位；定性结果原本没有单位时可留空。</p>
+
           <el-form-item label="目标项目身份"
             ><el-select
               v-model="form.analyte_key"
@@ -248,9 +245,7 @@
             ></template
           >
           <p v-if="detail?.status === 'revoked'"
-            >已撤销 {{ detail.revoked_at || "未提供" }}：{{
-              detail.revoke_reason || "未提供"
-            }}。冻结原版本供审计，不自动恢复或启用。</p
+            >已撤销 {{ detail.revoked_at || "未提供" }}：{{ detail.revoke_reason || "未提供" }}</p
           > </div
         ><template #footer><el-button @click="detailOpen = false">关闭</el-button></template>
       </el-dialog>

@@ -2,7 +2,6 @@
   <section class="app-container" aria-label="固定风险规则与评估来源治理">
     <p v-if="!allowed">仅超级管理员可治理固定风险规则和全院评估来源。</p>
     <template v-else>
-      <p>分别选择NEWS2、成人KDIGO AKI或qSOFA规则版本进行审核。</p>
       <el-tabs v-model="tab"
         ><el-tab-pane label="固定规则审核" name="profiles"
           ><el-form class="page-filter-row" inline @submit.prevent
@@ -60,8 +59,6 @@
             ><el-button native-type="submit" :loading="loading"
               >查询全院NEWS2评估</el-button
             ></el-form
-          ><p
-            >来源治理、人工适用性声明和临床效果验证分别记录。超级管理员保留失效原版本作审计，不因能读取冻结值就允许当前计算。</p
           ><el-table :data="items" v-loading="loading" empty-text="没有匹配的评估来源"
             ><el-table-column
               prop="assessment_id"
@@ -108,7 +105,6 @@
             ><el-button native-type="submit" :loading="loading"
               >查询全院成人AKI评估</el-button
             ></el-form
-          ><p>请选择评估记录，核对原始资料、审核依据和当前状态。</p
           ><el-table :data="items" v-loading="loading" empty-text="没有匹配的AKI评估来源"
             ><el-table-column
               prop="assessment_id"
@@ -146,7 +142,6 @@
             ><el-button native-type="submit" :loading="loading"
               >查询全院qSOFA评估</el-button
             ></el-form
-          ><p>分别显示原资料截止时间和医生本次回顾签署时间。</p
           ><el-table :data="items" v-loading="loading"
             ><el-table-column
               prop="assessment_id"
@@ -203,8 +198,7 @@
                 :key="option.rule_id"
                 :label="option.rule_id"
                 :value="option.rule_id" /></el-select></el-form-item
-          ><p v-if="chosen"
-            >固定规则摘要 {{ chosen.recipe_digest }}；选择后也不能修改规则阈值或原输入策略。</p
+          ><p v-if="chosen">规则摘要 {{ chosen.recipe_digest }}</p
           ><el-form-item label="审核版本名称"
             ><el-input
               v-model="form.name"
@@ -296,7 +290,7 @@
               ><p
                 >原观察 {{ detail.observed_at }}；评估登记 {{ detail.created_at }}。当前一致性
                 {{ detail.freshness?.state }}；当前可纳入
-                {{ detail.eligible === true ? "是，仍须核实适用性" : "否" }}。</p
+                {{ detail.eligible === true ? "是" : "否" }}。</p
               ><p v-if="!detail.snapshot">响应未提供冻结原文，不能补写原测量或适用性事实。</p
               ><template v-else
                 ><p
@@ -333,11 +327,7 @@
               ><p
                 >明确评估 {{ detail.evaluation_at }}；登记 {{ detail.created_at }}。当前一致性
                 {{ detail.freshness?.state }}；当前来源资格
-                {{
-                  detail.eligible === true
-                    ? "可选择，仍须计算完整性核查"
-                    : "不允许当前计算，冻结原文仅审计"
-                }}。</p
+                {{ detail.eligible === true ? "可用" : "不可用" }}。</p
               ><p v-if="!detail.snapshot">响应没有冻结原文，不补写原测量或临床声明。</p
               ><template v-else
                 ><p
@@ -407,7 +397,7 @@
                           : "未知"
                     }}</template></el-table-column
                   ></el-table
-                ><p>尿量按完整区间计算平均值，请核对体重、区间和缺项。</p></template
+                ></template
               ></template
             >
             <template v-if="detailKind === 'qsofa_assessments'"
@@ -417,7 +407,7 @@
               ><p
                 >当前回顾临床声明登记 {{ detail.evaluation_at }}；当前一致性
                 {{ detail.freshness?.state }}；{{
-                  detail.eligible === true ? "仍须核对完整资料" : "仅保留冻结审计，不允许当前计算"
+                  detail.eligible === true ? "可用" : "不可用"
                 }}。</p
               ><template v-if="detail.snapshot"
                 ><p
@@ -432,9 +422,7 @@
                   {{ detail.snapshot.attestation.infection_basis_note }}。</p
                 ><p
                   >原GCS判读声明 {{ detail.snapshot.attestation.gcs_interpretability }}；判读依据
-                  {{
-                    detail.snapshot.attestation.gcs_review_note ?? "未声明"
-                  }}。当前临床医生核实不冒称旧截止时已知。</p
+                  {{ detail.snapshot.attestation.gcs_review_note ?? "未声明" }}。</p
                 ><el-table :data="qsofaRawRows" aria-label="qSOFA审计原点测量"
                   ><el-table-column prop="key" label="原指标" /><el-table-column label="原数量"
                     ><template #default="{ row }"
@@ -451,7 +439,7 @@
                 ><p
                   >截止前同原点GCS集合
                   {{ detail.snapshot.gcs_group.length }}
-                  项，保留原状态与冲突，不显示截止后的成员。原签署医生记录
+                  项。原签署医生记录
                   {{ detail.snapshot.author_qualification?.doctor_id ?? "未知" }}。</p
                 ></template
               ></template
@@ -475,7 +463,7 @@
                 >撤销此{{ detailKind === "profiles" ? "规则版本" : "评估来源" }}</el-button
               ></template
             ><p v-if="detail.status === 'revoked'"
-              >已撤销 {{ detail.revoked_at }}：{{ detail.revoke_reason }}；冻结原文仅供审计。</p
+              >已撤销 {{ detail.revoked_at }}：{{ detail.revoke_reason }}</p
             >
           </template></div
         ><template #footer

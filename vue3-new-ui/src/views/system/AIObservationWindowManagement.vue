@@ -2,7 +2,6 @@
   <section class="app-container observation-governance" aria-label="AI住院观测窗管理">
     <p v-if="!allowed">仅超级管理员可管理全院观测窗。</p>
     <template v-else>
-      <p>按患者和住院记录查询观测窗口。</p>
       <el-form class="page-filter-row" inline @submit.prevent="load">
         <el-form-item label="患者ID"
           ><el-input
@@ -84,7 +83,7 @@
                 detail.freshness?.message || ""
               }}</p
             >
-            <p>以下为创建窗口时保存的记录，点击详情查看原值和当前状态。</p>
+
             <template v-if="detail.snapshot">
               <h4>冻结原点测量</h4>
               <el-table

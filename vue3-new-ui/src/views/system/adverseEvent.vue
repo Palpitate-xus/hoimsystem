@@ -43,10 +43,8 @@
     >
       <template v-if="rcaScope && rcaAllowed"
         ><p
-          >实际事件 {{ rcaScope.eventId }}；本行原患者关联
-          {{
-            rcaScope.expectedPatientId === null ? "明确未记录患者" : rcaScope.expectedPatientId
-          }}。技术角色不能代替本件独立事件和患者用途。</p
+          >事件 {{ rcaScope.eventId }} · 患者
+          {{ rcaScope.expectedPatientId === null ? "未记录" : rcaScope.expectedPatientId }}</p
         ><el-tabs v-model="rcaTab"
           ><el-tab-pane label="完整来源与独立用途" name="source"
             ><RcaEvidenceSources

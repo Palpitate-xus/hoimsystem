@@ -1,15 +1,6 @@
 <template>
   <div class="app-container">
     <el-card>
-      <el-alert
-        title="备份恢复说明"
-        description="备份功能会复制当前数据库文件。恢复备份将替换当前数据库，恢复前会自动备份当前数据。恢复后需要重启后端服务。"
-        type="info"
-        show-icon
-        :closable="false"
-        style="margin-bottom: 20px"
-      />
-
       <div class="page-toolbar">
         <el-button type="primary" @click="createBackup" :loading="creating">立即备份</el-button>
         <el-button @click="fetchList">刷新列表</el-button>

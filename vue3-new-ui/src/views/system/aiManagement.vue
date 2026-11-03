@@ -102,22 +102,7 @@
                   <p v-for="item in row.setup_check?.issues || []" :key="item.code">{{
                     item.message
                   }}</p>
-                  <p v-if="row.setup_check?.ready">基础配置已具备。</p
-                  ><p
-                    class="setup-note"
-                    v-if="
-                      noticeText(
-                        row.setup_check?.scope_note ||
-                          '实际执行仍按患者、科室、问题和资料范围重新核验。'
-                      )
-                    "
-                    >{{
-                      noticeText(
-                        row.setup_check?.scope_note ||
-                          "实际执行仍按患者、科室、问题和资料范围重新核验。"
-                      )
-                    }}</p
-                  >
+                  <p v-if="row.setup_check?.ready">基础配置已具备。</p>
                   <template #reference
                     ><el-button
                       link
@@ -176,8 +161,7 @@
         /></el-tab-pane>
         <el-tab-pane label="模型服务" name="providers">
           <div class="page-toolbar"
-            ><el-button type="primary" @click="editProvider()">新增模型服务</el-button
-            ><span>模型地址、密钥和患者数据使用范围由超级管理员配置。</span></div
+            ><el-button type="primary" @click="editProvider()">新增模型服务</el-button></div
           >
           <el-table :data="providers" empty-text="尚未配置模型服务">
             <el-table-column prop="name" label="名称" /><el-table-column
@@ -483,9 +467,7 @@
             <el-checkbox v-model="researchSourcesAuditOnly" aria-label="只读核对冻结科研来源"
               >只读核对冻结科研来源</el-checkbox
             >
-            <p
-              >技术发布、项目成员登记与患者研究授权分别核对。冻结核对不恢复临床原文、模型使用或执行权限。</p
-            >
+
             <research-cohort-sources
               :key="String(researchSourcesAuditOnly)"
               :active="tab === 'research_cohort_sources' && canManageResearchSources"
@@ -526,8 +508,6 @@
         /></el-tab-pane>
         <el-tab-pane v-if="canCheckForecast" label="完整事件RCA来源治理" name="rca_evidence" lazy
           ><template v-if="tab === 'rca_evidence' && canCheckForecast"
-            ><p
-              >本项不读取全院事件正文目录。请从实际不良事件业务行进入，绑定原事件及其实际患者，先登记独立用途，再管理完整来源与Case。</p
             ><rca-evidence-sources :active="tab === 'rca_evidence' && canCheckForecast" /></template
         ></el-tab-pane>
         <el-tab-pane
@@ -572,8 +552,7 @@
 
         <el-tab-pane label="患者访问授权" name="grants">
           <div class="page-toolbar"
-            ><el-button type="primary" @click="openGrant">新增限时授权</el-button
-            ><span>用于无法从现有诊疗关系确认的访问；授权不会扩大功能本身允许的角色。</span></div
+            ><el-button type="primary" @click="openGrant">新增限时授权</el-button></div
           >
           <el-table :data="grants" empty-text="暂无显式授权">
             <el-table-column prop="user_id" label="用户ID" width="90" /><el-table-column
@@ -709,12 +688,7 @@
               !featureForm.enabled &&
               featureForm.validation_status !== 'validated'
             "
-          /><p v-if="selectedFeature.key === 'clinical_training'"
-            >教学AI须明确验证本次教学反馈适用范围；本地固定集合匹配不要求模型启用，预览不代替独立复核、模型处理许可或临床能力认证。</p
-          ><p v-else-if="selectedFeature.requires_operational_validation"
-            >完成适用范围验证后，可在此启用功能。</p
-          ></el-form-item
-        >
+        /></el-form-item>
       </el-form>
       <template #footer
         ><el-button @click="featureDialog = false">取消</el-button
@@ -770,10 +744,8 @@
           ></el-form-item
         >
         <el-form-item label="患者资料传输"
-          ><el-switch v-model="providerForm.allows_patient_data" /><span class="field-help"
-            >仅在该模型服务获授权处理患者资料时开启</span
-          ></el-form-item
-        >
+          ><el-switch v-model="providerForm.allows_patient_data"
+        /></el-form-item>
         <el-divider content-position="left">调用参数</el-divider>
         <div class="form-grid">
           <el-form-item label="超时秒数"
@@ -792,11 +764,6 @@
                 :value="attempts"
               />
             </el-select>
-            <span class="field-help">{{
-              providerForm.kind === "specialist"
-                ? "专用模型仅单次调用。"
-                : "1表示关闭自动重试。仅连接失败或HTTP 429/502/503/504时重试，总耗时不超过配置的超时秒数。"
-            }}</span>
           </el-form-item>
           <el-form-item label="最大输出Token"
             ><el-input-number v-model="providerForm.max_output_tokens" :min="256" :max="16000"
@@ -824,11 +791,7 @@
         </template>
         <el-form-item label="服务启用"><el-switch v-model="providerForm.enabled" /></el-form-item>
       </el-form>
-      <el-alert
-        type="info"
-        :closable="false"
-        title="服务主机需由部署配置 AI_PROVIDER_ALLOWED_HOSTS 允许；保存密钥需配置 AI_CREDENTIAL_KEY。更改模型会关闭其关联功能，等待重新评审启用。"
-      />
+
       <template #footer
         ><el-button @click="providerDialog = false">取消</el-button
         ><el-button type="primary" :loading="saving" @click="submitProvider"
@@ -910,16 +873,12 @@
 
     <el-dialog v-model="speechCheckDialog" title="本地语音服务核对" width="760px">
       <div v-loading="speechCheckLoading">
-        <p>核对已保存服务：{{ speechCheckName }}。检查不发送录音或患者资料，不创建模型任务。</p>
+        <p>{{ speechCheckName }}</p>
         <template v-if="speechCheckResult">
           <el-alert
             :type="speechCheckResult.compatible ? 'success' : 'warning'"
             :closable="false"
-            :title="
-              speechCheckResult.compatible
-                ? '服务声明与登记配置匹配；仍须完成医疗场景验证'
-                : '登记配置与服务声明存在差异'
-            "
+            :title="speechCheckResult.compatible ? '服务配置匹配' : '登记配置与服务声明存在差异'"
           />
           <p v-for="issue in speechCheckResult.issues" :key="issue">{{ issue }}</p>
           <el-descriptions :column="1" border>
@@ -945,12 +904,6 @@
               秒，模型请求超时需另留传输时间</el-descriptions-item
             >
           </el-descriptions>
-          <p
-            >本地声学识别只转写原音，未区分说话人。修改任务Prompt不会让识别器补写未听到的内容；专科术语和医疗质量须另行验证。</p
-          >
-          <p v-if="noticeText(speechCheckResult.scope_note)">{{
-            noticeText(speechCheckResult.scope_note)
-          }}</p>
         </template>
       </div>
       <template #footer
@@ -968,20 +921,12 @@
 
     <el-dialog v-model="ecgCheckDialog" title="本地心电服务核对" width="800px">
       <div v-loading="ecgCheckLoading">
-        <p
-          >核对已保存服务：{{
-            ecgCheckName
-          }}。检查只获取服务声明，不发送心电波形或患者资料，不创建模型任务。</p
-        >
+        <p>{{ ecgCheckName }}</p>
         <template v-if="ecgCheckResult">
           <el-alert
             :type="ecgCheckResult.compatible ? 'success' : 'warning'"
             :closable="false"
-            :title="
-              ecgCheckResult.compatible
-                ? '服务声明与登记配置匹配；临床质量仍待验证'
-                : '登记配置与服务声明存在差异'
-            "
+            :title="ecgCheckResult.compatible ? '服务配置匹配' : '登记配置与服务声明存在差异'"
           />
           <p v-for="issue in ecgCheckResult.issues" :key="issue">{{ issue }}</p>
           <el-descriptions :column="1" border>
@@ -1055,10 +1000,6 @@
               }}（未提供临床验证）</el-descriptions-item
             >
           </el-descriptions>
-          <p>选择模型后，请保存配置并完成适用范围审核。</p>
-          <p v-if="noticeText(ecgCheckResult.scope_note)">{{
-            noticeText(ecgCheckResult.scope_note)
-          }}</p>
         </template>
       </div>
       <template #footer
@@ -1076,20 +1017,12 @@
 
     <el-dialog v-model="imageCheckDialog" title="本地影像服务核对" width="min(900px, 95vw)">
       <div v-loading="imageCheckLoading">
-        <p
-          >核对已保存服务：{{
-            imageCheckName
-          }}。检查只读取服务能力声明，不发送患者资料或原始像素，不创建模型任务。</p
-        >
+        <p>{{ imageCheckName }}</p>
         <template v-if="imageCheckResult">
           <el-alert
             :type="imageCheckResult.compatible ? 'success' : 'warning'"
             :closable="false"
-            :title="
-              imageCheckResult.compatible
-                ? '服务声明与登记配置匹配；临床质量仍待验证'
-                : '登记配置与服务声明存在差异'
-            "
+            :title="imageCheckResult.compatible ? '服务配置匹配' : '登记配置与服务声明存在差异'"
           />
           <p v-for="issue in imageCheckResult.issues || []" :key="issue">{{ issue }}</p>
           <el-descriptions :column="1" border>
@@ -1169,14 +1102,6 @@
               }}：未提供临床验证。</el-descriptions-item
             >
           </el-descriptions>
-          <p
-            >研究配置按原BitsStored范围归一化，MONOCHROME1反转一次，再居中方形裁剪并缩放至224×224，采用双线性抗锯齿。</p
-          >
-          <p>模型返回单张图像各标签的原始分数，原图查看器使用DICOM显示窗。</p>
-          <p>填写实际模型仅更新待保存表单；保存服务、启用功能及临床评审仍须分别明确操作。</p>
-          <p v-if="noticeText(imageCheckResult.scope_note)">{{
-            noticeText(imageCheckResult.scope_note)
-          }}</p>
         </template>
       </div>
       <template #footer
@@ -1270,11 +1195,8 @@
               :value="item.key" /></el-select
         ></el-form-item>
         <el-form-item label="科室ID"
-          ><el-input-number v-model="knowledgeForm.department_id" :min="1" /><span
-            class="field-help"
-            >可选，留空表示院内通用</span
-          ></el-form-item
-        >
+          ><el-input-number v-model="knowledgeForm.department_id" :min="1"
+        /></el-form-item>
         <el-form-item label="生效时间"
           ><el-date-picker
             v-model="knowledgeForm.effective_from"
@@ -1304,9 +1226,6 @@
 
     <el-dialog v-model="pathwayImportDialog" title="导入临床路径待审核快照" width="760px">
       <div v-loading="pathwaySourcesLoading">
-        <p
-          >从原路径生成独立版本，保留适用条件、排除条件和完整步骤。保存后须检查全文并审核发布；原路径修改或停用后，旧快照不再用于生成。</p
-        >
         <el-form class="dialog-form" label-width="110px">
           <el-form-item label="原临床路径"
             ><el-select
@@ -1326,7 +1245,7 @@
             >原病种：{{ selectedPathwaySource.disease_name || "未记录" }} · 原编码：{{
               selectedPathwaySource.disease_code || "未记录"
             }}
-            · 预计天数：{{ selectedPathwaySource.expected_days ?? "未记录" }}（不作个体出院目标）</p
+            · 预计天数：{{ selectedPathwaySource.expected_days ?? "未记录" }}</p
           >
           <el-form-item label="适用AI功能"
             ><el-select
@@ -1341,11 +1260,8 @@
                 :label="item.name" /></el-select
           ></el-form-item>
           <el-form-item label="适用科室ID"
-            ><el-input-number v-model="pathwayImportForm.department_id" :min="1" /><span
-              class="field-help"
-              >可选；留空表示院内通用，仍须审核适用条件</span
-            ></el-form-item
-          >
+            ><el-input-number v-model="pathwayImportForm.department_id" :min="1"
+          /></el-form-item>
           <el-form-item label="生效时间"
             ><el-date-picker
               v-model="pathwayImportForm.effective_from"
@@ -1389,14 +1305,12 @@
         }}</p
       >
       <p v-if="reviewDocument?.document_evidence_bound"
-        >原文证据：{{
-          documentSourceStates[reviewDocument.source_state] || "原文证据链待核对"
-        }}。发布和撤销须在“指南原文与摘录治理”中核对原件、条款和审核版本。</p
+        >原文证据：{{ documentSourceStates[reviewDocument.source_state] || "原文证据链待核对" }}</p
       >
       <p v-else-if="reviewDocument?.source_kind"
         >原路径 #{{ reviewDocument.source_reference_id }}：{{
           pathwaySourceStates[reviewDocument.source_state] || "来源待核对"
-        }}。审核时须核对完整纳入、排除条件和步骤依据。</p
+        }}</p
       >
       <pre class="prompt-text knowledge-text">{{ reviewDocument?.content }}</pre>
       <p
@@ -1467,7 +1381,6 @@
 </template>
 
 <script setup>
-import { noticeText } from "@/utils/noticeText.cjs";
 import RcaEvidenceSources from "@/components/ai/RcaEvidenceSources.vue";
 
 import {

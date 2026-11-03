@@ -407,7 +407,6 @@ import {
   createExamRecord,
   updateExamRecord,
   completeExamRecord,
-  getExamResultList,
   createExamResult,
   getExamReportDetail,
 } from "@/api/exam";

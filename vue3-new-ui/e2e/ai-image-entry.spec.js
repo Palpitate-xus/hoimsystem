@@ -202,7 +202,9 @@ test("本地胸片研究结果保留18原始标签、实际裁剪与padding计�
   await page.getByRole("option", { name: /原图 44444444/ }).click();
   await drawer.getByRole("button", { name: "生成辅助建议", exact: true }).click();
   const result = drawer.getByLabel("AI任务结果", { exact: true }), report = result.getByLabel("本地影像研究模型运行记录", { exact: true });
-  for (const value of ["torchxrayvision-densenet121", "torch 2.14.1+cpu", "torchxrayvision/densenet121-res224-all", "588eadcc6a744da71f8dce768bc974ec629443f5", "xrv_stored_range_v1", labels.join("、"), "4095（由原BitsStored确定）", "实际裁剪 4 个；裁剪外舍弃 2 个，未分析", "原输入 1 个；实际裁剪内 1 个", "1×1×224×224", "pixels_only：仅所选原像素参与分类", "not_verified：未核实", "not_provided：尚无验证记录", "模型按固定研究配置处理像素", "下方查看器使用DICOM显示窗"]) await expect(report).toContainText(value);
+  for (const value of ["torchxrayvision-densenet121", "torch 2.14.1+cpu", "torchxrayvision/densenet121-res224-all", "588eadcc6a744da71f8dce768bc974ec629443f5", "xrv_stored_range_v1", labels.join("、"), "4095（由原BitsStored确定）", "实际裁剪 4 个；裁剪外舍弃 2 个，未分析", "原输入 1 个；实际裁剪内 1 个", "1×1×224×224", "pixels_only：仅所选原像素参与分类", "not_verified：未核实", "not_provided：尚无验证记录"]) await expect(report).toContainText(value);
+  await expect(report).not.toContainText("模型按固定研究配置处理像素");
+  await expect(report).not.toContainText("下方查看器使用DICOM显示窗");
   for (const digest of ["b", "c", "d"]) await expect(report).toContainText(digest.repeat(64));
   await expect(result).toContainText("原坐标 x=0，y=0，宽2，高2");
   await expect(result.getByRole("row").filter({ has: page.getByRole("cell", { name: "Atelectasis", exact: true }) }).getByRole("cell", { name: "0", exact: true })).toBeVisible();

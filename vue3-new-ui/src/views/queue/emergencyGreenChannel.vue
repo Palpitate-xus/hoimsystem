@@ -1,10 +1,10 @@
 <template>
   <div class="app-container">
     <el-card v-if="canApply">
-      <el-form :model="form" inline @submit.prevent>
-        <el-form-item label="急诊患者"><el-select v-model="form.triage_id" filterable placeholder="选择绿色通道分诊记录" style="width: 240px"><el-option v-for="item in triages" :key="item.triage_id" :label="`${item.patient_name}（${item.triage_level_text}）`" :value="item.triage_id" /></el-select></el-form-item>
-        <el-form-item label="申请理由"><el-input v-model="form.reason" maxlength="500" placeholder="说明先救治后付费的临床理由" style="width: 420px" /></el-form-item>
-        <el-form-item><el-button type="primary" :loading="submitting" @click="submit">提交绿色通道申请</el-button><el-button @click="load">刷新</el-button></el-form-item>
+      <el-form label-position="top" class="form-grid" :model="form"  @submit.prevent>
+        <el-form-item label="急诊患者"><el-select v-model="form.triage_id" filterable placeholder="选择绿色通道分诊记录" ><el-option v-for="item in triages" :key="item.triage_id" :label="`${item.patient_name}（${item.triage_level_text}）`" :value="item.triage_id" /></el-select></el-form-item>
+        <el-form-item label="申请理由"><el-input v-model="form.reason" maxlength="500" placeholder="说明先救治后付费的临床理由"  /></el-form-item>
+        <el-form-item class="form-grid-actions"><el-button type="primary" :loading="submitting" @click="submit">提交绿色通道申请</el-button><el-button @click="load">刷新</el-button></el-form-item>
       </el-form>
     </el-card>
     <el-card v-else><el-button @click="load">刷新</el-button></el-card>

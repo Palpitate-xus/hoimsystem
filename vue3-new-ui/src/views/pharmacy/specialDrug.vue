@@ -1,12 +1,12 @@
 <template>
   <div class="app-container">
     <el-card>
-      <el-form :model="form" inline @submit.prevent>
-        <el-form-item label="药品"><el-select v-model="form.pharmaceutical_id" filterable placeholder="选择药品" style="width: 180px"><el-option v-for="item in drugs" :key="item.id" :label="item.name" :value="item.id" /></el-select></el-form-item>
-        <el-form-item label="操作"><el-select v-model="form.action" style="width: 110px"><el-option label="入库" value="in" /><el-option label="发出" value="out" /><el-option label="退回" value="return" /><el-option label="销毁" value="destroy" /></el-select></el-form-item>
+      <el-form label-position="top" class="form-grid" :model="form"  @submit.prevent>
+        <el-form-item label="药品"><el-select v-model="form.pharmaceutical_id" filterable placeholder="选择药品" ><el-option v-for="item in drugs" :key="item.id" :label="item.name" :value="item.id" /></el-select></el-form-item>
+        <el-form-item label="操作"><el-select v-model="form.action" ><el-option label="入库" value="in" /><el-option label="发出" value="out" /><el-option label="退回" value="return" /><el-option label="销毁" value="destroy" /></el-select></el-form-item>
         <el-form-item label="数量"><el-input-number v-model="form.quantity" :min="1" /></el-form-item>
-        <el-form-item label="原因"><el-input v-model="form.reason" maxlength="200" placeholder="登记原因" style="width: 220px" /></el-form-item>
-        <el-form-item><el-button type="primary" @click="submit">提交登记</el-button><el-button @click="fetchList">刷新</el-button></el-form-item>
+        <el-form-item label="原因"><el-input v-model="form.reason" maxlength="200" placeholder="登记原因"  /></el-form-item>
+        <el-form-item class="form-grid-actions"><el-button type="primary" @click="submit">提交登记</el-button><el-button @click="fetchList">刷新</el-button></el-form-item>
       </el-form>
     </el-card>
     <el-card>

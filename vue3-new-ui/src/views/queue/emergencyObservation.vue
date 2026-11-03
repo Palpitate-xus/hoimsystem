@@ -1,12 +1,12 @@
 <template>
   <div class="app-container">
     <el-card>
-      <el-form :model="form" inline @submit.prevent>
-        <el-form-item label="急诊患者"><el-select v-model="form.triage_id" filterable placeholder="选择分诊记录" style="width: 220px"><el-option v-for="item in triages" :key="item.triage_id" :label="`${item.patient_name}（${item.triage_level_text}）`" :value="item.triage_id" /></el-select></el-form-item>
-        <el-form-item label="当前病情"><el-input v-model="form.condition" maxlength="500" placeholder="生命体征、症状变化和观察重点" style="width: 320px" /></el-form-item>
-        <el-form-item label="留观医嘱"><el-input v-model="form.medical_advice" maxlength="500" placeholder="观察频次、用药和复评要求" style="width: 280px" /></el-form-item>
+      <el-form label-position="top" class="form-grid" :model="form"  @submit.prevent>
+        <el-form-item label="急诊患者"><el-select v-model="form.triage_id" filterable placeholder="选择分诊记录" ><el-option v-for="item in triages" :key="item.triage_id" :label="`${item.patient_name}（${item.triage_level_text}）`" :value="item.triage_id" /></el-select></el-form-item>
+        <el-form-item label="当前病情"><el-input v-model="form.condition" maxlength="500" placeholder="生命体征、症状变化和观察重点"  /></el-form-item>
+        <el-form-item label="留观医嘱"><el-input v-model="form.medical_advice" maxlength="500" placeholder="观察频次、用药和复评要求"  /></el-form-item>
         <el-form-item label="费用"><el-input-number v-model="form.fee_amount" :min="0" :precision="2" :step="10" controls-position="right" /></el-form-item>
-        <el-form-item><el-button type="primary" :loading="submitting" @click="submit">登记留观</el-button><el-button @click="load">刷新</el-button></el-form-item>
+        <el-form-item class="form-grid-actions"><el-button type="primary" :loading="submitting" @click="submit">登记留观</el-button><el-button @click="load">刷新</el-button></el-form-item>
       </el-form>
     </el-card>
     <el-card>

@@ -1,14 +1,14 @@
 <template>
   <div class="app-container">
     <el-card v-if="canCreateRecord">
-      <el-form :model="form" inline @submit.prevent>
-        <el-form-item label="手术排台"><el-select v-model="form.schedule_id" filterable placeholder="选择手术排台" style="width: 260px" @change="selectSchedule"><el-option v-for="item in schedules" :key="item.schedule_id" :label="`${item.patient_name}｜${item.surgery_name}`" :value="item.schedule_id" /></el-select></el-form-item>
-        <el-form-item label="阶段"><el-select v-model="form.phase" style="width: 110px"><el-option label="术前" :value="0" /><el-option label="术中" :value="1" /><el-option label="术后" :value="2" /></el-select></el-form-item>
-        <el-form-item label="核查内容"><el-input v-model="form.checklist" maxlength="1000" placeholder="身份、手术部位、器械和用物核查" style="width: 320px" /></el-form-item>
-        <el-form-item label="器械清点"><el-input v-model="form.instrument_count" maxlength="300" style="width: 180px" /></el-form-item>
-        <el-form-item label="标本"><el-input v-model="form.specimen" maxlength="500" style="width: 180px" /></el-form-item>
-        <el-form-item label="伤口"><el-input v-model="form.wound_condition" maxlength="500" style="width: 180px" /></el-form-item>
-        <el-form-item><el-button type="primary" :loading="submitting" @click="submit">保存手术护理记录</el-button></el-form-item>
+      <el-form label-position="top" class="form-grid" :model="form"  @submit.prevent>
+        <el-form-item label="手术排台"><el-select v-model="form.schedule_id" filterable placeholder="选择手术排台"  @change="selectSchedule"><el-option v-for="item in schedules" :key="item.schedule_id" :label="`${item.patient_name}｜${item.surgery_name}`" :value="item.schedule_id" /></el-select></el-form-item>
+        <el-form-item label="阶段"><el-select v-model="form.phase" ><el-option label="术前" :value="0" /><el-option label="术中" :value="1" /><el-option label="术后" :value="2" /></el-select></el-form-item>
+        <el-form-item label="核查内容"><el-input v-model="form.checklist" maxlength="1000" placeholder="身份、手术部位、器械和用物核查"  /></el-form-item>
+        <el-form-item label="器械清点"><el-input v-model="form.instrument_count" maxlength="300"  /></el-form-item>
+        <el-form-item label="标本"><el-input v-model="form.specimen" maxlength="500"  /></el-form-item>
+        <el-form-item label="伤口"><el-input v-model="form.wound_condition" maxlength="500"  /></el-form-item>
+        <el-form-item class="form-grid-actions"><el-button type="primary" :loading="submitting" @click="submit">保存手术护理记录</el-button></el-form-item>
       </el-form>
     </el-card>
     <el-card><div class="page-toolbar"><el-button :loading="loading" @click="load">刷新</el-button></div><el-table :data="records" v-loading="loading" border empty-text="暂无手术护理记录"><el-table-column prop="patient_name" label="患者" width="110" /><el-table-column prop="surgery_name" label="手术" width="160" /><el-table-column prop="phase_text" label="阶段" width="80" /><el-table-column prop="checklist" label="核查内容" min-width="260" /><el-table-column prop="instrument_count" label="器械清点" width="160" /><el-table-column prop="specimen" label="标本" width="150" /><el-table-column prop="wound_condition" label="伤口" width="150" /><el-table-column prop="record_time" label="记录时间" width="175" /><el-table-column prop="nurse_name" label="记录护士" width="110" /></el-table></el-card>

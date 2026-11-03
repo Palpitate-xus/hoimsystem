@@ -1,13 +1,13 @@
 <template>
   <div class="app-container">
     <el-card>
-      <el-form :model="form" inline @submit.prevent>
-        <el-form-item label="患者"><el-select v-model="form.patient_id" filterable placeholder="选择患者" style="width: 180px"><el-option v-for="item in patients" :key="item.id" :label="item.name" :value="item.id" /></el-select></el-form-item>
-        <el-form-item label="分诊级别"><el-select v-model="form.triage_level" style="width: 150px"><el-option label="一级·立即" :value="1" /><el-option label="二级·紧急" :value="2" /><el-option label="三级·一般" :value="3" /><el-option label="四级·非急" :value="4" /></el-select></el-form-item>
-        <el-form-item label="主诉"><el-input v-model="form.chief_complaint" maxlength="500" placeholder="症状和就诊原因" style="width: 250px" /></el-form-item>
-        <el-form-item label="生命体征"><el-input v-model="form.vital_signs" maxlength="500" placeholder="如 BP 120/80，P 80" style="width: 220px" /></el-form-item>
+      <el-form label-position="top" class="form-grid" :model="form"  @submit.prevent>
+        <el-form-item label="患者"><el-select v-model="form.patient_id" filterable placeholder="选择患者" ><el-option v-for="item in patients" :key="item.id" :label="item.name" :value="item.id" /></el-select></el-form-item>
+        <el-form-item label="分诊级别"><el-select v-model="form.triage_level" ><el-option label="一级·立即" :value="1" /><el-option label="二级·紧急" :value="2" /><el-option label="三级·一般" :value="3" /><el-option label="四级·非急" :value="4" /></el-select></el-form-item>
+        <el-form-item label="主诉"><el-input v-model="form.chief_complaint" maxlength="500" placeholder="症状和就诊原因"  /></el-form-item>
+        <el-form-item label="生命体征"><el-input v-model="form.vital_signs" maxlength="500" placeholder="如 BP 120/80，P 80"  /></el-form-item>
         <el-form-item label="绿色通道"><el-switch v-model="form.green_channel" :active-value="1" :inactive-value="0" /></el-form-item>
-        <el-form-item><el-button type="primary" @click="submit">提交分诊</el-button><el-button @click="load">刷新</el-button></el-form-item>
+        <el-form-item class="form-grid-actions"><el-button type="primary" @click="submit">提交分诊</el-button><el-button @click="load">刷新</el-button></el-form-item>
       </el-form>
     </el-card>
     <el-card>

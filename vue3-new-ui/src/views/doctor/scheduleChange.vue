@@ -1,12 +1,12 @@
 <template>
   <div class="app-container">
     <el-card>
-      <el-form :model="form" inline @submit.prevent>
-        <el-form-item label="申请类型"><el-select v-model="form.request_type" style="width: 120px"><el-option label="停诊" value="stop" /><el-option label="加号" value="add" /></el-select></el-form-item>
+      <el-form label-position="top" class="form-grid" :model="form"  @submit.prevent>
+        <el-form-item label="申请类型"><el-select v-model="form.request_type" ><el-option label="停诊" value="stop" /><el-option label="加号" value="add" /></el-select></el-form-item>
         <el-form-item label="日期"><el-date-picker v-model="form.target_date" type="date" value-format="YYYY-MM-DD" /></el-form-item>
         <el-form-item v-if="form.request_type === 'add'" label="加号数"><el-input-number v-model="form.extra_slots" :min="1" :max="100" /></el-form-item>
-        <el-form-item label="原因"><el-input v-model="form.reason" maxlength="200" placeholder="填写申请原因" style="width: 260px" /></el-form-item>
-        <el-form-item><el-button type="primary" @click="submit">提交申请</el-button><el-button @click="fetchList">刷新</el-button></el-form-item>
+        <el-form-item label="原因"><el-input v-model="form.reason" maxlength="200" placeholder="填写申请原因"  /></el-form-item>
+        <el-form-item class="form-grid-actions"><el-button type="primary" @click="submit">提交申请</el-button><el-button @click="fetchList">刷新</el-button></el-form-item>
       </el-form>
     </el-card>
     <el-card>

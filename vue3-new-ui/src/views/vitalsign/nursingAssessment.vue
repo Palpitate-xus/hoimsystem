@@ -2,14 +2,14 @@
   <div class="app-container">
     <el-card>
       <el-alert v-if="editingId" :title="`继续填写草稿 #${editingId}；保存后仍须单独完成评估`" type="info" :closable="false" />
-      <el-form :model="form" inline @submit.prevent>
-        <el-form-item label="住院患者"><el-select v-model="form.admission_id" aria-label="住院患者" filterable placeholder="选择在院患者" style="width: 250px" @change="selectAdmission"><el-option v-for="item in admissions" :key="item.admission_id" :label="`${item.patient_name}（${item.admission_no}）`" :value="item.admission_id" /></el-select></el-form-item>
+      <el-form label-position="top" class="form-grid" :model="form"  @submit.prevent>
+        <el-form-item label="住院患者"><el-select v-model="form.admission_id" aria-label="住院患者" filterable placeholder="选择在院患者"  @change="selectAdmission"><el-option v-for="item in admissions" :key="item.admission_id" :label="`${item.patient_name}（${item.admission_no}）`" :value="item.admission_id" /></el-select></el-form-item>
         <el-form-item label="ADL评分"><el-input-number v-model="form.adl_score" aria-label="ADL评分" :min="0" :max="100" :precision="0" :controls="false" placeholder="未评估" /></el-form-item>
-        <el-form-item v-for="field in riskFields" :key="field.key" :label="field.label"><el-select v-model="form[field.key]" :aria-label="field.label" clearable placeholder="未评估" style="width: 125px"><el-option v-for="(text, value) in risks" :key="value" :label="`${text}（${value}）`" :value="value" /></el-select></el-form-item>
-        <el-form-item label="意识"><el-select v-model="form.consciousness" aria-label="意识" clearable placeholder="未评估" style="width: 140px"><el-option v-for="(text, value) in consciousnessLabels" :key="value" :label="`${text}（${value}）`" :value="value" /></el-select></el-form-item>
-        <el-form-item label="评估时点"><el-input v-model="form.assessed_at" aria-label="评估时点" placeholder="如 2026-10-20T08:30:00+08:00，可留空" style="width: 340px" /></el-form-item>
-        <el-form-item label="备注"><el-input v-model="form.note" aria-label="护理评估备注" maxlength="1000" placeholder="护理重点和风险说明" style="width: 300px" /></el-form-item>
-        <el-form-item><el-button type="primary" :loading="submitting" @click="submit">{{ editingId ? '保存修改' : '保存评估' }}</el-button><el-button v-if="editingId" @click="cancelEdit">取消填写</el-button><el-button @click="load">刷新</el-button></el-form-item>
+        <el-form-item v-for="field in riskFields" :key="field.key" :label="field.label"><el-select v-model="form[field.key]" :aria-label="field.label" clearable placeholder="未评估" ><el-option v-for="(text, value) in risks" :key="value" :label="`${text}（${value}）`" :value="value" /></el-select></el-form-item>
+        <el-form-item label="意识"><el-select v-model="form.consciousness" aria-label="意识" clearable placeholder="未评估" ><el-option v-for="(text, value) in consciousnessLabels" :key="value" :label="`${text}（${value}）`" :value="value" /></el-select></el-form-item>
+        <el-form-item label="评估时点"><el-input v-model="form.assessed_at" aria-label="评估时点" placeholder="如 2026-10-20T08:30:00+08:00，可留空"  /></el-form-item>
+        <el-form-item label="备注"><el-input v-model="form.note" aria-label="护理评估备注" maxlength="1000" placeholder="护理重点和风险说明"  /></el-form-item>
+        <el-form-item class="form-grid-actions"><el-button type="primary" :loading="submitting" @click="submit">{{ editingId ? '保存修改' : '保存评估' }}</el-button><el-button v-if="editingId" @click="cancelEdit">取消填写</el-button><el-button @click="load">刷新</el-button></el-form-item>
       </el-form>
       <p>空项表示未评估；0分需手动录入。至少评估一项才能完成，请填写实际评估时间。</p>
     </el-card>

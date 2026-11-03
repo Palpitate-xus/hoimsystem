@@ -1,12 +1,12 @@
 <template>
   <div class="app-container">
     <el-card>
-      <el-form :model="form" inline @submit.prevent>
-        <el-form-item label="急诊患者"><el-select v-model="form.triage_id" filterable placeholder="选择分诊记录" style="width: 220px"><el-option v-for="item in triages" :key="item.triage_id" :label="`${item.patient_name}（${item.triage_level_text}）`" :value="item.triage_id" /></el-select></el-form-item>
-        <el-form-item label="事件类型"><el-select v-model="form.event_type" style="width: 120px"><el-option label="用药" value="用药" /><el-option label="操作" value="操作" /><el-option label="病情变化" value="病情变化" /><el-option label="其他" value="其他" /></el-select></el-form-item>
-        <el-form-item label="抢救描述"><el-input v-model="form.description" maxlength="500" placeholder="记录抢救操作和患者反应" style="width: 300px" /></el-form-item>
-        <el-form-item label="用药"><el-input v-model="form.medication" maxlength="300" placeholder="药品、剂量、途径（可选）" style="width: 240px" /></el-form-item>
-        <el-form-item><el-button type="primary" @click="submit">记录事件</el-button><el-button @click="loadEvents">刷新</el-button></el-form-item>
+      <el-form label-position="top" class="form-grid" :model="form"  @submit.prevent>
+        <el-form-item label="急诊患者"><el-select v-model="form.triage_id" filterable placeholder="选择分诊记录" ><el-option v-for="item in triages" :key="item.triage_id" :label="`${item.patient_name}（${item.triage_level_text}）`" :value="item.triage_id" /></el-select></el-form-item>
+        <el-form-item label="事件类型"><el-select v-model="form.event_type" ><el-option label="用药" value="用药" /><el-option label="操作" value="操作" /><el-option label="病情变化" value="病情变化" /><el-option label="其他" value="其他" /></el-select></el-form-item>
+        <el-form-item label="抢救描述"><el-input v-model="form.description" maxlength="500" placeholder="记录抢救操作和患者反应"  /></el-form-item>
+        <el-form-item label="用药"><el-input v-model="form.medication" maxlength="300" placeholder="药品、剂量、途径（可选）"  /></el-form-item>
+        <el-form-item class="form-grid-actions"><el-button type="primary" @click="submit">记录事件</el-button><el-button @click="loadEvents">刷新</el-button></el-form-item>
       </el-form>
     </el-card>
     <el-card>

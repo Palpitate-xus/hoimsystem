@@ -1,18 +1,18 @@
 <template>
   <div class="app-container">
     <el-card>
-      <el-form :model="form" inline @submit.prevent>
-        <el-form-item label="住院患者"><el-select v-model="form.admission_id" aria-label="住院患者" filterable placeholder="选择在院患者" style="width: 240px" @change="selectAdmission"><el-option v-for="item in admissions" :key="item.admission_id" :label="`${item.patient_name}（${item.admission_no}）`" :value="item.admission_id" /></el-select></el-form-item>
-        <el-form-item label="意识"><el-select v-model="form.consciousness" aria-label="意识" clearable placeholder="未记录" style="width: 140px"><el-option v-for="(text, value) in consciousnessLabels" :key="value" :label="`${text}（${value}）`" :value="value" /></el-select></el-form-item>
+      <el-form label-position="top" class="form-grid" :model="form"  @submit.prevent>
+        <el-form-item label="住院患者"><el-select v-model="form.admission_id" aria-label="住院患者" filterable placeholder="选择在院患者"  @change="selectAdmission"><el-option v-for="item in admissions" :key="item.admission_id" :label="`${item.patient_name}（${item.admission_no}）`" :value="item.admission_id" /></el-select></el-form-item>
+        <el-form-item label="意识"><el-select v-model="form.consciousness" aria-label="意识" clearable placeholder="未记录" ><el-option v-for="(text, value) in consciousnessLabels" :key="value" :label="`${text}（${value}）`" :value="value" /></el-select></el-form-item>
         <el-form-item label="GCS总分"><el-input-number v-model="form.gcs_score" aria-label="GCS总分" :min="3" :max="15" :precision="0" :controls="false" placeholder="未记录" /></el-form-item>
-        <el-form-item label="氧疗"><el-input v-model="form.oxygen_support" aria-label="氧疗" maxlength="200" placeholder="鼻导管/面罩/呼吸机" style="width: 190px" /></el-form-item>
-        <el-form-item label="血压"><el-input v-model="form.blood_pressure" aria-label="血压" maxlength="30" placeholder="120/80" style="width: 120px" /></el-form-item>
+        <el-form-item label="氧疗"><el-input v-model="form.oxygen_support" aria-label="氧疗" maxlength="200" placeholder="鼻导管/面罩/呼吸机"  /></el-form-item>
+        <el-form-item label="血压"><el-input v-model="form.blood_pressure" aria-label="血压" maxlength="30" placeholder="120/80"  /></el-form-item>
         <el-form-item label="脉搏"><el-input-number v-model="form.pulse" aria-label="脉搏" :min="0" :max="300" :precision="0" :controls="false" placeholder="未记录" /></el-form-item>
         <el-form-item label="SpO₂"><el-input-number v-model="form.spo2" aria-label="SpO₂" :min="0" :max="100" :precision="1" :controls="false" placeholder="未记录" /></el-form-item>
-        <el-form-item label="尿量"><el-input v-model="form.urine_output" aria-label="尿量" maxlength="100" placeholder="如 20ml/h" style="width: 130px" /></el-form-item>
-        <el-form-item label="观测时点"><el-input v-model="form.record_time" aria-label="观测时点" placeholder="如 2026-10-20T08:30:00+08:00，可留空" style="width: 340px" /></el-form-item>
-        <el-form-item label="备注"><el-input v-model="form.note" aria-label="危重护理备注" maxlength="1000" placeholder="异常变化和处置" style="width: 280px" /></el-form-item>
-        <el-form-item><el-button type="primary" :loading="submitting" @click="submit">记录危重护理</el-button><el-button @click="load">刷新</el-button></el-form-item>
+        <el-form-item label="尿量"><el-input v-model="form.urine_output" aria-label="尿量" maxlength="100" placeholder="如 20ml/h"  /></el-form-item>
+        <el-form-item label="观测时点"><el-input v-model="form.record_time" aria-label="观测时点" placeholder="如 2026-10-20T08:30:00+08:00，可留空"  /></el-form-item>
+        <el-form-item label="备注"><el-input v-model="form.note" aria-label="危重护理备注" maxlength="1000" placeholder="异常变化和处置"  /></el-form-item>
+        <el-form-item class="form-grid-actions"><el-button type="primary" :loading="submitting" @click="submit">记录危重护理</el-button><el-button @click="load">刷新</el-button></el-form-item>
       </el-form>
       <p>观测时点留空时仅保留登记时间；GCS 总分为人工原记录，未提供分项时不能验证其计算。</p>
     </el-card>

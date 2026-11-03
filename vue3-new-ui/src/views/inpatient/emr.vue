@@ -325,6 +325,7 @@ import { ElMessage, ElMessageBox } from "element-plus";
 import DiagnosisReview from "@/components/DiagnosisReview/index.vue";
 import AiAction from "@/components/AIAction/index.vue";
 import { getInpatientList } from "@/api/admission";
+import { useAiWorkflowContext } from "@/composables/useAiAssistant";
 import {
   getStructuredRecordList,
   createStructuredRecord,
@@ -354,6 +355,30 @@ const canUseSpeech = computed(() =>
 );
 const patientKeyword = ref("");
 const currentPatient = ref(null);
+
+useAiWorkflowContext(
+  computed(() => {
+    const patient = currentPatient.value;
+    if (!canReadInpatients.value || !patient?.patient_id || !patient.admission_id) return null;
+    return {
+      title: "住院病历",
+      patientId: patient.patient_id,
+      encounterRef: patient.admission_id,
+      initialInput: { admission_id: patient.admission_id },
+      initialFeature: "record_quality",
+      featureKeys: [
+        "patient_summary",
+        "admission_note",
+        "progress_note",
+        "discharge_summary",
+        "record_quality",
+        "treatment_pathway",
+        "clinical_consistency",
+      ],
+    };
+  })
+);
+
 const activeTab = ref("records");
 
 const recordList = ref([]);

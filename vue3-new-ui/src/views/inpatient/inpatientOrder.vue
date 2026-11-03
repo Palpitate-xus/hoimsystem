@@ -241,6 +241,7 @@ import { ref, computed, watch } from "vue";
 import { useStore } from "vuex";
 import { ElMessage, ElMessageBox } from "element-plus";
 import { getInpatientList } from "@/api/admission";
+import { useAiWorkflowContext } from "@/composables/useAiAssistant";
 import {
   getInpatientOrderList,
   createInpatientOrder,
@@ -260,6 +261,22 @@ const inpatientSessionKey = () =>
 const inpatients = ref([]);
 const patientKeyword = ref("");
 const currentPatient = ref(null);
+
+useAiWorkflowContext(
+  computed(() => {
+    const patient = currentPatient.value;
+    if (!canReadInpatients.value || !patient?.patient_id || !patient.admission_id) return null;
+    return {
+      title: "住院医嘱",
+      patientId: patient.patient_id,
+      encounterRef: patient.admission_id,
+      initialInput: { admission_id: patient.admission_id },
+      initialFeature: "clinical_consistency",
+      featureKeys: ["clinical_consistency", "medication_reconciliation", "patient_summary"],
+    };
+  })
+);
+
 const orders = ref([]);
 const orderLoading = ref(false);
 const orderFilterType = ref("");

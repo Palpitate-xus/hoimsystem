@@ -14,6 +14,8 @@
 
 界面与源码约定见[界面与代码约定](ui-design.md)。修改前端后执行 `npm run format:check`、`npm run test:unit`、`npm run build` 与 `npm run check:bundle`；共享布局改动还需运行 `e2e/page-layout-empty.spec.js` 和 `e2e/ui-consistency.spec.js`，检查桌面、手机、实际控件对齐及外观设置持久化。
 
+界面整理、314 项浏览器回归、370 项前端单元检查和 24 项后端专项结果见 [2026-11-03 界面与源码验证](validation/2026-11-03-ui-refinement.md)。
+
 ## 依赖安全
 
 GitHub Actions 在 PR、`master` 推送、每周及手动触发时校验 18 份 Python 锁文件并运行 Python/npm 审计。依赖包无需安装，独立模型权重也不参与下载。报告缺失、包版本不匹配或跳过包会使检查失败。

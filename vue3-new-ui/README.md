@@ -12,6 +12,8 @@ HOIM 医院信息管理系统的 Web 前端，位于 [hoimsystem](https://github
 
 页面共用配色、间距、控件尺寸和响应式布局；查询与操作分组、表单标签置顶、弹窗和空列表使用统一样式。开发时复用 `page-toolbar`、`form-grid` 等公共类，规则见[界面与代码约定](../doc/ui-design.md)。
 
+314 项浏览器回归、源码检查和本地预览结果见[界面与源码验证](../doc/validation/2026-11-03-ui-refinement.md)。
+
 ## 技术栈与目录
 
 | 用途 | 技术 |

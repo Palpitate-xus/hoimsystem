@@ -1,0 +1,545 @@
+{
+  "date": "2026-11-03",
+  "recorded_at_utc": "2026-11-03T04:36:42.247441+00:00",
+  "baseline_commit": "6eb3f74c",
+  "production_source_commit": "0948d3df4f17154fd6c785eb1dbc1e82324ce002",
+  "tested_revision": "e76d5026",
+  "production_source_sha256": "4e8a04dab95811796b2c83aae501c16552e9ed414c92aa5deca0fbc179439e58",
+  "index_sha256": "02848ae0901338df10fbefa11fcce18fae32da84400668e563b135390d08aa84",
+  "static": {
+    "before": {
+      "views": 162,
+      "syntax_errors": 0,
+      "inline_files": 106,
+      "inline_static": 535,
+      "inline_dynamic": 17,
+      "scoped_files": 59,
+      "toolbars": 120,
+      "deprecated_controls": 49,
+      "unused_import_candidates": 3,
+      "script_styles": {
+        "setup": 125,
+        "options": 37,
+        "none": 0
+      }
+    },
+    "after": {
+      "views": 160,
+      "syntax_errors": 0,
+      "inline_files": 61,
+      "inline_static": 244,
+      "inline_dynamic": 15,
+      "scoped_files": 55,
+      "toolbars": 121,
+      "deprecated_controls": 0,
+      "unused_import_candidates": 0,
+      "script_styles": {
+        "setup": 125,
+        "options": 35,
+        "none": 0
+      }
+    },
+    "groups": {
+      "hospital_and_app": {
+        "before": {
+          "files": 134,
+          "inline_files": 80,
+          "inline_static": 350,
+          "inline_dynamic": 7,
+          "deprecated_controls": 0,
+          "unused_import_candidates": 3
+        },
+        "after": {
+          "files": 132,
+          "inline_files": 35,
+          "inline_static": 59,
+          "inline_dynamic": 5,
+          "deprecated_controls": 0,
+          "unused_import_candidates": 0
+        }
+      },
+      "retained_examples": {
+        "before": {
+          "files": 27,
+          "inline_files": 25,
+          "inline_static": 182,
+          "inline_dynamic": 10,
+          "deprecated_controls": 49,
+          "unused_import_candidates": 0
+        },
+        "after": {
+          "files": 27,
+          "inline_files": 25,
+          "inline_static": 182,
+          "inline_dynamic": 10,
+          "deprecated_controls": 0,
+          "unused_import_candidates": 0
+        }
+      },
+      "project_support": {
+        "before": {
+          "files": 1,
+          "inline_files": 1,
+          "inline_static": 3,
+          "inline_dynamic": 0,
+          "deprecated_controls": 0,
+          "unused_import_candidates": 0
+        },
+        "after": {
+          "files": 1,
+          "inline_files": 1,
+          "inline_static": 3,
+          "inline_dynamic": 0,
+          "deprecated_controls": 0,
+          "unused_import_candidates": 0
+        }
+      }
+    },
+    "removed_views": [
+      "src/views/index/components/Plan.vue",
+      "src/views/index/components/VersionInformation.vue"
+    ],
+    "retained": [
+      {
+        "item": "vab examples and shared editor",
+        "reason": "all-mode dynamic routes and browser harnesses exercise chart/statistics/campaign/workflow; icon gallery has an explicit contract"
+      },
+      {
+        "item": "data-driven dynamic styles",
+        "reason": "cockpit column count and department percentages, chart series colors, clinical threshold colors are computed from runtime data"
+      },
+      {
+        "item": "small local static presentation",
+        "reason": "remaining field widths, financial highlights and section margins are enumerated and measured by responsive regression"
+      },
+      {
+        "item": "setup and options API components",
+        "reason": "existing lifecycle and business event semantics are retained while source formatting and shared layouts are unified"
+      }
+    ]
+  },
+  "format": {
+    "check": true,
+    "inspected": 622,
+    "changed": 0,
+    "semantic_script_checks": "passed",
+    "files": []
+  },
+  "checks": {
+    "frontend_unit": {
+      "passed": 370,
+      "failed": 0,
+      "skipped": 0
+    },
+    "backend_targeted": {
+      "passed": 24,
+      "failed": 0,
+      "skipped": 0,
+      "scope": [
+        "permission management",
+        "examination API contract journey",
+        "existing examination appointment and patient reads"
+      ]
+    },
+    "backend_ruff": "passed",
+    "browser": {
+      "passed_unique": 314,
+      "runs": [
+        {
+          "report": "smoke-confirmed-report.json",
+          "passed": 16,
+          "failed": 0,
+          "skipped": 0,
+          "flaky": 0,
+          "duration_seconds": 56.291
+        },
+        {
+          "report": "layout-final-report.json",
+          "passed": 255,
+          "failed": 0,
+          "skipped": 0,
+          "flaky": 0,
+          "duration_seconds": 251.239
+        },
+        {
+          "report": "navigation-final-report.json",
+          "passed": 43,
+          "failed": 0,
+          "skipped": 0,
+          "flaky": 0,
+          "duration_seconds": 117.544
+        }
+      ],
+      "coverage": {
+        "routes": 250,
+        "unique_route_names": 125,
+        "viewports": [
+          390,
+          1440
+        ],
+        "roles": [
+          "admin",
+          "cashier",
+          "director",
+          "doctor",
+          "guide",
+          "lab_technician",
+          "nurse",
+          "patient",
+          "pharmacist",
+          "registrar",
+          "super_admin"
+        ],
+        "panes": 364,
+        "tab_activations": 114,
+        "toolbar_measurements": 258,
+        "sidebar_filter_measurements": 8,
+        "api_responses": 646,
+        "state_exceptions": {
+          "errors": 0,
+          "console_errors": 0,
+          "asset_failures": 0,
+          "external": 0,
+          "writes": 0,
+          "failures": 0
+        },
+        "cleanups": [
+          {
+            "backend_closed": true,
+            "static_closed": true,
+            "unhandled": [],
+            "index": "02848ae0901338df10fbefa11fcce18fae32da84400668e563b135390d08aa84",
+            "api_calls": 321,
+            "resets": 127
+          },
+          {
+            "backend_closed": true,
+            "static_closed": true,
+            "unhandled": [],
+            "index": "02848ae0901338df10fbefa11fcce18fae32da84400668e563b135390d08aa84",
+            "api_calls": 331,
+            "resets": 127
+          }
+        ]
+      },
+      "unique_test_ids": 314,
+      "automatic_retries": 0,
+      "cleanup_manifests": 16,
+      "assets_per_manifest": 402,
+      "state_error_counts": {
+        "errors": 0,
+        "console_errors": 0,
+        "asset_failures": 0,
+        "external": 0,
+        "writes": 0,
+        "failures": 0
+      }
+    },
+    "live_preview": {
+      "passed": true,
+      "roles": [
+        "super01",
+        "admin",
+        "director01",
+        "doctor1",
+        "patient1",
+        "nurse01",
+        "cashier01",
+        "pharmacist01",
+        "guide01",
+        "lab01",
+        "registrar01"
+      ],
+      "viewports": [
+        1440,
+        390
+      ],
+      "auth_page_layouts": 4,
+      "errors": 0,
+      "served_dist_matches": true
+    },
+    "dependency_audit": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 0,
+      "critical": 0,
+      "total": 0
+    },
+    "release_check": "passed"
+  },
+  "bundle": {
+    "before": {
+      "totalJavaScript": 5988811,
+      "totalAssets": 6969470
+    },
+    "after": {
+      "largestJavaScript": {
+        "file": "element-plus.391050f3.js",
+        "bytes": 664608
+      },
+      "totalJavaScript": 5985820,
+      "totalAssets": 6823700,
+      "limits": {
+        "largestJavaScript": 700000,
+        "totalJavaScript": 6000000,
+        "totalAssets": 7000000
+      }
+    },
+    "asset_savings_bytes": 145770
+  },
+  "dependency_changes": {
+    "follow-redirects": "1.16.1 -> 1.16.2",
+    "glob_override": "14.0.3",
+    "prettier": "3.6.2"
+  },
+  "deployment": {
+    "bind": "0.0.0.0",
+    "frontend_port": 51891,
+    "backend_port": 51800,
+    "backend": {
+      "http_status": 200,
+      "ready": {
+        "status": "ready"
+      },
+      "files": {
+        "app/routers/exam.py": {
+          "local_sha256": "67199a2924fd371827edb137ae1e3a27cec218fa6e3bd737f33d7d8ccf6e653f",
+          "container_sha256": "67199a2924fd371827edb137ae1e3a27cec218fa6e3bd737f33d7d8ccf6e653f"
+        },
+        "app/access_route_map.json": {
+          "local_sha256": "1ee68d0b329f294061f23caa04b07f76c25726e3f003c1558348b401b4728105",
+          "container_sha256": "1ee68d0b329f294061f23caa04b07f76c25726e3f003c1558348b401b4728105"
+        }
+      }
+    }
+  },
+  "build_warnings": {
+    "count": 28,
+    "kind": "scoped CSS extraction order",
+    "reviewed_modules": 29,
+    "scoped_rules": 351,
+    "unscoped_rules": 0,
+    "review": "DiagnosisReview text/version selectors do not overlap the other involved rules; shared async extraction introduces ordering constraints. No warning suppression was added."
+  },
+  "revalidation": {
+    "runs": [
+      {
+        "report": "smoke-report.json",
+        "expected": 13,
+        "unexpected": 3,
+        "skipped": 0,
+        "flaky": 0,
+        "duration_seconds": 109.165
+      },
+      {
+        "report": "smoke-final-report.json",
+        "expected": 15,
+        "unexpected": 1,
+        "skipped": 0,
+        "flaky": 0,
+        "duration_seconds": 55.42
+      },
+      {
+        "report": "smoke-confirmed-report.json",
+        "expected": 16,
+        "unexpected": 0,
+        "skipped": 0,
+        "flaky": 0,
+        "duration_seconds": 56.291
+      }
+    ],
+    "final_counting_rule": "Final unique browser coverage is 16 confirmed smoke + 255 layout + 43 icons/navigation/cockpit = 314. Earlier manual runs are diagnostic, not additional passed coverage. All Playwright retry counts are zero.",
+    "findings": [
+      {
+        "kind": "product",
+        "problem": "Mobile range calendar contents remained display:table-cell; the 360px panel split into195.4/164.6px cells and171.4/140.6px calendars.",
+        "evidence": [
+          "mobile-calendar-diagnosis.json",
+          "mobile-calendar-before.png"
+        ],
+        "fix": "745dc261: body flex-column, content block with flex0."
+      },
+      {
+        "kind": "product",
+        "problem": "Independent real preview diagnosed auth input42/select40/date outer36 and inner42, which the original width-only auth test did not measure.",
+        "evidence": [
+          "auth-control-diagnosis.json"
+        ],
+        "fix": "745dc261: input wrapper border-box and AuthPanel input/select/date outer40. Test0948d3df now verifies all actual wrappers/outer controls/buttons exactly40."
+      },
+      {
+        "kind": "test-fixture",
+        "problem": "Doctor role correctly lacks GET admission/getInpatientList; synthetic patient interception did not authorize the real page list.",
+        "fix": "86433e34 uses the already authorized admin role, matching the existing populated inpatient fixture; no business permission is changed."
+      },
+      {
+        "kind": "test-interaction",
+        "problem": "Element exposes the accessible switch on a hidden native input; clicking that input timed out.",
+        "fix": "86433e34 focuses the same accessible switch and uses the Space key, retaining user-visible layout state assertions and avoiding force clicks."
+      },
+      {
+        "kind": "test-geometry",
+        "problem": "The dialog role belongs to the390px viewport overlay. Comparing its width to358px falsely reported overflow.",
+        "evidence": [
+          "mobile-order-panel-diagnosis.json",
+          "mobile-order-overflow-before.png"
+        ],
+        "fix": "e76d5026 measures the actual .el-dialog panel and asserts scrollWidth<=clientWidth+1. Actual panel x16 width358, client=scroll=356; order content224 and inner grid190 fit."
+      }
+    ],
+    "final_frozen_index_sha256": "02848ae0901338df10fbefa11fcce18fae32da84400668e563b135390d08aa84",
+    "final_result": {
+      "unique_cases": 314,
+      "passed": 314,
+      "failed": 0,
+      "skipped": 0,
+      "automatic_retries": 0,
+      "summary": "browser-final-summary.json",
+      "cases": "browser-final-cases.json"
+    }
+  },
+  "initial_generator_race": {
+    "unit_report": "unit.log",
+    "passed": 349,
+    "failed": 8,
+    "causes": [
+      "7 stale public text pool bindings from starting checks before generation completed",
+      "1 stale examination navigation mapping exposed by removing an unused import"
+    ],
+    "resolution": "Generators completed sequentially; accurate navigation mapping fixed; final complete unit suite 370/370."
+  },
+  "evidence": [
+    {
+      "path": ".local-preview/ui-refinement-20261103/build-source.json",
+      "sha256": "efeb3f7ccd3c5f59fdad060b03e621a3d6ce3abb7ebfe4f17c2b0674490d09e4",
+      "bytes": 99314
+    },
+    {
+      "path": ".local-preview/ui-refinement-20261103/static-baseline.json",
+      "sha256": "9e580aae770e49bd63ed2d7d73c21d953de1988f8d6f164ad3e5409af58021ed",
+      "bytes": 122917
+    },
+    {
+      "path": ".local-preview/ui-refinement-20261103/static-final.json",
+      "sha256": "71414536490e6e3082a137c438fd62208cd63731358b1ac11262e62976b4ed79",
+      "bytes": 83006
+    },
+    {
+      "path": ".local-preview/ui-refinement-20261103/static-comparison-final.json",
+      "sha256": "5b00a746db2675df013673dae3e5e269616faa12e2082e05343084a00ce6c34c",
+      "bytes": 26595
+    },
+    {
+      "path": ".local-preview/ui-refinement-20261103/format-check-final.json",
+      "sha256": "bf253ed7d4a8033c54571d9962a07305e0e9b9bb5184a52c464cd91345f02963",
+      "bytes": 109
+    },
+    {
+      "path": ".local-preview/ui-refinement-20261103/unit-final.log",
+      "sha256": "01dba8de434b30db4e141048bf20ff88bd05ac5d70d041bb8f605f34b702e25e",
+      "bytes": 37221
+    },
+    {
+      "path": ".local-preview/ui-refinement-20261103/backend-targeted.xml",
+      "sha256": "d1a2ea4ac777191160d5c5c648730f741cc449443f60c19ed16975d3570f11e3",
+      "bytes": 3618
+    },
+    {
+      "path": ".local-preview/ui-refinement-20261103/backend-targeted.log",
+      "sha256": "6d234b1d55c5409a0cea9b6da8f7fb418d0253820f57fe22edfae84974c554dd",
+      "bytes": 734
+    },
+    {
+      "path": ".local-preview/ui-refinement-20261103/backend-ruff.log",
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "bytes": 19
+    },
+    {
+      "path": ".local-preview/ui-refinement-20261103/smoke-confirmed-report.json",
+      "sha256": "cde58d4698e5e2a46a825eca82207828d587de1317d4457fd6c01b4fb646e22c",
+      "bytes": 772456
+    },
+    {
+      "path": ".local-preview/ui-refinement-20261103/layout-final-report.json",
+      "sha256": "e23334bbbe101129d37b7768d9ecb1b0171f8e063b180ec21e76ebd017ee8cfe",
+      "bytes": 2036544
+    },
+    {
+      "path": ".local-preview/ui-refinement-20261103/layout-final-summary.json",
+      "sha256": "e8255b16e3194732cc5fc2049d29ce63b418d8e81ecf275cdf4350efbe10e65a",
+      "bytes": 1028
+    },
+    {
+      "path": ".local-preview/ui-refinement-20261103/navigation-final-report.json",
+      "sha256": "f1edf402d077415477f5cc6ecec4dbcf6ed0a0d3f3a795d709778cbb87bd60cd",
+      "bytes": 1172717
+    },
+    {
+      "path": ".local-preview/ui-refinement-20261103/live-browser.json",
+      "sha256": "35a1ec477c71ebb5be0420cdeb313b8699252732e37d8cbf4470faccd36a5e94",
+      "bytes": 15337
+    },
+    {
+      "path": ".local-preview/ui-refinement-20261103/frontend-served.json",
+      "sha256": "67d8c6d8c357c88764fb3a7218a4b34285a97bfda0bfffe4869ed8082905a7a9",
+      "bytes": 238
+    },
+    {
+      "path": ".local-preview/ui-refinement-20261103/backend-ready-final.json",
+      "sha256": "0cd02991cefe68a98d0c7b0bdb9087bad36de4dba7714056e1df2c4bfdb2655c",
+      "bytes": 526
+    },
+    {
+      "path": ".local-preview/ui-refinement-20261103/bundle-final.json",
+      "sha256": "a145a7b9609edeba23d71585ad199c93167b9592844459b50b4311a195856e17",
+      "bytes": 260
+    },
+    {
+      "path": ".local-preview/ui-refinement-20261103/npm-audit-final.json",
+      "sha256": "2893d450a0e53afb5c5b3d91cea7f32efc9afc721d3d054cf1751ae4f5957743",
+      "bytes": 365
+    },
+    {
+      "path": ".local-preview/ui-refinement-20261103/build-final.log",
+      "sha256": "37f7344cee96d97e220d7b267eb471a9f0b26ffc523d2dd64908ce103ccea977",
+      "bytes": 68596
+    },
+    {
+      "path": ".local-preview/ui-refinement-20261103/release-final.log",
+      "sha256": "a180356db1c02618e26ef640fda25dbd9273ce0a1084232a1c07351153759441",
+      "bytes": 1085
+    },
+    {
+      "path": ".local-preview/ui-refinement-20261103/revalidation-history.json",
+      "sha256": "9d7443a798223efb3fdc4ff098aaf81fc918628e7eaa6b17fae363648ab547dc",
+      "bytes": 3048
+    },
+    {
+      "path": ".local-preview/ui-refinement-20261103/unit.log",
+      "sha256": "800b03a7c0b05fc9f10bef6c3c23dbea47fa1496851a9c6302860bcc85ec3840",
+      "bytes": 202538
+    },
+    {
+      "path": ".local-preview/ui-refinement-20261103/build.log",
+      "sha256": "cabe4ec97af67fa057a66a80c11ad80619f3134aebbfa811fc82001de398d4fc",
+      "bytes": 66624
+    },
+    {
+      "path": ".local-preview/ui-refinement-20261103/live-browser-before-controls-fix.json",
+      "sha256": "273a98173ed02849170e824de3b91f3ca5fe29873d024253d8f1b4e0442921a5",
+      "bytes": 1248
+    },
+    {
+      "path": ".local-preview/ui-refinement-20261103/browser-final-summary.json",
+      "sha256": "2603cd8dca1d8fb7b52bf342d79a51fb39c3335124feb9ec67a7f4741c7bbe27",
+      "bytes": 7853
+    },
+    {
+      "path": ".local-preview/ui-refinement-20261103/browser-final-cases.json",
+      "sha256": "b47f08d0b17abc6ae42a71d71721e7e436aeb0e2115e316b45cff005eea7d89b",
+      "bytes": 97305
+    }
+  ],
+  "documentation_revision": "eae5147d56636956e0df1d1c97531ed56374a076"
+}

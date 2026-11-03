@@ -45,6 +45,8 @@ Business pages share a consistent workspace: cards extend with the viewport, emp
 
 Pages use shared colors, spacing, radii and control sizes, with consistent filters, actions, forms and dialogs. Appearance settings support blue, green and purple themes. Source formatting checks script syntax trees before writing changes; see the [UI and code conventions](doc/ui-design.md).
 
+Desktop, mobile, empty-state, dialog, appearance and role-page results are recorded in the [UI and source verification](doc/validation/2026-11-03-ui-refinement.md).
+
 ### Core Business (9 Domains / 40+ Modules)
 
 - **Outpatient Management** — Smart Triage, Appointment, Walk-in Registration, Check-in, Queue Management, Triage Desk, Patrol Records, Breach Records, Billing, Invoice, Daily Settlement

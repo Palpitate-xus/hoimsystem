@@ -12,6 +12,8 @@ Medical business icons live in `src/components/medicalIcons.js` on a shared 24px
 
 Pages share design tokens, control sizes and responsive layouts for filters, actions, forms, dialogs and empty lists. Reuse classes such as `page-toolbar` and `form-grid`; see the [UI and code conventions](../doc/ui-design.md).
 
+Results from 314 browser cases, source checks and the local preview are recorded in the [UI and source verification](../doc/validation/2026-11-03-ui-refinement.md).
+
 ## Stack and structure
 
 | Purpose | Technology |

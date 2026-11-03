@@ -2796,6 +2796,7 @@ function supportIdentity() {
     store.state.user.username,
     store.state.user.accessToken,
     store.getters["user/permissions"],
+    store.getters["user/authorization"],
   ]);
 }
 function captureSupport(requireSofaSelection = false) {
@@ -3353,7 +3354,11 @@ watch(featureKey, async () => {
     }
   }
 });
-watch(patientId, async (id) => {
+watch(patientId, async (id, previousId) => {
+  if (previousId != null && id !== previousId) {
+    question.value = "";
+    extraInput.value = "";
+  }
   if (dedicatedLifecycle.value) {
     patientLoading.value = false;
     return;
@@ -4874,6 +4879,7 @@ watch(
     () => JSON.stringify(store.getters["user/permissions"]),
     () => store.state.user.accessToken,
     () => store.state.user.username,
+    () => JSON.stringify(store.getters["user/authorization"]),
   ],
   () => {
     resetRequestIssue();
@@ -5288,6 +5294,8 @@ onMounted(async () => {
     initialCredentials = JSON.stringify([
       store.state.user.accessToken,
       store.getters["user/permissions"],
+      store.state.user.username,
+      store.getters["user/authorization"],
     ]);
   try {
     const response = await getAIFeatures();
@@ -5295,7 +5303,12 @@ onMounted(async () => {
       !viewActive.value ||
       initialSelection !== selectionVersion ||
       initialCredentials !==
-        JSON.stringify([store.state.user.accessToken, store.getters["user/permissions"]])
+        JSON.stringify([
+          store.state.user.accessToken,
+          store.getters["user/permissions"],
+          store.state.user.username,
+          store.getters["user/authorization"],
+        ])
     )
       return;
     features.value = (response.data || []).filter(

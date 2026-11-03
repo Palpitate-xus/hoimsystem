@@ -21,6 +21,15 @@ const records = patients.map((patient, index) => ({
   result: "原记录待复核",
   status: 0,
 }));
+const inpatients = patients.map((patient, index) => ({
+  patient_id: patient.patient_id,
+  patient_name: patient.label,
+  admission_id: `44444444-4444-4444-8444-00000000000${index + 1}`,
+  doctor_id: 73,
+  bed_no: `A0${index + 1}`,
+  admission_no: `SHELL-${index + 1}`,
+  admission_diagnosis: `原住院资料${index + 1}`,
+}));
 const features = ["patient_summary", "record_quality"].map((key, index) => ({
   key,
   number: index + 1,
@@ -87,7 +96,7 @@ test.afterEach(async ({ page }, info) => {
 // packets below are synthetic; every other request fails the test.
 async function session(
   page,
-  { role = "doctor", authorization, path = recordPath, width = 1440 } = {}
+  { role = "doctor", authorization, path = recordPath, width = 1440, workflow = false } = {}
 ) {
   const state = {
     calls: [],
@@ -161,10 +170,33 @@ async function session(
     else if (pathname === "/api/patientManagement/getList" && method === "GET")
       data = patients.map((item) => ({ id: item.patient_id, name: item.label }));
     else if (pathname === "/api/doctorScheduleManagement/getList" && method === "GET") data = [];
-    else if (pathname === "/api/ai/features" && method === "GET") data = structuredClone(features);
+    else if (pathname === "/api/admission/getInpatientList" && method === "GET" && workflow)
+      data = structuredClone(inpatients);
+    else if (
+      [
+        "/api/inpatientOrder/getList",
+        "/api/structuredMedicalRecord/getList",
+        "/api/progressNote/getList",
+        "/api/wardRound/getList",
+      ].includes(pathname) &&
+      method === "GET" &&
+      workflow
+    )
+      data = [];
+    else if (pathname === "/api/ai/features" && method === "GET")
+      data = workflow
+        ? [
+            ...features,
+            { ...features[0], key: "clinical_consistency", name: "临床一致性复核", number: 3 },
+          ].map((item) => ({ ...item, source_reference_keys: ["record_id", "admission_id"] }))
+        : structuredClone(features);
     else if (pathname === "/api/ai/patients" && method === "GET") data = structuredClone(patients);
     else if (pathname === "/api/ai/encounters" && method === "GET")
-      data = records
+      data = (
+        workflow
+          ? inpatients.map((item) => ({ ...item, registration_uuid: item.admission_id }))
+          : records
+      )
         .filter((item) => String(item.patient_id) === call.query.patient_id)
         .map((item) => ({
           encounter_ref: item.registration_uuid,
@@ -633,4 +665,145 @@ test("ordinary administrators still cannot read model management through its dir
   const state = await session(page, { role: "admin", path: "/ai/manage" });
   await expect(page).toHaveURL(/#\/404/);
   expect(state.calls.some((call) => call.path.startsWith("/api/ai/admin/"))).toBe(false);
+});
+
+const inpatientAuthorization = {
+  version: "synthetic-inpatient-workflow",
+  permission_codes: [
+    "GET /api/ai/features",
+    "POST /api/ai/runs",
+    "POST /api/ai/context",
+    "GET /api/admission/getInpatientList",
+  ],
+  denied_route_names: [],
+  data_scope: "existing",
+};
+const contextCalls = (state) =>
+  state.calls.filter((call) => call.path === "/api/ai/context" && call.method === "POST");
+async function previewPatient(page, state, index, feature) {
+  const count = contextCalls(state).length;
+  await panel(page).getByRole("button", { name: "查看本次资料", exact: true }).click();
+  const preview = page.getByRole("dialog", { name: "本次提供给 AI 的患者资料", exact: true });
+  await expect(preview).toBeVisible();
+  await expect.poll(() => contextCalls(state).length).toBe(count + 1);
+  expect(contextCalls(state).at(-1).body).toEqual({
+    feature_key: feature,
+    patient_id: inpatients[index].patient_id,
+    encounter_ref: inpatients[index].admission_id,
+    source_refs: { admission_id: inpatients[index].admission_id },
+  });
+  await preview.locator(".el-dialog__headerbtn").click();
+  await expect(preview).toBeHidden();
+}
+async function selectInpatient(page, index) {
+  await page
+    .locator(".workspace-sidebar")
+    .getByRole("row")
+    .filter({ hasText: inpatients[index].patient_name })
+    .click();
+  await expect(page.locator(".workspace-main .el-card__header")).toContainText(
+    inpatients[index].patient_name
+  );
+}
+async function moveWorkflow(page, path) {
+  await page.evaluate((path) => {
+    location.hash = path;
+  }, path);
+  await page.waitForLoadState("networkidle");
+  await expect(page.locator(".workspace-main")).toContainText(
+    path.endsWith("/inpatientOrder") ? /选择患者后查看医嘱|医嘱列表/ : /选择患者后查看病历|书写病历/
+  );
+  await expect(page.locator('.app-main-container [class*="fade-transform-"]:visible')).toHaveCount(
+    0
+  );
+}
+
+for (const workflow of [
+  {
+    path: "/inpatient/inpatientOrder",
+    other: "/inpatient/emr",
+    feature: "clinical_consistency",
+    title: "住院医嘱",
+  },
+  {
+    path: "/inpatient/emr",
+    other: "/inpatient/inpatientOrder",
+    feature: "record_quality",
+    title: "住院病历",
+  },
+])
+  test(`selected inpatient workflow ${workflow.path} binds only the clicked admission and isolates another page`, async ({
+    page,
+  }, info) => {
+    const state = await session(page, {
+      path: workflow.path,
+      workflow: true,
+      authorization: inpatientAuthorization,
+    });
+    await expect(
+      page.locator(".workspace-sidebar").getByRole("row").filter({ hasText: patients[0].label })
+    ).toBeVisible();
+    expect(aiCalls(state)).toEqual([]);
+    const unbound = await open(page);
+    await expect(unbound.getByRole("combobox", { name: "患者", exact: true })).toBeEnabled();
+    await expect(unbound.getByRole("combobox", { name: "患者", exact: true })).toHaveValue("");
+    await expect(generate(unbound)).toBeDisabled();
+    await unbound.getByRole("button", { name: "关闭AI助手", exact: true }).click();
+    await selectInpatient(page, 0);
+    let root = await open(page);
+    await expect(root).toHaveAttribute("aria-label", workflow.title);
+    await expect(root.getByRole("combobox", { name: "患者", exact: true })).toBeDisabled();
+    await question(root).fill("PRIVATE_INPATIENT_A_DRAFT");
+    await previewPatient(page, state, 0, workflow.feature);
+    await root.getByRole("button", { name: "最小化AI助手", exact: true }).click();
+    await selectInpatient(page, 1);
+    await expect(panel(page)).toHaveCount(0);
+    await expect(page.locator(".ai-assistant")).toHaveCount(0);
+    root = await open(page);
+    await expect(question(root)).toHaveValue("");
+    await previewPatient(page, state, 1, workflow.feature);
+    await moveWorkflow(page, workflow.other);
+    await expect(panel(page)).toHaveCount(0);
+    await selectInpatient(page, 0);
+    await open(page);
+    await expect(panel(page).getByRole("combobox", { name: "患者", exact: true })).toBeDisabled();
+    await moveWorkflow(page, workflow.path);
+    await expect(panel(page)).toHaveCount(0);
+    root = await open(page);
+    const patient = root.getByRole("combobox", { name: "患者", exact: true });
+    if (await patient.isDisabled()) {
+      await expect(patient).toHaveValue(patients[1].label);
+      await previewPatient(page, state, 1, workflow.feature);
+    } else {
+      await expect(patient).toHaveValue("");
+      await expect(generate(root)).toBeDisabled();
+    }
+    expect(submissions(state)).toEqual([]);
+    await noPersistedContext(page, [
+      "PRIVATE_INPATIENT_A_DRAFT",
+      inpatients[0].admission_id,
+      inpatients[1].admission_id,
+    ]);
+    await info.attach("inpatient-workflow-requests", {
+      body: JSON.stringify(state.calls),
+      contentType: "application/json",
+    });
+  });
+
+test("nested assistant feature select consumes Escape before the nonmodal window does", async ({
+  page,
+}) => {
+  const state = await session(page);
+  const root = await open(page);
+  const feature = root.getByRole("combobox", { name: "AI 功能", exact: true });
+  await feature.press("ArrowDown");
+  const options = page.locator('[id="' + (await feature.getAttribute("aria-controls")) + '"]');
+  await expect(options).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(options).toBeHidden();
+  await expect(root).toBeVisible();
+  await question(root).focus();
+  await page.keyboard.press("Escape");
+  await expect(panel(page)).toHaveCount(0);
+  expect(submissions(state)).toEqual([]);
 });

@@ -93,7 +93,7 @@ async function startEmptyBackend() {
   };
 }
 
-async function setupEmptyPage(page, server, backend, role, { deniedRoutes = [] } = {}) {
+async function setupEmptyPage(page, server, backend, role, { deniedRoutes = [], preservePreferences = false } = {}) {
   const state = { errors: [], console_errors: [], asset_failures: [], external: [], writes: [], reads: [], responses: [], failures: [], pending: 0, bootstrap: [] };
   page.on('pageerror', error => state.errors.push(error.message));
   page.on('console', message => {
@@ -104,7 +104,7 @@ async function setupEmptyPage(page, server, backend, role, { deniedRoutes = [] }
     if (url.origin === server.origin && !url.pathname.startsWith('/api/') && response.status() >= 400) state.asset_failures.push({ path: url.pathname, status: response.status() });
   });
   await backend.request({ action: 'reset', role, denied_routes: deniedRoutes });
-  await page.addInitScript(() => { localStorage.clear(); localStorage.setItem('hoim-token', 'isolated-page-layout-identity'); });
+  await page.addInitScript(preserve => { if (!preserve) localStorage.clear(); localStorage.setItem('hoim-token', 'isolated-page-layout-identity'); }, preservePreferences);
   await page.context().route('**/*', route => {
     if (new URL(route.request().url()).origin === server.origin) return route.continue();
     state.external.push(route.request().url());

@@ -17,10 +17,10 @@ test.afterAll(async ({}, info) => {
   }
 });
 
-async function openRoute(page, name) {
+async function openRoute(page, name, options) {
   const route = routes.get(name);
   expect(route, `真实路由 ${name}`).toBeTruthy();
-  const state = await setupEmptyPage(page, server, backend, route.role);
+  const state = await setupEmptyPage(page, server, backend, route.role, options);
   await page.goto(server.origin + '/#' + route.path);
   await expect(page).toHaveURL(new RegExp('#' + route.path.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '$'));
   await settledWorkspace(page, state);
@@ -148,5 +148,49 @@ test('390px 弹窗下拉保留可选项、选择和键盘关闭，页面不横�
   await dialog.getByRole('button', { name: '取消', exact: true }).click();
   await expect(dialog).not.toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  expectHealthyState(state);
+});
+
+test('主题颜色即时更新可见控件，保存后刷新仍保留选择', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  const state = await openRoute(page, 'DoctorManagement', { preservePreferences: true });
+  const primary = page.locator('.page-toolbar').getByRole('button', { name: '新增医生', exact: true });
+  const original = await primary.evaluate(node => getComputedStyle(node).backgroundColor);
+  await page.getByRole('button', { name: '主题配置', exact: true }).click();
+  const drawer = page.getByRole('dialog', { name: '主题配置', exact: true });
+  await drawer.getByRole('button', { name: '绿色', exact: true }).click();
+  await expect.poll(() => primary.evaluate(node => getComputedStyle(node).backgroundColor)).not.toBe(original);
+  const selected = await primary.evaluate(node => getComputedStyle(node).backgroundColor);
+  await expect(drawer.getByRole('button', { name: '绿色', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await drawer.getByRole('button', { name: '保存设置', exact: true }).click();
+  await expect(drawer).not.toBeVisible();
+  await page.reload();
+  await settledWorkspace(page, state);
+  await expect.poll(() => primary.evaluate(node => getComputedStyle(node).backgroundColor)).toBe(selected);
+  await page.getByRole('button', { name: '主题配置', exact: true }).click();
+  await expect(drawer.getByRole('button', { name: '绿色', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  expectHealthyState(state);
+});
+
+test('横向布局和标签栏切换保留当前业务页，设置控件可继续操作', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  const state = await openRoute(page, 'DoctorManagement', { preservePreferences: true });
+  await expect(page.locator('#tabs-container')).toBeVisible();
+  await page.getByRole('button', { name: '主题配置', exact: true }).click();
+  const drawer = page.getByRole('dialog', { name: '主题配置', exact: true });
+  await drawer.getByRole('switch', { name: '多标签页', exact: true }).click();
+  await expect(page.locator('#tabs-container')).toHaveCount(0);
+  await drawer.getByRole('button', { name: '保存设置', exact: true }).click();
+  await page.getByRole('button', { name: '主题配置', exact: true }).click();
+  await drawer.getByText('横向布局', { exact: true }).click();
+  await expect(page.locator('.layout-container-horizontal')).toBeVisible();
+  await settledWorkspace(page, state);
+  await expect(page).toHaveURL(/#\/admin\/doctorManagement$/);
+  await expect(page.locator('.page-toolbar').getByRole('button', { name: '新增医生', exact: true })).toBeVisible();
+  await expect(page.locator('#tabs-container')).toHaveCount(0);
+  await page.getByRole('button', { name: '主题配置', exact: true }).click();
+  await drawer.getByRole('switch', { name: '多标签页', exact: true }).click();
+  await expect(page.locator('#tabs-container')).toBeVisible();
+  await drawer.getByRole('button', { name: '保存设置', exact: true }).click();
   expectHealthyState(state);
 });

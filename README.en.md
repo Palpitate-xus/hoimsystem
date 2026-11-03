@@ -372,9 +372,13 @@ Every Locust request validates both the HTTP status and response-body `code == 2
 
 ## Screenshots
 
-![Patient Access Flow](doc_assets/PatientAccessFlow.png)
+![Operations cockpit](doc_assets/ui-cockpit.png)
 
-More screenshots in [doc_assets/](doc_assets/).
+| Mobile workspace | Login |
+|:---:|:---:|
+| <img src="doc_assets/ui-mobile.png" width="260" alt="Mobile workspace"> | <img src="doc_assets/ui-login.png" width="260" alt="Login page"> |
+
+[Patient access flow](doc_assets/PatientAccessFlow.png) · [More screenshots](doc_assets/)
 
 ---
 

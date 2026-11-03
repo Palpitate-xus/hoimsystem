@@ -582,9 +582,13 @@ docker compose down -v
 
 ## 📷 截图预览
 
-![病人就医流程](doc_assets/PatientAccessFlow.png)
+![运营驾驶舱](doc_assets/ui-cockpit.png)
 
-更多截图见 [doc_assets/](doc_assets/) 目录。
+| 手机工作区 | 登录 |
+|:---:|:---:|
+| <img src="doc_assets/ui-mobile.png" width="260" alt="手机工作区"> | <img src="doc_assets/ui-login.png" width="260" alt="登录页"> |
+
+[病人就医流程](doc_assets/PatientAccessFlow.png) · [更多截图](doc_assets/)
 
 ---
 

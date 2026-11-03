@@ -12,7 +12,7 @@
         <el-table-column prop="status_text" label="状态" />
         <el-table-column label="操作" width="310">
           <template #default="scope">
-            <el-button v-if="rcaAllowed" @click="openRca(scope.row)"
+            <el-button v-if="rcaAllowed" @click="openRca(scope.row, $event)"
               >完整RCA来源与调查草稿</el-button
             >
             <el-button
@@ -106,12 +106,14 @@
 import { ref, computed, watch, onBeforeUnmount, onDeactivated, onMounted } from "vue";
 import { ElMessage } from "element-plus";
 import { useStore } from "vuex";
+import { useAiAssistant } from "@/composables/useAiAssistant";
 import RcaEvidenceSources from "@/components/ai/RcaEvidenceSources.vue";
 import AiAssistant from "@/components/AIAssistant/index.vue";
 import { rcaPositive } from "@/api/ai/rcaEvidenceSources";
 import { createAdverseEvent, getAdverseEventList, updateEventStatus } from "@/api/adverseEvent";
 
 const store = useStore(),
+  assistant = useAiAssistant(),
   rcaAllowed = computed(
     () =>
       !!store.state.user?.accessToken &&
@@ -122,14 +124,16 @@ const store = useStore(),
   rcaReferences = ref(null),
   rcaTab = ref("source"),
   rcaKey = ref(0);
+let rcaTrigger = null;
 function clearRca() {
   rcaVisible.value = false;
   rcaScope.value = null;
   rcaReferences.value = null;
   rcaTab.value = "source";
   rcaKey.value++;
+  rcaTrigger = null;
 }
-function openRca(row) {
+function openRca(row, event) {
   clearRca();
   if (
     !rcaAllowed.value ||
@@ -137,6 +141,7 @@ function openRca(row) {
     (row.patient_id !== null && !rcaPositive(row.patient_id))
   )
     return;
+  rcaTrigger = event?.currentTarget || null;
   rcaScope.value = { eventId: row.event_id, expectedPatientId: row.patient_id };
   rcaVisible.value = true;
 }
@@ -149,6 +154,20 @@ function selectRca(row) {
     row.immutable.patient_id_at_capture !== rcaScope.value?.expectedPatientId
   )
     return;
+  if (assistant) {
+    const context = {
+      title: "本事件完整RCA来源与调查草稿",
+      featureKeys: ["incident_rca"],
+      initialFeature: "incident_rca",
+      rcaEventId: rcaScope.value.eventId,
+      rcaExpectedPatientId: rcaScope.value.expectedPatientId,
+      initialInput: { rca_evidence_case_id: row.immutable.case_id },
+    };
+    const trigger = rcaTrigger;
+    rcaVisible.value = false;
+    assistant.open(context, { trigger });
+    return;
+  }
   rcaReferences.value = { rca_evidence_case_id: row.immutable.case_id };
   rcaTab.value = "task";
 }

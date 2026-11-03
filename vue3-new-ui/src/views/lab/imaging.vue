@@ -22,7 +22,7 @@
                 >完成检查</el-button
               >
               <el-button size="small" type="info" @click="openViewer(row)">调阅</el-button>
-              <el-button v-if="row.status !== 5" size="small" @click="openImageAI(row)"
+              <el-button v-if="row.status !== 5" size="small" @click="openImageAI(row, $event)"
                 >AI 原影像复核</el-button
               >
             </template>
@@ -236,9 +236,25 @@ import {
 } from "@/api/imaging";
 
 import AiAssistant from "@/components/AIAssistant/index.vue";
-const imageAIVisible = ref(false),
+import { useAiAssistant } from "@/composables/useAiAssistant";
+const assistant = useAiAssistant(),
+  imageAIVisible = ref(false),
   imageAIOrder = ref(null);
-function openImageAI(row) {
+function openImageAI(row, event) {
+  if (!row || row.status === 5) return;
+  if (assistant) {
+    assistant.open(
+      {
+        title: "影像辅助识别与原像素复核",
+        featureKeys: ["imaging_detection"],
+        initialFeature: "imaging_detection",
+        patientId: row.patient_id,
+        initialInput: { imaging_order_id: row.imaging_order_id },
+      },
+      { trigger: event?.currentTarget }
+    );
+    return;
+  }
   imageAIOrder.value = { patient_id: row.patient_id, imaging_order_id: row.imaging_order_id };
   imageAIVisible.value = true;
 }

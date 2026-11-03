@@ -178,6 +178,7 @@ import {
   watch,
 } from "vue";
 import { useStore } from "vuex";
+import { useAiAssistant } from "@/composables/useAiAssistant";
 import {
   createSupportSource,
   getAdminSupportSource,
@@ -199,7 +200,8 @@ const props = defineProps({
     governance: { type: Boolean, default: false },
   }),
   emit = defineEmits(["source-created", "source-revoked"]),
-  store = useStore();
+  store = useStore(),
+  assistant = useAiAssistant();
 const roles = computed(() => store.getters["user/permissions"] || []),
   allowed = computed(
     () =>
@@ -451,7 +453,7 @@ async function revoke() {
     if (current(t)) revoking.value = false;
   }
 }
-function openHandover() {
+function openHandover(event) {
   if (
     !allowed.value ||
     props.governance ||
@@ -459,6 +461,23 @@ function openHandover() {
     detail.value.status !== "active"
   )
     return;
+  if (assistant) {
+    const source = detail.value;
+    const context = {
+      title: "整理本条原资料交班",
+      featureKeys: ["handover_summary"],
+      initialFeature: "handover_summary",
+      patientId: source.patient_id,
+      encounterRef: source.admission_id,
+      initialInput: {
+        support_source_id: source.support_source_id,
+        support_source_kind: source.kind,
+      },
+    };
+    detailOpen.value = false;
+    assistant.open(context, { trigger: event?.currentTarget });
+    return;
+  }
   handover.value = detail.value;
   handoverOpen.value = true;
 }

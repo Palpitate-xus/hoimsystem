@@ -6,11 +6,11 @@
         <div class="page-toolbar">
           <div class="page-filter-row">
             <el-input
-            v-model="packageSearch"
-            placeholder="搜索套餐..."
-            clearable
-            class="page-search-input"
-          />
+              v-model="packageSearch"
+              placeholder="搜索套餐..."
+              clearable
+              class="page-search-input"
+            />
             <el-button type="primary" @click="fetchPackages">搜索</el-button>
           </div>
           <div class="page-actions">
@@ -21,19 +21,21 @@
           <el-table-column prop="name" label="套餐名称" sortable />
           <el-table-column prop="description" label="描述" show-overflow-tooltip />
           <el-table-column prop="price" label="价格" sortable>
-            <template #default="{row}">
-              <span style="color: #f56c6c; font-weight: bold;">¥ {{ row.price }}</span>
+            <template #default="{ row }">
+              <span style="color: #f56c6c; font-weight: bold">¥ {{ row.price }}</span>
             </template>
           </el-table-column>
           <el-table-column prop="status" label="状态">
-            <template #default="{row}">
-              <el-tag v-if="row.status === 1" type="success">启用</el-tag>
+            <template #default="{ row }">
+              <el-tag v-if="row.status === 0" type="success">启用</el-tag>
               <el-tag v-else type="info">停用</el-tag>
             </template>
           </el-table-column>
           <el-table-column label="操作" width="200">
-            <template #default="{row}">
-              <el-button size="small" type="primary" @click="openPackageDialog(row)">编辑</el-button>
+            <template #default="{ row }">
+              <el-button size="small" type="primary" @click="openPackageDialog(row)"
+                >编辑</el-button
+              >
               <el-button size="small" type="danger" @click="deletePackage(row)">删除</el-button>
             </template>
           </el-table-column>
@@ -53,11 +55,11 @@
         <div class="page-toolbar">
           <div class="page-filter-row">
             <el-input
-            v-model="itemSearch"
-            placeholder="搜索项目..."
-            clearable
-            class="page-search-input"
-          />
+              v-model="itemSearch"
+              placeholder="搜索项目..."
+              clearable
+              class="page-search-input"
+            />
             <el-button type="primary" @click="fetchItems">搜索</el-button>
           </div>
           <div class="page-actions">
@@ -70,18 +72,18 @@
           <el-table-column prop="unit" label="单位" />
           <el-table-column prop="reference_range" label="参考范围" />
           <el-table-column prop="price" label="单价" sortable>
-            <template #default="{row}">
-              <span style="color: #f56c6c;">¥ {{ row.price }}</span>
+            <template #default="{ row }">
+              <span style="color: #f56c6c">¥ {{ row.price }}</span>
             </template>
           </el-table-column>
           <el-table-column prop="status" label="状态">
-            <template #default="{row}">
-              <el-tag v-if="row.status === 1" type="success">启用</el-tag>
+            <template #default="{ row }">
+              <el-tag v-if="row.status === 0" type="success">启用</el-tag>
               <el-tag v-else type="info">停用</el-tag>
             </template>
           </el-table-column>
           <el-table-column label="操作" width="200">
-            <template #default="{row}">
+            <template #default="{ row }">
               <el-button size="small" type="primary" @click="openItemDialog(row)">编辑</el-button>
               <el-button size="small" type="danger" @click="deleteItem(row)">删除</el-button>
             </template>
@@ -101,42 +103,66 @@
       <el-tab-pane label="体检预约" name="appointment">
         <div class="page-toolbar">
           <div class="page-filter-row">
-            <el-select v-model="appointmentStatusFilter" placeholder="状态筛选" clearable class="page-search-input">
-            <el-option label="待确认" value="0" />
-            <el-option label="已确认" value="1" />
-            <el-option label="已完成" value="2" />
-            <el-option label="已取消" value="3" />
-          </el-select>
+            <el-select
+              v-model="appointmentStatusFilter"
+              placeholder="状态筛选"
+              clearable
+              class="page-search-input"
+            >
+              <el-option label="待体检" :value="0" />
+              <el-option label="已报到" :value="1" />
+              <el-option label="进行中" :value="2" />
+              <el-option label="已完成" :value="3" />
+              <el-option label="已取消" :value="4" />
+            </el-select>
             <el-input
-            v-model="appointmentSearch"
-            placeholder="搜索预约..."
-            clearable
-            class="page-search-input"
-          />
+              v-model="appointmentSearch"
+              placeholder="搜索预约..."
+              clearable
+              class="page-search-input"
+            />
             <el-button type="primary" @click="fetchAppointments">搜索</el-button>
           </div>
           <div class="page-actions">
             <el-button type="primary" @click="openAppointmentDialog()">新增预约</el-button>
           </div>
         </div>
-        <el-table :data="paginatedAppointments" v-loading="appointmentLoading" empty-text="暂无记录">
+        <el-table
+          :data="paginatedAppointments"
+          v-loading="appointmentLoading"
+          empty-text="暂无记录"
+        >
           <el-table-column prop="patient_name" label="患者姓名" sortable />
           <el-table-column prop="package_name" label="体检套餐" sortable />
-          <el-table-column prop="appointment_date" label="预约日期" sortable />
-          <el-table-column prop="phone" label="联系电话" />
+          <el-table-column prop="exam_date" label="预约日期" sortable />
           <el-table-column prop="status" label="状态">
-            <template #default="{row}">
-              <el-tag v-if="row.status === 0" type="warning">待确认</el-tag>
-              <el-tag v-else-if="row.status === 1" type="success">已确认</el-tag>
-              <el-tag v-else-if="row.status === 2" type="info">已完成</el-tag>
-              <el-tag v-else type="danger">已取消</el-tag>
+            <template #default="{ row }">
+              <el-tag :type="appointmentStatusType(row.status)">{{ row.status_text }}</el-tag>
             </template>
           </el-table-column>
           <el-table-column label="操作" width="280">
-            <template #default="{row}">
-              <el-button v-if="row.status === 0" size="small" type="success" @click="updateStatus(row, 1)">确认</el-button>
-              <el-button v-if="row.status === 1" size="small" type="primary" @click="updateStatus(row, 2)">完成</el-button>
-              <el-button v-if="row.status === 0 || row.status === 1" size="small" type="danger" @click="updateStatus(row, 3)">取消</el-button>
+            <template #default="{ row }">
+              <el-button
+                v-if="row.status === 0"
+                size="small"
+                type="success"
+                @click="updateStatus(row, 1)"
+                >报到</el-button
+              >
+              <el-button
+                v-if="row.status === 1"
+                size="small"
+                type="primary"
+                @click="openRecordDialog(row)"
+                >登记体检</el-button
+              >
+              <el-button
+                v-if="row.status === 0 || row.status === 1"
+                size="small"
+                type="danger"
+                @click="updateStatus(row, 4)"
+                >取消</el-button
+              >
             </template>
           </el-table-column>
         </el-table>
@@ -155,11 +181,11 @@
         <div class="page-toolbar">
           <div class="page-filter-row">
             <el-input
-            v-model="recordSearch"
-            placeholder="搜索记录..."
-            clearable
-            class="page-search-input"
-          />
+              v-model="recordSearch"
+              placeholder="搜索记录..."
+              clearable
+              class="page-search-input"
+            />
             <el-button type="primary" @click="fetchRecords">搜索</el-button>
           </div>
           <div class="page-actions">
@@ -169,20 +195,30 @@
         <el-table :data="paginatedRecords" v-loading="recordLoading" empty-text="暂无记录">
           <el-table-column prop="patient_name" label="患者姓名" sortable />
           <el-table-column prop="package_name" label="体检套餐" sortable />
-          <el-table-column prop="exam_date" label="体检日期" sortable />
+          <el-table-column prop="exam_time" label="体检日期" sortable />
           <el-table-column prop="doctor_name" label="体检医生" />
           <el-table-column prop="status" label="状态">
-            <template #default="{row}">
-              <el-tag v-if="row.status === 0" type="warning">进行中</el-tag>
-              <el-tag v-else-if="row.status === 1" type="success">已完成</el-tag>
-              <el-tag v-else type="info">已归档</el-tag>
+            <template #default="{ row }">
+              <el-tag :type="recordStatusType(row.status)">{{ row.status_text }}</el-tag>
             </template>
           </el-table-column>
           <el-table-column label="操作" width="280">
-            <template #default="{row}">
+            <template #default="{ row }">
               <el-button size="small" type="primary" @click="viewReport(row)">查看报告</el-button>
-              <el-button v-if="row.status === 0" size="small" type="success" @click="openResultDialog(row)">录入结果</el-button>
-              <el-button v-if="row.status === 0" size="small" @click="completeRecord(row)">完成</el-button>
+              <el-button
+                v-if="row.status !== 3"
+                size="small"
+                type="success"
+                @click="openResultDialog(row)"
+                >录入结果</el-button
+              >
+              <el-button
+                v-if="row.status !== 3"
+                :disabled="!row.overall_result?.trim()"
+                size="small"
+                @click="completeRecord(row)"
+                >完成</el-button
+              >
             </template>
           </el-table-column>
         </el-table>
@@ -198,7 +234,11 @@
     </el-tabs>
 
     <!-- 套餐对话框 -->
-    <el-dialog v-model="packageDialogVisible" :title="packageForm.id ? '编辑套餐' : '新增套餐'" width="600px">
+    <el-dialog
+      v-model="packageDialogVisible"
+      :title="packageForm.package_id ? '编辑套餐' : '新增套餐'"
+      width="600px"
+    >
       <el-form :model="packageForm" label-width="100px" class="dialog-form">
         <el-form-item label="套餐名称" required>
           <el-input v-model="packageForm.name" />
@@ -210,12 +250,19 @@
           <el-input-number v-model="packageForm.price" :min="0" :precision="2" />
         </el-form-item>
         <el-form-item label="包含项目">
-          <el-select class="form-full-width" v-model="packageForm.item_ids" multiple placeholder="选择体检项目" >
-            <el-option v-for="item in itemList" :key="item.id" :label="item.name" :value="item.id" />
+          <el-select
+            class="form-full-width"
+            v-model="packageForm.item_ids"
+            multiple
+            placeholder="选择体检项目"
+          >
+            <el-option
+              v-for="item in itemList"
+              :key="item.item_id"
+              :label="item.name"
+              :value="item.item_id"
+            />
           </el-select>
-        </el-form-item>
-        <el-form-item label="状态">
-          <el-switch v-model="packageForm.status" :active-value="1" :inactive-value="0" active-text="启用" inactive-text="停用" />
         </el-form-item>
       </el-form>
       <template #footer>
@@ -225,13 +272,17 @@
     </el-dialog>
 
     <!-- 项目对话框 -->
-    <el-dialog v-model="itemDialogVisible" :title="itemForm.id ? '编辑项目' : '新增项目'" width="600px">
+    <el-dialog
+      v-model="itemDialogVisible"
+      :title="itemForm.item_id ? '编辑项目' : '新增项目'"
+      width="600px"
+    >
       <el-form :model="itemForm" label-width="100px" class="dialog-form">
         <el-form-item label="项目名称" required>
           <el-input v-model="itemForm.name" />
         </el-form-item>
         <el-form-item label="分类" required>
-          <el-select class="form-full-width" v-model="itemForm.category" placeholder="选择分类" >
+          <el-select class="form-full-width" v-model="itemForm.category" placeholder="选择分类">
             <el-option label="一般检查" value="一般检查" />
             <el-option label="内科" value="内科" />
             <el-option label="外科" value="外科" />
@@ -253,9 +304,6 @@
         <el-form-item label="单价" required>
           <el-input-number v-model="itemForm.price" :min="0" :precision="2" />
         </el-form-item>
-        <el-form-item label="状态">
-          <el-switch v-model="itemForm.status" :active-value="1" :inactive-value="0" active-text="启用" inactive-text="停用" />
-        </el-form-item>
       </el-form>
       <template #footer>
         <el-button @click="itemDialogVisible = false">取消</el-button>
@@ -266,25 +314,46 @@
     <!-- 预约对话框 -->
     <el-dialog v-model="appointmentDialogVisible" title="新增体检预约" width="600px">
       <el-form :model="appointmentForm" label-width="100px" class="dialog-form">
-        <el-form-item label="患者姓名" required>
-          <el-input v-model="appointmentForm.patient_name" />
-        </el-form-item>
-        <el-form-item label="联系电话" required>
-          <el-input v-model="appointmentForm.phone" />
-        </el-form-item>
-        <el-form-item label="身份证号">
-          <el-input v-model="appointmentForm.id_card" />
+        <el-form-item label="患者" required>
+          <el-select
+            v-model="appointmentForm.patient_id"
+            filterable
+            placeholder="选择患者"
+            :loading="patientLoading"
+          >
+            <el-option
+              v-for="patient in patientOptions"
+              :key="patient.id"
+              :label="`${patient.name} ${patient.identity || ''}`"
+              :value="patient.id"
+            />
+          </el-select>
         </el-form-item>
         <el-form-item label="体检套餐" required>
-          <el-select class="form-full-width" v-model="appointmentForm.package_id" placeholder="选择体检套餐" >
-            <el-option v-for="pkg in packageList" :key="pkg.id" :label="pkg.name" :value="pkg.id" />
+          <el-select
+            class="form-full-width"
+            v-model="appointmentForm.package_id"
+            placeholder="选择体检套餐"
+          >
+            <el-option
+              v-for="pkg in packageList"
+              :key="pkg.package_id"
+              :label="pkg.name"
+              :value="pkg.package_id"
+            />
           </el-select>
         </el-form-item>
         <el-form-item label="预约日期" required>
-          <el-date-picker class="form-full-width" v-model="appointmentForm.appointment_date" type="date" placeholder="选择日期"  value-format="YYYY-MM-DD" />
+          <el-date-picker
+            class="form-full-width"
+            v-model="appointmentForm.exam_date"
+            type="date"
+            placeholder="选择日期"
+            value-format="YYYY-MM-DD"
+          />
         </el-form-item>
         <el-form-item label="备注">
-          <el-input v-model="appointmentForm.remark" type="textarea" :rows="3" />
+          <el-input v-model="appointmentForm.note" type="textarea" :rows="3" />
         </el-form-item>
       </el-form>
       <template #footer>
@@ -296,22 +365,19 @@
     <!-- 登记体检对话框 -->
     <el-dialog v-model="recordDialogVisible" title="登记体检" width="600px">
       <el-form :model="recordForm" label-width="100px" class="dialog-form">
-        <el-form-item label="患者姓名" required>
-          <el-input v-model="recordForm.patient_name" />
-        </el-form-item>
-        <el-form-item label="体检套餐" required>
-          <el-select class="form-full-width" v-model="recordForm.package_id" placeholder="选择体检套餐"  @change="onPackageChange">
-            <el-option v-for="pkg in packageList" :key="pkg.id" :label="pkg.name" :value="pkg.id" />
+        <el-form-item label="体检预约" required>
+          <el-select
+            v-model="recordForm.appointment_id"
+            filterable
+            placeholder="选择已报到的体检预约"
+          >
+            <el-option
+              v-for="appointment in recordAppointmentOptions"
+              :key="appointment.appointment_id"
+              :label="`${appointment.patient_name} · ${appointment.package_name} · ${appointment.exam_date}`"
+              :value="appointment.appointment_id"
+            />
           </el-select>
-        </el-form-item>
-        <el-form-item label="体检医生">
-          <el-input v-model="recordForm.doctor_name" />
-        </el-form-item>
-        <el-form-item label="体检日期" required>
-          <el-date-picker class="form-full-width" v-model="recordForm.exam_date" type="date" placeholder="选择日期"  value-format="YYYY-MM-DD" />
-        </el-form-item>
-        <el-form-item label="备注">
-          <el-input v-model="recordForm.remark" type="textarea" :rows="3" />
         </el-form-item>
       </el-form>
       <template #footer>
@@ -330,17 +396,50 @@
           <span>{{ currentRecord.package_name }}</span>
         </el-form-item>
         <el-divider />
+        <el-empty
+          v-if="!resultItems.length"
+          description="该套餐尚未配置检查项目"
+          :image-size="56"
+        />
         <el-form-item v-for="(item, index) in resultItems" :key="index" :label="item.name">
           <div class="exam-result-fields">
-            <el-input v-model="item.result_value" placeholder="结果值" :aria-label="`${item.name}结果值`" />
-            <el-input v-model="item.unit" placeholder="单位" disabled :aria-label="`${item.name}单位`" />
-            <el-input v-model="item.reference_range" placeholder="参考范围" disabled :aria-label="`${item.name}参考范围`" />
+            <el-input
+              v-model="item.result_value"
+              placeholder="结果值"
+              :aria-label="`${item.name}结果值`"
+            />
+            <el-input
+              v-model="item.unit"
+              placeholder="单位"
+              disabled
+              :aria-label="`${item.name}单位`"
+            />
+            <el-input
+              v-model="item.reference_range"
+              placeholder="参考范围"
+              disabled
+              :aria-label="`${item.name}参考范围`"
+            />
+            <el-select v-model="item.abnormal_flag" :aria-label="`${item.name}异常标记`">
+              <el-option
+                v-for="(label, flag) in abnormalLabels"
+                :key="flag"
+                :label="label"
+                :value="Number(flag)"
+              />
+            </el-select>
           </div>
         </el-form-item>
       </el-form>
       <template #footer>
         <el-button @click="resultDialogVisible = false">取消</el-button>
-        <el-button type="primary" @click="submitResults">保存结果</el-button>
+        <el-button
+          type="primary"
+          :loading="resultSaving"
+          :disabled="!resultItems.length"
+          @click="submitResults"
+          >保存结果</el-button
+        >
       </template>
     </el-dialog>
 
@@ -348,10 +447,18 @@
     <el-dialog v-model="reportDialogVisible" title="体检报告详情" width="800px">
       <div v-if="reportDetail" class="report-detail">
         <el-descriptions :column="2" border>
-          <el-descriptions-item label="患者姓名">{{ reportDetail.patient_name }}</el-descriptions-item>
-          <el-descriptions-item label="体检日期">{{ reportDetail.exam_date }}</el-descriptions-item>
-          <el-descriptions-item label="体检套餐">{{ reportDetail.package_name }}</el-descriptions-item>
-          <el-descriptions-item label="体检医生">{{ reportDetail.doctor_name }}</el-descriptions-item>
+          <el-descriptions-item label="患者姓名">{{
+            reportDetail.patient_name
+          }}</el-descriptions-item>
+          <el-descriptions-item label="体检日期">{{
+            reportDetail.exam_time || "未记录"
+          }}</el-descriptions-item>
+          <el-descriptions-item label="体检套餐">{{
+            reportDetail.package_name
+          }}</el-descriptions-item>
+          <el-descriptions-item label="体检医生">{{
+            reportDetail.doctor_name
+          }}</el-descriptions-item>
         </el-descriptions>
         <el-divider />
         <h4>检查结果</h4>
@@ -361,15 +468,34 @@
           <el-table-column prop="unit" label="单位" />
           <el-table-column prop="reference_range" label="参考范围" />
           <el-table-column prop="abnormal_flag" label="异常标记">
-            <template #default="{row}">
-              <el-tag v-if="row.abnormal_flag === 1" type="danger">异常</el-tag>
-              <el-tag v-else type="success">正常</el-tag>
+            <template #default="{ row }">
+              <el-tag :type="row.abnormal_flag === 0 ? 'success' : 'danger'">{{
+                abnormalLabels[row.abnormal_flag] || "未知"
+              }}</el-tag>
             </template>
           </el-table-column>
         </el-table>
         <el-divider />
+        <h4>总检结论</h4>
+        <el-select
+          v-model="reportDetail.overall_result"
+          placeholder="选择总检结论"
+          class="form-full-width"
+        >
+          <el-option
+            v-for="result in ['正常', '异常', '复查']"
+            :key="result"
+            :label="result"
+            :value="result"
+          />
+        </el-select>
         <h4>医生建议</h4>
-        <el-input v-model="reportDetail.doctor_advice" type="textarea" :rows="4" placeholder="请输入医生建议" />
+        <el-input
+          v-model="reportDetail.overall_advice"
+          type="textarea"
+          :rows="4"
+          placeholder="请输入医生建议"
+        />
       </div>
       <template #footer>
         <el-button @click="reportDialogVisible = false">关闭</el-button>
@@ -398,11 +524,26 @@ import {
   createExamRecord,
   updateExamRecord,
   completeExamRecord,
+  getExamResultList,
   createExamResult,
   getExamReportDetail,
 } from "@/api/exam";
+import { getPatientList } from "@/api/admin";
 
 const activeTab = ref("package");
+const appointmentStatusType = (status) =>
+  ({ 0: "warning", 1: "primary", 2: "warning", 3: "success", 4: "info" })[status] || "info";
+const recordStatusType = (status) =>
+  ({ 0: "info", 1: "warning", 2: "primary", 3: "success" })[status] || "info";
+const abnormalLabels = { 0: "正常", 1: "偏高", 2: "偏低", 3: "异常" };
+const packageItemIds = (pkg) => [
+  ...new Set(
+    String(pkg.items || "")
+      .split(",")
+      .map((value) => Number(value.trim()))
+      .filter((value) => Number.isSafeInteger(value) && value > 0)
+  ),
+];
 
 // ==================== 体检套餐 ====================
 const packageList = ref([]);
@@ -411,7 +552,14 @@ const packageLoading = ref(false);
 const packagePage = ref(1);
 const packagePageSize = ref(10);
 const packageDialogVisible = ref(false);
-const packageForm = ref({ id: null, name: "", description: "", price: 0, item_ids: [], status: 1 });
+const packageForm = ref({
+  package_id: null,
+  name: "",
+  category: "general",
+  description: "",
+  price: 0,
+  item_ids: [],
+});
 
 const paginatedPackages = computed(() => {
   const start = (packagePage.value - 1) * packagePageSize.value;
@@ -431,9 +579,16 @@ const fetchPackages = async () => {
 
 const openPackageDialog = (row = null) => {
   if (row) {
-    packageForm.value = { ...row, item_ids: row.item_ids || [] };
+    packageForm.value = { ...row, item_ids: packageItemIds(row) };
   } else {
-    packageForm.value = { id: null, name: "", description: "", price: 0, item_ids: [], status: 1 };
+    packageForm.value = {
+      package_id: null,
+      name: "",
+      category: "general",
+      description: "",
+      price: 0,
+      item_ids: [],
+    };
   }
   packageDialogVisible.value = true;
 };
@@ -444,11 +599,13 @@ const submitPackage = async () => {
     return;
   }
   try {
-    if (packageForm.value.id) {
-      await updateExamPackage(packageForm.value);
+    const { package_id, name, category, description, price, item_ids } = packageForm.value;
+    const payload = { name, category, description, price, items: item_ids.join(",") };
+    if (package_id) {
+      await updateExamPackage({ ...payload, package_id });
       ElMessage.success("更新成功");
     } else {
-      await createExamPackage(packageForm.value);
+      await createExamPackage(payload);
       ElMessage.success("创建成功");
     }
     packageDialogVisible.value = false;
@@ -461,7 +618,7 @@ const submitPackage = async () => {
 const deletePackage = async (row) => {
   try {
     await ElMessageBox.confirm("确定删除该体检套餐吗？", "提示", { type: "warning" });
-    await deleteExamPackage({ id: row.id });
+    await deleteExamPackage({ package_id: row.package_id });
     ElMessage.success("删除成功");
     fetchPackages();
   } catch (e) {
@@ -478,7 +635,14 @@ const itemLoading = ref(false);
 const itemPage = ref(1);
 const itemPageSize = ref(10);
 const itemDialogVisible = ref(false);
-const itemForm = ref({ id: null, name: "", category: "", unit: "", reference_range: "", price: 0, status: 1 });
+const itemForm = ref({
+  item_id: null,
+  name: "",
+  category: "",
+  unit: "",
+  reference_range: "",
+  price: 0,
+});
 
 const paginatedItems = computed(() => {
   const start = (itemPage.value - 1) * itemPageSize.value;
@@ -500,7 +664,14 @@ const openItemDialog = (row = null) => {
   if (row) {
     itemForm.value = { ...row };
   } else {
-    itemForm.value = { id: null, name: "", category: "", unit: "", reference_range: "", price: 0, status: 1 };
+    itemForm.value = {
+      item_id: null,
+      name: "",
+      category: "",
+      unit: "",
+      reference_range: "",
+      price: 0,
+    };
   }
   itemDialogVisible.value = true;
 };
@@ -515,7 +686,7 @@ const submitItem = async () => {
     return;
   }
   try {
-    if (itemForm.value.id) {
+    if (itemForm.value.item_id) {
       await updateExamItem(itemForm.value);
       ElMessage.success("更新成功");
     } else {
@@ -532,7 +703,7 @@ const submitItem = async () => {
 const deleteItem = async (row) => {
   try {
     await ElMessageBox.confirm("确定删除该体检项目吗？", "提示", { type: "warning" });
-    await deleteExamItem({ id: row.id });
+    await deleteExamItem({ item_id: row.item_id });
     ElMessage.success("删除成功");
     fetchItems();
   } catch (e) {
@@ -550,7 +721,9 @@ const appointmentLoading = ref(false);
 const appointmentPage = ref(1);
 const appointmentPageSize = ref(10);
 const appointmentDialogVisible = ref(false);
-const appointmentForm = ref({ patient_name: "", phone: "", id_card: "", package_id: null, appointment_date: "", remark: "" });
+const appointmentForm = ref({ patient_id: null, package_id: null, exam_date: "", note: "" });
+const patientOptions = ref([]);
+const patientLoading = ref(false);
 
 const paginatedAppointments = computed(() => {
   const start = (appointmentPage.value - 1) * appointmentPageSize.value;
@@ -560,7 +733,10 @@ const paginatedAppointments = computed(() => {
 const fetchAppointments = async () => {
   appointmentLoading.value = true;
   try {
-    const res = await getExamAppointmentList(appointmentSearch.value, appointmentStatusFilter.value);
+    const res = await getExamAppointmentList(
+      appointmentSearch.value,
+      appointmentStatusFilter.value
+    );
     appointmentList.value = res.data || [];
   } catch (e) {
     ElMessage.error(e.msg || "获取预约列表失败");
@@ -568,13 +744,26 @@ const fetchAppointments = async () => {
   appointmentLoading.value = false;
 };
 
-const openAppointmentDialog = () => {
-  appointmentForm.value = { patient_name: "", phone: "", id_card: "", package_id: null, appointment_date: "", remark: "" };
-  appointmentDialogVisible.value = true;
+const openAppointmentDialog = async () => {
+  appointmentForm.value = { patient_id: null, package_id: null, exam_date: "", note: "" };
+  patientLoading.value = true;
+  try {
+    const res = await getPatientList();
+    patientOptions.value = res.data || [];
+    appointmentDialogVisible.value = true;
+  } catch (e) {
+    ElMessage.error(e.msg || "获取患者列表失败");
+  } finally {
+    patientLoading.value = false;
+  }
 };
 
 const submitAppointment = async () => {
-  if (!appointmentForm.value.patient_name || !appointmentForm.value.phone || !appointmentForm.value.package_id || !appointmentForm.value.appointment_date) {
+  if (
+    !appointmentForm.value.patient_id ||
+    !appointmentForm.value.package_id ||
+    !appointmentForm.value.exam_date
+  ) {
     ElMessage.warning("请填写完整信息");
     return;
   }
@@ -589,12 +778,12 @@ const submitAppointment = async () => {
 };
 
 const updateStatus = async (row, status) => {
-  const statusMap = { 1: "确认", 2: "完成", 3: "取消" };
+  const statusMap = { 1: "报到", 2: "开始体检", 3: "完成", 4: "取消" };
   try {
-    if (status === 3) {
+    if (status === 4) {
       await ElMessageBox.confirm("确定取消该预约吗？", "提示", { type: "warning" });
     }
-    await updateAppointmentStatus({ id: row.id, status });
+    await updateAppointmentStatus({ appointment_id: row.appointment_id, status });
     ElMessage.success(`预约已${statusMap[status]}`);
     fetchAppointments();
   } catch (e) {
@@ -611,7 +800,8 @@ const recordLoading = ref(false);
 const recordPage = ref(1);
 const recordPageSize = ref(10);
 const recordDialogVisible = ref(false);
-const recordForm = ref({ patient_name: "", package_id: null, doctor_name: "", exam_date: "", remark: "" });
+const recordForm = ref({ appointment_id: "" });
+const recordAppointmentOptions = ref([]);
 
 const paginatedRecords = computed(() => {
   const start = (recordPage.value - 1) * recordPageSize.value;
@@ -629,28 +819,42 @@ const fetchRecords = async () => {
   recordLoading.value = false;
 };
 
-const openRecordDialog = () => {
-  recordForm.value = { patient_name: "", package_id: null, doctor_name: "", exam_date: "", remark: "" };
-  recordDialogVisible.value = true;
-};
-
-const onPackageChange = (packageId) => {
-  const pkg = packageList.value.find((p) => p.id === packageId);
-  if (pkg && pkg.item_ids) {
-    // item_ids used for result items initialization if needed
+const openRecordDialog = async (row = null) => {
+  try {
+    const [appointments, records] = await Promise.all([
+      getExamAppointmentList(),
+      getExamRecordList(),
+    ]);
+    const recorded = new Set((records.data || []).map((record) => record.appointment_id));
+    recordAppointmentOptions.value = (appointments.data || []).filter(
+      (appointment) =>
+        [1, 2].includes(appointment.status) && !recorded.has(appointment.appointment_id)
+    );
+    recordForm.value = {
+      appointment_id:
+        row &&
+        recordAppointmentOptions.value.some(
+          (appointment) => appointment.appointment_id === row.appointment_id
+        )
+          ? row.appointment_id
+          : "",
+    };
+    recordDialogVisible.value = true;
+  } catch (e) {
+    ElMessage.error(e.msg || "获取待登记预约失败");
   }
 };
 
 const submitRecord = async () => {
-  if (!recordForm.value.patient_name || !recordForm.value.package_id || !recordForm.value.exam_date) {
-    ElMessage.warning("请填写完整信息");
+  if (!recordForm.value.appointment_id) {
+    ElMessage.warning("请选择已报到的体检预约");
     return;
   }
   try {
-    await createExamRecord(recordForm.value);
+    await createExamRecord({ appointment_id: recordForm.value.appointment_id });
     ElMessage.success("登记成功");
     recordDialogVisible.value = false;
-    fetchRecords();
+    await Promise.all([fetchRecords(), fetchAppointments()]);
   } catch (e) {
     ElMessage.error(e.msg || "登记失败");
   }
@@ -659,9 +863,9 @@ const submitRecord = async () => {
 const completeRecord = async (row) => {
   try {
     await ElMessageBox.confirm("确定完成该体检记录吗？", "提示", { type: "warning" });
-    await completeExamRecord({ id: row.id });
+    await completeExamRecord({ record_id: row.record_id });
     ElMessage.success("体检已完成");
-    fetchRecords();
+    await Promise.all([fetchRecords(), fetchAppointments()]);
   } catch (e) {
     if (e !== "cancel") {
       ElMessage.error(e.msg || "操作失败");
@@ -674,44 +878,63 @@ const resultDialogVisible = ref(false);
 const currentRecord = ref({});
 const resultItems = ref([]);
 
-const openResultDialog = (row) => {
-  currentRecord.value = { ...row };
-  // Build result items from package items or existing results
-  const pkg = packageList.value.find((p) => p.id === row.package_id);
-  if (pkg && pkg.item_ids) {
-    resultItems.value = pkg.item_ids.map((itemId) => {
-      const item = itemList.value.find((i) => i.id === itemId);
+const resultSaving = ref(false);
+
+const openResultDialog = async (row) => {
+  try {
+    const [packages, items, results] = await Promise.all([
+      getExamPackageList(),
+      getExamItemList(),
+      getExamResultList(row.record_id),
+    ]);
+    const pkg = (packages.data || []).find((entry) => entry.package_id === row.package_id);
+    const existing = new Map((results.data || []).map((result) => [result.item_id, result]));
+    const itemIds = [...new Set([...(pkg ? packageItemIds(pkg) : []), ...existing.keys()])];
+    currentRecord.value = { ...row };
+    resultItems.value = itemIds.map((itemId) => {
+      const saved = existing.get(itemId);
+      const item = (items.data || []).find((entry) => entry.item_id === itemId);
       return {
         item_id: itemId,
-        name: item ? item.name : "",
-        unit: item ? item.unit : "",
-        reference_range: item ? item.reference_range : "",
-        result_value: "",
-        abnormal_flag: 0,
+        name: saved?.item_name || item?.name || `项目 ${itemId}`,
+        unit: saved?.unit ?? item?.unit ?? "",
+        reference_range: saved?.reference_range ?? item?.reference_range ?? "",
+        result_value: saved?.result_value ?? "",
+        abnormal_flag: saved?.abnormal_flag ?? 0,
+        note: saved?.note ?? "",
       };
     });
-  } else {
-    resultItems.value = [];
+    resultDialogVisible.value = true;
+  } catch (e) {
+    ElMessage.error(e.msg || "获取体检项目和已有结果失败");
   }
-  resultDialogVisible.value = true;
 };
 
 const submitResults = async () => {
+  if (resultSaving.value) return;
+  if (!resultItems.value.length) {
+    ElMessage.warning("该套餐尚未配置检查项目");
+    return;
+  }
+  resultSaving.value = true;
   try {
-    const payload = {
-      record_id: currentRecord.value.id,
-      results: resultItems.value.map((item) => ({
+    for (const item of resultItems.value) {
+      await createExamResult({
+        record_id: currentRecord.value.record_id,
         item_id: item.item_id,
         result_value: item.result_value,
         abnormal_flag: item.abnormal_flag,
-      })),
-    };
-    await createExamResult(payload);
+        note: item.note,
+      });
+    }
+    await updateExamRecord({ record_id: currentRecord.value.record_id, status: 2 });
     ElMessage.success("结果录入成功");
     resultDialogVisible.value = false;
-    fetchRecords();
+    await fetchRecords();
   } catch (e) {
     ElMessage.error(e.msg || "录入失败");
+  } finally {
+    resultSaving.value = false;
   }
 };
 
@@ -721,7 +944,7 @@ const reportDetail = ref(null);
 
 const viewReport = async (row) => {
   try {
-    const res = await getExamReportDetail({ id: row.id });
+    const res = await getExamReportDetail(row.record_id);
     reportDetail.value = res.data || null;
     reportDialogVisible.value = true;
   } catch (e) {
@@ -732,8 +955,9 @@ const viewReport = async (row) => {
 const saveReportAdvice = async () => {
   try {
     await updateExamRecord({
-      id: reportDetail.value.id,
-      doctor_advice: reportDetail.value.doctor_advice,
+      record_id: reportDetail.value.record_id,
+      overall_result: reportDetail.value.overall_result,
+      overall_advice: reportDetail.value.overall_advice,
     });
     ElMessage.success("建议保存成功");
     reportDialogVisible.value = false;
@@ -756,9 +980,18 @@ onMounted(() => {
   margin: 15px 0 10px;
   color: var(--el-text-color-primary);
 }
-.exam-result-fields { display: grid; grid-template-columns: minmax(0, 1fr) 80px minmax(0, 1.2fr); gap: 8px; width: 100%; }
+.exam-result-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 80px minmax(0, 1.2fr) 96px;
+  gap: 8px;
+  width: 100%;
+}
 @media (max-width: 767px) {
-  .exam-result-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .exam-result-fields > .el-input:first-child { grid-column: 1 / -1; }
+  .exam-result-fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .exam-result-fields > .el-input:first-child {
+    grid-column: 1 / -1;
+  }
 }
 </style>

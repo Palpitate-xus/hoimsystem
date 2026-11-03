@@ -99,17 +99,13 @@
 
     <!-- 二维码支付 -->
     <el-dialog v-model="qrVisible" title="扫码支付" width="360px" :close-on-click-modal="false" @close="stopQuery">
-      <div style="text-align: center;">
-        <p style="margin-bottom: 10px; color: #606266;">
-          {{ payForm.channel === 'wechat' ? '请使用微信扫一扫' : '请使用支付宝扫一扫' }}
-        </p>
-        <div style="width: 200px; height: 200px; margin: 0 auto; background: #f5f5f5; display: flex; align-items: center; justify-content: center; border: 1px solid #dcdfe6;">
-          <qrcode-vue :value="qrData" :size="180" level="M" />
-        </div>
-        <p style="margin-top: 10px; font-size: 14px; color: #909399;">支付单号: {{ paymentNo }}</p>
-        <p style="margin-top: 5px; font-size: 20px; color: #f56c6c; font-weight: bold;">¥ {{ payForm.amount }}</p>
-        <el-button type="success" style="margin-top: 15px;" @click="mockPaySuccess">模拟支付成功</el-button>
-      </div>
+      <payment-code
+        :value="qrData"
+        :channel="payForm.channel"
+        :payment-no="paymentNo"
+        :amount="payForm.amount"
+        @simulate="mockPaySuccess"
+      />
     </el-dialog>
     <el-dialog v-model="detailVisible" title="费用记录详情" width="500px">
       <el-descriptions :column="1" border>
@@ -140,7 +136,7 @@
 import { ref, onMounted, computed } from "vue";
 import { ElMessage } from "element-plus";
 import { getChargeList, commitCharge, refundCharge, createPayment, queryPayment, mockPaymentNotify } from "@/api/charge";
-import QrcodeVue from "qrcode.vue";
+import PaymentCode from "@/components/PaymentCode/index.vue";
 
 const list = ref([]);
 const searchQuery = ref("");

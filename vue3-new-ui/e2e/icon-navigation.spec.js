@@ -17,7 +17,6 @@ const topIcons = {
   '药事管理': 'HoimPharmacy',
   '病案科研': 'HoimRecords',
   '医疗质量': 'HoimShield',
-  'AI 业务助手': 'HoimAssistant',
   '基础资料': 'HoimResources',
   '消息中心': 'HoimMessage',
   '系统设置': 'HoimSettings',

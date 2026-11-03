@@ -11,7 +11,7 @@
             <el-date-picker v-model="outpatientForm.end_date" type="date" value-format="YYYY-MM-DD" />
           </el-form-item>
           <el-form-item label="分组">
-            <el-select v-model="outpatientForm.group_by" style="width:120px" filterable>
+            <el-select class="page-search-input" v-model="outpatientForm.group_by"  filterable>
               <el-option label="按日" value="day" />
               <el-option label="按周" value="week" />
               <el-option label="按月" value="month" />
@@ -100,7 +100,7 @@
             <el-date-picker v-model="workloadForm.end_date" type="date" value-format="YYYY-MM-DD" />
           </el-form-item>
           <el-form-item label="医生">
-            <el-select v-model="workloadForm.doctor_id" placeholder="请选择医生" clearable style="width:180px" filterable>
+            <el-select class="page-search-input" v-model="workloadForm.doctor_id" placeholder="请选择医生" clearable  filterable>
               <el-option v-for="d in doctorOptions" :key="d.id" :label="d.name" :value="d.id" />
             </el-select>
           </el-form-item>

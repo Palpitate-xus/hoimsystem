@@ -1,6 +1,7 @@
 <template>
   <div class="app-container">
     <el-card>
+      <div class="page-section">
       <el-alert title="请逐一输入各药品的实盘数量，系统将自动对比系统库存并生成盈亏" type="info" :closable="false" show-icon />
       <el-table :data="drugList" v-loading="loading" empty-text="暂无记录">
         <el-table-column prop="name" label="药品名称" />
@@ -11,12 +12,13 @@
           </template>
         </el-table-column>
       </el-table>
-      <div style="margin-top: 15px; text-align: center;">
+      <div class="page-actions">
         <el-button type="primary" @click="submitCheck">提交盘点</el-button>
+      </div>
       </div>
     </el-card>
 
-    <el-card v-if="result.length > 0" style="margin-top: 15px;">
+    <el-card v-if="result.length > 0">
       <template #header>盘点结果</template>
       <el-table :data="result" empty-text="暂无记录">
         <el-table-column prop="name" label="药品" />

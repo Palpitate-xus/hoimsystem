@@ -3,7 +3,7 @@
     <el-card>
       <div class="page-toolbar">
         <div class="page-filter-row">
-          <el-select v-model="query.rule_type" placeholder="规则类型" clearable style="width: 150px" @change="load">
+          <el-select class="page-search-input" v-model="query.rule_type" placeholder="规则类型" clearable  @change="load">
           <el-option label="配伍禁忌" value="interaction" />
           <el-option label="禁忌" value="contraindication" />
           <el-option label="剂量范围" value="dose" />

@@ -5,11 +5,11 @@
     <el-card>
       <template #header><div class="page-toolbar no-border">
         <div class="page-filter-row">
-          <el-input v-model="qcName" placeholder="搜索质控品" clearable size="small" style="width: 220px" @keyup.enter="loadAll" />
-          <el-button size="small" type="primary" @click="loadAll">查询</el-button>
+          <el-input class="page-search-input" v-model="qcName" placeholder="搜索质控品" clearable   @keyup.enter="loadAll" />
+          <el-button  type="primary" @click="loadAll">查询</el-button>
         </div>
         <div class="page-actions">
-          <el-button size="small" @click="openCreate">录入质控品</el-button>
+          <el-button  @click="openCreate">录入质控品</el-button>
         </div>
       </div></template>
       <el-table :data="records" v-loading="loading" size="small" empty-text="暂无质控记录"><el-table-column prop="qc_name" label="质控品" width="140" /><el-table-column prop="level" label="水平" width="90" /><el-table-column prop="target_value" label="靶值" width="80" /><el-table-column prop="measured_value" label="实测值" width="90" /><el-table-column prop="unit" label="单位" width="80" /><el-table-column label="结果" width="85"><template #default="{ row }"><el-tag :type="row.pass_flag ? 'success' : 'danger'" size="small">{{ row.pass_text }}</el-tag></template></el-table-column><el-table-column prop="operator_name" label="操作人" width="90" /><el-table-column prop="remark" label="备注" show-overflow-tooltip /></el-table>

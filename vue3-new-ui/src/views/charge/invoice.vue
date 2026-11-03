@@ -16,7 +16,7 @@
         <el-table-column prop="invoice_no" label="发票号码" sortable min-width="180"
           ><template #default="{row}"><code style="font-size:13px">{{ row.invoice_no }}</code></template></el-table-column>
         <el-table-column prop="patient_name" label="患者姓名" width="120"
-          ><template #default="{row}"><el-tag v-if="row.patient_name" type="info" effect="plain">{{ row.patient_name }}</el-tag><span v-else style="color:#999">-</span></template></el-table-column>
+          ><template #default="{row}"><el-tag v-if="row.patient_name" type="info" effect="plain">{{ row.patient_name }}</el-tag><span class="text-muted" v-else >-</span></template></el-table-column>
         <el-table-column prop="amount" label="金额" sortable width="120"
           ><template #default="{row}"><span style="color:#f56c6c;font-weight:bold">¥{{ row.amount }}</span></template></el-table-column>
         <el-table-column prop="invoice_time" label="开票时间" sortable width="180" />

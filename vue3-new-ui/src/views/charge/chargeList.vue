@@ -17,13 +17,13 @@
         <el-table-column prop="patient_name" label="患者姓名" min-width="100">
           <template #default="{row}">
             <el-tag v-if="row.patient_name" type="info" effect="plain">{{ row.patient_name }}</el-tag>
-            <span v-else style="color:#999">-</span>
+            <span class="text-muted" v-else >-</span>
           </template>
         </el-table-column>
         <el-table-column prop="doctor_name" label="开方医生" min-width="100">
           <template #default="{row}">
             <span v-if="row.doctor_name">{{ row.doctor_name }}</span>
-            <span v-else style="color:#999">-</span>
+            <span class="text-muted" v-else >-</span>
           </template>
         </el-table-column>
         <el-table-column prop="amount" label="金额" sortable width="120">
@@ -42,7 +42,7 @@
         <el-table-column prop="time" label="缴费时间" sortable width="180">
           <template #default="{row}">
             <span v-if="row.time">{{ row.time }}</span>
-            <span v-else style="color:#999">-</span>
+            <span class="text-muted" v-else >-</span>
           </template>
         </el-table-column>
         <el-table-column label="操作" width="320" fixed="right">
@@ -122,10 +122,10 @@
         <el-descriptions-item label="生成时间">{{ currentDetail.charge_time }}</el-descriptions-item>
         <el-descriptions-item label="缴费时间">{{ currentDetail.time || "-" }}</el-descriptions-item>
         <el-descriptions-item label="费用记录编号">
-          <span style="font-family: monospace; font-size: 12px; color: #999;">{{ currentDetail.id }}</span>
+          <span class="text-mono field-help" >{{ currentDetail.id }}</span>
         </el-descriptions-item>
         <el-descriptions-item label="关联处方编号">
-          <span style="font-family: monospace; font-size: 12px; color: #999;">{{ currentDetail.pre_id || "-" }}</span>
+          <span class="text-mono field-help" >{{ currentDetail.pre_id || "-" }}</span>
         </el-descriptions-item>
       </el-descriptions>
     </el-dialog>

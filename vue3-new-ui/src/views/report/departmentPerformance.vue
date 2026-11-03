@@ -3,7 +3,7 @@
     <el-card>
       <div class="page-toolbar">
         <div class="page-filter-row">
-          <el-input v-model="query.period" placeholder="统计期 如 2026-08" clearable style="width: 150px" @keyup.enter="load" />
+          <el-input class="page-search-input" v-model="query.period" placeholder="统计期 如 2026-08" clearable  @keyup.enter="load" />
           <el-button type="primary" @click="load">查询</el-button>
         </div>
         <div class="page-actions">
@@ -18,7 +18,7 @@
         <el-table-column prop="coefficient" label="系数" width="70" />
         <el-table-column label="绩效总额" width="110">
           <template #default="{ row }">
-            <span :style="{ color: row.performance_amount < 0 ? 'var(--el-color-danger)' : 'var(--el-color-success)' }">{{ row.performance_amount }}</span>
+            <span :class="row.performance_amount < 0 ? 'text-danger' : 'text-success'">{{ row.performance_amount }}</span>
           </template>
         </el-table-column>
         <el-table-column prop="status_text" label="状态" width="90">
@@ -44,9 +44,9 @@
     <!-- 新建/编辑 -->
     <el-dialog v-model="dialogVisible" :title="form.performance_id ? '编辑核算（草稿）' : '新建核算'" width="760px">
       <el-form class="dialog-form" :model="form" label-width="100px">
-        <el-form-item label="统计期"><el-input v-model="form.period" placeholder="2026-08" style="width: 200px" /></el-form-item>
+        <el-form-item label="统计期"><el-input v-model="form.period" placeholder="2026-08" /></el-form-item>
         <el-form-item label="科室">
-          <el-select v-model="form.department_id" filterable style="width: 260px">
+          <el-select v-model="form.department_id" filterable>
             <el-option v-for="d in departments" :key="d.department_id" :label="d.name" :value="d.department_id" />
           </el-select>
         </el-form-item>

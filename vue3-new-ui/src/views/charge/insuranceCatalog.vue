@@ -3,10 +3,10 @@
     <el-card>
       <div class="page-toolbar">
         <div class="page-filter-row">
-          <el-select v-model="query.local_item_type" placeholder="项目类型" clearable style="width: 130px" @change="load">
+          <el-select class="page-search-input" v-model="query.local_item_type" placeholder="项目类型" clearable  @change="load">
           <el-option v-for="(t, k) in typeText" :key="k" :label="t" :value="k" />
         </el-select>
-          <el-input v-model="query.keyword" placeholder="本院项目/医保编码/名称" clearable style="width: 220px" @keyup.enter="load" />
+          <el-input class="page-search-input" v-model="query.keyword" placeholder="本院项目/医保编码/名称" clearable  @keyup.enter="load" />
           <el-button type="primary" @click="load">查询</el-button>
         </div>
         <div class="page-actions">

@@ -8,7 +8,7 @@
             <el-input-number v-model="threshold" :min="1" :max="1000" />
           </el-form-item>
           <el-form-item>
-            <el-input v-model="keyword1" placeholder="搜索药品..." clearable style="width:200px" />
+            <el-input class="page-search-input" v-model="keyword1" placeholder="搜索药品..." clearable  />
           </el-form-item>
           <el-form-item>
             <el-button type="primary" @click="queryLowStock">查询</el-button>
@@ -39,7 +39,7 @@
             <el-input-number v-model="days" :min="7" :max="365" />
           </el-form-item>
           <el-form-item>
-            <el-input v-model="keyword2" placeholder="搜索药品..." clearable style="width:200px" />
+            <el-input class="page-search-input" v-model="keyword2" placeholder="搜索药品..." clearable  />
           </el-form-item>
           <el-form-item>
             <el-button type="primary" @click="queryNearExpiry">查询</el-button>

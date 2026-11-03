@@ -9,7 +9,7 @@
         <el-table-column prop="patient_name" label="病人" width="100">
           <template #default="{row}">
             <el-tag v-if="row.patient_name" type="info" effect="plain">{{ row.patient_name }}</el-tag>
-            <span v-else style="color:#999">-</span>
+            <span class="text-muted" v-else >-</span>
           </template>
         </el-table-column>
         <el-table-column prop="content" label="巡视内容" min-width="200" />

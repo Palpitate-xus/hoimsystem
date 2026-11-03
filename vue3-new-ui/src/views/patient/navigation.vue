@@ -45,7 +45,7 @@
       <el-empty v-if="!loading && !departments.length" class="navigation-empty" description="暂无匹配科室" :image-size="80" />
     </el-card>
     <el-card shadow="never" class="faq-card workspace-panel">
-      <template #header><div class="faq-header"><span>常见问题</span><div class="faq-toolbar"><el-input v-model="faqKeyword" placeholder="搜索问题" clearable size="small" class="faq-search" @keyup.enter="fetchFaq" /><el-button size="small" type="primary" @click="fetchFaq">查询</el-button></div></div></template>
+      <template #header><div class="faq-header"><span>常见问题</span><div class="faq-toolbar"><el-input v-model="faqKeyword" placeholder="搜索问题" clearable  class="faq-search" @keyup.enter="fetchFaq" /><el-button  type="primary" @click="fetchFaq">查询</el-button></div></div></template>
       <el-collapse v-if="faqs.length" v-model="activeFaq">
         <el-collapse-item v-for="faq in faqs" :key="faq.faq_id" :name="String(faq.faq_id)" :title="faq.question"><div class="faq-answer">{{ faq.answer }}</div></el-collapse-item>
       </el-collapse>

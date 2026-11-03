@@ -3,11 +3,11 @@
     <el-card>
       <template #header><div class="page-toolbar">
         <div class="page-filter-row">
-          <el-input v-model="keyword" placeholder="搜索套餐编码或名称" clearable size="small" style="width: 240px" @keyup.enter="loadList" />
-          <el-button type="primary" size="small" @click="loadList">查询</el-button>
+          <el-input class="page-search-input" v-model="keyword" placeholder="搜索套餐编码或名称" clearable   @keyup.enter="loadList" />
+          <el-button type="primary"  @click="loadList">查询</el-button>
         </div>
         <div class="page-actions">
-          <el-button v-if="canMaintain" size="small" @click="openCreate">新增套餐</el-button>
+          <el-button v-if="canMaintain"  @click="openCreate">新增套餐</el-button>
         </div>
       </div></template>
       <el-table :data="packages" v-loading="loading" size="small" empty-text="暂无启用检验套餐">

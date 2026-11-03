@@ -23,7 +23,7 @@
       <el-tab-pane label="分组规则" name="rules">
         <div class="page-toolbar">
           <div class="page-filter-row">
-            <el-select v-model="ruleQuery.payment_method" clearable placeholder="支付方式" style="width: 140px" @change="loadRules">
+            <el-select class="page-search-input" v-model="ruleQuery.payment_method" clearable placeholder="支付方式"  @change="loadRules">
             <el-option label="DRG" value="DRG" /><el-option label="DIP" value="DIP" />
           </el-select>
             <el-button @click="loadRules">刷新</el-button>
@@ -43,26 +43,28 @@
         </el-table>
         <el-pagination class="pagination-wrapper" v-model:current-page="ruleQuery.page" v-model:page-size="ruleQuery.page_size" :total="ruleTotal" layout="total, prev, pager, next"  @current-change="loadRules" />
       </el-tab-pane>
-      <el-tab-pane label="DRG/DIP 分析" name="drg">
+      <el-tab-pane label="DRG/DIP 分析" name="drg" class="page-section">
         <el-descriptions v-if="drg" :column="5" border>
           <el-descriptions-item label="病例数">{{ drg.case_count }}</el-descriptions-item><el-descriptions-item label="预计金额">{{ drg.expected_amount }}</el-descriptions-item>
           <el-descriptions-item label="实际金额">{{ drg.actual_amount }}</el-descriptions-item><el-descriptions-item label="盈亏">{{ drg.profit }}</el-descriptions-item>
           <el-descriptions-item label="亏损病例">{{ drg.loss_cases }}</el-descriptions-item>
         </el-descriptions>
-        <el-card shadow="never" style="margin-top: 16px">
+        <el-card shadow="never">
           <template #header>病案自动分组</template>
-          <el-form inline>
-            <el-form-item label="病案首页ID"><el-input v-model="groupForm.home_id" placeholder="请输入已提交/归档病案首页ID" style="width: 310px" /></el-form-item>
-            <el-form-item label="实际费用"><el-input-number v-model="groupForm.actual_amount" :min="0" :controls="false" /></el-form-item>
-            <el-form-item><el-checkbox v-model="groupForm.force">重新分组</el-checkbox></el-form-item>
-            <el-button type="primary" :loading="grouping" @click="runAutoGroup">执行自动分组</el-button>
-          </el-form>
+          <div class="page-section">
+            <el-form :model="groupForm" label-position="top" class="form-grid">
+              <el-form-item label="病案首页ID"><el-input v-model="groupForm.home_id" placeholder="请输入已提交/归档病案首页ID" /></el-form-item>
+              <el-form-item label="实际费用"><el-input-number v-model="groupForm.actual_amount" :min="0" :controls="false" /></el-form-item>
+              <el-form-item label="分组设置"><el-checkbox v-model="groupForm.force">重新分组</el-checkbox></el-form-item>
+              <el-form-item class="form-grid-actions"><el-button type="primary" :loading="grouping" @click="runAutoGroup">执行自动分组</el-button></el-form-item>
+            </el-form>
           <el-descriptions v-if="groupResult" :column="4" border>
             <el-descriptions-item label="支付方式">{{ groupResult.payment_method }}</el-descriptions-item><el-descriptions-item label="分组">{{ groupResult.group_code }} {{ groupResult.group_name }}</el-descriptions-item>
             <el-descriptions-item label="标准支付额">{{ groupResult.expected_amount }}</el-descriptions-item><el-descriptions-item label="盈亏">{{ groupResult.profit }}</el-descriptions-item>
-          </el-descriptions>
+            </el-descriptions>
+          </div>
         </el-card>
-        <el-table :data="warnings" border style="margin-top: 16px" empty-text="暂无费用预警">
+        <el-table :data="warnings" border empty-text="暂无费用预警">
           <el-table-column prop="patient_name" label="患者" /><el-table-column prop="group_code" label="分组" />
           <el-table-column prop="actual_amount" label="实际费用" /><el-table-column prop="expected_amount" label="标准支付额" /><el-table-column prop="over_amount" label="超出金额" />
         </el-table>

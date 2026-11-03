@@ -129,6 +129,9 @@ html body {
   }
 
   .page-filter-row {
+    flex: 0 0 auto;
+  }
+  .page-toolbar > .page-filter-row {
     flex: 1;
   }
   .page-filter-row > .el-select {
@@ -330,7 +333,7 @@ html body {
   html body .page-toolbar > .page-actions {
     margin-left: 0;
   }
-  html body .page-filter-row {
+  html body .page-toolbar > .page-filter-row {
     flex-basis: 100%;
   }
   html body .page-filter-row > :is(.el-input, .el-select, .el-date-editor) {

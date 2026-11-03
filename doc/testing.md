@@ -12,7 +12,7 @@
 
 医疗业务图标的实际绘制、描边、菜单/页签/快捷入口一致性及手机复验见 [2026-10-29 医疗图标验证](validation/2026-10-29-medical-icons.md)。
 
-界面与源码约定见[界面与代码约定](ui-design.md)。修改前端后执行 `npm run format:check`、`npm run test:unit`、`npm run build` 与 `npm run check:bundle`；共享布局改动还需运行 `e2e/page-layout.spec.js` 和 `e2e/ui-consistency.spec.js`，检查桌面、手机、实际控件对齐及外观设置持久化。
+界面与源码约定见[界面与代码约定](ui-design.md)。修改前端后执行 `npm run format:check`、`npm run test:unit`、`npm run build` 与 `npm run check:bundle`；共享布局改动还需运行 `e2e/page-layout-empty.spec.js` 和 `e2e/ui-consistency.spec.js`，检查桌面、手机、实际控件对齐及外观设置持久化。
 
 ## 依赖安全
 

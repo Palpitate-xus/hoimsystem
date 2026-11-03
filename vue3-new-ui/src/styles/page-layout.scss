@@ -49,6 +49,7 @@ html body {
   }
   .el-input__wrapper,
   .el-select__wrapper {
+    box-sizing: border-box;
     border-radius: var(--ui-radius);
   }
   .el-select:not(.el-select--small, .el-select--large) .el-select__wrapper {
@@ -373,6 +374,8 @@ html body {
     width: min(360px, calc(100vw - 24px));
   }
   html body .el-date-range-picker .el-picker-panel__body {
+    display: flex;
+    flex-direction: column;
     min-width: 0;
   }
   html body .el-date-range-picker .el-picker-panel__body-wrapper {
@@ -380,7 +383,8 @@ html body {
     overflow: auto;
   }
   html body .el-date-range-picker .el-date-range-picker__content {
-    float: none;
+    display: block;
+    flex: 0 0 auto;
     width: 100%;
     padding: 12px;
   }

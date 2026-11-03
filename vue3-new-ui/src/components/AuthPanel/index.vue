@@ -63,6 +63,7 @@ defineProps({ heading: { type: String, required: true } });
 .auth-panel :deep(.auth-form .el-select),
 .auth-panel :deep(.auth-form .el-date-editor) {
   width: 100%;
+  height: 40px;
   min-width: 0;
 }
 .auth-panel :deep(.auth-form .el-input__wrapper),

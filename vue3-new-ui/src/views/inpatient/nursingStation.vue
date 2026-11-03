@@ -235,7 +235,7 @@
 
 <script setup>
 import { ref, computed, defineAsyncComponent, onMounted, watch } from "vue";
-import { ElMessage, ElMessageBox } from "element-plus";
+import { ElMessage } from "element-plus";
 import { getInpatientList } from "@/api/admission";
 import { getExecutionList, executeOrder } from "@/api/inpatientOrder";
 import { getNursingRecordList, createNursingRecord } from "@/api/nursing";

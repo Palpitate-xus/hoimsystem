@@ -350,7 +350,7 @@
 </template>
 
 <script setup>
-import { noticeText, noticeList } from "@/utils/noticeText.cjs";
+import { noticeText } from "@/utils/noticeText.cjs";
 import RcaEvidenceSources from '@/components/ai/RcaEvidenceSources.vue';
 
 import { computed, defineAsyncComponent, onMounted, onBeforeUnmount, onDeactivated, ref, watch } from "vue";

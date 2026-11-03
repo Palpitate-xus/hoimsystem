@@ -40,36 +40,19 @@
         >
       </section>
       <template v-if="selected">
-        <div class="feature-description"
-          ><strong>需要的资料：</strong>{{ selected.inputs.join("、") }}<br /><strong
-            >预期产出：</strong
-          >{{ selected.deliverables.join("；") }}</div
-        >
         <p v-if="boundClinicalReferences.length"
-          >本次绑定资料：{{
-            boundClinicalReferences.join("、")
-          }}。所选记录未注明对应就诊；选择就诊仅补充临床背景，不确认其归属。</p
+          >本次绑定资料：{{ boundClinicalReferences.join("、") }}。</p
         >
         <p v-if="boundPathwayReferences.length"
-          >本次绑定：{{
-            boundPathwayReferences.join("、")
-          }}。住院关联以原记录核实；路径适用条件和已审核版本仍须核对。</p
+          >本次绑定：{{ boundPathwayReferences.join("、") }}。</p
         >
         <p v-if="boundNursingReferences.length && !needsRiskWindow"
-          >已关联本次住院的护理记录：{{
-            boundNursingReferences.join("、")
-          }}。请核对标注的缺项和评分来源。</p
+          >已关联本次住院的护理记录：{{ boundNursingReferences.join("、") }}。</p
         >
         <p v-if="needsSupport">记录类型：{{ supportReferences.support_source_kind }}。</p
         ><p v-if="supportFailure" role="alert">{{ supportFailure }}</p>
-        <p v-if="sofaWasBound && !needsSofa" role="alert"
-          >本次绑定SOFA原评估，须由超级管理员配置SOFA专用模式后再读取和计算。</p
-        ><p v-if="needsSofa"
-          >本任务只使用一件明确的完整24小时SOFA日评估或独立变化复核，逐源医生判读、记录协议、未知与假设分别保存；不使用旧观测窗。</p
-        >
-        <p v-if="needsRiskWindow"
-          >本任务使用明确选择的原住院观测窗；NEWS2/AKI/qSOFA模式另需核对明确原来源与适用性评估，补充文字或JSON不能填补原数据缺项。</p
-        >
+        <p v-if="sofaWasBound && !needsSofa" role="alert">所选资料不适用于当前功能，请重新选择。</p>
+
         <p v-if="safeInput.audio_asset_id">已关联所选录音，请核对录音登记的患者和就诊。</p>
         <p v-if="safeInput.ecg_asset_id">已关联所选心电记录，请核对患者、就诊和原始波形。</p>
         <p v-if="safeInput.imaging_order_id">已关联所选影像申请，请核对患者和原始影像。</p>
@@ -253,7 +236,7 @@
           @invalidate="invalidateCoding"
         />
         <p v-if="codingWasBound && !needsCodingEvidence" role="alert"
-          >此入口绑定原病案首页或完整编码证据，须配置编码证据复核模式后重新核对。</p
+          >所选资料不适用于当前功能，请重新选择。</p
         >
         <el-form-item v-if="needsCoding" label="编码检索词"
           ><el-input
@@ -279,7 +262,7 @@
           @invalidate="invalidateRoster"
         />
         <p v-if="rosterWasBound && !needsRoster" role="alert"
-          >此入口绑定受审排班原计划，须配置本地排班模式后再核对，不能混入旧外部优化输入。</p
+          >所选资料不适用于当前功能，请重新选择。</p
         >
         <ai-bed-input
           v-if="needsBed"
@@ -294,9 +277,7 @@
           @availability="bedReady = $event"
           @invalidate="invalidateBed"
         />
-        <p v-if="bedWasBound && !needsBed" role="alert"
-          >此入口绑定受审床位序列及明确预测期，须配置本地床位模式后重新核对。</p
-        >
+        <p v-if="bedWasBound && !needsBed" role="alert">所选资料不适用于当前功能，请重新选择。</p>
         <ai-supply-input
           v-if="needsSupply"
           :key="supplyInputKey"
@@ -310,7 +291,7 @@
           @invalidate="invalidateSupply"
         />
         <p v-if="supplyWasBound && !needsSupply" role="alert"
-          >此入口绑定真实物资或完整受审原量序列，须配置本地物资预测模式后重新核对。</p
+          >所选资料不适用于当前功能，请重新选择。</p
         >
         <ai-inventory-input
           v-if="needsNativeInventory"
@@ -325,7 +306,7 @@
           @invalidate="invalidateNativeInventory"
         />
         <p v-if="nativeInventoryWasBound && !needsNativeInventory" role="alert"
-          >此会话已进入独立库存候选比较，须恢复该模式后重新核对完整场景。</p
+          >所选资料不适用于当前功能，请重新选择。</p
         >
         <ai-surgery-input
           v-if="needsSurgery"
@@ -342,7 +323,7 @@
           @invalidate="invalidateSurgery"
         />
         <p v-if="(surgeryWasBound || surgeryCaseCohortBound) && !needsSurgery" role="alert"
-          >此入口绑定原病例队列或完整受审场景，须配置本地手术排程模式并重新核对。</p
+          >所选资料不适用于当前功能，请重新选择。</p
         >
         <template
           v-if="
@@ -503,29 +484,12 @@
         <el-collapse v-if="canPreview" class="spaced">
           <el-collapse-item title="联调与预览选项">
             <el-checkbox v-model="preview">超级管理员预览（结果仅供评估）</el-checkbox>
-            <p v-if="needsSupply"
-              >补充JSON和问题不参与固定预测；不能替换原物资、完整业务日、计数单位、参数或预测期。原件自由文字、身份与问题留在院内。</p
-            ><p v-if="needsSurgery"
-              >此处JSON和问题不参与固定排程输入，不能覆盖原病例、原资源、有限开始时刻或目标；问题与身份映射只留院内。</p
-            ><p v-if="needsBed"
-              >此处JSON不参与固定床位计算，不能覆盖受审原件、原钟点、预测期或容量；补充问题只留本地。</p
-            ><p v-if="needsRoster"
-              >此处JSON和补充问题不参与固定排班输入，不能覆盖受审计划、人员、约束、目标或场景容量；问题只留本地。</p
-            ><p v-if="needsSofa"
-              >此处JSON不参与SOFA输入，不能替换明确原评估、原住院、全部原清单或原基线。补充问题留在本地。</p
-            ><p v-if="needsSupport"
-              >补充JSON不参与单条原资料输入；原资料自由文字依据和补充问题留在本地核对。</p
-            ><p v-if="needsForecast"
-              >统计预测只使用所选冻结来源和7/14天跨度；此处JSON不参与计算，也不能改写来源、口径、时区或日计数。</p
-            >
-            <p v-if="needsRiskWindow"
-              >此处JSON不参与风险观测输入，不能覆盖患者、原住院、窗口、截止时点或原数值。</p
-            >
+
             <el-input
               v-model="extraInput"
               type="textarea"
               :rows="4"
-              placeholder="可选：专用适配器的结构化输入 JSON，由服务契约规定"
+              placeholder="可选：结构化输入 JSON"
               class="spaced"
             />
           </el-collapse-item>
@@ -1002,7 +966,7 @@
           <template
             v-if="run.tool_findings.billing_reconciliation.executed_without_charge_link?.length"
           >
-            <h4>已记录执行、未保存收费关联的待核实医嘱</h4><p>请核对各项执行记录与记账明细。</p>
+            <h4>已记录执行、未保存收费关联的待核实医嘱</h4>
             <el-table
               :data="run.tool_findings.billing_reconciliation.executed_without_charge_link"
               max-height="240"
@@ -1107,19 +1071,6 @@
               >{{ documentDraft ? "复制文书正文" : "复制草稿" }}</el-button
             ><el-button @click="feedbackDialog = true">记录复核反馈</el-button></div
           >
-          <el-collapse class="spaced"
-            ><el-collapse-item title="任务详情"
-              ><p v-if="documentDraft" class="plain-text"
-                >生成摘要：{{ noticeText(run.result?.summary) }}</p
-              ><p class="metadata"
-                >Prompt v{{ run.prompt_version }} · 模型配置 v{{ run.provider_revision }} ·
-                任务记录输入/输出 {{ run.input_tokens ?? "未知" }}/{{
-                  run.output_tokens ?? "未知"
-                }}
-                Token</p
-              ></el-collapse-item
-            ></el-collapse
-          >
         </template>
       </el-card>
 
@@ -1155,7 +1106,6 @@
         :title="needsOperations ? '本次提供给 AI 的运营资料' : '本次提供给 AI 的患者资料'"
         width="min(1000px, 96vw)"
       >
-        <el-alert type="info" :closable="false" title="资料保留时间和状态，缺失信息会单独标记。" />
         <ai-operational-findings
           v-if="
             needsOperations &&
@@ -1259,9 +1209,7 @@
             :references="codingInitialReferences || codingSelection"
             :active="contextDialog && viewActive && codingAuthorized"
             @inspect="inspectPreviewEvidence"
-          /><p
-            >模型仅接收以下最小化公开证据；完整首页原件、身份映射和审核正文留在院内。补充问题按相同已知标识规则处理。</p
-          ><pre class="plain-text" aria-label="编码复核公开输入">{{
+          /><pre class="plain-text" aria-label="编码复核公开输入">{{
             JSON.stringify(codingOutboundPreview, null, 2)
           }}</pre>
         </template>
@@ -1273,9 +1221,7 @@
             :references="supplyInitialReferences || supplySelection"
             :active="contextDialog && viewActive"
             @inspect="inspectPreviewEvidence"
-          /><p
-            >独立服务只接收以下匿名公开原量和明确期限；物资身份、原件自由文字、审核依据和补充问题留在院内。</p
-          ><pre class="plain-text" aria-label="物资预测匿名公开输入">{{
+          /><pre class="plain-text" aria-label="物资预测匿名公开输入">{{
             JSON.stringify(supplyOutboundPreview, null, 2)
           }}</pre>
         </template>
@@ -1287,9 +1233,7 @@
             :references="nativeInventoryInitialReferences || nativeInventorySelection"
             :active="contextDialog && viewActive"
             @inspect="inspectPreviewEvidence"
-          /><p
-            >独立服务只接收以下匿名公开情景；真实品种身份、完整私有原件、审核依据和补充问题保留在院内。</p
-          ><pre class="plain-text" aria-label="库存比较匿名公开输入">{{
+          /><pre class="plain-text" aria-label="库存比较匿名公开输入">{{
             JSON.stringify(nativeInventoryOutboundPreview, null, 2)
           }}</pre>
         </template>
@@ -1301,8 +1245,7 @@
             :references="surgeryInitialReferences || surgerySelection"
             :active="contextDialog && viewActive"
             @inspect="inspectPreviewEvidence"
-          /><p>独立计算服务仅接收以下匿名公开投影；患者与资源映射、原依据及问题留在院内。</p
-          ><pre class="plain-text" aria-label="手术排程匿名公开输入">{{
+          /><pre class="plain-text" aria-label="手术排程匿名公开输入">{{
             JSON.stringify(surgeryOutboundPreview, null, 2)
           }}</pre>
         </template>
@@ -1314,9 +1257,7 @@
             :references="bedInitialReferences || bedSelection"
             :active="contextDialog && viewActive"
             @inspect="inspectPreviewEvidence"
-          /><p
-            >以下为专用预测服务接收的公开原量及明确预测期；病区身份、原件自由文字、审核依据和补充问题留在本地。</p
-          ><pre class="plain-text" aria-label="床位预测公开输入">{{
+          /><pre class="plain-text" aria-label="床位预测公开输入">{{
             JSON.stringify(bedOutboundPreview, null, 2)
           }}</pre>
         </template>
@@ -1327,17 +1268,13 @@
             :references="rosterInitialReferences || rosterSelection"
             :active="contextDialog && viewActive"
             @inspect="inspectPreviewEvidence"
-          /><p
-            >以下为专用优化服务接收的脱敏公开场景；原人员身份、证照/可用性原文、自由依据和补充问题留在本地。</p
-          ><pre class="plain-text" aria-label="排班优化公开输入">{{
+          /><pre class="plain-text" aria-label="排班优化公开输入">{{
             JSON.stringify(rosterOutboundPreview, null, 2)
           }}</pre>
         </template>
         <template v-else-if="needsCodingEvidence"></template>
-        <template v-else-if="sofaOutboundPreview"
-          ><p
-            >以下只展示本次专用服务接收的严格公开原量投影；完整冻结原件、原患者与住院标识、医生自由文字依据和补充问题留在本地，核对依据时另行展开。</p
-          ><pre class="plain-text" aria-label="SOFA模型公开输入">{{
+        <template v-else-if="sofaOutboundPreview">
+          <pre class="plain-text" aria-label="SOFA模型公开输入">{{
             JSON.stringify(sofaOutboundPreview, null, 2)
           }}</pre
           ><el-button
@@ -1347,10 +1284,8 @@
             >核对{{ item.title }}</el-button
           ></template
         >
-        <template v-else-if="needsSupport"
-          ><p
-            >以下为本次提供给模型的公开原量与已审核知识；完整冻结原件、人工自由文字依据、患者/住院标识和补充问题留在本地，仅在核对依据时查看。</p
-          ><pre class="plain-text" aria-label="单条原资料模型公开输入">{{
+        <template v-else-if="needsSupport">
+          <pre class="plain-text" aria-label="单条原资料模型公开输入">{{
             JSON.stringify(supportOutboundPreview, null, 2)
           }}</pre>
         </template>
@@ -1394,7 +1329,6 @@
         destroy-on-close
         @closed="clearDocumentCopy"
       >
-        <p>选择要复制的正文。生成说明、引用链接和下列复核事项不写入文书。</p>
         <template v-if="run?.result?.summary"
           ><h4>生成摘要</h4
           ><p class="plain-text" aria-label="文书生成摘要" v-if="noticeText(run.result.summary)">{{
@@ -5505,11 +5439,6 @@ onBeforeUnmount(() => {
 .favorite-features :deep(.el-button + .el-button) {
   margin-left: 0;
 }
-.feature-description {
-  line-height: 1.8;
-  color: #606266;
-  margin-bottom: 16px;
-}
 .spaced {
   margin-top: 14px;
   margin-bottom: 14px;
@@ -5537,9 +5466,5 @@ onBeforeUnmount(() => {
   border-top: 1px solid #ebeef5;
   padding-top: 10px;
   margin-top: 18px;
-}
-.metadata {
-  color: #909399;
-  font-size: 12px;
 }
 </style>

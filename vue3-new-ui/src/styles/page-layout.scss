@@ -82,6 +82,9 @@ html body {
     justify-content: flex-end;
     gap: 8px;
   }
+  .el-dialog__footer {
+    flex-wrap: wrap;
+  }
   .el-dialog__footer > .el-button + .el-button,
   .el-message-box__btns > .el-button + .el-button {
     margin-left: 0;

@@ -44,6 +44,14 @@ async function inspectLayout(page, label) {
       return { width: box.width, height: box.height, text: table.querySelector('.el-table__empty-block').innerText.trim(), image: getComputedStyle(table.querySelector('.el-table__empty-block'), '::before').backgroundImage, table: table.className };
     });
     const workspaceEmpty = [...root.querySelectorAll('.workspace-empty')].filter(visible).map(node => ({ height: node.getBoundingClientRect().height, text: node.textContent.trim() }));
+    const sidebarFilters = [...root.querySelectorAll('.workspace-sidebar .page-filter-row')].filter(visible).map(node => {
+      const rect = node.getBoundingClientRect(), style = getComputedStyle(node);
+      const controls = [...node.querySelectorAll('.el-input,.el-select,.el-input-number,.el-range-editor,.el-button')].filter(visible).map(control => {
+        const box = control.getBoundingClientRect();
+        return { top: box.top, bottom: box.bottom, height: box.height, label: control.querySelector('input')?.placeholder || control.textContent.trim() };
+      });
+      return { height: rect.height, padding: (parseFloat(style.paddingTop) || 0) + (parseFloat(style.paddingBottom) || 0), controls, occupied: controls.length ? Math.max(...controls.map(control => control.bottom)) - Math.min(...controls.map(control => control.top)) : 0 };
+    });
     const children = [...root.children].filter(visible), last = children.at(-1);
     const trailingCard = last?.matches('.el-card') ? { bottom: last.getBoundingClientRect().bottom, root_padding_bottom: parseFloat(getComputedStyle(root).paddingBottom) || 0 } : null;
     const overflows = [...root.querySelectorAll('*')].filter(node => {
@@ -51,7 +59,7 @@ async function inspectLayout(page, label) {
       const box = node.getBoundingClientRect();
       return box.width > 0 && (box.left < -1 || box.right > innerWidth + 1);
     }).slice(0, 8).map(node => ({ tag: node.tagName, class: node.className, text: node.textContent.trim().slice(0, 70) }));
-    return { viewport: { width: innerWidth, height: innerHeight }, root: { top: rect.top, width: rect.width, height: rect.height, bottom: rect.bottom }, document_width: document.documentElement.scrollWidth, empty_tables: boxes, workspace_empty: workspaceEmpty, trailing_card: trailingCard, visible_tables: visibleTables.length, overflows };
+    return { viewport: { width: innerWidth, height: innerHeight }, root: { top: rect.top, width: rect.width, height: rect.height, bottom: rect.bottom }, document_width: document.documentElement.scrollWidth, empty_tables: boxes, workspace_empty: workspaceEmpty, sidebar_filters: sidebarFilters, trailing_card: trailingCard, visible_tables: visibleTables.length, overflows };
   });
   expect(report.document_width, `${label}: 文档横向溢出 ${JSON.stringify(report.overflows)}`).toBeLessThanOrEqual(report.viewport.width + 1);
   const minimum = Math.min(600, report.viewport.height - Math.max(report.root.top, 0) - 85);
@@ -61,6 +69,10 @@ async function inspectLayout(page, label) {
     expect(empty.image, `${label}: 空表应显示已加载的公共空态图`).not.toBe('none');
   }
   for (const empty of report.workspace_empty) expect(empty.height, `${label}: 工作站空态过短 ${JSON.stringify(empty)}`).toBeGreaterThanOrEqual(report.viewport.width < 600 ? 225 : 255);
+  for (const filter of report.sidebar_filters.filter(filter => filter.controls.length)) {
+    expect(filter.height, `${label}: 侧栏筛选行应包住控件，不分走卡片剩余高度 ${JSON.stringify(filter)}`).toBeLessThanOrEqual(filter.occupied + filter.padding + 4);
+    for (const control of filter.controls) expect(control.height, `${label}: 筛选输入不应被拉成面板高度 ${JSON.stringify(control)}`).toBeLessThanOrEqual(48);
+  }
   if (report.trailing_card) expect(report.trailing_card.bottom, `${label}: 卡片底部应延伸到页面内容区`).toBeGreaterThanOrEqual(report.root.bottom - report.trailing_card.root_padding_bottom - 3);
   const toolbars = await toolbarGeometry(page);
   expectAlignedToolbars(toolbars, label);

@@ -104,12 +104,29 @@
 import { ref, computed, onMounted } from "vue";
 import { ElMessage, ElMessageBox } from "element-plus";
 import { getInpatientList } from "@/api/admission";
+import { useAiWorkflowContext } from "@/composables/useAiAssistant";
 import { getDailyBill } from "@/api/inpatientCharge";
 import { doDischarge as apiDoDischarge } from "@/api/discharge";
 
 const inpatients = ref([]);
 const patientKeyword = ref("");
 const currentPatient = ref(null);
+
+useAiWorkflowContext(
+  computed(() => {
+    const patient = currentPatient.value;
+    if (!patient?.patient_id || !patient.admission_id) return null;
+    return {
+      title: "出院办理",
+      patientId: patient.patient_id,
+      encounterRef: patient.admission_id,
+      initialInput: { admission_id: patient.admission_id },
+      initialFeature: "discharge_summary",
+      featureKeys: ["discharge_summary", "medication_reconciliation", "rehabilitation_care"],
+    };
+  })
+);
+
 const dailyBill = ref({ total_amount: 0, deposit_amount: 0, refund: 0 });
 const dischargeDialogVisible = ref(false);
 const dischargeForm = ref({ discharge_status: 0 });

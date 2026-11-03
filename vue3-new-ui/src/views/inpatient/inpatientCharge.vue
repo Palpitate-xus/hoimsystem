@@ -116,6 +116,7 @@
 import { ref, computed, onMounted } from "vue";
 import { ElMessage, ElMessageBox } from "element-plus";
 import { getInpatientList } from "@/api/admission";
+import { useAiWorkflowContext } from "@/composables/useAiAssistant";
 import {
   getInpatientChargeList,
   getDailyBill,
@@ -127,6 +128,22 @@ import AiAction from "@/components/AIAction/index.vue";
 const inpatients = ref([]);
 const patientKeyword = ref("");
 const currentPatient = ref(null);
+
+useAiWorkflowContext(
+  computed(() => {
+    const patient = currentPatient.value;
+    if (!patient?.patient_id || !patient.admission_id) return null;
+    return {
+      title: "住院费用",
+      patientId: patient.patient_id,
+      encounterRef: patient.admission_id,
+      initialInput: { admission_id: patient.admission_id },
+      initialFeature: "charge_reconciliation",
+      featureKeys: ["charge_reconciliation"],
+    };
+  })
+);
+
 const chargeList = ref([]);
 const chargeLoading = ref(false);
 const dailyBill = ref({

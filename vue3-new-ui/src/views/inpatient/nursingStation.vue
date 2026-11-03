@@ -314,6 +314,7 @@
 import { ref, computed, defineAsyncComponent, onMounted, watch } from "vue";
 import { ElMessage } from "element-plus";
 import { getInpatientList } from "@/api/admission";
+import { useAiWorkflowContext } from "@/composables/useAiAssistant";
 import { getExecutionList, executeOrder } from "@/api/inpatientOrder";
 import { getNursingRecordList, createNursingRecord } from "@/api/nursing";
 import { getTemperatureRecordList, createTemperatureRecord } from "@/api/nursing";
@@ -327,6 +328,22 @@ const InpatientLabSourcePanel = defineAsyncComponent(
 const inpatients = ref([]);
 const patientKeyword = ref("");
 const currentPatient = ref(null);
+
+useAiWorkflowContext(
+  computed(() => {
+    const patient = currentPatient.value;
+    if (!patient?.patient_id || !patient.admission_id) return null;
+    return {
+      title: "护理工作站",
+      patientId: patient.patient_id,
+      encounterRef: patient.admission_id,
+      initialInput: { admission_id: patient.admission_id },
+      initialFeature: "handover_summary",
+      featureKeys: ["handover_summary", "nursing_plan", "patient_summary"],
+    };
+  })
+);
+
 const activeTab = ref("execution");
 
 const executions = ref([]);

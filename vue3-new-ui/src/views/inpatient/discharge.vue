@@ -8,8 +8,17 @@
               <span>在院患者</span>
             </div>
           </template>
-          <div class="page-filter-row"><el-input v-model="patientKeyword" placeholder="搜索" clearable size="small" /></div>
-          <el-table :data="filteredInpatients" v-loading="loading" size="small" highlight-current-row @current-change="onPatientSelect" empty-text="暂无在院患者">
+          <div class="page-filter-row"
+            ><el-input v-model="patientKeyword" placeholder="搜索" clearable size="small"
+          /></div>
+          <el-table
+            :data="filteredInpatients"
+            v-loading="loading"
+            size="small"
+            highlight-current-row
+            @current-change="onPatientSelect"
+            empty-text="暂无在院患者"
+          >
             <el-table-column prop="bed_no" label="床号" width="60" />
             <el-table-column prop="patient_name" label="姓名" width="80" />
             <el-table-column prop="admission_diagnosis" label="诊断" show-overflow-tooltip />
@@ -32,13 +41,23 @@
             <el-statistic title="应退/补" :value="dailyBill.refund" prefix="¥" />
           </div>
           <el-descriptions :column="2" border size="small">
-            <el-descriptions-item label="住院号">{{ currentPatient.admission_no }}</el-descriptions-item>
-            <el-descriptions-item label="入院时间">{{ currentPatient.admission_time }}</el-descriptions-item>
-            <el-descriptions-item label="主管医生">{{ currentPatient.doctor_name }}</el-descriptions-item>
-            <el-descriptions-item label="科室">{{ currentPatient.department_name }}</el-descriptions-item>
+            <el-descriptions-item label="住院号">{{
+              currentPatient.admission_no
+            }}</el-descriptions-item>
+            <el-descriptions-item label="入院时间">{{
+              currentPatient.admission_time
+            }}</el-descriptions-item>
+            <el-descriptions-item label="主管医生">{{
+              currentPatient.doctor_name
+            }}</el-descriptions-item>
+            <el-descriptions-item label="科室">{{
+              currentPatient.department_name
+            }}</el-descriptions-item>
             <el-descriptions-item label="病区">{{ currentPatient.ward_name }}</el-descriptions-item>
             <el-descriptions-item label="床位">{{ currentPatient.bed_no }}</el-descriptions-item>
-            <el-descriptions-item label="入院诊断" :span="2">{{ currentPatient.admission_diagnosis || '-' }}</el-descriptions-item>
+            <el-descriptions-item label="入院诊断" :span="2">{{
+              currentPatient.admission_diagnosis || "-"
+            }}</el-descriptions-item>
           </el-descriptions>
         </el-card>
         <el-card v-else shadow="never" class="workspace-panel workspace-empty">
@@ -99,7 +118,7 @@ const loading = ref(false);
 const filteredInpatients = computed(() => {
   if (!patientKeyword.value) return inpatients.value;
   const kw = patientKeyword.value.toLowerCase();
-  return inpatients.value.filter(p => p.patient_name.toLowerCase().includes(kw));
+  return inpatients.value.filter((p) => p.patient_name.toLowerCase().includes(kw));
 });
 
 const loadInpatients = async () => {
@@ -121,15 +140,27 @@ const onPatientSelect = async (row) => {
 };
 
 const openDischargeDialog = () => {
-  dischargeForm.value = { discharge_diagnosis: currentPatient.value.admission_diagnosis, discharge_status: 0 };
+  dischargeForm.value = {
+    discharge_diagnosis: currentPatient.value.admission_diagnosis,
+    discharge_status: 0,
+  };
   dischargeDialogVisible.value = true;
 };
 
 const submitDischarge = async () => {
   try {
-    await ElMessageBox.confirm(`确定为患者 ${currentPatient.value.patient_name} 办理出院？`, "提示", { type: "warning" });
-    const res = await apiDoDischarge({ admission_id: currentPatient.value.admission_id, ...dischargeForm.value });
-    ElMessage.success(`出院成功，总费用：¥${res.data?.total_amount || 0}，应退：¥${res.data?.refund_amount || 0}`);
+    await ElMessageBox.confirm(
+      `确定为患者 ${currentPatient.value.patient_name} 办理出院？`,
+      "提示",
+      { type: "warning" }
+    );
+    const res = await apiDoDischarge({
+      admission_id: currentPatient.value.admission_id,
+      ...dischargeForm.value,
+    });
+    ElMessage.success(
+      `出院成功，总费用：¥${res.data?.total_amount || 0}，应退：¥${res.data?.refund_amount || 0}`
+    );
     dischargeDialogVisible.value = false;
     currentPatient.value = null;
     dailyBill.value = { total_amount: 0, deposit_amount: 0, refund: 0 };

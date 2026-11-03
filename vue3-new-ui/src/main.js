@@ -42,7 +42,8 @@ window.$baseTitle = title;
 // 登录态变化时建立/关闭带请求头鉴权的 SSE，令牌不会进入 URL 或访问日志。
 store.watch(
   (state) => state.user.accessToken,
-  (accessToken) => (accessToken ? clinicalEventStream.start(accessToken) : clinicalEventStream.stop()),
+  (accessToken) =>
+    accessToken ? clinicalEventStream.start(accessToken) : clinicalEventStream.stop(),
   { immediate: true }
 );
 
@@ -58,8 +59,7 @@ if (process.env.NODE_ENV === "production" && "serviceWorker" in navigator) {
 
 // 抑制 ResizeObserver loop 运行时警告（Element Plus 组件常见，不影响功能）
 const resizeObserverLoopErr = "ResizeObserver loop completed with undelivered notifications";
-const isResizeObserverErr = (msg) =>
-  typeof msg === "string" && msg.includes("ResizeObserver loop");
+const isResizeObserverErr = (msg) => typeof msg === "string" && msg.includes("ResizeObserver loop");
 
 // Vue 全局错误处理
 app.config.errorHandler = (err) => {

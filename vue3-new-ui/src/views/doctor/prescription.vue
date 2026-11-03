@@ -4,11 +4,11 @@
       <div class="page-toolbar">
         <div class="page-filter-row">
           <el-input
-          v-model="searchQuery"
-          placeholder="搜索处方"
-          clearable
-          class="page-search-input"
-        ></el-input>
+            v-model="searchQuery"
+            placeholder="搜索处方"
+            clearable
+            class="page-search-input"
+          ></el-input>
           <el-button type="primary" @click="fetchList">搜索</el-button>
         </div>
         <div class="page-actions">
@@ -16,28 +16,47 @@
         </div>
       </div>
       <el-table :data="paginatedList" v-loading="loading" border empty-text="暂无数据">
-        <el-table-column prop="doctor_name" label="医生"  sortable />
-        <el-table-column prop="patient_name" label="患者"  sortable />
+        <el-table-column prop="doctor_name" label="医生" sortable />
+        <el-table-column prop="patient_name" label="患者" sortable />
         <el-table-column prop="status" label="状态">
-          <template #default="{row}">
-            <el-tag v-if="row.status===0" type="warning">待审核</el-tag>
-            <el-tag v-else-if="row.status===1" type="primary">已审核</el-tag>
-            <el-tag v-else-if="row.status===2" type="success">已发药</el-tag>
+          <template #default="{ row }">
+            <el-tag v-if="row.status === 0" type="warning">待审核</el-tag>
+            <el-tag v-else-if="row.status === 1" type="primary">已审核</el-tag>
+            <el-tag v-else-if="row.status === 2" type="success">已发药</el-tag>
             <el-tag v-else type="danger">已取消</el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="create_time" label="创建时间"  sortable />
+        <el-table-column prop="create_time" label="创建时间" sortable />
         <el-table-column label="药品明细">
-          <template #default="{row}">
+          <template #default="{ row }">
             <div v-for="(p, i) in row.phas" :key="i">{{ p.name }} x{{ p.number }}</div>
           </template>
         </el-table-column>
         <el-table-column prop="amount" label="金额" width="80" />
         <el-table-column label="操作" width="290">
-          <template #default="{row}">
-            <el-button v-if="row.status===0 && row.charge_id" size="small" type="primary" @click="deskCharge(row)">诊间收费</el-button>
+          <template #default="{ row }">
+            <el-button
+              v-if="row.status === 0 && row.charge_id"
+              size="small"
+              type="primary"
+              @click="deskCharge(row)"
+              >诊间收费</el-button
+            >
             <el-button size="small" type="danger" @click="cancel(row)">取消</el-button>
-            <ai-action label="核查处方" title="处方核查" :patient-id="row.patient_id" :initial-input="{ prescription_id: row.uuid }" :feature-keys="['interaction_review', 'allergy_review', 'drug_comparison', 'dose_review', 'antimicrobial_review']" initial-feature="interaction_review" />
+            <ai-action
+              label="核查处方"
+              title="处方核查"
+              :patient-id="row.patient_id"
+              :initial-input="{ prescription_id: row.uuid }"
+              :feature-keys="[
+                'interaction_review',
+                'allergy_review',
+                'drug_comparison',
+                'dose_review',
+                'antimicrobial_review',
+              ]"
+              initial-feature="interaction_review"
+            />
           </template>
         </el-table-column>
       </el-table>
@@ -49,19 +68,35 @@
         :total="total"
         class="pagination-wrapper"
       />
-
     </el-card>
 
     <el-dialog v-model="dialogVisible" title="开处方" width="700px">
       <el-form :model="form" label-width="100px" class="dialog-form">
         <el-form-item label="患者">
-          <el-select v-model="form.patient" placeholder="请选择患者" class="form-full-width" filterable @change="onPatientChange">
+          <el-select
+            v-model="form.patient"
+            placeholder="请选择患者"
+            class="form-full-width"
+            filterable
+            @change="onPatientChange"
+          >
             <el-option v-for="p in patientOptions" :key="p.id" :label="p.name" :value="p.id" />
           </el-select>
         </el-form-item>
         <el-form-item label="常用模板">
-          <el-select v-model="selectedTemplateId" clearable placeholder="选择模板自动带入药品" class="form-full-width" @change="applyTemplate">
-            <el-option v-for="template in templates" :key="template.template_id" :label="template.name" :value="template.template_id" />
+          <el-select
+            v-model="selectedTemplateId"
+            clearable
+            placeholder="选择模板自动带入药品"
+            class="form-full-width"
+            @change="applyTemplate"
+          >
+            <el-option
+              v-for="template in templates"
+              :key="template.template_id"
+              :label="template.name"
+              :value="template.template_id"
+            />
           </el-select>
         </el-form-item>
         <el-alert
@@ -76,29 +111,80 @@
             <div v-for="(item, i) in form.phas" :key="i" class="prescription-item">
               <div class="prescription-item-main">
                 <el-select v-model="item.id" placeholder="选择药品" filterable>
-                  <el-option v-for="p in pharmaceuticals" :key="p.id" :label="p.name" :value="p.id" />
+                  <el-option
+                    v-for="p in pharmaceuticals"
+                    :key="p.id"
+                    :label="p.name"
+                    :value="p.id"
+                  />
                 </el-select>
                 <el-input-number v-model="item.number" :min="1" aria-label="药品数量" />
-                <el-button type="danger" size="small" @click="removePharmaceutical(i)">删除</el-button>
+                <el-button type="danger" size="small" @click="removePharmaceutical(i)"
+                  >删除</el-button
+                >
               </div>
               <div class="prescription-tags">
-                <el-tag v-if="getAntibioticLevel(item.id) === 2" type="warning" size="small">限制级抗菌药</el-tag>
-                <el-tag v-if="getAntibioticLevel(item.id) === 3" type="danger" size="small">特殊使用级抗菌药</el-tag>
+                <el-tag v-if="getAntibioticLevel(item.id) === 2" type="warning" size="small"
+                  >限制级抗菌药</el-tag
+                >
+                <el-tag v-if="getAntibioticLevel(item.id) === 3" type="danger" size="small"
+                  >特殊使用级抗菌药</el-tag
+                >
               </div>
               <div class="prescription-dose-grid">
-                <el-input-number v-model="item.dosage" :min="0.000001" :precision="6" aria-label="每次剂量" placeholder="每次剂量" />
-                <el-select v-model="item.dose_unit" filterable allow-create default-first-option clearable placeholder="剂量单位"><el-option v-for="unit in ['mg','g','μg','mL','片','粒','支','单位']" :key="unit" :label="unit" :value="unit" /></el-select>
+                <el-input-number
+                  v-model="item.dosage"
+                  :min="0.000001"
+                  :precision="6"
+                  aria-label="每次剂量"
+                  placeholder="每次剂量"
+                />
+                <el-select
+                  v-model="item.dose_unit"
+                  filterable
+                  allow-create
+                  default-first-option
+                  clearable
+                  placeholder="剂量单位"
+                  ><el-option
+                    v-for="unit in ['mg', 'g', 'μg', 'mL', '片', '粒', '支', '单位']"
+                    :key="unit"
+                    :label="unit"
+                    :value="unit"
+                /></el-select>
                 <el-input v-model="item.frequency" placeholder="频次，如 bid" maxlength="40" />
-                <el-select v-model="item.route" filterable allow-create default-first-option clearable placeholder="给药途径"><el-option v-for="route in ['口服','静滴','静注','肌注','皮下','外用']" :key="route" :label="route" :value="route" /></el-select>
-                <el-input-number v-model="item.duration_days" :min="1" :max="3650" aria-label="疗程天数" placeholder="疗程天数" />
+                <el-select
+                  v-model="item.route"
+                  filterable
+                  allow-create
+                  default-first-option
+                  clearable
+                  placeholder="给药途径"
+                  ><el-option
+                    v-for="route in ['口服', '静滴', '静注', '肌注', '皮下', '外用']"
+                    :key="route"
+                    :label="route"
+                    :value="route"
+                /></el-select>
+                <el-input-number
+                  v-model="item.duration_days"
+                  :min="1"
+                  :max="3650"
+                  aria-label="疗程天数"
+                  placeholder="疗程天数"
+                />
               </div>
             </div>
-            <div class="page-actions"><el-button type="primary" size="small" @click="addPharmaceutical">添加药品</el-button></div>
+            <div class="page-actions"
+              ><el-button type="primary" size="small" @click="addPharmaceutical"
+                >添加药品</el-button
+              ></div
+            >
           </div>
         </el-form-item>
       </el-form>
       <template #footer>
-        <el-button @click="dialogVisible=false">取消</el-button>
+        <el-button @click="dialogVisible = false">取消</el-button>
         <el-button type="primary" @click="submit">确定</el-button>
       </template>
     </el-dialog>
@@ -109,7 +195,13 @@
 import { ref, onMounted, computed } from "vue";
 import AiAction from "@/components/AIAction/index.vue";
 import { ElMessage } from "element-plus";
-import { getPrescriptionList, createPrescription, cancelPrescription, getPrescriptionTemplates, applyPrescriptionTemplate } from "@/api/doctor";
+import {
+  getPrescriptionList,
+  createPrescription,
+  cancelPrescription,
+  getPrescriptionTemplates,
+  applyPrescriptionTemplate,
+} from "@/api/doctor";
 import { commitCharge } from "@/api/charge";
 import { getPharmaceuticalList } from "@/api/pharmacy";
 import { getPatientList } from "@/api/admin";
@@ -171,7 +263,15 @@ const onPatientChange = (pid) => {
 };
 
 const addPharmaceutical = () => {
-  form.value.phas.push({ id: null, number: 1, dosage: null, dose_unit: "", frequency: "", route: "", duration_days: null });
+  form.value.phas.push({
+    id: null,
+    number: 1,
+    dosage: null,
+    dose_unit: "",
+    frequency: "",
+    route: "",
+    duration_days: null,
+  });
 };
 
 const removePharmaceutical = (i) => {
@@ -223,15 +323,46 @@ onMounted(fetchList);
 </script>
 
 <style scoped>
-.prescription-allergy { margin-bottom: 16px; }
-.prescription-items { display: grid; gap: 12px; width: 100%; }
-.prescription-item { display: grid; gap: 12px; padding: 12px; border: 1px solid var(--el-border-color-lighter); border-radius: 8px; }
-.prescription-item-main { display: grid; grid-template-columns: minmax(0, 1fr) 120px auto; align-items: center; gap: 8px; }
-.prescription-tags { display: flex; flex-wrap: wrap; gap: 8px; }
-.prescription-tags:empty { display: none; }
-.prescription-dose-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 130px), 1fr)); gap: 8px; }
+.prescription-allergy {
+  margin-bottom: 16px;
+}
+.prescription-items {
+  display: grid;
+  gap: 12px;
+  width: 100%;
+}
+.prescription-item {
+  display: grid;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid var(--el-border-color-lighter);
+  border-radius: 8px;
+}
+.prescription-item-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 120px auto;
+  align-items: center;
+  gap: 8px;
+}
+.prescription-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.prescription-tags:empty {
+  display: none;
+}
+.prescription-dose-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 130px), 1fr));
+  gap: 8px;
+}
 @media (max-width: 767px) {
-  .prescription-item-main { grid-template-columns: minmax(0, 1fr) auto; }
-  .prescription-item-main > .el-select { grid-column: 1 / -1; }
+  .prescription-item-main {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .prescription-item-main > .el-select {
+    grid-column: 1 / -1;
+  }
 }
 </style>

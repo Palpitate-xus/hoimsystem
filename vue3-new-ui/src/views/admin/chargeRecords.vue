@@ -4,24 +4,24 @@
       <div class="page-toolbar">
         <div class="page-filter-row">
           <el-input
-          v-model="searchQuery"
-          placeholder="搜索收费记录"
-          clearable
-          class="page-search-input"
-        ></el-input>
+            v-model="searchQuery"
+            placeholder="搜索收费记录"
+            clearable
+            class="page-search-input"
+          ></el-input>
           <el-button type="primary" @click="fetchList">搜索</el-button>
         </div>
       </div>
       <el-table :data="paginatedList" v-loading="loading" border empty-text="暂无收费记录">
         <el-table-column prop="patient_name" label="患者姓名" />
         <el-table-column prop="doctor_name" label="医生姓名" />
-        <el-table-column prop="charge_time" label="创建时间"  sortable />
-        <el-table-column prop="time" label="缴费时间"  sortable />
-        <el-table-column prop="amount" label="金额"  sortable />
+        <el-table-column prop="charge_time" label="创建时间" sortable />
+        <el-table-column prop="time" label="缴费时间" sortable />
+        <el-table-column prop="amount" label="金额" sortable />
         <el-table-column prop="status" label="状态">
-          <template #default="{row}">
-            <el-tag v-if="row.status===0" type="warning">未缴费</el-tag>
-            <el-tag v-else-if="row.status===1" type="success">已缴费</el-tag>
+          <template #default="{ row }">
+            <el-tag v-if="row.status === 0" type="warning">未缴费</el-tag>
+            <el-tag v-else-if="row.status === 1" type="success">已缴费</el-tag>
             <el-tag v-else type="danger">已退费</el-tag>
           </template>
         </el-table-column>
@@ -34,7 +34,6 @@
         :total="total"
         class="pagination-wrapper"
       />
-
     </el-card>
   </div>
 </template>

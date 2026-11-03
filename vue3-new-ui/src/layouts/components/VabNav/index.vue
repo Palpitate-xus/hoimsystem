@@ -1,25 +1,31 @@
 <template>
   <div class="nav-container">
-        <div class="left-panel">
-          <button
-            type="button"
-            class="nav-icon"
-            :aria-label="collapse ? '展开菜单' : '收起菜单'"
-            :aria-expanded="!collapse"
-            @click="handleCollapse"
-          >
-            <component :is="collapse ? DArrowRight : DArrowLeft" aria-hidden="true" />
-          </button>
-          <vab-breadcrumb class="hidden-xs-only" />
-        </div>
-        <div class="right-panel">
-          <vab-full-screen @refresh="refreshRoute" />
-          <vab-theme class="hidden-xs-only" />
-          <button type="button" class="nav-icon" aria-label="刷新页面" title="刷新页面" @click="refreshRoute">
-            <Refresh aria-hidden="true" />
-          </button>
-          <vab-avatar />
-        </div>
+    <div class="left-panel">
+      <button
+        type="button"
+        class="nav-icon"
+        :aria-label="collapse ? '展开菜单' : '收起菜单'"
+        :aria-expanded="!collapse"
+        @click="handleCollapse"
+      >
+        <component :is="collapse ? DArrowRight : DArrowLeft" aria-hidden="true" />
+      </button>
+      <vab-breadcrumb class="hidden-xs-only" />
+    </div>
+    <div class="right-panel">
+      <vab-full-screen @refresh="refreshRoute" />
+      <vab-theme class="hidden-xs-only" />
+      <button
+        type="button"
+        class="nav-icon"
+        aria-label="刷新页面"
+        title="刷新页面"
+        @click="refreshRoute"
+      >
+        <Refresh aria-hidden="true" />
+      </button>
+      <vab-avatar />
+    </div>
   </div>
 </template>
 
@@ -56,8 +62,24 @@ const refreshRoute = () => {
   border-bottom: 1px solid var(--ui-border);
   background: var(--ui-surface);
 }
-.left-panel, .right-panel { display: flex; align-items: center; gap: 8px; min-width: 0; }
-.left-panel { flex: 1; overflow: hidden; }
-.right-panel { flex: none; }
-@media (max-width: 767px) { .nav-container { gap: 8px; padding: 0 12px; } }
+.left-panel,
+.right-panel {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.left-panel {
+  flex: 1;
+  overflow: hidden;
+}
+.right-panel {
+  flex: none;
+}
+@media (max-width: 767px) {
+  .nav-container {
+    gap: 8px;
+    padding: 0 12px;
+  }
+}
 </style>

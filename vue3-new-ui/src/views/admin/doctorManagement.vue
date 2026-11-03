@@ -4,11 +4,11 @@
       <div class="page-toolbar">
         <div class="page-filter-row">
           <el-input
-          v-model="searchQuery"
-          placeholder="搜索医生"
-          clearable
-          class="page-search-input"
-        ></el-input>
+            v-model="searchQuery"
+            placeholder="搜索医生"
+            clearable
+            class="page-search-input"
+          ></el-input>
           <el-button type="primary" @click="fetchList">搜索</el-button>
         </div>
         <div class="page-actions">
@@ -16,14 +16,19 @@
         </div>
       </div>
       <el-table :data="paginatedList" v-loading="loading" empty-text="暂无记录">
-        <el-table-column prop="name" label="姓名"  sortable />
-        <el-table-column prop="sex" label="性别" :formatter="(row)=>row.sex===0?'女':'男'" sortable />
-        <el-table-column prop="title" label="职称"  sortable />
-        <el-table-column prop="education" label="学历"  sortable />
-        <el-table-column prop="phone" label="手机号"  sortable />
+        <el-table-column prop="name" label="姓名" sortable />
+        <el-table-column
+          prop="sex"
+          label="性别"
+          :formatter="(row) => (row.sex === 0 ? '女' : '男')"
+          sortable
+        />
+        <el-table-column prop="title" label="职称" sortable />
+        <el-table-column prop="education" label="学历" sortable />
+        <el-table-column prop="phone" label="手机号" sortable />
         <el-table-column prop="permission" label="权限" />
         <el-table-column label="操作" width="180">
-          <template #default="{row}">
+          <template #default="{ row }">
             <el-button size="small" @click="handleEdit(row)">编辑</el-button>
             <el-button size="small" type="danger" @click="handleDelete(row)">删除</el-button>
           </template>
@@ -37,10 +42,9 @@
         :total="total"
         class="pagination-wrapper"
       />
-
     </el-card>
 
-    <el-dialog v-model="dialogVisible" :title="isEdit?'编辑医生':'新增医生'" width="600px">
+    <el-dialog v-model="dialogVisible" :title="isEdit ? '编辑医生' : '新增医生'" width="600px">
       <el-form :model="form" label-width="100px" class="dialog-form">
         <el-form-item label="登录用户名" v-if="!isEdit">
           <el-input v-model="form.username" />
@@ -67,7 +71,12 @@
           <el-input v-model="form.phone" />
         </el-form-item>
         <el-form-item label="科室">
-          <el-select v-model="form.department" placeholder="请选择科室" class="form-full-width" filterable>
+          <el-select
+            v-model="form.department"
+            placeholder="请选择科室"
+            class="form-full-width"
+            filterable
+          >
             <el-option v-for="d in departmentOptions" :key="d.id" :label="d.name" :value="d.id" />
           </el-select>
         </el-form-item>
@@ -79,7 +88,7 @@
         </el-form-item>
       </el-form>
       <template #footer>
-        <el-button @click="dialogVisible=false">取消</el-button>
+        <el-button @click="dialogVisible = false">取消</el-button>
         <el-button type="primary" @click="submit">确定</el-button>
       </template>
     </el-dialog>
@@ -89,7 +98,13 @@
 <script setup>
 import { ref, onMounted, computed } from "vue";
 import { ElMessage, ElMessageBox } from "element-plus";
-import { getDoctorList, registerDoctor, updateDoctor, deleteDoctor, getDepartmentList } from "@/api/admin";
+import {
+  getDoctorList,
+  registerDoctor,
+  updateDoctor,
+  deleteDoctor,
+  getDepartmentList,
+} from "@/api/admin";
 
 const list = ref([]);
 const searchQuery = ref("");
@@ -150,11 +165,13 @@ const submit = async () => {
 };
 
 const handleDelete = (row) => {
-  ElMessageBox.confirm("确认删除该医生？", "提示", { type: "warning" }).then(async () => {
-    await deleteDoctor({ doctor_id: row.id });
-    ElMessage.success("删除成功");
-    fetchList();
-  }).catch(() => {});
+  ElMessageBox.confirm("确认删除该医生？", "提示", { type: "warning" })
+    .then(async () => {
+      await deleteDoctor({ doctor_id: row.id });
+      ElMessage.success("删除成功");
+      fetchList();
+    })
+    .catch(() => {});
 };
 
 onMounted(fetchList);

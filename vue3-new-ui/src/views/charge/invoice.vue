@@ -4,24 +4,36 @@
       <div class="page-toolbar">
         <div class="page-filter-row">
           <el-input
-          v-model="searchQuery"
-          placeholder="搜索发票号"
-          clearable
-          class="page-search-input"
-        ></el-input>
+            v-model="searchQuery"
+            placeholder="搜索发票号"
+            clearable
+            class="page-search-input"
+          ></el-input>
           <el-button type="primary" @click="fetchList">搜索</el-button>
         </div>
       </div>
       <el-table :data="paginatedList" v-loading="loading" border empty-text="暂无发票记录">
         <el-table-column prop="invoice_no" label="发票号码" sortable min-width="180"
-          ><template #default="{row}"><code style="font-size:13px">{{ row.invoice_no }}</code></template></el-table-column>
+          ><template #default="{ row }"
+            ><code style="font-size: 13px">{{ row.invoice_no }}</code></template
+          ></el-table-column
+        >
         <el-table-column prop="patient_name" label="患者姓名" width="120"
-          ><template #default="{row}"><el-tag v-if="row.patient_name" type="info" effect="plain">{{ row.patient_name }}</el-tag><span class="text-muted" v-else >-</span></template></el-table-column>
+          ><template #default="{ row }"
+            ><el-tag v-if="row.patient_name" type="info" effect="plain">{{
+              row.patient_name
+            }}</el-tag
+            ><span class="text-muted" v-else>-</span></template
+          ></el-table-column
+        >
         <el-table-column prop="amount" label="金额" sortable width="120"
-          ><template #default="{row}"><span style="color:#f56c6c;font-weight:bold">¥{{ row.amount }}</span></template></el-table-column>
+          ><template #default="{ row }"
+            ><span style="color: #f56c6c; font-weight: bold">¥{{ row.amount }}</span></template
+          ></el-table-column
+        >
         <el-table-column prop="invoice_time" label="开票时间" sortable width="180" />
         <el-table-column label="操作" width="100" fixed="right">
-          <template #default="{row}">
+          <template #default="{ row }">
             <el-button size="small" type="primary" @click="print(row)">打印</el-button>
           </template>
         </el-table-column>
@@ -34,7 +46,6 @@
         :total="total"
         class="pagination-wrapper"
       />
-
     </el-card>
   </div>
 </template>

@@ -1,12 +1,7 @@
 <template>
   <div class="tree-container">
     <el-card shadow="never">
-      <el-tree
-        :data="treeData"
-        :props="defaultProps"
-        default-expand-all
-        node-key="id"
-      />
+      <el-tree :data="treeData" :props="defaultProps" default-expand-all node-key="id" />
     </el-card>
   </div>
 </template>

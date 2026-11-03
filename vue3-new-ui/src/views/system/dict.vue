@@ -26,7 +26,7 @@
         <el-table-column prop="dict_value" label="值" />
         <el-table-column prop="sort_order" label="排序" />
         <el-table-column label="操作" width="180">
-          <template #default="{row}">
+          <template #default="{ row }">
             <el-button size="small" @click="handleEdit(row)">编辑</el-button>
             <el-button size="small" type="danger" @click="handleDelete(row)">删除</el-button>
           </template>
@@ -40,10 +40,9 @@
         :total="total"
         class="pagination-wrapper"
       />
-
     </el-card>
 
-    <el-dialog v-model="dialogVisible" :title="isEdit?'编辑字典项':'新增字典项'" width="500px">
+    <el-dialog v-model="dialogVisible" :title="isEdit ? '编辑字典项' : '新增字典项'" width="500px">
       <el-form :model="form" label-width="100px" class="dialog-form">
         <el-form-item label="字典类型">
           <el-input v-model="form.dict_type" />
@@ -59,7 +58,7 @@
         </el-form-item>
       </el-form>
       <template #footer>
-        <el-button @click="dialogVisible=false">取消</el-button>
+        <el-button @click="dialogVisible = false">取消</el-button>
         <el-button type="primary" @click="submit">确定</el-button>
       </template>
     </el-dialog>
@@ -123,11 +122,13 @@ const submit = async () => {
 };
 
 const handleDelete = (row) => {
-  ElMessageBox.confirm("确认删除？", "提示", { type: "warning" }).then(async () => {
-    await deleteDict({ dict_id: row.dict_id });
-    ElMessage.success("删除成功");
-    fetchList();
-  }).catch(() => {});
+  ElMessageBox.confirm("确认删除？", "提示", { type: "warning" })
+    .then(async () => {
+      await deleteDict({ dict_id: row.dict_id });
+      ElMessage.success("删除成功");
+      fetchList();
+    })
+    .catch(() => {});
 };
 
 onMounted(fetchList);

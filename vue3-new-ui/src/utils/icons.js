@@ -454,8 +454,10 @@ const aliases = {
   "send-plane-2-line": "Promotion",
   "arrows-alt": "FullScreen",
 };
-const normalize = name => name.replace(/[\s_-]/g, "").toLowerCase();
-const registry = new Map(Object.entries(components).map(([name, component]) => [normalize(name), component]));
+const normalize = (name) => name.replace(/[\s_-]/g, "").toLowerCase();
+const registry = new Map(
+  Object.entries(components).map(([name, component]) => [normalize(name), component])
+);
 for (const [alias, name] of Object.entries(aliases)) {
   const key = normalize(alias);
   if (!registry.has(key)) registry.set(key, components[name]);
@@ -463,5 +465,7 @@ for (const [alias, name] of Object.entries(aliases)) {
 
 export function resolveIcon(icon) {
   const name = Array.isArray(icon) ? icon[1] : icon;
-  return typeof name === "string" ? registry.get(normalize(name)) || QuestionFilled : QuestionFilled;
+  return typeof name === "string"
+    ? registry.get(normalize(name)) || QuestionFilled
+    : QuestionFilled;
 }

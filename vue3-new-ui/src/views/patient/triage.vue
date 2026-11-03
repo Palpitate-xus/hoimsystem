@@ -2,7 +2,9 @@
   <div class="app-container">
     <el-card>
       <div class="triage-content page-section">
-        <h3 class="triage-title"><el-icon><FirstAidKit /></el-icon> 请描述您的症状</h3>
+        <h3 class="triage-title"
+          ><el-icon><FirstAidKit /></el-icon> 请描述您的症状</h3
+        >
         <el-input
           v-model="symptomText"
           type="textarea"
@@ -16,7 +18,14 @@
             <el-icon><Search /></el-icon> 智能导诊
           </el-button>
           <el-button @click="symptomText = ''">清空</el-button>
-          <ai-action label="AI 预问诊" title="AI 导诊与预问诊" :disabled="emergency" :feature-keys="['conversational_triage', 'preconsultation']" initial-feature="preconsultation" :initial-input="{ question: symptomText }" />
+          <ai-action
+            label="AI 预问诊"
+            title="AI 导诊与预问诊"
+            :disabled="emergency"
+            :feature-keys="['conversational_triage', 'preconsultation']"
+            initial-feature="preconsultation"
+            :initial-input="{ question: symptomText }"
+          />
         </div>
         <el-alert
           title="请选择症状，查询建议就诊科室。"
@@ -44,16 +53,30 @@
                     <el-tag v-if="index === 0" type="danger" size="small">最推荐</el-tag>
                     <el-tag v-else-if="index === 1" type="warning" size="small">次推荐</el-tag>
                   </div>
-                  <div v-if="item.matched_keywords && item.matched_keywords.length > 0" class="triage-keywords text-muted">
+                  <div
+                    v-if="item.matched_keywords && item.matched_keywords.length > 0"
+                    class="triage-keywords text-muted"
+                  >
                     <span>匹配症状:</span>
-                    <el-tag v-for="kw in item.matched_keywords" :key="kw" size="small" type="success">{{ kw }}</el-tag>
+                    <el-tag
+                      v-for="kw in item.matched_keywords"
+                      :key="kw"
+                      size="small"
+                      type="success"
+                      >{{ kw }}</el-tag
+                    >
                   </div>
                   <div v-if="item.location" class="field-help">
                     位置: {{ item.location }}
                     <span v-if="item.phone"> | 电话: {{ item.phone }}</span>
                   </div>
                 </div>
-                <el-button v-if="item.department_id" type="primary" @click="goAppointment(item.department_id)">去挂号</el-button>
+                <el-button
+                  v-if="item.department_id"
+                  type="primary"
+                  @click="goAppointment(item.department_id)"
+                  >去挂号</el-button
+                >
               </div>
             </el-card>
           </div>
@@ -61,9 +84,15 @@
         <section v-if="keywords.length > 0" class="page-section">
           <h4 class="triage-section-title">常见症状关键词（点击填入）</h4>
           <div class="triage-keywords symptom-keywords">
-            <el-tag v-for="kw in displayedKeywords" :key="kw" @click="appendKeyword(kw)">{{ kw }}</el-tag>
-            <el-link v-if="keywords.length > 30" type="primary" @click="showAllKeywords = !showAllKeywords">
-              {{ showAllKeywords ? '收起' : '更多' }}
+            <el-tag v-for="kw in displayedKeywords" :key="kw" @click="appendKeyword(kw)">{{
+              kw
+            }}</el-tag>
+            <el-link
+              v-if="keywords.length > 30"
+              type="primary"
+              @click="showAllKeywords = !showAllKeywords"
+            >
+              {{ showAllKeywords ? "收起" : "更多" }}
             </el-link>
           </div>
         </section>
@@ -145,10 +174,35 @@ onMounted(loadKeywords);
 </script>
 
 <style scoped>
-.triage-content { width: 100%; max-width: 900px; margin: 0 auto; }
-.triage-title { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 16px; font-weight: 600; }
-.triage-section-title { margin: 0; font-size: 14px; font-weight: 600; }
-.triage-department, .triage-keywords { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.triage-match { gap: 8px; }
-.symptom-keywords .el-tag { cursor: pointer; }
+.triage-content {
+  width: 100%;
+  max-width: 900px;
+  margin: 0 auto;
+}
+.triage-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+}
+.triage-section-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+.triage-department,
+.triage-keywords {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.triage-match {
+  gap: 8px;
+}
+.symptom-keywords .el-tag {
+  cursor: pointer;
+}
 </style>

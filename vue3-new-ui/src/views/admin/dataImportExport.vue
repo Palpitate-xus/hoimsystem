@@ -1,19 +1,28 @@
 <template>
   <div class="app-container import-export-page">
     <el-alert title="导入规则" type="info" :closable="false" show-icon>
-      每次导入为全量校验：只要有一行错误就不会写入任何数据；医生和患者账号默认密码为 123456，请导入后及时修改。
+      每次导入为全量校验：只要有一行错误就不会写入任何数据；医生和患者账号默认密码为
+      123456，请导入后及时修改。
     </el-alert>
     <el-row :gutter="16" class="import-grid">
       <el-col v-for="item in entities" :key="item.key" :xs="24" :sm="12" :lg="8">
         <el-card shadow="hover" class="import-card">
-          <template #header><span>{{ item.label }}</span></template>
+          <template #header
+            ><span>{{ item.label }}</span></template
+          >
           <p class="description">{{ item.description }}</p>
           <div class="actions page-actions">
             <el-button @click="download(item.key, true)">下载模板</el-button>
             <el-button type="primary" @click="chooseFile(item.key)">选择 Excel 导入</el-button>
             <el-button type="success" plain @click="download(item.key, false)">导出全部</el-button>
           </div>
-          <input :ref="(element) => setInputRef(item.key, element)" type="file" accept=".xlsx,.xlsm" hidden @change="handleImport(item.key, $event)" />
+          <input
+            :ref="(element) => setInputRef(item.key, element)"
+            type="file"
+            accept=".xlsx,.xlsm"
+            hidden
+            @change="handleImport(item.key, $event)"
+          />
         </el-card>
       </el-col>
     </el-row>
@@ -72,8 +81,19 @@ const handleImport = async (entity, event) => {
 </script>
 
 <style scoped>
-.import-grid { margin-top: 16px; }
-.import-grid > .el-col { display: flex; min-width: 0; }
-.import-card { flex: 1; min-width: 0; }
-.description { color: var(--el-text-color-secondary); min-height: 42px; }
+.import-grid {
+  margin-top: 16px;
+}
+.import-grid > .el-col {
+  display: flex;
+  min-width: 0;
+}
+.import-card {
+  flex: 1;
+  min-width: 0;
+}
+.description {
+  color: var(--el-text-color-secondary);
+  min-height: 42px;
+}
 </style>

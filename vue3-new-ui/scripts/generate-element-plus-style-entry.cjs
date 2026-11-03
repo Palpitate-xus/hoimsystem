@@ -17,23 +17,23 @@ const hash = value => crypto.createHash('sha256').update(value).digest('hex');
 // These return app menu components or SVG icons, never arbitrary Element Plus widgets.
 const AUDITED_DYNAMIC = /* AUDITED_DYNAMIC */ {
   "src/layouts/components/VabFullScreen/index.vue|template|isFullscreen ? 'ScaleToOriginal' : 'FullScreen'": "473de7ad3bb231a7cf89e7dbfd889c80b75b152f8625917c363f56dcc7aff0d9",
-  "src/layouts/components/VabNav/index.vue|template|collapse ? DArrowRight : DArrowLeft": "41145858fb955b401d395486946408f822aeee710bdfd13ff19a4c65def32e1b",
+  "src/layouts/components/VabNav/index.vue|template|collapse ? DArrowRight : DArrowLeft": "77e7dde7af32aff59121f80a0ea7132054a4687e67fa738837158d1b3b673034",
   "src/layouts/components/VabSide/components/VabMenuItem.vue|template|getIconComponent(routeChildren.meta.icon)": "cc267d367f4c0b59bb70f9342cce58523daf92dcd7c84a9bda351d11041bd612",
   "src/layouts/components/VabSide/components/VabSideItem.vue|template|menuComponent": "783e4d710e0324a3a0ce7cd0ace917134a78901d15ee39cdb857bd84530e877a",
   "src/layouts/components/VabSide/components/VabSubmenu.vue|template|getIconComponent(item.meta.icon)": "cd03d090402bd4a2686a7cefbf2a712a07af365e0172471dd276da9e82f49d10",
-  "src/layouts/components/VabTabs/index.vue|template|getTabIcon(item)": "397d7f98aa4c35bebf0dd018f5cb6211083292f26cc9e92e1eec5dbdad3d6bca",
+  "src/layouts/components/VabTabs/index.vue|template|getTabIcon(item)": "03a6a939e7ba97519a097831c537091bdd92b503df20e90b2b437546834d4cd7",
   "src/plugins/index.js|render|iconComponent": "20f6f3e70c4a25a596334482d25ac1124a2f02a4e2ff084042139f0950d23b99",
-  "src/views/vab/campaign.vue|template|getCampaignIcon(row.type)": "aee9877eadedd00e41e503c9273a68cafe2ed164bd0ee2dd2f3c2ddbb896b007",
-  "src/views/vab/campaign.vue|template|getCampaignIcon(detailCampaign.type)": "aee9877eadedd00e41e503c9273a68cafe2ed164bd0ee2dd2f3c2ddbb896b007",
-  "src/views/vab/knowledge.vue|template|faToElIcon(data.icon)": "a9dbe73d7f74565e823c1f47c69cd07e78f1dd8113fba0d67a308bab2b9c3987",
-  "src/views/index/index.vue|template|item.destination ? 'button' : 'article'": "170f0c53e4e53f36a4509706136eb9e2033bb270b5b000b3de3fa096ba2d6b2a",
-  "src/views/index/index.vue|template|item.icon": "170f0c53e4e53f36a4509706136eb9e2033bb270b5b000b3de3fa096ba2d6b2a",
-  "src/views/index/index.vue|template|item.destination ? 'button' : 'div'": "170f0c53e4e53f36a4509706136eb9e2033bb270b5b000b3de3fa096ba2d6b2a",
-  "src/views/index/index.vue|template|routeIcon(entry.name)": "170f0c53e4e53f36a4509706136eb9e2033bb270b5b000b3de3fa096ba2d6b2a"
+  "src/views/vab/campaign.vue|template|getCampaignIcon(row.type)": "375d7b1c498a6abb29305c0adb3fd8b749cb4022d5f31b0322e1918a135c98da",
+  "src/views/vab/campaign.vue|template|getCampaignIcon(detailCampaign.type)": "375d7b1c498a6abb29305c0adb3fd8b749cb4022d5f31b0322e1918a135c98da",
+  "src/views/vab/knowledge.vue|template|faToElIcon(data.icon)": "7566368253011b39898d799e17709003ca3f96e67419d50614bef6fa17ec42ec",
+  "src/views/index/index.vue|template|item.destination ? 'button' : 'article'": "395420475e092bb4e687d443f3a788cdc35890e1d50f27742e769b286fe00dce",
+  "src/views/index/index.vue|template|item.icon": "395420475e092bb4e687d443f3a788cdc35890e1d50f27742e769b286fe00dce",
+  "src/views/index/index.vue|template|item.destination ? 'button' : 'div'": "395420475e092bb4e687d443f3a788cdc35890e1d50f27742e769b286fe00dce",
+  "src/views/index/index.vue|template|routeIcon(entry.name)": "395420475e092bb4e687d443f3a788cdc35890e1d50f27742e769b286fe00dce"
 };
 const AUDITED_HELPERS = /* AUDITED_HELPERS */ {
-  "src/utils/vab.js": "a85119da512815798c7fa5ef34ec987997731db79e6bba01ade6875cd8a5f168",
-  "src/utils/icons.js": "9ba8bbddd8137fe56c67c4b79e311c97f31188fb09f99c8e3e9e71da3e7df0b6"
+  "src/utils/vab.js": "7c13bac0b52308b060d50bfbf14fefe663f5572bcb73af7883cd6a9cced644e8",
+  "src/utils/icons.js": "6c036f28187a9bfc85659915a37c28faaebd31d8812f3bbd88cd5a11df32851c"
 };
 
 function walk(node, visit) {

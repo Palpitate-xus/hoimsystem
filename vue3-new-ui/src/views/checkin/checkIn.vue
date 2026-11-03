@@ -1,6 +1,5 @@
 <template>
   <div class="app-container">
-
     <el-card>
       <el-steps :active="step" finish-status="success" simple>
         <el-step title="验证身份" />
@@ -11,12 +10,12 @@
       <div v-if="step === 0" class="step-form">
         <el-form :model="form" label-width="0" class="dialog-form">
           <el-form-item>
-            <el-input class="form-full-width"
+            <el-input
+              class="form-full-width"
               v-model="form.identity"
               placeholder="请输入患者身份证号"
               size="large"
               clearable
-              
               @keyup.enter="queryAppointments"
             >
               <template #prefix>
@@ -25,18 +24,24 @@
             </el-input>
           </el-form-item>
           <el-form-item>
-            <el-input class="form-full-width"
+            <el-input
+              class="form-full-width"
               v-model="form.phoneTail"
               placeholder="请输入预留手机号后4位"
               size="large"
               maxlength="4"
               clearable
-              
               @keyup.enter="queryAppointments"
             />
           </el-form-item>
           <el-form-item>
-            <el-button class="form-full-width" type="primary" size="large"  @click="queryAppointments" :loading="loading">
+            <el-button
+              class="form-full-width"
+              type="primary"
+              size="large"
+              @click="queryAppointments"
+              :loading="loading"
+            >
               查询预约
             </el-button>
           </el-form-item>
@@ -73,7 +78,13 @@
           </div>
         </el-card>
         <div v-if="appointments.length > 0" class="page-actions">
-          <el-button type="primary" size="large" @click="submitCheckIn" :disabled="!selectedUuid" :loading="submitting">
+          <el-button
+            type="primary"
+            size="large"
+            @click="submitCheckIn"
+            :disabled="!selectedUuid"
+            :loading="submitting"
+          >
             确认报到
           </el-button>
         </div>
@@ -82,7 +93,9 @@
       <div v-if="step === 2" class="step-content">
         <el-result icon="success" title="报到成功">
           <template #sub-title>
-            <p>您的排队序号为: <strong class="text-danger">{{ queueNumber }}</strong></p>
+            <p
+              >您的排队序号为: <strong class="text-danger">{{ queueNumber }}</strong></p
+            >
             <p class="text-muted">请前往候诊区等待叫号</p>
           </template>
           <template #extra>
@@ -119,7 +132,10 @@ const queryAppointments = async () => {
   }
   loading.value = true;
   try {
-    const res = await getAppointmentsForCheckin(form.value.identity.trim(), form.value.phoneTail.trim());
+    const res = await getAppointmentsForCheckin(
+      form.value.identity.trim(),
+      form.value.phoneTail.trim()
+    );
     if (res.code === 200) {
       appointments.value = res.data || [];
       step.value = 1;

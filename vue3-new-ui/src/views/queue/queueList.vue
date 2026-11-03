@@ -4,34 +4,34 @@
       <div class="page-toolbar">
         <div class="page-filter-row">
           <el-input
-          v-model="searchQuery"
-          placeholder="搜索患者姓名或医生姓名"
-          clearable
-          class="page-search-input"
-        ></el-input>
+            v-model="searchQuery"
+            placeholder="搜索患者姓名或医生姓名"
+            clearable
+            class="page-search-input"
+          ></el-input>
           <el-button type="primary" @click="fetchList">搜索</el-button>
         </div>
       </div>
       <el-table :data="paginatedList" v-loading="loading" border empty-text="暂无候诊患者">
         <el-table-column prop="queue_number" label="排队序号" width="100" align="center" />
-        <el-table-column prop="patient_name" label="患者"  sortable />
-        <el-table-column prop="doctor_name" label="医生"  sortable />
+        <el-table-column prop="patient_name" label="患者" sortable />
+        <el-table-column prop="doctor_name" label="医生" sortable />
         <el-table-column prop="type" label="类型">
-          <template #default="{row}">
-            <el-tag v-if="row.type===0">现场挂号</el-tag>
+          <template #default="{ row }">
+            <el-tag v-if="row.type === 0">现场挂号</el-tag>
             <el-tag v-else type="success">预约</el-tag>
           </template>
         </el-table-column>
         <el-table-column prop="status" label="状态">
-          <template #default="{row}">
-            <el-tag v-if="row.status===0" type="warning">候诊</el-tag>
-            <el-tag v-else-if="row.status===1" type="primary">叫号中</el-tag>
-            <el-tag v-else-if="row.status===2" type="danger">已过号</el-tag>
+          <template #default="{ row }">
+            <el-tag v-if="row.status === 0" type="warning">候诊</el-tag>
+            <el-tag v-else-if="row.status === 1" type="primary">叫号中</el-tag>
+            <el-tag v-else-if="row.status === 2" type="danger">已过号</el-tag>
             <el-tag v-else type="success">已就诊</el-tag>
           </template>
         </el-table-column>
         <el-table-column label="操作" width="280">
-          <template #default="{row}">
+          <template #default="{ row }">
             <div class="queue-actions page-actions">
               <el-button size="small" type="primary" @click="callN(row)">叫号</el-button>
               <el-button size="small" @click="pass(row)">过号</el-button>
@@ -49,7 +49,6 @@
         :total="total"
         class="pagination-wrapper"
       />
-
     </el-card>
   </div>
 </template>

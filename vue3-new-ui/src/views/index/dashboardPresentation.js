@@ -9,28 +9,43 @@ export function metricValue(metric, value = metric.value) {
   if (value === null || value === undefined || value === "") return "—";
   if (metric.unit === "元") return money(value) === "—" ? "—" : `¥${money(value)}`;
   const number = Number(value);
-  return Number.isFinite(number) ? number.toLocaleString("zh-CN", { maximumFractionDigits: metric.unit === "%" ? 1 : 0 }) : "—";
+  return Number.isFinite(number)
+    ? number.toLocaleString("zh-CN", { maximumFractionDigits: metric.unit === "%" ? 1 : 0 })
+    : "—";
 }
 
 export function comparison(metric) {
   if (metric.value === null || metric.value === undefined || metric.value === "") return null;
   if (metric.previous === null || metric.previous === undefined) return null;
-  const current = Number(metric.value), previous = Number(metric.previous);
+  const current = Number(metric.value),
+    previous = Number(metric.previous);
   if (!Number.isFinite(current) || !Number.isFinite(previous)) return null;
   if (current === previous) return { direction: "flat", label: "与昨日持平" };
   if (previous === 0) return { direction: "flat", label: "昨日为 0" };
-  const change = (current - previous) / Math.abs(previous) * 100;
-  return { direction: change > 0 ? "up" : "down", label: `${change > 0 ? "+" : ""}${change.toLocaleString("zh-CN", { maximumFractionDigits: 1 })}%` };
+  const change = ((current - previous) / Math.abs(previous)) * 100;
+  return {
+    direction: change > 0 ? "up" : "down",
+    label: `${change > 0 ? "+" : ""}${change.toLocaleString("zh-CN", { maximumFractionDigits: 1 })}%`,
+  };
 }
 
 export function allowedDestinations(tree, roles, deniedNames = []) {
-  const destinations = new Map(), denied = new Set(deniedNames);
+  const destinations = new Map(),
+    denied = new Set(deniedNames);
   function visit(routes, parent = "") {
     for (const route of routes || []) {
       if (!route || denied.has(route.name) || route.hidden) continue;
-      if (route.meta?.permissions && !route.meta.permissions.some(role => roles.includes(role))) continue;
-      const path = route.path?.startsWith("/") ? route.path : `${parent}/${route.path || ""}`.replace(/\/{2,}/g, "/");
-      if (route.name && !route.children?.length && path.startsWith("/")) destinations.set(route.name, { name: route.name, path, title: route.meta?.title || route.name });
+      if (route.meta?.permissions && !route.meta.permissions.some((role) => roles.includes(role)))
+        continue;
+      const path = route.path?.startsWith("/")
+        ? route.path
+        : `${parent}/${route.path || ""}`.replace(/\/{2,}/g, "/");
+      if (route.name && !route.children?.length && path.startsWith("/"))
+        destinations.set(route.name, {
+          name: route.name,
+          path,
+          title: route.meta?.title || route.name,
+        });
       visit(route.children, path);
     }
   }
@@ -60,5 +75,26 @@ export const todoRoutes = {
   queue: ["QueueList", "QueueProgress"],
 };
 
-export const staffShortcuts = ["WindowRegistration", "WindowAppointment", "DoctorMedicalRecord", "DoctorPrescription", "Admission", "Dispense", "ChargeList", "LabResult", "QueueList", "AIManagement", "AIWorkbench", "Reports"];
-export const patientShortcuts = ["Appointment", "Registration", "PatientCharge", "PatientPrescription", "HealthRecord", "QueueProgress", "AIWorkbench"];
+export const staffShortcuts = [
+  "WindowRegistration",
+  "WindowAppointment",
+  "DoctorMedicalRecord",
+  "DoctorPrescription",
+  "Admission",
+  "Dispense",
+  "ChargeList",
+  "LabResult",
+  "QueueList",
+  "AIManagement",
+  "AIWorkbench",
+  "Reports",
+];
+export const patientShortcuts = [
+  "Appointment",
+  "Registration",
+  "PatientCharge",
+  "PatientPrescription",
+  "HealthRecord",
+  "QueueProgress",
+  "AIWorkbench",
+];

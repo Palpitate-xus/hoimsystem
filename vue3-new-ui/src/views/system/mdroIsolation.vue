@@ -2,7 +2,13 @@
   <div class="app-container">
     <el-card>
       <div class="page-toolbar">
-        <el-select v-model="query.status" placeholder="状态" clearable style="width: 120px" @change="load">
+        <el-select
+          v-model="query.status"
+          placeholder="状态"
+          clearable
+          style="width: 120px"
+          @change="load"
+        >
           <el-option label="隔离中" :value="1" />
           <el-option label="已解除" :value="0" />
         </el-select>
@@ -17,17 +23,27 @@
         <el-table-column prop="end_date" label="解除日期" width="110" />
         <el-table-column label="床头标识" width="90">
           <template #default="{ row }">
-            <el-tag :type="row.bed_label ? 'danger' : 'info'" size="small">{{ row.bed_label ? "已挂" : "无" }}</el-tag>
+            <el-tag :type="row.bed_label ? 'danger' : 'info'" size="small">{{
+              row.bed_label ? "已挂" : "无"
+            }}</el-tag>
           </template>
         </el-table-column>
         <el-table-column prop="status_text" label="状态" width="90">
           <template #default="{ row }">
-            <el-tag :type="row.status === 1 ? 'danger' : 'success'" size="small">{{ row.status_text }}</el-tag>
+            <el-tag :type="row.status === 1 ? 'danger' : 'success'" size="small">{{
+              row.status_text
+            }}</el-tag>
           </template>
         </el-table-column>
         <el-table-column label="操作" width="100">
           <template #default="{ row }">
-            <el-button v-if="row.status === 1" size="small" type="success" @click="handleRelease(row)">解除</el-button>
+            <el-button
+              v-if="row.status === 1"
+              size="small"
+              type="success"
+              @click="handleRelease(row)"
+              >解除</el-button
+            >
           </template>
         </el-table-column>
       </el-table>
@@ -40,12 +56,29 @@
         </el-form-item>
         <el-form-item label="耐药菌种">
           <el-select v-model="form.pathogen" filterable allow-create>
-            <el-option v-for="p in ['MRSA(耐甲氧西林金黄色葡萄球菌)', 'CRKP(耐碳青霉烯肺炎克雷伯菌)', 'CRE(耐碳青霉烯肠杆菌)', 'VRE(耐万古霉素肠球菌)', 'CRAB(耐碳青霉烯鲍曼不动杆菌)', 'MDR-PA(多重耐药铜绿假单胞菌)']" :key="p" :label="p" :value="p" />
+            <el-option
+              v-for="p in [
+                'MRSA(耐甲氧西林金黄色葡萄球菌)',
+                'CRKP(耐碳青霉烯肺炎克雷伯菌)',
+                'CRE(耐碳青霉烯肠杆菌)',
+                'VRE(耐万古霉素肠球菌)',
+                'CRAB(耐碳青霉烯鲍曼不动杆菌)',
+                'MDR-PA(多重耐药铜绿假单胞菌)',
+              ]"
+              :key="p"
+              :label="p"
+              :value="p"
+            />
           </el-select>
         </el-form-item>
         <el-form-item label="标本类型">
           <el-select v-model="form.specimen" filterable allow-create>
-            <el-option v-for="s in ['痰液', '血液', '尿液', '伤口分泌物', '脑脊液', '其他']" :key="s" :label="s" :value="s" />
+            <el-option
+              v-for="s in ['痰液', '血液', '尿液', '伤口分泌物', '脑脊液', '其他']"
+              :key="s"
+              :label="s"
+              :value="s"
+            />
           </el-select>
         </el-form-item>
         <el-form-item label="隔离方式">
@@ -108,7 +141,11 @@ export default {
       } else ElMessage.error(res.msg);
     },
     async handleRelease(row) {
-      const { value } = await ElMessageBox.prompt("解除日期（YYYY-MM-DD，留空为今天）", "解除隔离", { inputValue: "" });
+      const { value } = await ElMessageBox.prompt(
+        "解除日期（YYYY-MM-DD，留空为今天）",
+        "解除隔离",
+        { inputValue: "" }
+      );
       const res = await releaseMdro({ mdro_id: row.mdro_id, end_date: value || undefined });
       if (res.code === 200) {
         ElMessage.success("已解除");

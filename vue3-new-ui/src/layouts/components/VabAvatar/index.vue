@@ -1,13 +1,18 @@
 <template>
   <el-dropdown @command="handleCommand" trigger="click">
-    <button
-      type="button"
-      aria-label="账户菜单"
-      class="avatar-container"
-    >
+    <button type="button" aria-label="账户菜单" class="avatar-container">
       <div class="avatar-wrapper">
-        <img v-if="showAvatar" :src="avatar" alt="用户头像" class="user-avatar" referrerpolicy="no-referrer" @error="avatarFailed = true" />
-        <span v-else class="user-avatar avatar-fallback" role="img" aria-label="用户头像">{{ initial }}</span>
+        <img
+          v-if="showAvatar"
+          :src="avatar"
+          alt="用户头像"
+          class="user-avatar"
+          referrerpolicy="no-referrer"
+          @error="avatarFailed = true"
+        />
+        <span v-else class="user-avatar avatar-fallback" role="img" aria-label="用户头像">{{
+          initial
+        }}</span>
       </div>
       <div class="user-info">
         <div class="username">{{ username }}</div>
@@ -19,8 +24,17 @@
     <template #dropdown>
       <el-dropdown-menu class="custom-dropdown">
         <div class="dropdown-header">
-          <img v-if="showAvatar" :src="avatar" alt="用户头像" class="header-avatar" referrerpolicy="no-referrer" @error="avatarFailed = true" />
-          <span v-else class="header-avatar avatar-fallback" role="img" aria-label="用户头像">{{ initial }}</span>
+          <img
+            v-if="showAvatar"
+            :src="avatar"
+            alt="用户头像"
+            class="header-avatar"
+            referrerpolicy="no-referrer"
+            @error="avatarFailed = true"
+          />
+          <span v-else class="header-avatar avatar-fallback" role="img" aria-label="用户头像">{{
+            initial
+          }}</span>
           <div class="header-info">
             <div class="header-username">{{ username }}</div>
             <div class="header-role">{{ userRole }}</div>
@@ -54,12 +68,7 @@ import { useStore } from "vuex";
 import { useRouter, useRoute } from "vue-router";
 import { recordRoute } from "@/config";
 import { roleLabel, userInitial } from "@/utils/userPresentation";
-import {
-  ArrowDown,
-  User,
-  Setting,
-  SwitchButton,
-} from "@element-plus/icons-vue";
+import { ArrowDown, User, Setting, SwitchButton } from "@element-plus/icons-vue";
 
 defineOptions({
   name: "VabAvatar",
@@ -72,10 +81,16 @@ const route = useRoute();
 const avatar = computed(() => store.getters["user/avatar"]);
 const username = computed(() => store.getters["user/username"]);
 const avatarFailed = ref(false);
-const showAvatar = computed(() => typeof avatar.value === "string" && avatar.value.trim() && !avatarFailed.value);
+const showAvatar = computed(
+  () => typeof avatar.value === "string" && avatar.value.trim() && !avatarFailed.value
+);
 const initial = computed(() => userInitial(username.value));
-watch(avatar, () => { avatarFailed.value = false; });
-const canManageSystem = computed(() => (store.getters["user/permissions"] || []).some(role => ["super_admin", "admin"].includes(role)));
+watch(avatar, () => {
+  avatarFailed.value = false;
+});
+const canManageSystem = computed(() =>
+  (store.getters["user/permissions"] || []).some((role) => ["super_admin", "admin"].includes(role))
+);
 
 const userRole = computed(() => roleLabel(store.getters["user/permissions"]));
 
@@ -111,25 +126,125 @@ const logout = () => {
 </script>
 
 <style lang="scss" scoped>
-.avatar-container { display: inline-flex; align-items: center; gap: 10px; padding: 6px 8px; border: 0; border-radius: var(--ui-radius); background: transparent; color: var(--ui-text); font: inherit; text-align: left; cursor: pointer; }
-.avatar-container:hover { background: var(--el-fill-color-light); }
-.avatar-container:focus-visible { outline: 2px solid var(--el-color-primary); outline-offset: 2px; }
-.avatar-wrapper { display: flex; flex: none; }
-.user-avatar { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; }
-.avatar-fallback { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; background: var(--el-color-primary-light-9); color: var(--el-color-primary); font-size: 16px; font-weight: 600; }
-.user-info { min-width: 0; max-width: 160px; }
-.username { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; font-weight: 500; }
-.user-role { margin-top: 3px; color: var(--ui-text-secondary); font-size: 12px; }
-.avatar-dropdown-icon { width: 14px; height: 14px; color: var(--ui-text-secondary); }
-.custom-dropdown { min-width: 220px; padding: 4px; background: var(--ui-surface); }
-.dropdown-header { display: flex; align-items: center; gap: 12px; padding: 12px; margin-bottom: 4px; border-bottom: 1px solid var(--ui-border); color: var(--ui-text); }
-.header-avatar { width: 40px; height: 40px; flex: none; border-radius: 50%; object-fit: cover; }
-.header-info { min-width: 0; }
-.header-username { font-size: 14px; font-weight: 500; overflow-wrap: anywhere; }
-.header-role { margin-top: 4px; color: var(--ui-text-secondary); font-size: 12px; }
-.dropdown-item { display: flex; align-items: center; gap: 8px; padding: 8px 12px; }
-.dropdown-icon { width: 16px; height: 16px; flex: none; }
-.logout-item { color: var(--el-color-danger); }
-.custom-dropdown .el-divider { margin: 4px 0; }
-@media (max-width: 767px) { .user-info { display: none; } .avatar-container { gap: 6px; padding: 4px; } }
+.avatar-container {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: var(--ui-radius);
+  background: transparent;
+  color: var(--ui-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.avatar-container:hover {
+  background: var(--el-fill-color-light);
+}
+.avatar-container:focus-visible {
+  outline: 2px solid var(--el-color-primary);
+  outline-offset: 2px;
+}
+.avatar-wrapper {
+  display: flex;
+  flex: none;
+}
+.user-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.avatar-fallback {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: var(--el-color-primary-light-9);
+  color: var(--el-color-primary);
+  font-size: 16px;
+  font-weight: 600;
+}
+.user-info {
+  min-width: 0;
+  max-width: 160px;
+}
+.username {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14px;
+  font-weight: 500;
+}
+.user-role {
+  margin-top: 3px;
+  color: var(--ui-text-secondary);
+  font-size: 12px;
+}
+.avatar-dropdown-icon {
+  width: 14px;
+  height: 14px;
+  color: var(--ui-text-secondary);
+}
+.custom-dropdown {
+  min-width: 220px;
+  padding: 4px;
+  background: var(--ui-surface);
+}
+.dropdown-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid var(--ui-border);
+  color: var(--ui-text);
+}
+.header-avatar {
+  width: 40px;
+  height: 40px;
+  flex: none;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.header-info {
+  min-width: 0;
+}
+.header-username {
+  font-size: 14px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.header-role {
+  margin-top: 4px;
+  color: var(--ui-text-secondary);
+  font-size: 12px;
+}
+.dropdown-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+}
+.dropdown-icon {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+.logout-item {
+  color: var(--el-color-danger);
+}
+.custom-dropdown .el-divider {
+  margin: 4px 0;
+}
+@media (max-width: 767px) {
+  .user-info {
+    display: none;
+  }
+  .avatar-container {
+    gap: 6px;
+    padding: 4px;
+  }
+}
 </style>

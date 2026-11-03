@@ -27,7 +27,11 @@ export function updatePatient(data) {
 }
 
 export function getDepartmentList(keyword = "", campus_id = undefined) {
-  return request({ url: "departmentManagement/getList", method: "get", params: { keyword, campus_id } });
+  return request({
+    url: "departmentManagement/getList",
+    method: "get",
+    params: { keyword, campus_id },
+  });
 }
 
 export function createDepartment(data) {

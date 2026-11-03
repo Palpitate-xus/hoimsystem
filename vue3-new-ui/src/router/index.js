@@ -35,13 +35,43 @@ export const asyncRoutes = [
     redirect: "/ai/workbench",
     name: "AIPlatform",
     alwaysShow: true,
-    meta: { title: "AI 平台", icon: "HoimAssistant", permissions: ["super_admin", "admin", "doctor", "director", "nurse", "pharmacist", "patient", "guide", "lab_technician", "cashier"] },
+    meta: {
+      title: "AI 平台",
+      icon: "HoimAssistant",
+      permissions: [
+        "super_admin",
+        "admin",
+        "doctor",
+        "director",
+        "nurse",
+        "pharmacist",
+        "patient",
+        "guide",
+        "lab_technician",
+        "cashier",
+      ],
+    },
     children: [
       {
         path: "workbench",
         name: "AIWorkbench",
         component: () => import("@/views/ai/workbench.vue"),
-        meta: { title: "AI 业务助手", icon: "HoimAssistant", permissions: ["super_admin", "admin", "doctor", "director", "nurse", "pharmacist", "patient", "guide", "lab_technician", "cashier"] },
+        meta: {
+          title: "AI 业务助手",
+          icon: "HoimAssistant",
+          permissions: [
+            "super_admin",
+            "admin",
+            "doctor",
+            "director",
+            "nurse",
+            "pharmacist",
+            "patient",
+            "guide",
+            "lab_technician",
+            "cashier",
+          ],
+        },
       },
       {
         path: "manage",
@@ -148,7 +178,11 @@ export const asyncRoutes = [
     redirect: "noRedirect",
     name: "Patient",
     alwaysShow: true,
-    meta: { title: "患者服务", icon: "HoimGuide", permissions: ["patient", "guide", "doctor", "director"] },
+    meta: {
+      title: "患者服务",
+      icon: "HoimGuide",
+      permissions: ["patient", "guide", "doctor", "director"],
+    },
     children: [
       {
         path: "triage",
@@ -226,7 +260,11 @@ export const asyncRoutes = [
         path: "referral",
         name: "Referral",
         component: () => import("@/views/patient/referral.vue"),
-        meta: { title: "双向转诊", icon: "HoimTransfer", permissions: ["admin", "doctor", "director"] },
+        meta: {
+          title: "双向转诊",
+          icon: "HoimTransfer",
+          permissions: ["admin", "doctor", "director"],
+        },
       },
     ],
   },
@@ -237,61 +275,101 @@ export const asyncRoutes = [
     redirect: "noRedirect",
     name: "Doctor",
     alwaysShow: true,
-    meta: { title: "医生工作站", icon: "HoimStethoscope", permissions: ["admin", "doctor", "director"] },
+    meta: {
+      title: "医生工作站",
+      icon: "HoimStethoscope",
+      permissions: ["admin", "doctor", "director"],
+    },
     children: [
       {
         path: "schedule",
         name: "DoctorSchedule",
         component: () => import("@/views/doctor/schedule.vue"),
-        meta: { title: "医生排班", icon: "HoimCalendar", permissions: ["admin", "doctor", "director"] },
+        meta: {
+          title: "医生排班",
+          icon: "HoimCalendar",
+          permissions: ["admin", "doctor", "director"],
+        },
       },
       {
         path: "scheduleChange",
         name: "ScheduleChange",
         component: () => import("@/views/doctor/scheduleChange.vue"),
-        meta: { title: "停诊/加号申请", icon: "HoimCalendar", permissions: ["admin", "doctor", "director"] },
+        meta: {
+          title: "停诊/加号申请",
+          icon: "HoimCalendar",
+          permissions: ["admin", "doctor", "director"],
+        },
       },
       {
         path: "medicalRecord",
         name: "DoctorMedicalRecord",
         component: () => import("@/views/doctor/medicalRecord.vue"),
-        meta: { title: "病历管理", icon: "HoimDocument", permissions: ["admin", "doctor", "director"] },
+        meta: {
+          title: "病历管理",
+          icon: "HoimDocument",
+          permissions: ["admin", "doctor", "director"],
+        },
       },
       {
         path: "prescription",
         name: "DoctorPrescription",
         component: () => import("@/views/doctor/prescription.vue"),
-        meta: { title: "处方管理", icon: "HoimPrescription", permissions: ["admin", "doctor", "director"] },
+        meta: {
+          title: "处方管理",
+          icon: "HoimPrescription",
+          permissions: ["admin", "doctor", "director"],
+        },
       },
       {
         path: "prescriptionTemplate",
         name: "PrescriptionTemplate",
         component: () => import("@/views/doctor/prescriptionTemplate.vue"),
-        meta: { title: "处方模板", icon: "HoimPrescription", permissions: ["admin", "doctor", "director"] },
+        meta: {
+          title: "处方模板",
+          icon: "HoimPrescription",
+          permissions: ["admin", "doctor", "director"],
+        },
       },
       {
         path: "diagnosisTemplate",
         name: "DiagnosisTemplate",
         component: () => import("@/views/doctor/diagnosisTemplate.vue"),
-        meta: { title: "诊断模板", icon: "HoimDocument", permissions: ["admin", "doctor", "director"] },
+        meta: {
+          title: "诊断模板",
+          icon: "HoimDocument",
+          permissions: ["admin", "doctor", "director"],
+        },
       },
       {
         path: "labOrder",
         name: "LabOrder",
         component: () => import("@/views/doctor/labOrder.vue"),
-        meta: { title: "检查检验申请", icon: "HoimLab", permissions: ["admin", "doctor", "director"] },
+        meta: {
+          title: "检查检验申请",
+          icon: "HoimLab",
+          permissions: ["admin", "doctor", "director"],
+        },
       },
       {
         path: "attendance",
         name: "Attendance",
         component: () => import("@/views/doctor/attendance.vue"),
-        meta: { title: "考勤签到", icon: "HoimCheckIn", permissions: ["admin", "doctor", "director"] },
+        meta: {
+          title: "考勤签到",
+          icon: "HoimCheckIn",
+          permissions: ["admin", "doctor", "director"],
+        },
       },
       {
         path: "mdt",
         name: "Mdt",
         component: () => import("@/views/doctor/mdt.vue"),
-        meta: { title: "多学科会诊", icon: "HoimStethoscope", permissions: ["admin", "doctor", "director"] },
+        meta: {
+          title: "多学科会诊",
+          icon: "HoimStethoscope",
+          permissions: ["admin", "doctor", "director"],
+        },
       },
       {
         path: "referralApproval",
@@ -303,7 +381,11 @@ export const asyncRoutes = [
         path: "clinicalPathway",
         name: "ClinicalPathway",
         component: () => import("@/views/doctor/clinicalPathway.vue"),
-        meta: { title: "临床路径", icon: "HoimGuide", permissions: ["admin", "doctor", "director"] },
+        meta: {
+          title: "临床路径",
+          icon: "HoimGuide",
+          permissions: ["admin", "doctor", "director"],
+        },
       },
     ],
   },
@@ -314,31 +396,51 @@ export const asyncRoutes = [
     redirect: "noRedirect",
     name: "Pharmacy",
     alwaysShow: true,
-    meta: { title: "药房管理", icon: "HoimPharmacy", permissions: ["admin", "pharmacist", "director"] },
+    meta: {
+      title: "药房管理",
+      icon: "HoimPharmacy",
+      permissions: ["admin", "pharmacist", "director"],
+    },
     children: [
       {
         path: "pharmaceutical",
         name: "Pharmaceutical",
         component: () => import("@/views/pharmacy/pharmaceutical.vue"),
-        meta: { title: "药品管理", icon: "HoimPharmacy", permissions: ["admin", "pharmacist", "director"] },
+        meta: {
+          title: "药品管理",
+          icon: "HoimPharmacy",
+          permissions: ["admin", "pharmacist", "director"],
+        },
       },
       {
         path: "antibiotic",
         name: "Antibiotic",
         component: () => import("@/views/pharmacy/antibiotic.vue"),
-        meta: { title: "抗菌药物管理", icon: "HoimPharmacy", permissions: ["admin", "pharmacist", "director"] },
+        meta: {
+          title: "抗菌药物管理",
+          icon: "HoimPharmacy",
+          permissions: ["admin", "pharmacist", "director"],
+        },
       },
       {
         path: "rxReviewRule",
         name: "RxReviewRule",
         component: () => import("@/views/pharmacy/rxReviewRule.vue"),
-        meta: { title: "审方规则引擎", icon: "HoimSettings", permissions: ["admin", "pharmacist", "director", "doctor"] },
+        meta: {
+          title: "审方规则引擎",
+          icon: "HoimSettings",
+          permissions: ["admin", "pharmacist", "director", "doctor"],
+        },
       },
       {
         path: "dispense",
         name: "Dispense",
         component: () => import("@/views/pharmacy/dispense.vue"),
-        meta: { title: "处方审核与发药", icon: "HoimPharmacy", permissions: ["admin", "pharmacist"] },
+        meta: {
+          title: "处方审核与发药",
+          icon: "HoimPharmacy",
+          permissions: ["admin", "pharmacist"],
+        },
       },
       {
         path: "stockAlert",
@@ -409,13 +511,21 @@ export const asyncRoutes = [
     redirect: "noRedirect",
     name: "Charge",
     alwaysShow: true,
-    meta: { title: "收费管理", icon: "HoimWallet", permissions: ["admin", "cashier", "patient", "registrar"] },
+    meta: {
+      title: "收费管理",
+      icon: "HoimWallet",
+      permissions: ["admin", "cashier", "patient", "registrar"],
+    },
     children: [
       {
         path: "chargeList",
         name: "ChargeList",
         component: () => import("@/views/charge/chargeList.vue"),
-        meta: { title: "费用管理", icon: "HoimWallet", permissions: ["admin", "cashier", "patient"] },
+        meta: {
+          title: "费用管理",
+          icon: "HoimWallet",
+          permissions: ["admin", "cashier", "patient"],
+        },
       },
       {
         path: "chargeItem",
@@ -439,7 +549,11 @@ export const asyncRoutes = [
         path: "windowRegistration",
         name: "WindowRegistration",
         component: () => import("@/views/charge/windowRegistration.vue"),
-        meta: { title: "窗口挂号", icon: "HoimRegistration", permissions: ["admin", "cashier", "registrar"] },
+        meta: {
+          title: "窗口挂号",
+          icon: "HoimRegistration",
+          permissions: ["admin", "cashier", "registrar"],
+        },
       },
       {
         path: "registrarService",
@@ -451,19 +565,31 @@ export const asyncRoutes = [
         path: "windowAppointment",
         name: "WindowAppointment",
         component: () => import("@/views/charge/windowAppointment.vue"),
-        meta: { title: "窗口预约处理", icon: "HoimCalendar", permissions: ["admin", "cashier", "registrar"] },
+        meta: {
+          title: "窗口预约处理",
+          icon: "HoimCalendar",
+          permissions: ["admin", "cashier", "registrar"],
+        },
       },
       {
         path: "patientCard",
         name: "PatientCard",
         component: () => import("@/views/charge/patientCard.vue"),
-        meta: { title: "就诊卡办理", icon: "HoimCard", permissions: ["admin", "registrar", "patient"] },
+        meta: {
+          title: "就诊卡办理",
+          icon: "HoimCard",
+          permissions: ["admin", "registrar", "patient"],
+        },
       },
       {
         path: "insurance",
         name: "Insurance",
         component: () => import("@/views/charge/insurance.vue"),
-        meta: { title: "医保与费用控制", icon: "HoimShield", permissions: ["admin", "cashier", "director"] },
+        meta: {
+          title: "医保与费用控制",
+          icon: "HoimShield",
+          permissions: ["admin", "cashier", "director"],
+        },
       },
       {
         path: "dailySettlement",
@@ -480,55 +606,91 @@ export const asyncRoutes = [
     redirect: "noRedirect",
     name: "Queue",
     alwaysShow: true,
-    meta: { title: "排队叫号", icon: "HoimQueue", permissions: ["admin", "doctor", "director", "guide", "nurse"] },
+    meta: {
+      title: "排队叫号",
+      icon: "HoimQueue",
+      permissions: ["admin", "doctor", "director", "guide", "nurse"],
+    },
     children: [
       {
         path: "triageDesk",
         name: "TriageDesk",
         component: () => import("@/views/queue/triageDesk.vue"),
-        meta: { title: "分诊台管理", icon: "HoimReception", permissions: ["admin", "doctor", "director", "guide"] },
+        meta: {
+          title: "分诊台管理",
+          icon: "HoimReception",
+          permissions: ["admin", "doctor", "director", "guide"],
+        },
       },
       {
         path: "queueList",
         name: "QueueList",
         component: () => import("@/views/queue/queueList.vue"),
-        meta: { title: "候诊队列", icon: "HoimQueue", permissions: ["admin", "doctor", "director", "guide"] },
+        meta: {
+          title: "候诊队列",
+          icon: "HoimQueue",
+          permissions: ["admin", "doctor", "director", "guide"],
+        },
       },
       {
         path: "patrolRecord",
         name: "PatrolRecord",
         component: () => import("@/views/queue/patrolRecord.vue"),
-        meta: { title: "候诊巡视", icon: "HoimMonitor", permissions: ["admin", "doctor", "director", "guide"] },
+        meta: {
+          title: "候诊巡视",
+          icon: "HoimMonitor",
+          permissions: ["admin", "doctor", "director", "guide"],
+        },
       },
       {
         path: "emergencyTriage",
         name: "EmergencyTriage",
         component: () => import("@/views/queue/emergencyTriage.vue"),
-        meta: { title: "急诊分诊", icon: "HoimEmergency", permissions: ["admin", "doctor", "director", "nurse"] },
+        meta: {
+          title: "急诊分诊",
+          icon: "HoimEmergency",
+          permissions: ["admin", "doctor", "director", "nurse"],
+        },
       },
       {
         path: "emergencyRescue",
         name: "EmergencyRescue",
         component: () => import("@/views/queue/emergencyRescue.vue"),
-        meta: { title: "抢救记录", icon: "HoimEmergency", permissions: ["admin", "doctor", "director", "nurse"] },
+        meta: {
+          title: "抢救记录",
+          icon: "HoimEmergency",
+          permissions: ["admin", "doctor", "director", "nurse"],
+        },
       },
       {
         path: "emergencyObservation",
         name: "EmergencyObservation",
         component: () => import("@/views/queue/emergencyObservation.vue"),
-        meta: { title: "留观管理", icon: "HoimHospital", permissions: ["admin", "doctor", "director", "nurse"] },
+        meta: {
+          title: "留观管理",
+          icon: "HoimHospital",
+          permissions: ["admin", "doctor", "director", "nurse"],
+        },
       },
       {
         path: "emergencyGreenChannel",
         name: "EmergencyGreenChannel",
         component: () => import("@/views/queue/emergencyGreenChannel.vue"),
-        meta: { title: "绿色通道", icon: "HoimGuide", permissions: ["admin", "doctor", "director", "nurse"] },
+        meta: {
+          title: "绿色通道",
+          icon: "HoimGuide",
+          permissions: ["admin", "doctor", "director", "nurse"],
+        },
       },
       {
         path: "emergencyMedicalRecord",
         name: "EmergencyMedicalRecord",
         component: () => import("@/views/queue/emergencyMedicalRecord.vue"),
-        meta: { title: "急诊病历", icon: "HoimDocument", permissions: ["admin", "doctor", "director"] },
+        meta: {
+          title: "急诊病历",
+          icon: "HoimDocument",
+          permissions: ["admin", "doctor", "director"],
+        },
       },
     ],
   },
@@ -598,13 +760,21 @@ export const asyncRoutes = [
         path: "infection",
         name: "Infection",
         component: () => import("@/views/vitalsign/infection.vue"),
-        meta: { title: "院感监测", icon: "HoimShield", permissions: ["admin", "nurse", "doctor", "director"] },
+        meta: {
+          title: "院感监测",
+          icon: "HoimShield",
+          permissions: ["admin", "nurse", "doctor", "director"],
+        },
       },
       {
         path: "blood",
         name: "Blood",
         component: () => import("@/views/vitalsign/blood.vue"),
-        meta: { title: "血库管理", icon: "HoimBlood", permissions: ["admin", "nurse", "doctor", "director"] },
+        meta: {
+          title: "血库管理",
+          icon: "HoimBlood",
+          permissions: ["admin", "nurse", "doctor", "director"],
+        },
       },
     ],
   },
@@ -615,9 +785,22 @@ export const asyncRoutes = [
     redirect: "noRedirect",
     name: "Equipment",
     alwaysShow: true,
-    meta: { title: "物资设备", icon: "HoimEquipment", permissions: ["admin", "director", "nurse", "pharmacist"] },
+    meta: {
+      title: "物资设备",
+      icon: "HoimEquipment",
+      permissions: ["admin", "director", "nurse", "pharmacist"],
+    },
     children: [
-      { path: "index", name: "EquipmentIndex", component: () => import("@/views/equipment/index.vue"), meta: { title: "设备与耗材", icon: "HoimEquipment", permissions: ["admin", "director", "nurse", "pharmacist"] } },
+      {
+        path: "index",
+        name: "EquipmentIndex",
+        component: () => import("@/views/equipment/index.vue"),
+        meta: {
+          title: "设备与耗材",
+          icon: "HoimEquipment",
+          permissions: ["admin", "director", "nurse", "pharmacist"],
+        },
+      },
     ],
   },
 
@@ -633,13 +816,21 @@ export const asyncRoutes = [
         path: "labResult",
         name: "LabResult",
         component: () => import("@/views/lab/labResult.vue"),
-        meta: { title: "检查结果录入", icon: "HoimLab", permissions: ["admin", "doctor", "lab_technician"] },
+        meta: {
+          title: "检查结果录入",
+          icon: "HoimLab",
+          permissions: ["admin", "doctor", "lab_technician"],
+        },
       },
       {
         path: "labPackage",
         name: "LabPackage",
         component: () => import("@/views/lab/labPackage.vue"),
-        meta: { title: "检验套餐维护", icon: "HoimLab", permissions: ["admin", "doctor", "lab_technician"] },
+        meta: {
+          title: "检验套餐维护",
+          icon: "HoimLab",
+          permissions: ["admin", "doctor", "lab_technician"],
+        },
       },
       {
         path: "labQc",
@@ -651,7 +842,11 @@ export const asyncRoutes = [
         path: "imaging",
         name: "Imaging",
         component: () => import("@/views/lab/imaging.vue"),
-        meta: { title: "影像检查", icon: "HoimImaging", permissions: ["admin", "doctor", "director", "lab_technician"] },
+        meta: {
+          title: "影像检查",
+          icon: "HoimImaging",
+          permissions: ["admin", "doctor", "director", "lab_technician"],
+        },
       },
     ],
   },
@@ -668,7 +863,11 @@ export const asyncRoutes = [
         path: "followUp",
         name: "FollowUpPage",
         component: () => import("@/views/followup/followUp.vue"),
-        meta: { title: "随访管理", icon: "HoimPhone", permissions: ["admin", "doctor", "director"] },
+        meta: {
+          title: "随访管理",
+          icon: "HoimPhone",
+          permissions: ["admin", "doctor", "director"],
+        },
       },
     ],
   },
@@ -685,7 +884,11 @@ export const asyncRoutes = [
         path: "reports",
         name: "Reports",
         component: () => import("@/views/report/reports.vue"),
-        meta: { title: "统计报表", icon: "HoimChart", permissions: ["admin", "director", "cashier"] },
+        meta: {
+          title: "统计报表",
+          icon: "HoimChart",
+          permissions: ["admin", "director", "cashier"],
+        },
       },
       {
         path: "departmentPerformance",
@@ -750,7 +953,11 @@ export const asyncRoutes = [
         path: "messageCenter",
         name: "MessageCenter",
         component: () => import("@/views/system/messageCenter.vue"),
-        meta: { title: "消息中心", icon: "HoimMessage", permissions: ["admin", "patient", "doctor", "director"] },
+        meta: {
+          title: "消息中心",
+          icon: "HoimMessage",
+          permissions: ["admin", "patient", "doctor", "director"],
+        },
       },
       {
         path: "backup",
@@ -774,31 +981,51 @@ export const asyncRoutes = [
         path: "mdroIsolation",
         name: "MdroIsolation",
         component: () => import("@/views/system/mdroIsolation.vue"),
-        meta: { title: "MDRO隔离管理", icon: "HoimShield", permissions: ["admin", "doctor", "director", "nurse"] },
+        meta: {
+          title: "MDRO隔离管理",
+          icon: "HoimShield",
+          permissions: ["admin", "doctor", "director", "nurse"],
+        },
       },
       {
         path: "notifiableDisease",
         name: "NotifiableDisease",
         component: () => import("@/views/system/notifiableDisease.vue"),
-        meta: { title: "传染病报告卡", icon: "HoimAlert", permissions: ["admin", "doctor", "director", "lab_technician"] },
+        meta: {
+          title: "传染病报告卡",
+          icon: "HoimAlert",
+          permissions: ["admin", "doctor", "director", "lab_technician"],
+        },
       },
       {
         path: "qualityManagement",
         name: "QualityManagement",
         component: () => import("@/views/system/qualityManagement.vue"),
-        meta: { title: "RCA与HQMS指标", icon: "HoimShield", permissions: ["admin", "doctor", "director"] },
+        meta: {
+          title: "RCA与HQMS指标",
+          icon: "HoimShield",
+          permissions: ["admin", "doctor", "director"],
+        },
       },
       {
         path: "research",
         name: "Research",
         component: () => import("@/views/system/research.vue"),
-        meta: { title: "科研数据导出", icon: "HoimRecords", permissions: ["admin", "doctor", "director"] },
+        meta: {
+          title: "科研数据导出",
+          icon: "HoimRecords",
+          permissions: ["admin", "doctor", "director"],
+        },
       },
       {
         path: "digitalSignature",
         name: "DigitalSignature",
         component: () => import("@/views/system/digitalSignature.vue"),
-        meta: { title: "CA数字签名", icon: "HoimKey", permissions: ["admin", "doctor", "director"] },
+        meta: {
+          title: "CA数字签名",
+          icon: "HoimKey",
+          permissions: ["admin", "doctor", "director"],
+        },
       },
       {
         path: "editor",
@@ -816,19 +1043,31 @@ export const asyncRoutes = [
     redirect: "noRedirect",
     name: "Inpatient",
     alwaysShow: true,
-    meta: { title: "住院管理", icon: "HoimHospital", permissions: ["admin", "doctor", "nurse", "director"] },
+    meta: {
+      title: "住院管理",
+      icon: "HoimHospital",
+      permissions: ["admin", "doctor", "nurse", "director"],
+    },
     children: [
       {
         path: "opsExtension",
         name: "OpsExtension",
         component: () => import("@/views/inpatient/opsExtension.vue"),
-        meta: { title: "运营扩展(CSSD/PIVAS/评分/路径)", icon: "HoimNetwork", permissions: ["admin", "doctor", "director", "nurse", "pharmacist"] },
+        meta: {
+          title: "运营扩展(CSSD/PIVAS/评分/路径)",
+          icon: "HoimNetwork",
+          permissions: ["admin", "doctor", "director", "nurse", "pharmacist"],
+        },
       },
       {
         path: "homeIcdWorkbench",
         name: "HomeIcdWorkbench",
         component: () => import("@/views/inpatient/homeIcdWorkbench.vue"),
-        meta: { title: "ICD编码工作台", icon: "HoimRecords", permissions: ["admin", "doctor", "director"] },
+        meta: {
+          title: "ICD编码工作台",
+          icon: "HoimRecords",
+          permissions: ["admin", "doctor", "director"],
+        },
       },
       {
         path: "wardManagement",
@@ -846,7 +1085,11 @@ export const asyncRoutes = [
         path: "inpatientOrder",
         name: "InpatientOrderPage",
         component: () => import("@/views/inpatient/inpatientOrder.vue"),
-        meta: { title: "住院医嘱", icon: "HoimPrescription", permissions: ["admin", "doctor", "director"] },
+        meta: {
+          title: "住院医嘱",
+          icon: "HoimPrescription",
+          permissions: ["admin", "doctor", "director"],
+        },
       },
       {
         path: "nursingStation",
@@ -864,25 +1107,41 @@ export const asyncRoutes = [
         path: "infusion",
         name: "Infusion",
         component: () => import("@/views/inpatient/infusion.vue"),
-        meta: { title: "输液管理", icon: "HoimInfusion", permissions: ["admin", "doctor", "director", "nurse"] },
+        meta: {
+          title: "输液管理",
+          icon: "HoimInfusion",
+          permissions: ["admin", "doctor", "director", "nurse"],
+        },
       },
       {
         path: "injection",
         name: "Injection",
         component: () => import("@/views/inpatient/injection.vue"),
-        meta: { title: "注射管理", icon: "HoimSyringe", permissions: ["admin", "doctor", "director", "nurse"] },
+        meta: {
+          title: "注射管理",
+          icon: "HoimSyringe",
+          permissions: ["admin", "doctor", "director", "nurse"],
+        },
       },
       {
         path: "skinTest",
         name: "SkinTest",
         component: () => import("@/views/inpatient/skinTest.vue"),
-        meta: { title: "皮试管理", icon: "HoimSyringe", permissions: ["admin", "doctor", "director", "nurse"] },
+        meta: {
+          title: "皮试管理",
+          icon: "HoimSyringe",
+          permissions: ["admin", "doctor", "director", "nurse"],
+        },
       },
       {
         path: "allergy",
         name: "PatientAllergy",
         component: () => import("@/views/inpatient/allergy.vue"),
-        meta: { title: "过敏标识", icon: "HoimAlert", permissions: ["admin", "doctor", "director", "nurse"] },
+        meta: {
+          title: "过敏标识",
+          icon: "HoimAlert",
+          permissions: ["admin", "doctor", "director", "nurse"],
+        },
       },
       {
         path: "shiftHandover",
@@ -894,7 +1153,11 @@ export const asyncRoutes = [
         path: "dispenseVerification",
         name: "DispenseVerification",
         component: () => import("@/views/inpatient/dispenseVerification.vue"),
-        meta: { title: "配药核对", icon: "HoimPharmacy", permissions: ["admin", "nurse", "pharmacist"] },
+        meta: {
+          title: "配药核对",
+          icon: "HoimPharmacy",
+          permissions: ["admin", "nurse", "pharmacist"],
+        },
       },
       {
         path: "inpatientCharge",
@@ -912,37 +1175,61 @@ export const asyncRoutes = [
         path: "emr",
         name: "Emr",
         component: () => import("@/views/inpatient/emr.vue"),
-        meta: { title: "电子病历", icon: "HoimDocument", permissions: ["admin", "doctor", "director"] },
+        meta: {
+          title: "电子病历",
+          icon: "HoimDocument",
+          permissions: ["admin", "doctor", "director"],
+        },
       },
       {
         path: "medicalRecordHome",
         name: "MedicalRecordHome",
         component: () => import("@/views/inpatient/medicalRecordHome.vue"),
-        meta: { title: "病案首页", icon: "HoimRecords", permissions: ["admin", "doctor", "director"] },
+        meta: {
+          title: "病案首页",
+          icon: "HoimRecords",
+          permissions: ["admin", "doctor", "director"],
+        },
       },
       {
         path: "medicalRecordArchive",
         name: "MedicalRecordArchive",
         component: () => import("@/views/inpatient/medicalRecordArchive.vue"),
-        meta: { title: "病案归档/借阅", icon: "HoimRecords", permissions: ["admin", "doctor", "director"] },
+        meta: {
+          title: "病案归档/借阅",
+          icon: "HoimRecords",
+          permissions: ["admin", "doctor", "director"],
+        },
       },
       {
         path: "icd10",
         name: "Icd10",
         component: () => import("@/views/inpatient/icd10.vue"),
-        meta: { title: "ICD-10 编码", icon: "HoimDocument", permissions: ["admin", "doctor", "director"] },
+        meta: {
+          title: "ICD-10 编码",
+          icon: "HoimDocument",
+          permissions: ["admin", "doctor", "director"],
+        },
       },
       {
         path: "medicalRecordHomeQuality",
         name: "MedicalRecordHomeQuality",
         component: () => import("@/views/inpatient/medicalRecordHomeQuality.vue"),
-        meta: { title: "病案首页质控", icon: "HoimShield", permissions: ["admin", "doctor", "director"] },
+        meta: {
+          title: "病案首页质控",
+          icon: "HoimShield",
+          permissions: ["admin", "doctor", "director"],
+        },
       },
       {
         path: "surgery",
         name: "Surgery",
         component: () => import("@/views/inpatient/surgery.vue"),
-        meta: { title: "手术麻醉", icon: "HoimSurgery", permissions: ["admin", "doctor", "director"] },
+        meta: {
+          title: "手术麻醉",
+          icon: "HoimSurgery",
+          permissions: ["admin", "doctor", "director"],
+        },
       },
     ],
   },
@@ -953,13 +1240,21 @@ export const asyncRoutes = [
     redirect: "noRedirect",
     name: "Exam",
     alwaysShow: true,
-    meta: { title: "体检管理", icon: "HoimClipboard", permissions: ["admin", "doctor", "director"] },
+    meta: {
+      title: "体检管理",
+      icon: "HoimClipboard",
+      permissions: ["admin", "doctor", "director"],
+    },
     children: [
       {
         path: "examManagement",
         name: "ExamManagement",
         component: () => import("@/views/exam/exam.vue"),
-        meta: { title: "体检管理", icon: "HoimClipboard", permissions: ["admin", "doctor", "director"] },
+        meta: {
+          title: "体检管理",
+          icon: "HoimClipboard",
+          permissions: ["admin", "doctor", "director"],
+        },
       },
     ],
   },

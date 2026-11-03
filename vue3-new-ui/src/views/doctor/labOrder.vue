@@ -4,11 +4,11 @@
       <div class="page-toolbar">
         <div class="page-filter-row">
           <el-input
-          v-model="searchQuery"
-          placeholder="搜索检查申请"
-          clearable
-          class="page-search-input"
-        ></el-input>
+            v-model="searchQuery"
+            placeholder="搜索检查申请"
+            clearable
+            class="page-search-input"
+          ></el-input>
           <el-button type="primary" @click="fetchList">搜索</el-button>
         </div>
         <div class="page-actions">
@@ -16,17 +16,17 @@
         </div>
       </div>
       <el-table :data="paginatedList" v-loading="loading" empty-text="暂无记录">
-        <el-table-column prop="patient_name" label="患者"  sortable />
-        <el-table-column prop="check_type" label="检查类型"  sortable />
+        <el-table-column prop="patient_name" label="患者" sortable />
+        <el-table-column prop="check_type" label="检查类型" sortable />
         <el-table-column prop="status" label="状态">
-          <template #default="{row}">
-            <el-tag v-if="row.status===0" type="warning">待处理</el-tag>
-            <el-tag v-else-if="row.status===1" type="primary">已录入，待审核</el-tag>
-            <el-tag v-else-if="row.status===2" type="success">已审核</el-tag>
+          <template #default="{ row }">
+            <el-tag v-if="row.status === 0" type="warning">待处理</el-tag>
+            <el-tag v-else-if="row.status === 1" type="primary">已录入，待审核</el-tag>
+            <el-tag v-else-if="row.status === 2" type="success">已审核</el-tag>
             <el-tag v-else type="info">状态未核实</el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="create_time" label="申请时间"  sortable />
+        <el-table-column prop="create_time" label="申请时间" sortable />
       </el-table>
       <el-pagination
         v-model:current-page="currentPage"
@@ -36,13 +36,17 @@
         :total="total"
         class="pagination-wrapper"
       />
-
     </el-card>
 
     <el-dialog v-model="dialogVisible" title="新增检查申请" width="600px">
       <el-form :model="form" label-width="100px" class="dialog-form">
         <el-form-item label="患者">
-          <el-select v-model="form.patient_id" placeholder="请选择患者" class="form-full-width" filterable>
+          <el-select
+            v-model="form.patient_id"
+            placeholder="请选择患者"
+            class="form-full-width"
+            filterable
+          >
             <el-option v-for="p in patientOptions" :key="p.id" :label="p.name" :value="p.id" />
           </el-select>
         </el-form-item>
@@ -57,7 +61,7 @@
         </el-form-item>
       </el-form>
       <template #footer>
-        <el-button @click="dialogVisible=false">取消</el-button>
+        <el-button @click="dialogVisible = false">取消</el-button>
         <el-button type="primary" @click="submit">确定</el-button>
       </template>
     </el-dialog>
@@ -87,7 +91,9 @@ const patientOptions = ref([]);
 
 const checkItemsStr = computed({
   get: () => form.value.check_items.join(","),
-  set: (val) => { form.value.check_items = val.split(",").filter(Boolean); }
+  set: (val) => {
+    form.value.check_items = val.split(",").filter(Boolean);
+  },
 });
 
 const fetchList = async () => {

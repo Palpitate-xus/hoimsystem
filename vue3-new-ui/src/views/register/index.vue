@@ -7,18 +7,9 @@
           <h3 class="system-title">医院门诊信息管理系统</h3>
         </div>
 
-        <el-form
-          ref="registerForm"
-          class="register-form"
-          :model="form"
-          :rules="registerRules"
-        >
+        <el-form ref="registerForm" class="register-form" :model="form" :rules="registerRules">
           <el-form-item prop="username">
-            <el-input
-              v-model.trim="form.username"
-              placeholder="请输入用户名"
-              type="text"
-            >
+            <el-input v-model.trim="form.username" placeholder="请输入用户名" type="text">
               <template #prefix>
                 <el-icon><User /></el-icon>
               </template>
@@ -26,11 +17,7 @@
           </el-form-item>
 
           <el-form-item prop="password">
-            <el-input
-              v-model.trim="form.password"
-              placeholder="设置密码"
-              type="password"
-            >
+            <el-input v-model.trim="form.password" placeholder="设置密码" type="password">
               <template #prefix>
                 <el-icon><Lock /></el-icon>
               </template>
@@ -38,11 +25,7 @@
           </el-form-item>
 
           <el-form-item prop="identity">
-            <el-input
-              v-model.trim="form.identity"
-              placeholder="身份证号"
-              type="text"
-            >
+            <el-input v-model.trim="form.identity" placeholder="身份证号" type="text">
               <template #prefix>
                 <el-icon><Postcard /></el-icon>
               </template>
@@ -63,11 +46,7 @@
           </el-form-item>
 
           <el-form-item prop="address">
-            <el-input
-              v-model.trim="form.address"
-              placeholder="地址"
-              type="text"
-            >
+            <el-input v-model.trim="form.address" placeholder="地址" type="text">
               <template #prefix>
                 <el-icon><Location /></el-icon>
               </template>
@@ -91,19 +70,13 @@
             />
           </el-form-item>
 
-          <el-button
-            class="register-btn"
-            type="primary"
-            @click.prevent="handleRegister"
-          >
+          <el-button class="register-btn" type="primary" @click.prevent="handleRegister">
             立即注册
           </el-button>
 
           <div class="login-link">
             <span>已有账号?</span>
-            <router-link to="/login" class="back-to-login">
-              返回登录
-            </router-link>
+            <router-link to="/login" class="back-to-login"> 返回登录 </router-link>
           </div>
         </el-form>
       </div>
@@ -137,9 +110,7 @@ const state = reactive({
     birthday: "",
   },
   registerRules: {
-    username: [
-      { required: true, trigger: "blur", message: "请输入用户名" },
-    ],
+    username: [{ required: true, trigger: "blur", message: "请输入用户名" }],
     password: [
       { required: true, trigger: "blur", message: "请输入密码" },
       {
@@ -153,9 +124,7 @@ const state = reactive({
         trigger: "blur",
       },
     ],
-    identity: [
-      { required: true, trigger: "blur", message: "请输入身份证号" },
-    ],
+    identity: [{ required: true, trigger: "blur", message: "请输入身份证号" }],
     phone: [
       { required: true, trigger: "blur", message: "请输入手机号码" },
       {
@@ -169,15 +138,9 @@ const state = reactive({
         trigger: "blur",
       },
     ],
-    address: [
-      { required: true, trigger: "blur", message: "请输入地址" },
-    ],
-    sex: [
-      { required: true, trigger: "blur", message: "请选择性别" },
-    ],
-    birthday: [
-      { required: true, trigger: "blur", message: "请选择生日" },
-    ],
+    address: [{ required: true, trigger: "blur", message: "请输入地址" }],
+    sex: [{ required: true, trigger: "blur", message: "请选择性别" }],
+    birthday: [{ required: true, trigger: "blur", message: "请选择生日" }],
   },
 });
 
@@ -308,8 +271,7 @@ const { form, registerRules } = toRefs(state);
 .register-image {
   width: 50%;
   position: relative;
-  background: url("~@/assets/login_images/background.jpg") center center
-    no-repeat;
+  background: url("~@/assets/login_images/background.jpg") center center no-repeat;
   background-size: cover;
 
   .overlay {

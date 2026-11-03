@@ -13,14 +13,28 @@
         <el-table-column label="操作" width="360">
           <template #default="scope">
             <el-button size="small" type="primary" @click="handleEdit(scope.row)">编辑</el-button>
-            <el-button size="small" type="danger" @click="handleDelete(scope.row.pathway_id)">删除</el-button>
-            <ai-action v-if="canUsePathwayAI" label="AI 治疗方案比选" title="AI 所选临床路径比选" :feature-keys="['treatment_pathway', 'response_review']" initial-feature="treatment_pathway" :initial-input="{ pathway_id: String(scope.row.pathway_id) }" :disabled="scope.row.status !== 0" />
+            <el-button size="small" type="danger" @click="handleDelete(scope.row.pathway_id)"
+              >删除</el-button
+            >
+            <ai-action
+              v-if="canUsePathwayAI"
+              label="AI 治疗方案比选"
+              title="AI 所选临床路径比选"
+              :feature-keys="['treatment_pathway', 'response_review']"
+              initial-feature="treatment_pathway"
+              :initial-input="{ pathway_id: String(scope.row.pathway_id) }"
+              :disabled="scope.row.status !== 0"
+            />
           </template>
         </el-table-column>
       </el-table>
     </el-card>
 
-    <el-dialog v-model="dialogVisible" :title="isEdit ? '编辑临床路径' : '新增临床路径'" width="740px">
+    <el-dialog
+      v-model="dialogVisible"
+      :title="isEdit ? '编辑临床路径' : '新增临床路径'"
+      width="740px"
+    >
       <el-form :model="form" label-width="100px" class="dialog-form">
         <el-form-item label="路径名称">
           <el-input v-model="form.name" maxlength="100" aria-label="路径名称" />
@@ -32,9 +46,19 @@
           <el-input v-model="form.disease_name" maxlength="50" />
         </el-form-item>
         <el-form-item label="路径步骤JSON">
-          <el-input v-model="form.steps" type="textarea" :rows="9" maxlength="1000" show-word-limit aria-label="路径步骤JSON" placeholder='填写步骤数组或含steps数组的对象；保留适用、排除条件及原始数值。例如 {"inclusion":"适用条件","exclusion":"排除条件","steps":["原步骤"]}' />
+          <el-input
+            v-model="form.steps"
+            type="textarea"
+            :rows="9"
+            maxlength="1000"
+            show-word-limit
+            aria-label="路径步骤JSON"
+            placeholder='填写步骤数组或含steps数组的对象；保留适用、排除条件及原始数值。例如 {"inclusion":"适用条件","exclusion":"排除条件","steps":["原步骤"]}'
+          />
         </el-form-item>
-        <p>空步骤数组仅保存模板草稿。步骤修改后，原AI审核快照失效，须由超级管理员重新导入并审核；预计天数不作个体出院目标。</p>
+        <p
+          >空步骤数组仅保存模板草稿。步骤修改后，原AI审核快照失效，须由超级管理员重新导入并审核；预计天数不作个体出院目标。</p
+        >
         <el-form-item label="预计天数">
           <el-input-number v-model="form.expected_days" :min="1" />
         </el-form-item>
@@ -61,7 +85,11 @@ import { createPathway, getPathwayList, updatePathway, deletePathway } from "@/a
 import AiAction from "@/components/AIAction/index.vue";
 
 const store = useStore();
-const canUsePathwayAI = computed(() => store.getters["user/permissions"].some(role => ["super_admin", "doctor", "director"].includes(role)));
+const canUsePathwayAI = computed(() =>
+  store.getters["user/permissions"].some((role) =>
+    ["super_admin", "doctor", "director"].includes(role)
+  )
+);
 const tableData = ref([]);
 const loading = ref(false);
 const dialogVisible = ref(false);
@@ -89,7 +117,15 @@ const fetchList = async () => {
 
 const handleAdd = () => {
   isEdit.value = false;
-  form.value = { pathway_id: null, name: "", disease_code: "", disease_name: "", steps: "[]", expected_days: 7, status: 0 };
+  form.value = {
+    pathway_id: null,
+    name: "",
+    disease_code: "",
+    disease_name: "",
+    steps: "[]",
+    expected_days: 7,
+    status: 0,
+  };
   dialogVisible.value = true;
 };
 
@@ -100,15 +136,38 @@ const handleEdit = (row) => {
 };
 
 const submitForm = async () => {
-  if (!form.value.name?.trim()) { ElMessage.error("请填写路径名称"); return; }
-  if (form.value.steps !== null) {
-    try { const parsed = JSON.parse(form.value.steps); if (!Array.isArray(parsed) && !(parsed && typeof parsed === "object" && Array.isArray(parsed.steps))) throw new Error(); }
-    catch { ElMessage.error("步骤应为JSON数组或含steps数组的对象，请保留原始内容后核对"); return; }
+  if (!form.value.name?.trim()) {
+    ElMessage.error("请填写路径名称");
+    return;
   }
-  const payload = Object.fromEntries(["name", "disease_code", "disease_name", "steps", "expected_days", "status"].map(key => [key, form.value[key]]));
+  if (form.value.steps !== null) {
+    try {
+      const parsed = JSON.parse(form.value.steps);
+      if (
+        !Array.isArray(parsed) &&
+        !(parsed && typeof parsed === "object" && Array.isArray(parsed.steps))
+      )
+        throw new Error();
+    } catch {
+      ElMessage.error("步骤应为JSON数组或含steps数组的对象，请保留原始内容后核对");
+      return;
+    }
+  }
+  const payload = Object.fromEntries(
+    ["name", "disease_code", "disease_name", "steps", "expected_days", "status"].map((key) => [
+      key,
+      form.value[key],
+    ])
+  );
   try {
     if (isEdit.value) {
-      await updatePathway({ ...payload, pathway_id: form.value.pathway_id, ...(form.value.source_revision ? { expected_source_revision: form.value.source_revision } : {}) });
+      await updatePathway({
+        ...payload,
+        pathway_id: form.value.pathway_id,
+        ...(form.value.source_revision
+          ? { expected_source_revision: form.value.source_revision }
+          : {}),
+      });
       ElMessage.success("更新成功");
     } else {
       await createPathway(payload);

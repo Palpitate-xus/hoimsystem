@@ -4,11 +4,11 @@
       <div class="page-toolbar">
         <div class="page-filter-row">
           <el-input
-          v-model="searchQuery"
-          placeholder="搜索公告"
-          clearable
-          class="page-search-input"
-        ></el-input>
+            v-model="searchQuery"
+            placeholder="搜索公告"
+            clearable
+            class="page-search-input"
+          ></el-input>
           <el-button type="primary" @click="fetchList">搜索</el-button>
         </div>
         <div class="page-actions">
@@ -16,15 +16,21 @@
         </div>
       </div>
       <el-table :data="paginatedList" v-loading="loading" border empty-text="暂无数据">
-        <el-table-column prop="title" label="标题"  sortable />
+        <el-table-column prop="title" label="标题" sortable />
         <el-table-column prop="content" label="内容" show-overflow-tooltip />
-        <el-table-column prop="isemergency" label="紧急" width="80" :formatter="(row)=>row.isemergency?'是':'否'" sortable />
+        <el-table-column
+          prop="isemergency"
+          label="紧急"
+          width="80"
+          :formatter="(row) => (row.isemergency ? '是' : '否')"
+          sortable
+        />
         <el-table-column prop="towho" label="目标人群" />
-        <el-table-column prop="sendtime" label="发送时间"  sortable />
-        <el-table-column prop="expiredtime" label="过期时间"  sortable />
+        <el-table-column prop="sendtime" label="发送时间" sortable />
+        <el-table-column prop="expiredtime" label="过期时间" sortable />
         <el-table-column prop="writer" label="发布人" />
         <el-table-column label="操作" width="180">
-          <template #default="{row}">
+          <template #default="{ row }">
             <el-button size="small" @click="handleEdit(row)">编辑</el-button>
             <el-button size="small" type="danger" @click="handleDelete(row)">删除</el-button>
           </template>
@@ -38,10 +44,9 @@
         :total="total"
         class="pagination-wrapper"
       />
-
     </el-card>
 
-    <el-dialog v-model="dialogVisible" :title="isEdit?'编辑通知':'新增通知'" width="600px">
+    <el-dialog v-model="dialogVisible" :title="isEdit ? '编辑通知' : '新增通知'" width="600px">
       <el-form :model="form" label-width="100px" class="dialog-form">
         <el-form-item label="标题">
           <el-input v-model="form.title" />
@@ -65,7 +70,7 @@
         </el-form-item>
       </el-form>
       <template #footer>
-        <el-button @click="dialogVisible=false">取消</el-button>
+        <el-button @click="dialogVisible = false">取消</el-button>
         <el-button type="primary" @click="submit">确定</el-button>
       </template>
     </el-dialog>
@@ -130,11 +135,13 @@ const submit = async () => {
 };
 
 const handleDelete = (row) => {
-  ElMessageBox.confirm("确认删除该通知？", "提示", { type: "warning" }).then(async () => {
-    await deleteNotice({ notice_id: row.uuid });
-    ElMessage.success("删除成功");
-    fetchList();
-  }).catch(() => {});
+  ElMessageBox.confirm("确认删除该通知？", "提示", { type: "warning" })
+    .then(async () => {
+      await deleteNotice({ notice_id: row.uuid });
+      ElMessage.success("删除成功");
+      fetchList();
+    })
+    .catch(() => {});
 };
 
 onMounted(fetchList);

@@ -46,7 +46,9 @@
           <h3>账户流水</h3>
           <el-table :data="transactions" stripe>
             <el-table-column label="类型" width="100">
-              <template #default="{ row }">{{ row.type === "recharge" ? "充值" : "扣费" }}</template>
+              <template #default="{ row }">{{
+                row.type === "recharge" ? "充值" : "扣费"
+              }}</template>
             </el-table-column>
             <el-table-column label="金额" width="120">
               <template #default="{ row }">{{ Number(row.amount).toFixed(2) }} 元</template>
@@ -65,7 +67,12 @@
 <script setup>
 import { ref } from "vue";
 import { ElMessage } from "element-plus";
-import { getPrepaidBalance, getPrepaidTransactions, prepaidRecharge, prepaidDeduct } from "@/api/prepaid";
+import {
+  getPrepaidBalance,
+  getPrepaidTransactions,
+  prepaidRecharge,
+  prepaidDeduct,
+} from "@/api/prepaid";
 
 const identity = ref("");
 const balance = ref(null);
@@ -120,8 +127,27 @@ const handleDeduct = async () => {
 </script>
 
 <style scoped>
-.prepaid-balance { display: flex; flex-wrap: wrap; align-items: baseline; gap: 12px; padding: 16px; border-radius: 8px; background: var(--el-color-primary-light-9); }
-.prepaid-balance strong { color: var(--el-color-primary); font-size: 28px; font-weight: 600; font-variant-numeric: tabular-nums; }
-.prepaid-entry-grid { row-gap: 24px; }
-.prepaid-entry h3 { margin: 0 0 16px; font-size: 14px; font-weight: 600; }
+.prepaid-balance {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 8px;
+  background: var(--el-color-primary-light-9);
+}
+.prepaid-balance strong {
+  color: var(--el-color-primary);
+  font-size: 28px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.prepaid-entry-grid {
+  row-gap: 24px;
+}
+.prepaid-entry h3 {
+  margin: 0 0 16px;
+  font-size: 14px;
+  font-weight: 600;
+}
 </style>

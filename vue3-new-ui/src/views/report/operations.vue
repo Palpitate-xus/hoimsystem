@@ -3,13 +3,37 @@
     <el-card>
       <div class="page-toolbar">
         <div class="page-filter-row">
-          <el-date-picker v-model="range" type="daterange" value-format="YYYY-MM-DD" start-placeholder="开始日期" end-placeholder="结束日期" />
+          <el-date-picker
+            v-model="range"
+            type="daterange"
+            value-format="YYYY-MM-DD"
+            start-placeholder="开始日期"
+            end-placeholder="结束日期"
+          />
           <el-button type="primary" @click="load">查询</el-button>
         </div>
         <div class="page-actions">
-          <el-button v-if="isAdmin" :loading="refreshing" @click="refreshToday">重新汇总今日</el-button>
-          <ai-action label="AI 运营分析" title="AI 运营事实与预测辅助" :feature-keys="['operations_qa', 'visit_forecast', 'roster_optimization', 'bed_forecast']" initial-feature="operations_qa" :initial-input="range?.length === 2 ? { date_from: range[0], date_to: range[1] } : {}" />
-          <ai-action label="AI 评价证据分析" title="AI 完整评价证据分析" :feature-keys="['feedback_analysis']" initial-feature="feedback_analysis" />
+          <el-button v-if="isAdmin" :loading="refreshing" @click="refreshToday"
+            >重新汇总今日</el-button
+          >
+          <ai-action
+            label="AI 运营分析"
+            title="AI 运营事实与预测辅助"
+            :feature-keys="[
+              'operations_qa',
+              'visit_forecast',
+              'roster_optimization',
+              'bed_forecast',
+            ]"
+            initial-feature="operations_qa"
+            :initial-input="range?.length === 2 ? { date_from: range[0], date_to: range[1] } : {}"
+          />
+          <ai-action
+            label="AI 评价证据分析"
+            title="AI 完整评价证据分析"
+            :feature-keys="['feedback_analysis']"
+            initial-feature="feedback_analysis"
+          />
         </div>
       </div>
       <el-row :gutter="16" style="margin: 16px 0">
@@ -60,7 +84,8 @@ const cards = computed(() => [
 const load = async () => {
   loading.value = true;
   try {
-    const params = range.value?.length === 2 ? { date_from: range.value[0], date_to: range.value[1] } : {};
+    const params =
+      range.value?.length === 2 ? { date_from: range.value[0], date_to: range.value[1] } : {};
     const response = await getOperationalTrend(params);
     rows.value = response.data || [];
   } finally {

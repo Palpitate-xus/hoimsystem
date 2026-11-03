@@ -12,12 +12,16 @@
         <el-table-column prop="patient_name" label="病人" />
         <el-table-column prop="doctor_name" label="医生" />
         <el-table-column prop="phas" label="药品">
-          <template #default="{row}">
-            <div class="page-filter-row"><el-tag v-for="(p, i) in row.phas" :key="i" size="small">{{ p.name }} x{{ p.number }}</el-tag></div>
+          <template #default="{ row }">
+            <div class="page-filter-row"
+              ><el-tag v-for="(p, i) in row.phas" :key="i" size="small"
+                >{{ p.name }} x{{ p.number }}</el-tag
+              ></div
+            >
           </template>
         </el-table-column>
         <el-table-column label="操作" width="120">
-          <template #default="{row}">
+          <template #default="{ row }">
             <el-button size="small" type="primary" @click="openReview(row)">点评</el-button>
           </template>
         </el-table-column>

@@ -1,4 +1,21 @@
-const ALLOWED_TAGS = new Set(["A", "B", "BLOCKQUOTE", "BR", "CODE", "EM", "H1", "H2", "H3", "I", "LI", "OL", "P", "PRE", "STRONG", "UL"]);
+const ALLOWED_TAGS = new Set([
+  "A",
+  "B",
+  "BLOCKQUOTE",
+  "BR",
+  "CODE",
+  "EM",
+  "H1",
+  "H2",
+  "H3",
+  "I",
+  "LI",
+  "OL",
+  "P",
+  "PRE",
+  "STRONG",
+  "UL",
+]);
 const ALLOWED_ATTRIBUTES = new Set(["href", "target", "rel"]);
 
 export function sanitizeHtml(value = "") {
@@ -14,8 +31,11 @@ export function sanitizeHtml(value = "") {
     [...element.attributes].forEach((attribute) => {
       const name = attribute.name.toLowerCase();
       const valueText = attribute.value.trim().toLowerCase();
-      const unsafeUrl = (name === "href" && !/^(https?:|mailto:|#)/i.test(attribute.value)) || valueText.startsWith("javascript:");
-      if (!ALLOWED_ATTRIBUTES.has(name) || unsafeUrl || name.startsWith("on")) element.removeAttribute(attribute.name);
+      const unsafeUrl =
+        (name === "href" && !/^(https?:|mailto:|#)/i.test(attribute.value)) ||
+        valueText.startsWith("javascript:");
+      if (!ALLOWED_ATTRIBUTES.has(name) || unsafeUrl || name.startsWith("on"))
+        element.removeAttribute(attribute.name);
     });
     if (element.tagName === "A") {
       element.setAttribute("target", "_blank");

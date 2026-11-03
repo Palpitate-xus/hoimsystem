@@ -3,7 +3,13 @@
     <el-card>
       <el-form :inline="true" class="page-toolbar page-filter-row">
         <el-form-item label="患者姓名">
-          <el-input class="page-search-input" v-model="searchKeyword" placeholder="输入患者姓名筛选" clearable  @keyup.enter="loadData" />
+          <el-input
+            class="page-search-input"
+            v-model="searchKeyword"
+            placeholder="输入患者姓名筛选"
+            clearable
+            @keyup.enter="loadData"
+          />
         </el-form-item>
         <el-form-item>
           <el-button type="primary" @click="loadData">查询</el-button>
@@ -17,7 +23,7 @@
         type="warning"
         :closable="false"
         show-icon
-        style="margin-bottom: 12px;"
+        style="margin-bottom: 12px"
       />
       <el-alert
         v-else
@@ -25,7 +31,7 @@
         type="success"
         :closable="false"
         show-icon
-        style="margin-bottom: 12px;"
+        style="margin-bottom: 12px"
       />
 
       <el-table :data="filteredList" v-loading="loading" border empty-text="暂无数据">
@@ -42,7 +48,9 @@
         <el-table-column prop="breach_time" label="违约时间" sortable width="180" />
         <el-table-column label="操作" width="100">
           <template #default="scope">
-            <el-button size="small" link type="primary" @click="showDetail(scope.row)">详情</el-button>
+            <el-button size="small" link type="primary" @click="showDetail(scope.row)"
+              >详情</el-button
+            >
           </template>
         </el-table-column>
       </el-table>

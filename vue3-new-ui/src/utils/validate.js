@@ -5,7 +5,7 @@
  * @returns {boolean}
  */
 export function isExternal(path) {
-  return /^(https?:|mailto:|tel:)/.test(path)
+  return /^(https?:|mailto:|tel:)/.test(path);
 }
 
 /**
@@ -15,7 +15,7 @@ export function isExternal(path) {
  * @returns {boolean}
  */
 export function isPassword(str) {
-  return str.length >= 6
+  return str.length >= 6;
 }
 
 /**
@@ -25,7 +25,7 @@ export function isPassword(str) {
  * @returns {boolean}
  */
 export function isString(str) {
-  return typeof str === 'string' || str instanceof String
+  return typeof str === "string" || str instanceof String;
 }
 
 /**
@@ -35,10 +35,10 @@ export function isString(str) {
  * @returns {arg is any[]|boolean}
  */
 export function isArray(arg) {
-  if (typeof Array.isArray === 'undefined') {
-    return Object.prototype.toString.call(arg) === '[object Array]'
+  if (typeof Array.isArray === "undefined") {
+    return Object.prototype.toString.call(arg) === "[object Array]";
   }
-  return Array.isArray(arg)
+  return Array.isArray(arg);
 }
 
 /**
@@ -48,6 +48,6 @@ export function isArray(arg) {
  * @returns {boolean}
  */
 export function isPhone(str) {
-  const reg = /^1\d{10}$/
-  return reg.test(str)
+  const reg = /^1\d{10}$/;
+  return reg.test(str);
 }

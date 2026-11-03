@@ -1,29 +1,28 @@
 <template>
   <div class="app-container">
     <el-card>
-
       <div class="page-toolbar">
         <div class="page-filter-row">
           <el-input
-          v-model="searchQuery"
-          placeholder="搜索患者"
-          clearable
-          class="page-search-input"
-        ></el-input>
+            v-model="searchQuery"
+            placeholder="搜索患者"
+            clearable
+            class="page-search-input"
+          ></el-input>
           <el-button type="primary" @click="fetchList">搜索</el-button>
         </div>
       </div>
       <el-table :data="paginatedList" v-loading="loading" empty-text="暂无记录">
-        <el-table-column prop="name" label="姓名"  sortable />
-        <el-table-column prop="sex" label="性别"  sortable />
-        <el-table-column prop="birthday" label="生日"  sortable />
-        <el-table-column prop="phone" label="手机号"  sortable />
-        <el-table-column prop="address" label="地址"  sortable />
+        <el-table-column prop="name" label="姓名" sortable />
+        <el-table-column prop="sex" label="性别" sortable />
+        <el-table-column prop="birthday" label="生日" sortable />
+        <el-table-column prop="phone" label="手机号" sortable />
+        <el-table-column prop="address" label="地址" sortable />
         <el-table-column prop="identity" label="身份证号" sortable>
-          <template #default="{row}">{{ maskIdentity(row.identity) }}</template>
+          <template #default="{ row }">{{ maskIdentity(row.identity) }}</template>
         </el-table-column>
         <el-table-column label="操作" width="120">
-          <template #default="{row}">
+          <template #default="{ row }">
             <el-button size="small" @click="handleEdit(row)">编辑</el-button>
           </template>
         </el-table-column>
@@ -36,7 +35,6 @@
         :total="total"
         class="pagination-wrapper"
       />
-
     </el-card>
 
     <el-dialog v-model="dialogVisible" title="编辑病人" width="500px">
@@ -58,7 +56,7 @@
         </el-form-item>
       </el-form>
       <template #footer>
-        <el-button @click="dialogVisible=false">取消</el-button>
+        <el-button @click="dialogVisible = false">取消</el-button>
         <el-button type="primary" @click="submit">确定</el-button>
       </template>
     </el-dialog>

@@ -2,7 +2,13 @@
   <div class="app-container">
     <el-card>
       <div class="page-toolbar">
-        <el-select v-model="query.report_status" placeholder="上报状态" clearable style="width: 130px" @change="load">
+        <el-select
+          v-model="query.report_status"
+          placeholder="上报状态"
+          clearable
+          style="width: 130px"
+          @change="load"
+        >
           <el-option label="待上报" :value="0" />
           <el-option label="已上报网直" :value="1" />
           <el-option label="已审核" :value="2" />
@@ -15,7 +21,17 @@
         <el-table-column prop="disease_name" label="病种" min-width="130" />
         <el-table-column prop="disease_class" label="分类" width="70">
           <template #default="{ row }">
-            <el-tag :type="row.disease_class === '甲类' ? 'danger' : row.disease_class === '乙类' ? 'warning' : 'info'" size="small">{{ row.disease_class || "-" }}</el-tag>
+            <el-tag
+              :type="
+                row.disease_class === '甲类'
+                  ? 'danger'
+                  : row.disease_class === '乙类'
+                    ? 'warning'
+                    : 'info'
+              "
+              size="small"
+              >{{ row.disease_class || "-" }}</el-tag
+            >
           </template>
         </el-table-column>
         <el-table-column prop="diagnosis_date" label="确诊日期" width="105" />
@@ -24,9 +40,27 @@
         <el-table-column prop="report_card_no" label="网直卡号" width="120" />
         <el-table-column label="操作" width="200">
           <template #default="{ row }">
-            <el-button v-if="row.report_status === 0 || row.report_status === 3" size="small" type="primary" @click="handleSubmit(row)">上报</el-button>
-            <el-button v-if="row.report_status === 1" size="small" type="success" @click="handleAudit(row)">审核</el-button>
-            <el-button v-if="row.report_status === 2" size="small" type="warning" @click="handleCorrect(row)">订正</el-button>
+            <el-button
+              v-if="row.report_status === 0 || row.report_status === 3"
+              size="small"
+              type="primary"
+              @click="handleSubmit(row)"
+              >上报</el-button
+            >
+            <el-button
+              v-if="row.report_status === 1"
+              size="small"
+              type="success"
+              @click="handleAudit(row)"
+              >审核</el-button
+            >
+            <el-button
+              v-if="row.report_status === 2"
+              size="small"
+              type="warning"
+              @click="handleCorrect(row)"
+              >订正</el-button
+            >
           </template>
         </el-table-column>
       </el-table>
@@ -38,7 +72,10 @@
           <el-input v-model="form.patient_id" />
         </el-form-item>
         <el-form-item label="病种名称">
-          <el-input v-model="form.disease_name" placeholder="如：肺结核、手足口病（将自动判甲/乙/丙类）" />
+          <el-input
+            v-model="form.disease_name"
+            placeholder="如：肺结核、手足口病（将自动判甲/乙/丙类）"
+          />
         </el-form-item>
         <el-form-item label="发病日期">
           <el-date-picker v-model="form.onset_date" type="date" value-format="YYYY-MM-DD" />
@@ -64,7 +101,13 @@
 </template>
 
 <script>
-import { getNotifiableList, createNotifiable, submitNotifiable, auditNotifiable, correctNotifiable } from "@/api/hisModules";
+import {
+  getNotifiableList,
+  createNotifiable,
+  submitNotifiable,
+  auditNotifiable,
+  correctNotifiable,
+} from "@/api/hisModules";
 import { ElMessage, ElMessageBox } from "element-plus";
 
 export default {
@@ -100,7 +143,10 @@ export default {
       } else ElMessage.error(res.msg);
     },
     async handleSubmit(row) {
-      const { value } = await ElMessageBox.prompt("请输入网络直报系统返回的报卡编号", "上报网直", { inputPattern: /\S+/, inputErrorMessage: "卡号不能为空" });
+      const { value } = await ElMessageBox.prompt("请输入网络直报系统返回的报卡编号", "上报网直", {
+        inputPattern: /\S+/,
+        inputErrorMessage: "卡号不能为空",
+      });
       const res = await submitNotifiable({ report_id: row.report_id, report_card_no: value });
       if (res.code === 200) {
         ElMessage.success("已标记上报");
@@ -114,7 +160,9 @@ export default {
       else ElMessage.error(res.msg);
     },
     async handleCorrect(row) {
-      const { value } = await ElMessageBox.prompt("订正后的病种名称", "订正", { inputValue: row.disease_name });
+      const { value } = await ElMessageBox.prompt("订正后的病种名称", "订正", {
+        inputValue: row.disease_name,
+      });
       const res = await correctNotifiable({ report_id: row.report_id, disease_name: value });
       if (res.code === 200) {
         ElMessage.success("已置为订正态，请重新上报");

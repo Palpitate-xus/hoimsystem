@@ -11,23 +11,53 @@
               <el-input v-model="form.identity" placeholder="请输入病人身份证号" />
             </el-form-item>
             <el-form-item label="症状描述">
-              <el-input v-model="form.symptom" type="textarea" :rows="3" placeholder="请描述病人主要症状" />
+              <el-input
+                v-model="form.symptom"
+                type="textarea"
+                :rows="3"
+                placeholder="请描述病人主要症状"
+              />
             </el-form-item>
             <el-form-item label="生命体征">
               <el-row :gutter="10">
-                <el-col :xs="24" :sm="12" >
-                  <el-input-number class="form-full-width" v-model="form.temperature" :precision="1" :min="30" :max="45" placeholder="体温"  />
+                <el-col :xs="24" :sm="12">
+                  <el-input-number
+                    class="form-full-width"
+                    v-model="form.temperature"
+                    :precision="1"
+                    :min="30"
+                    :max="45"
+                    placeholder="体温"
+                  />
                 </el-col>
-                <el-col :xs="24" :sm="12" >
-                  <el-input-number class="form-full-width" v-model="form.pulse" :min="0" :max="300" placeholder="脉搏"  />
+                <el-col :xs="24" :sm="12">
+                  <el-input-number
+                    class="form-full-width"
+                    v-model="form.pulse"
+                    :min="0"
+                    :max="300"
+                    placeholder="脉搏"
+                  />
                 </el-col>
               </el-row>
-              <el-row :gutter="10" style="margin-top: 10px;">
-                <el-col :xs="24" :sm="12" >
-                  <el-input-number class="form-full-width" v-model="form.blood_pressure_systolic" :min="0" :max="300" placeholder="收缩压"  />
+              <el-row :gutter="10" style="margin-top: 10px">
+                <el-col :xs="24" :sm="12">
+                  <el-input-number
+                    class="form-full-width"
+                    v-model="form.blood_pressure_systolic"
+                    :min="0"
+                    :max="300"
+                    placeholder="收缩压"
+                  />
                 </el-col>
-                <el-col :xs="24" :sm="12" >
-                  <el-input-number class="form-full-width" v-model="form.blood_pressure_diastolic" :min="0" :max="200" placeholder="舒张压"  />
+                <el-col :xs="24" :sm="12">
+                  <el-input-number
+                    class="form-full-width"
+                    v-model="form.blood_pressure_diastolic"
+                    :min="0"
+                    :max="200"
+                    placeholder="舒张压"
+                  />
                 </el-col>
               </el-row>
             </el-form-item>
@@ -48,7 +78,12 @@
               </el-radio-group>
             </el-form-item>
             <el-form-item label="推荐科室">
-              <el-select class="form-full-width" v-model="form.department_id" placeholder="选择科室" clearable >
+              <el-select
+                class="form-full-width"
+                v-model="form.department_id"
+                placeholder="选择科室"
+                clearable
+              >
                 <el-option v-for="d in departments" :key="d.id" :label="d.name" :value="d.id" />
               </el-select>
             </el-form-item>
@@ -86,10 +121,10 @@
           </template>
           <el-table :data="list" v-loading="loading" size="small" empty-text="暂无记录">
             <el-table-column label="级别" width="70">
-              <template #default="{row}">
-                <el-tag v-if="row.level===1" type="danger" effect="dark">危急</el-tag>
-                <el-tag v-else-if="row.level===2" type="warning" effect="dark">急症</el-tag>
-                <el-tag v-else-if="row.level===3" type="">普通</el-tag>
+              <template #default="{ row }">
+                <el-tag v-if="row.level === 1" type="danger" effect="dark">危急</el-tag>
+                <el-tag v-else-if="row.level === 2" type="warning" effect="dark">急症</el-tag>
+                <el-tag v-else-if="row.level === 3" type="">普通</el-tag>
                 <el-tag v-else type="success">非急</el-tag>
               </template>
             </el-table-column>
@@ -97,23 +132,31 @@
             <el-table-column prop="symptom" label="症状" show-overflow-tooltip />
             <el-table-column prop="department_name" label="科室" width="100" />
             <el-table-column label="生命体征" width="120">
-              <template #default="{row}">
+              <template #default="{ row }">
                 <div v-if="row.temperature">{{ row.temperature }}℃</div>
                 <div v-if="row.blood_pressure">{{ row.blood_pressure }}mmHg</div>
               </template>
             </el-table-column>
             <el-table-column prop="status_text" label="状态" width="80">
-              <template #default="{row}">
-                <el-tag v-if="row.status===0" type="warning">{{ row.status_text }}</el-tag>
-                <el-tag v-else-if="row.status===1" type="success">{{ row.status_text }}</el-tag>
+              <template #default="{ row }">
+                <el-tag v-if="row.status === 0" type="warning">{{ row.status_text }}</el-tag>
+                <el-tag v-else-if="row.status === 1" type="success">{{ row.status_text }}</el-tag>
                 <el-tag v-else type="info">{{ row.status_text }}</el-tag>
               </template>
             </el-table-column>
             <el-table-column prop="create_time" label="时间" width="140" />
             <el-table-column label="操作" width="180">
-              <template #default="{row}">
-                <el-button v-if="row.status===0" size="small" type="success" @click="updateStatus(row, 1)">接诊</el-button>
-                <el-button v-if="row.status===0" size="small" @click="updateStatus(row, 2)">转诊</el-button>
+              <template #default="{ row }">
+                <el-button
+                  v-if="row.status === 0"
+                  size="small"
+                  type="success"
+                  @click="updateStatus(row, 1)"
+                  >接诊</el-button
+                >
+                <el-button v-if="row.status === 0" size="small" @click="updateStatus(row, 2)"
+                  >转诊</el-button
+                >
                 <el-button size="small" type="danger" @click="updateStatus(row, 3)">取消</el-button>
               </template>
             </el-table-column>
@@ -198,11 +241,35 @@ onMounted(() => {
 </script>
 
 <style scoped>
-.triage-layout > .el-col { display: flex; min-width: 0; }
-.triage-entry-card, .triage-record-card { width: 100%; min-width: 0; }
-.triage-record-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
-.triage-record-filters { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
-.triage-record-filters .el-select { width: 120px; }
-.triage-record-filters .el-button { margin-left: 0; }
-.triage-form :deep(.el-radio-group) { flex-wrap: wrap; }
+.triage-layout > .el-col {
+  display: flex;
+  min-width: 0;
+}
+.triage-entry-card,
+.triage-record-card {
+  width: 100%;
+  min-width: 0;
+}
+.triage-record-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.triage-record-filters {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.triage-record-filters .el-select {
+  width: 120px;
+}
+.triage-record-filters .el-button {
+  margin-left: 0;
+}
+.triage-form :deep(.el-radio-group) {
+  flex-wrap: wrap;
+}
 </style>

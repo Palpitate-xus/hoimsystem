@@ -20,36 +20,32 @@
           </div>
         </div>
       </template>
-      
+
       <div class="calendar-wrapper">
         <div class="weekdays">
           <div class="weekday" v-for="day in weekdays" :key="day">{{ day }}</div>
         </div>
-        
+
         <div class="calendar-grid">
           <!-- 空白日期格子（上个月） -->
-          <div 
-            class="calendar-day empty" 
-            v-for="n in firstDayOfMonth" 
-            :key="`empty-${n}`"
-          ></div>
-          
+          <div class="calendar-day empty" v-for="n in firstDayOfMonth" :key="`empty-${n}`"></div>
+
           <!-- 当前月的日期 -->
-          <div 
+          <div
             class="calendar-day"
             v-for="day in daysInMonth"
             :key="`day-${day}`"
-            :class="{ 
+            :class="{
               today: isToday(day),
               selected: isSelected(day),
-              hasEvents: hasEvents(day)
+              hasEvents: hasEvents(day),
             }"
             @click="selectDay(day)"
           >
             <div class="day-number">{{ day }}</div>
             <div class="events-indicator">
-              <div 
-                class="event-dot" 
+              <div
+                class="event-dot"
                 v-for="(event, index) in getEventsForDay(day)"
                 :key="index"
                 :style="{ backgroundColor: event.color }"
@@ -59,34 +55,34 @@
           </div>
         </div>
       </div>
-      
+
       <!-- 事件列表 -->
       <div class="events-panel" v-if="selectedDateEvents.length > 0">
         <h3>{{ selectedDateString }} 的事件</h3>
 
-      <el-input
-        v-model="searchQuery"
-        placeholder="搜索..."
-        clearable
-        style="width: 200px; margin-bottom: 10px;"
-      ></el-input>
+        <el-input
+          v-model="searchQuery"
+          placeholder="搜索..."
+          clearable
+          style="width: 200px; margin-bottom: 10px"
+        ></el-input>
         <el-table :data="filteredSelectedDateEvents" style="width: 100%">
-          <el-table-column prop="title" label="事件标题"  sortable />
-          <el-table-column prop="time" label="时间" width="120"  sortable />
+          <el-table-column prop="title" label="事件标题" sortable />
+          <el-table-column prop="time" label="时间" width="120" sortable />
           <el-table-column prop="description" label="描述" />
           <el-table-column label="操作" width="120">
             <template #default="{ row }">
-              <el-button type="text" @click="editEvent(row)">编辑</el-button>
-              <el-button type="text" @click="deleteEvent(row)">删除</el-button>
+              <el-button link type="primary" @click="editEvent(row)">编辑</el-button>
+              <el-button link type="primary" @click="deleteEvent(row)">删除</el-button>
             </template>
           </el-table-column>
         </el-table>
-        
+
         <div style="margin-top: 20px; text-align: center">
           <el-button type="primary" @click="showAddEventDialog">添加事件</el-button>
         </div>
       </div>
-      
+
       <div class="events-panel no-events" v-else>
         <p>请选择一个日期来查看或添加事件</p>
         <el-button type="primary" @click="showAddEventDialog" :disabled="!selectedDate">
@@ -94,23 +90,18 @@
         </el-button>
       </div>
     </el-card>
-    
+
     <!-- 添加/编辑事件对话框 -->
-    <el-dialog 
-      v-model="eventDialogVisible" 
+    <el-dialog
+      v-model="eventDialogVisible"
       :title="editingEvent ? '编辑事件' : '添加事件'"
       width="500px"
     >
-      <el-form
-        ref="eventFormRef"
-        :model="eventForm"
-        :rules="eventRules"
-        label-width="80px"
-      >
+      <el-form ref="eventFormRef" :model="eventForm" :rules="eventRules" label-width="80px">
         <el-form-item label="标题" prop="title">
           <el-input v-model="eventForm.title" />
         </el-form-item>
-        
+
         <el-form-item label="日期" prop="date">
           <el-date-picker
             v-model="eventForm.date"
@@ -121,7 +112,7 @@
             style="width: 100%"
           />
         </el-form-item>
-        
+
         <el-form-item label="时间" prop="time">
           <el-time-picker
             v-model="eventForm.time"
@@ -131,29 +122,20 @@
             style="width: 100%"
           />
         </el-form-item>
-        
+
         <el-form-item label="描述" prop="description">
-          <el-input 
-            v-model="eventForm.description" 
-            type="textarea"
-            :rows="3"
-          />
+          <el-input v-model="eventForm.description" type="textarea" :rows="3" />
         </el-form-item>
-        
+
         <el-form-item label="颜色">
           <el-color-picker v-model="eventForm.color" />
         </el-form-item>
       </el-form>
-      
+
       <template #footer>
         <span class="dialog-footer">
           <el-button @click="eventDialogVisible = false">取消</el-button>
-          <el-button 
-            type="primary" 
-            @click="saveEvent"
-          >
-            保存
-          </el-button>
+          <el-button type="primary" @click="saveEvent"> 保存 </el-button>
         </span>
       </template>
     </el-dialog>
@@ -166,52 +148,48 @@ export default {
   data() {
     return {
       searchQuery: "",
-      currentDate: this.formatDate(new Date(), 'YYYY-MM'), // 当前选中的月份
+      currentDate: this.formatDate(new Date(), "YYYY-MM"), // 当前选中的月份
       selectedDate: null, // 当前选中的日期
-      weekdays: ['日', '一', '二', '三', '四', '五', '六'],
+      weekdays: ["日", "一", "二", "三", "四", "五", "六"],
       events: [
         {
           id: 1,
-          title: '项目会议',
-          date: this.formatDate(new Date(), 'YYYY-MM-DD'),
-          time: '14:00',
-          description: '讨论项目进度和下一步计划',
-          color: '#409EFF'
+          title: "项目会议",
+          date: this.formatDate(new Date(), "YYYY-MM-DD"),
+          time: "14:00",
+          description: "讨论项目进度和下一步计划",
+          color: "#409EFF",
         },
         {
           id: 2,
-          title: '团队聚餐',
-          date: this.formatDate(this.addDays(new Date(), 2), 'YYYY-MM-DD'),
-          time: '18:30',
-          description: '季度团队聚餐活动',
-          color: '#67C23A'
+          title: "团队聚餐",
+          date: this.formatDate(this.addDays(new Date(), 2), "YYYY-MM-DD"),
+          time: "18:30",
+          description: "季度团队聚餐活动",
+          color: "#67C23A",
         },
         {
           id: 3,
-          title: '产品发布',
-          date: this.formatDate(this.addDays(new Date(), 5), 'YYYY-MM-DD'),
-          time: '10:00',
-          description: '新产品正式发布',
-          color: '#E6A23C'
-        }
+          title: "产品发布",
+          date: this.formatDate(this.addDays(new Date(), 5), "YYYY-MM-DD"),
+          time: "10:00",
+          description: "新产品正式发布",
+          color: "#E6A23C",
+        },
       ],
       eventDialogVisible: false,
       editingEvent: null,
       eventForm: {
-        title: '',
-        date: '',
-        time: '',
-        description: '',
-        color: '#409EFF'
+        title: "",
+        date: "",
+        time: "",
+        description: "",
+        color: "#409EFF",
       },
       eventRules: {
-        title: [
-          { required: true, message: '请输入事件标题', trigger: 'blur' }
-        ],
-        date: [
-          { required: true, message: '请选择日期', trigger: 'change' }
-        ]
-      }
+        title: [{ required: true, message: "请输入事件标题", trigger: "blur" }],
+        date: [{ required: true, message: "请选择日期", trigger: "change" }],
+      },
     };
   },
   computed: {
@@ -223,9 +201,11 @@ export default {
     filteredSelectedDateEvents() {
       if (!this.searchQuery) return this.selectedDateEvents;
       const kw = this.searchQuery.toLowerCase();
-      return this.selectedDateEvents.filter(item =>
-        Object.values(item).some(val =>
-          String(val ?? "").toLowerCase().includes(kw)
+      return this.selectedDateEvents.filter((item) =>
+        Object.values(item).some((val) =>
+          String(val ?? "")
+            .toLowerCase()
+            .includes(kw)
         )
       );
     },
@@ -237,26 +217,23 @@ export default {
     // 选中日期的事件
     selectedDateEvents() {
       if (!this.selectedDate) return [];
-      return this.events.filter(event => event.date === this.selectedDate);
+      return this.events.filter((event) => event.date === this.selectedDate);
     },
     // 选中日期的显示字符串
     selectedDateString() {
-      if (!this.selectedDate) return '';
+      if (!this.selectedDate) return "";
       const date = new Date(this.selectedDate);
       return `${date.getFullYear()}年${date.getMonth() + 1}月${date.getDate()}日`;
-    }
+    },
   },
   methods: {
     // 格式化日期
     formatDate(date, format) {
       const year = date.getFullYear();
-      const month = String(date.getMonth() + 1).padStart(2, '0');
-      const day = String(date.getDate()).padStart(2, '0');
-      
-      return format
-        .replace('YYYY', year)
-        .replace('MM', month)
-        .replace('DD', day);
+      const month = String(date.getMonth() + 1).padStart(2, "0");
+      const day = String(date.getDate()).padStart(2, "0");
+
+      return format.replace("YYYY", year).replace("MM", month).replace("DD", day);
     },
     // 添加天数
     addDays(date, days) {
@@ -268,18 +245,18 @@ export default {
     prevMonth() {
       const date = new Date(this.currentDate);
       date.setMonth(date.getMonth() - 1);
-      this.currentDate = this.formatDate(date, 'YYYY-MM');
+      this.currentDate = this.formatDate(date, "YYYY-MM");
     },
     // 下个月
     nextMonth() {
       const date = new Date(this.currentDate);
       date.setMonth(date.getMonth() + 1);
-      this.currentDate = this.formatDate(date, 'YYYY-MM');
+      this.currentDate = this.formatDate(date, "YYYY-MM");
     },
     // 回到今天
     goToToday() {
-      this.currentDate = this.formatDate(new Date(), 'YYYY-MM');
-      this.selectedDate = this.formatDate(new Date(), 'YYYY-MM-DD');
+      this.currentDate = this.formatDate(new Date(), "YYYY-MM");
+      this.selectedDate = this.formatDate(new Date(), "YYYY-MM-DD");
     },
     // 月份改变
     handleMonthChange(value) {
@@ -308,27 +285,27 @@ export default {
     },
     // 判断是否有事件
     hasEvents(day) {
-      const dateStr = `${this.currentDate}-${String(day).padStart(2, '0')}`;
-      return this.events.some(event => event.date === dateStr);
+      const dateStr = `${this.currentDate}-${String(day).padStart(2, "0")}`;
+      return this.events.some((event) => event.date === dateStr);
     },
     // 获取某天的事件
     getEventsForDay(day) {
-      const dateStr = `${this.currentDate}-${String(day).padStart(2, '0')}`;
-      return this.events.filter(event => event.date === dateStr);
+      const dateStr = `${this.currentDate}-${String(day).padStart(2, "0")}`;
+      return this.events.filter((event) => event.date === dateStr);
     },
     // 选择日期
     selectDay(day) {
-      this.selectedDate = `${this.currentDate}-${String(day).padStart(2, '0')}`;
+      this.selectedDate = `${this.currentDate}-${String(day).padStart(2, "0")}`;
     },
     // 显示添加事件对话框
     showAddEventDialog() {
       this.editingEvent = null;
       this.eventForm = {
-        title: '',
-        date: this.selectedDate || this.formatDate(new Date(), 'YYYY-MM-DD'),
-        time: '',
-        description: '',
-        color: '#409EFF'
+        title: "",
+        date: this.selectedDate || this.formatDate(new Date(), "YYYY-MM-DD"),
+        time: "",
+        description: "",
+        color: "#409EFF",
       };
       this.eventDialogVisible = true;
       this.$nextTick(() => {
@@ -343,19 +320,21 @@ export default {
     },
     // 删除事件
     deleteEvent(event) {
-      this.$confirm(`确定要删除事件"${event.title}"吗？`, '提示', {
-        confirmButtonText: '确定',
-        cancelButtonText: '取消',
-        type: 'warning'
-      }).then(() => {
-        const index = this.events.findIndex(e => e.id === event.id);
-        if (index !== -1) {
-          this.events.splice(index, 1);
-          this.$message.success('事件删除成功');
-        }
-      }).catch(() => {
-        this.$message.info('已取消删除');
-      });
+      this.$confirm(`确定要删除事件"${event.title}"吗？`, "提示", {
+        confirmButtonText: "确定",
+        cancelButtonText: "取消",
+        type: "warning",
+      })
+        .then(() => {
+          const index = this.events.findIndex((e) => e.id === event.id);
+          if (index !== -1) {
+            this.events.splice(index, 1);
+            this.$message.success("事件删除成功");
+          }
+        })
+        .catch(() => {
+          this.$message.info("已取消删除");
+        });
     },
     // 保存事件
     saveEvent() {
@@ -363,119 +342,119 @@ export default {
         if (valid) {
           if (this.editingEvent) {
             // 编辑事件
-            const index = this.events.findIndex(e => e.id === this.editingEvent.id);
+            const index = this.events.findIndex((e) => e.id === this.editingEvent.id);
             if (index !== -1) {
               this.events[index] = { ...this.editingEvent, ...this.eventForm };
-              this.$message.success('事件更新成功');
+              this.$message.success("事件更新成功");
             }
           } else {
             // 添加事件
             const newEvent = {
               id: Date.now(), // 简单的ID生成方式
-              ...this.eventForm
+              ...this.eventForm,
             };
             this.events.push(newEvent);
-            this.$message.success('事件添加成功');
+            this.$message.success("事件添加成功");
           }
           this.eventDialogVisible = false;
         }
       });
-    }
-  }
+    },
+  },
 };
 </script>
 
 <style lang="scss" scoped>
 .calendar-container {
   padding: 20px;
-  
+
   .card-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
     font-weight: bold;
-    
+
     .header-actions {
       display: flex;
       align-items: center;
     }
   }
-  
+
   .calendar-wrapper {
     margin: 20px 0;
-    
+
     .weekdays {
       display: flex;
-      border: 1px solid #EBEEF5;
+      border: 1px solid #ebeef5;
       border-bottom: 0;
-      
+
       .weekday {
         flex: 1;
         text-align: center;
         padding: 10px 0;
-        background-color: #F2F6FC;
+        background-color: #f2f6fc;
         font-weight: bold;
       }
     }
-    
+
     .calendar-grid {
       display: flex;
       flex-wrap: wrap;
-      border: 1px solid #EBEEF5;
+      border: 1px solid #ebeef5;
       border-top: 0;
-      
+
       .calendar-day {
         flex: 0 0 calc(100% / 7);
         min-height: 100px;
-        border-right: 1px solid #EBEEF5;
-        border-bottom: 1px solid #EBEEF5;
+        border-right: 1px solid #ebeef5;
+        border-bottom: 1px solid #ebeef5;
         padding: 5px;
         cursor: pointer;
         transition: background-color 0.2s;
         position: relative;
-        
+
         &:nth-child(7n) {
           border-right: 0;
         }
-        
+
         &:hover {
-          background-color: #F2F6FC;
+          background-color: #f2f6fc;
         }
-        
+
         &.today {
-          background-color: #E6F2FF;
-          
+          background-color: #e6f2ff;
+
           .day-number {
-            color: #409EFF;
+            color: #409eff;
             font-weight: bold;
           }
         }
-        
+
         &.selected {
-          background-color: #E6F2FF;
-          border: 2px solid #409EFF;
+          background-color: #e6f2ff;
+          border: 2px solid #409eff;
           padding: 3px;
         }
-        
+
         &.empty {
-          background-color: #FAFAFA;
+          background-color: #fafafa;
           cursor: default;
-          
+
           &:hover {
-            background-color: #FAFAFA;
+            background-color: #fafafa;
           }
         }
-        
+
         .day-number {
           font-size: 16px;
           margin-bottom: 5px;
         }
-        
+
         .events-indicator {
           display: flex;
           flex-wrap: wrap;
           gap: 2px;
-          
+
           .event-dot {
             width: 8px;
             height: 8px;
@@ -485,16 +464,16 @@ export default {
       }
     }
   }
-  
+
   .events-panel {
     margin-top: 30px;
     padding-top: 20px;
-    border-top: 1px solid #EBEEF5;
-    
+    border-top: 1px solid #ebeef5;
+
     &.no-events {
       text-align: center;
       padding: 40px 0;
-      
+
       p {
         margin-bottom: 20px;
         color: #909399;

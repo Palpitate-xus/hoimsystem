@@ -7,14 +7,16 @@
       <el-table :data="patrolList" v-loading="loading" border empty-text="暂无巡视记录">
         <el-table-column prop="nurse_name" label="护士" width="100" />
         <el-table-column prop="patient_name" label="病人" width="100">
-          <template #default="{row}">
-            <el-tag v-if="row.patient_name" type="info" effect="plain">{{ row.patient_name }}</el-tag>
-            <span class="text-muted" v-else >-</span>
+          <template #default="{ row }">
+            <el-tag v-if="row.patient_name" type="info" effect="plain">{{
+              row.patient_name
+            }}</el-tag>
+            <span class="text-muted" v-else>-</span>
           </template>
         </el-table-column>
         <el-table-column prop="content" label="巡视内容" min-width="200" />
         <el-table-column prop="status" label="状态" width="120">
-          <template #default="{row}">
+          <template #default="{ row }">
             <el-tag v-if="row.status === 0" type="success">正常</el-tag>
             <el-tag v-else-if="row.status === 1" type="warning">需关注</el-tag>
             <el-tag v-else type="danger">急诊绿色通道</el-tag>
@@ -27,8 +29,18 @@
     <el-dialog v-model="dialogVisible" title="新增巡视记录" width="500px">
       <el-form class="dialog-form" :model="form" label-width="80px">
         <el-form-item label="患者">
-          <el-select v-model="form.patient_id" placeholder="选择患者" filterable class="form-full-width">
-            <el-option v-for="p in patients" :key="p.patient_id" :label="p.name" :value="p.patient_id" />
+          <el-select
+            v-model="form.patient_id"
+            placeholder="选择患者"
+            filterable
+            class="form-full-width"
+          >
+            <el-option
+              v-for="p in patients"
+              :key="p.patient_id"
+              :label="p.name"
+              :value="p.patient_id"
+            />
           </el-select>
         </el-form-item>
         <el-form-item label="巡视内容">

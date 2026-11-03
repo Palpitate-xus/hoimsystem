@@ -4,7 +4,9 @@
       <el-descriptions title="基本信息" :column="2" border>
         <el-descriptions-item label="姓名">{{ profile.name }}</el-descriptions-item>
         <el-descriptions-item label="性别">{{ profile.sex }}</el-descriptions-item>
-        <el-descriptions-item label="身份证号">{{ maskIdentity(profile.identity) }}</el-descriptions-item>
+        <el-descriptions-item label="身份证号">{{
+          maskIdentity(profile.identity)
+        }}</el-descriptions-item>
         <el-descriptions-item label="生日">{{ profile.birthday }}</el-descriptions-item>
         <el-descriptions-item label="手机号">{{ profile.phone }}</el-descriptions-item>
         <el-descriptions-item label="地址">{{ profile.address }}</el-descriptions-item>
@@ -17,19 +19,19 @@
       <div class="page-toolbar">
         <div class="page-filter-row">
           <el-input
-          v-model="searchQuery"
-          placeholder="搜索就诊记录"
-          clearable
-          class="page-search-input"
-        ></el-input>
+            v-model="searchQuery"
+            placeholder="搜索就诊记录"
+            clearable
+            class="page-search-input"
+          ></el-input>
           <el-button type="primary" @click="fetchVisits">搜索</el-button>
         </div>
       </div>
       <el-table :data="paginatedVisits" v-loading="loading" empty-text="暂无记录">
-        <el-table-column prop="visit_time" label="就诊时间"  sortable />
-        <el-table-column prop="doctor_name" label="医生"  sortable />
-        <el-table-column prop="department" label="科室"  sortable />
-        <el-table-column prop="diagnosis" label="诊断"  sortable />
+        <el-table-column prop="visit_time" label="就诊时间" sortable />
+        <el-table-column prop="doctor_name" label="医生" sortable />
+        <el-table-column prop="department" label="科室" sortable />
+        <el-table-column prop="diagnosis" label="诊断" sortable />
       </el-table>
       <el-pagination
         v-model:current-page="currentPage"
@@ -39,7 +41,6 @@
         :total="visits.length"
         class="pagination-wrapper"
       />
-
     </el-card>
   </div>
 </template>

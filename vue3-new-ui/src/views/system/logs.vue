@@ -13,19 +13,19 @@
 
       <el-table :data="list" v-loading="loading" empty-text="暂无操作日志" border>
         <el-table-column prop="user_name" label="操作用户" width="120">
-          <template #default="{row}">
+          <template #default="{ row }">
             <span v-if="row.user_name">{{ row.user_name }}</span>
-            <span v-else style="color:#999">匿名</span>
+            <span v-else style="color: #999">匿名</span>
           </template>
         </el-table-column>
         <el-table-column prop="action" label="操作" width="140">
-          <template #default="{row}">
+          <template #default="{ row }">
             <el-tag :type="getActionTagType(row.action)" size="small">{{ row.action }}</el-tag>
           </template>
         </el-table-column>
         <el-table-column prop="target" label="对象" width="140" />
         <el-table-column prop="result" label="结果" width="80">
-          <template #default="{row}">
+          <template #default="{ row }">
             <el-tag v-if="row.result === '成功'" type="success" size="small">成功</el-tag>
             <el-tag v-else type="danger" size="small">失败</el-tag>
           </template>
@@ -52,7 +52,14 @@ import { getLogList } from "@/api/system";
 const list = ref([]);
 const loading = ref(false);
 const total = ref(0);
-const queryForm = ref({ user_id: null, action: "", start_time: "", end_time: "", page: 1, page_size: 10 });
+const queryForm = ref({
+  user_id: null,
+  action: "",
+  start_time: "",
+  end_time: "",
+  page: 1,
+  page_size: 10,
+});
 
 const getActionTagType = (action) => {
   if (!action) return "info";
@@ -72,7 +79,14 @@ const fetchList = async () => {
 };
 
 const resetSearch = () => {
-  queryForm.value = { user_id: null, action: "", start_time: "", end_time: "", page: 1, page_size: 10 };
+  queryForm.value = {
+    user_id: null,
+    action: "",
+    start_time: "",
+    end_time: "",
+    page: 1,
+    page_size: 10,
+  };
   fetchList();
 };
 

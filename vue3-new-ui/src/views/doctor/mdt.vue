@@ -10,22 +10,28 @@
         <el-table-column label="参与科室" min-width="220">
           <template #default="scope">
             <div class="page-filter-row">
-            <el-tag
-              v-for="(name, idx) in scope.row.department_names"
-              :key="idx"
-              type="primary"
-              effect="light"
-            >
-              {{ name }}
-            </el-tag>
-            <span class="text-muted" v-if="!scope.row.department_names || scope.row.department_names.length === 0" >-</span>
+              <el-tag
+                v-for="(name, idx) in scope.row.department_names"
+                :key="idx"
+                type="primary"
+                effect="light"
+              >
+                {{ name }}
+              </el-tag>
+              <span
+                class="text-muted"
+                v-if="!scope.row.department_names || scope.row.department_names.length === 0"
+                >-</span
+              >
             </div>
           </template>
         </el-table-column>
         <el-table-column prop="status_text" label="状态" width="100">
           <template #default="scope">
             <el-tag
-              :type="scope.row.status === 2 ? 'success' : scope.row.status === 1 ? 'warning' : 'info'"
+              :type="
+                scope.row.status === 2 ? 'success' : scope.row.status === 1 ? 'warning' : 'info'
+              "
               size="small"
             >
               {{ scope.row.status_text }}
@@ -36,13 +42,22 @@
         <el-table-column prop="create_time" label="创建时间" width="160" />
         <el-table-column label="操作" width="270">
           <template #default="scope">
-            <ai-action v-if="scope.row.patient_id" label="AI 会诊准备" title="AI 所选MDT病例辅助" :patient-id="scope.row.patient_id" :initial-input="{ mdt_id: String(scope.row.mdt_id) }" :feature-keys="['referral_mdt', 'patient_summary']" initial-feature="referral_mdt" />
+            <ai-action
+              v-if="scope.row.patient_id"
+              label="AI 会诊准备"
+              title="AI 所选MDT病例辅助"
+              :patient-id="scope.row.patient_id"
+              :initial-input="{ mdt_id: String(scope.row.mdt_id) }"
+              :feature-keys="['referral_mdt', 'patient_summary']"
+              initial-feature="referral_mdt"
+            />
             <el-button
               v-if="scope.row.status === 2 && !scope.row.result"
               size="small"
               type="primary"
               @click="handleUpdateResult(scope.row)"
-            >录入结果</el-button>
+              >录入结果</el-button
+            >
           </template>
         </el-table-column>
       </el-table>
@@ -51,12 +66,27 @@
     <el-dialog v-model="dialogVisible" title="新增会诊" width="540px">
       <el-form :model="form" label-width="100px" class="dialog-form">
         <el-form-item label="患者">
-          <el-select v-model="form.patient_id" placeholder="请选择患者" filterable class="form-full-width">
-            <el-option v-for="p in patients" :key="p.patient_id" :label="p.name" :value="p.patient_id" />
+          <el-select
+            v-model="form.patient_id"
+            placeholder="请选择患者"
+            filterable
+            class="form-full-width"
+          >
+            <el-option
+              v-for="p in patients"
+              :key="p.patient_id"
+              :label="p.name"
+              :value="p.patient_id"
+            />
           </el-select>
         </el-form-item>
         <el-form-item label="初步诊断">
-          <el-input v-model="form.diagnosis" type="textarea" :rows="3" placeholder="请输入初步诊断" />
+          <el-input
+            v-model="form.diagnosis"
+            type="textarea"
+            :rows="3"
+            placeholder="请输入初步诊断"
+          />
         </el-form-item>
         <el-form-item label="参与科室">
           <el-select
@@ -67,12 +97,7 @@
             placeholder="请选择参与会诊的科室"
             class="form-full-width"
           >
-            <el-option
-              v-for="d in departments"
-              :key="d.id"
-              :label="d.name"
-              :value="d.id"
-            />
+            <el-option v-for="d in departments" :key="d.id" :label="d.name" :value="d.id" />
           </el-select>
         </el-form-item>
       </el-form>

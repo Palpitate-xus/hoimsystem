@@ -4,11 +4,11 @@
       <div class="page-toolbar">
         <div class="page-filter-row">
           <el-input
-          v-model="searchQuery"
-          placeholder="搜索姓名"
-          clearable
-          class="page-search-input"
-        ></el-input>
+            v-model="searchQuery"
+            placeholder="搜索姓名"
+            clearable
+            class="page-search-input"
+          ></el-input>
           <el-button type="primary" @click="fetchList">搜索</el-button>
         </div>
         <div class="page-actions">
@@ -16,15 +16,17 @@
         </div>
       </div>
       <el-table :data="paginatedList" v-loading="loading" empty-text="暂无记录">
-        <el-table-column prop="name" label="医生姓名"  sortable />
+        <el-table-column prop="name" label="医生姓名" sortable />
         <el-table-column prop="schedule" label="排班">
-          <template #default="{row}">
-            <div class="page-filter-row"><el-tag v-for="(s,i) in row.schedule" :key="i">{{ scheduleLabel(s) }}</el-tag></div>
+          <template #default="{ row }">
+            <div class="page-filter-row"
+              ><el-tag v-for="(s, i) in row.schedule" :key="i">{{ scheduleLabel(s) }}</el-tag></div
+            >
           </template>
         </el-table-column>
-        <el-table-column prop="number" label="号源数"  sortable />
+        <el-table-column prop="number" label="号源数" sortable />
         <el-table-column prop="specialist" label="专家号">
-          <template #default="{row}">
+          <template #default="{ row }">
             <el-tag v-if="row.specialist">是</el-tag>
             <el-tag v-else type="info">否</el-tag>
           </template>
@@ -38,7 +40,6 @@
         :total="total"
         class="pagination-wrapper"
       />
-
     </el-card>
 
     <el-dialog v-model="dialogVisible" title="设置排班" width="600px">
@@ -70,7 +71,7 @@
         </el-form-item>
       </el-form>
       <template #footer>
-        <el-button @click="dialogVisible=false">取消</el-button>
+        <el-button @click="dialogVisible = false">取消</el-button>
         <el-button type="primary" @click="submit">确定</el-button>
       </template>
     </el-dialog>

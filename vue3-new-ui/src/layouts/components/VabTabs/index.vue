@@ -15,10 +15,10 @@
       >
         <template #label>
           <span class="tab-label">
-          <el-icon v-if="getTabIcon(item)" class="tab-icon">
-            <component :is="getTabIcon(item)"></component>
-          </el-icon>
-          <span class="tab-title">{{ getTabTitle(item) }}</span>
+            <el-icon v-if="getTabIcon(item)" class="tab-icon">
+              <component :is="getTabIcon(item)"></component>
+            </el-icon>
+            <span class="tab-title">{{ getTabTitle(item) }}</span>
           </span>
         </template>
       </el-tab-pane>
@@ -58,13 +58,7 @@ import path from "path";
 import { faToElIcon } from "@/utils/vab";
 import { findNavigationTrail } from "@/navigation";
 import { mapGetters } from "vuex";
-import {
-  ArrowDown,
-  CircleClose,
-  Back,
-  Right,
-  Remove,
-} from "@element-plus/icons-vue";
+import { ArrowDown, CircleClose, Back, Right, Remove } from "@element-plus/icons-vue";
 
 export default {
   name: "VabTabs",
@@ -116,10 +110,7 @@ export default {
           view = item;
         }
       });
-      const { visitedRoutes } = await this.$store.dispatch(
-        "tabsBar/delRoute",
-        view
-      );
+      const { visitedRoutes } = await this.$store.dispatch("tabsBar/delRoute", view);
       if (this.isActive(view)) {
         this.toLastTag(visitedRoutes, view);
       }
@@ -197,10 +188,7 @@ export default {
       }
     },
     async closeSelectedTag(view) {
-      const { visitedRoutes } = await this.$store.dispatch(
-        "tabsBar/delRoute",
-        view
-      );
+      const { visitedRoutes } = await this.$store.dispatch("tabsBar/delRoute", view);
       if (this.isActive(view)) {
         this.toLastTag(visitedRoutes, view);
       }
@@ -219,9 +207,7 @@ export default {
     },
     async closeAlltabs() {
       const view = await this.toThisTag();
-      const { visitedRoutes } = await this.$store.dispatch(
-        "tabsBar/delAllRoutes"
-      );
+      const { visitedRoutes } = await this.$store.dispatch("tabsBar/delAllRoutes");
       if (this.affixtabs.some((tag) => tag.path === view.path)) {
         return;
       }
@@ -263,10 +249,27 @@ export default {
   border-bottom: 1px solid var(--ui-border);
   background: var(--ui-surface);
 }
-.tabs-content { flex: 1; min-width: 0; height: $base-tag-item-height; }
-.tab-label { display: inline-flex; align-items: center; gap: 6px; min-width: 0; vertical-align: middle; }
-.tab-icon { flex: none; font-size: 15px; }
-.tab-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tabs-content {
+  flex: 1;
+  min-width: 0;
+  height: $base-tag-item-height;
+}
+.tab-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  vertical-align: middle;
+}
+.tab-icon {
+  flex: none;
+  font-size: 15px;
+}
+.tab-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .tabs-more-trigger {
   display: inline-flex;
   align-items: center;
@@ -279,10 +282,20 @@ export default {
   font: inherit;
   cursor: pointer;
 }
-.tabs-more-trigger:hover { color: var(--el-color-primary); }
-.tabs-more-trigger:focus-visible { outline: 2px solid var(--el-color-primary); outline-offset: 3px; }
-.tabs-content :deep(.el-tabs__header) { margin: 0; border: 0; }
-.tabs-content :deep(.el-tabs__nav) { border: 0; }
+.tabs-more-trigger:hover {
+  color: var(--el-color-primary);
+}
+.tabs-more-trigger:focus-visible {
+  outline: 2px solid var(--el-color-primary);
+  outline-offset: 3px;
+}
+.tabs-content :deep(.el-tabs__header) {
+  margin: 0;
+  border: 0;
+}
+.tabs-content :deep(.el-tabs__nav) {
+  border: 0;
+}
 .tabs-content :deep(.el-tabs__item) {
   display: inline-flex;
   align-items: center;
@@ -296,13 +309,33 @@ export default {
   background: var(--ui-surface);
   color: var(--ui-text-secondary);
 }
-.tabs-content :deep(.el-tabs__item:hover), .tabs-content :deep(.el-tabs__item.is-active) {
+.tabs-content :deep(.el-tabs__item:hover),
+.tabs-content :deep(.el-tabs__item.is-active) {
   border-color: var(--el-color-primary-light-5);
   background: var(--el-color-primary-light-9);
   color: var(--el-color-primary);
 }
-.tabs-content :deep(.el-tabs__item .is-icon-close) { flex: none; margin-left: 0; color: inherit; }
-.tabs-content :deep(.el-tabs__item .is-icon-close:hover) { background: var(--el-color-primary-light-8); color: var(--el-color-primary); }
-.tabs-content :deep(.el-tabs__nav-next), .tabs-content :deep(.el-tabs__nav-prev) { line-height: $base-tag-item-height; color: var(--ui-text-secondary); }
-@media (max-width: 767px) { .tabs-container { gap: 12px; padding: 0 12px; } .tabs-content :deep(.el-tabs__item) { padding: 0 10px; } }
+.tabs-content :deep(.el-tabs__item .is-icon-close) {
+  flex: none;
+  margin-left: 0;
+  color: inherit;
+}
+.tabs-content :deep(.el-tabs__item .is-icon-close:hover) {
+  background: var(--el-color-primary-light-8);
+  color: var(--el-color-primary);
+}
+.tabs-content :deep(.el-tabs__nav-next),
+.tabs-content :deep(.el-tabs__nav-prev) {
+  line-height: $base-tag-item-height;
+  color: var(--ui-text-secondary);
+}
+@media (max-width: 767px) {
+  .tabs-container {
+    gap: 12px;
+    padding: 0 12px;
+  }
+  .tabs-content :deep(.el-tabs__item) {
+    padding: 0 10px;
+  }
+}
 </style>

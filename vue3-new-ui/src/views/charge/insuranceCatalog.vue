@@ -3,10 +3,22 @@
     <el-card>
       <div class="page-toolbar">
         <div class="page-filter-row">
-          <el-select class="page-search-input" v-model="query.local_item_type" placeholder="项目类型" clearable  @change="load">
-          <el-option v-for="(t, k) in typeText" :key="k" :label="t" :value="k" />
-        </el-select>
-          <el-input class="page-search-input" v-model="query.keyword" placeholder="本院项目/医保编码/名称" clearable  @keyup.enter="load" />
+          <el-select
+            class="page-search-input"
+            v-model="query.local_item_type"
+            placeholder="项目类型"
+            clearable
+            @change="load"
+          >
+            <el-option v-for="(t, k) in typeText" :key="k" :label="t" :value="k" />
+          </el-select>
+          <el-input
+            class="page-search-input"
+            v-model="query.keyword"
+            placeholder="本院项目/医保编码/名称"
+            clearable
+            @keyup.enter="load"
+          />
           <el-button type="primary" @click="load">查询</el-button>
         </div>
         <div class="page-actions">
@@ -17,9 +29,19 @@
       </div>
       <el-table :data="tableData" v-loading="loading" border empty-text="暂无对照记录">
         <el-table-column prop="local_item_type_text" label="类型" width="80" />
-        <el-table-column prop="local_item_name" label="本院项目" min-width="160" show-overflow-tooltip />
+        <el-table-column
+          prop="local_item_name"
+          label="本院项目"
+          min-width="160"
+          show-overflow-tooltip
+        />
         <el-table-column prop="insurance_code" label="医保编码" width="120" />
-        <el-table-column prop="insurance_name" label="医保名称" min-width="160" show-overflow-tooltip />
+        <el-table-column
+          prop="insurance_name"
+          label="医保名称"
+          min-width="160"
+          show-overflow-tooltip
+        />
         <el-table-column prop="insurance_category" label="类别" width="70" />
         <el-table-column label="自付比例" width="90">
           <template #default="{ row }">{{ (row.self_pay_ratio * 100).toFixed(0) }}%</template>
@@ -34,7 +56,11 @@
       </el-table>
     </el-card>
 
-    <el-dialog v-model="dialogVisible" :title="form.mapping_id ? '编辑对照' : '新增对照'" width="520px">
+    <el-dialog
+      v-model="dialogVisible"
+      :title="form.mapping_id ? '编辑对照' : '新增对照'"
+      width="520px"
+    >
       <el-form :model="form" label-width="100px" class="dialog-form">
         <el-form-item label="项目类型">
           <el-select v-model="form.local_item_type">
@@ -62,7 +88,12 @@
           <el-slider v-model="ratioPercent" :min="0" :max="100" :step="5" show-input />
         </el-form-item>
         <el-form-item label="支付限价">
-          <el-input-number class="form-full-width" v-model="form.unit_price_limit" :min="0" :controls="false"  />
+          <el-input-number
+            class="form-full-width"
+            v-model="form.unit_price_limit"
+            :min="0"
+            :controls="false"
+          />
         </el-form-item>
       </el-form>
       <template #footer>
@@ -72,8 +103,18 @@
     </el-dialog>
 
     <el-dialog v-model="importDialogVisible" title="批量导入" width="640px">
-      <el-alert type="info" :closable="false" title="先下载模板填写，再按行粘贴到下方（Tab 或逗号分隔），列顺序：本院项目类型、本院项目名称、医保编码、医保名称、类别、自付比例、限价" />
-      <el-input v-model="importText" type="textarea" :rows="10" placeholder="药品,阿莫西林胶囊,XA01AB001,阿莫西林胶囊,甲类,0.1,&#10;检验,血常规,XA02,血常规(五分类),甲类,0," style="margin-top: 12px" />
+      <el-alert
+        type="info"
+        :closable="false"
+        title="先下载模板填写，再按行粘贴到下方（Tab 或逗号分隔），列顺序：本院项目类型、本院项目名称、医保编码、医保名称、类别、自付比例、限价"
+      />
+      <el-input
+        v-model="importText"
+        type="textarea"
+        :rows="10"
+        placeholder="药品,阿莫西林胶囊,XA01AB001,阿莫西林胶囊,甲类,0.1,&#10;检验,血常规,XA02,血常规(五分类),甲类,0,"
+        style="margin-top: 12px"
+      />
       <template #footer>
         <el-button @click="importDialogVisible = false">取消</el-button>
         <el-button type="primary" @click="doImport">解析并导入</el-button>
@@ -83,14 +124,30 @@
 </template>
 
 <script>
-import { getInsuranceCatalogList, createInsuranceMapping, updateInsuranceMapping, deleteInsuranceMapping, importInsuranceMappings, downloadInsuranceTemplate } from "@/api/hisModules";
+import {
+  getInsuranceCatalogList,
+  createInsuranceMapping,
+  updateInsuranceMapping,
+  deleteInsuranceMapping,
+  importInsuranceMappings,
+  downloadInsuranceTemplate,
+} from "@/api/hisModules";
 import { ElMessage, ElMessageBox } from "element-plus";
 
 export default {
   name: "InsuranceCatalog",
   data() {
     return {
-      typeText: { drug: "药品", consumable: "耗材", lab: "检验", exam: "检查", bed: "床位", surgery: "手术", anesthesia: "麻醉", registration: "挂号" },
+      typeText: {
+        drug: "药品",
+        consumable: "耗材",
+        lab: "检验",
+        exam: "检查",
+        bed: "床位",
+        surgery: "手术",
+        anesthesia: "麻醉",
+        registration: "挂号",
+      },
       loading: false,
       saving: false,
       tableData: [],
@@ -154,7 +211,11 @@ export default {
     },
     async downloadTemplate() {
       const blob = await downloadInsuranceTemplate();
-      const url = URL.createObjectURL(new Blob([blob], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }));
+      const url = URL.createObjectURL(
+        new Blob([blob], {
+          type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        })
+      );
       const link = document.createElement("a");
       link.href = url;
       link.download = "insurance_catalog_template.xlsx";
@@ -162,14 +223,28 @@ export default {
       URL.revokeObjectURL(url);
     },
     async doImport() {
-      const rows = this.importText.split("\n").map((line) => line.trim()).filter(Boolean).map((line) => {
-        const parts = line.split(/[,\t，]/).map((s) => s.trim());
-        return { 本院项目类型: parts[0], 本院项目名称: parts[1], 医保编码: parts[2], 医保名称: parts[3], 类别: parts[4], 自付比例: parts[5] || "0", 限价: parts[6] || "" };
-      });
+      const rows = this.importText
+        .split("\n")
+        .map((line) => line.trim())
+        .filter(Boolean)
+        .map((line) => {
+          const parts = line.split(/[,\t，]/).map((s) => s.trim());
+          return {
+            本院项目类型: parts[0],
+            本院项目名称: parts[1],
+            医保编码: parts[2],
+            医保名称: parts[3],
+            类别: parts[4],
+            自付比例: parts[5] || "0",
+            限价: parts[6] || "",
+          };
+        });
       if (!rows.length) return ElMessage.warning("未解析到数据行");
       const res = await importInsuranceMappings({ rows });
       if (res.code === 200) {
-        ElMessage.success(`导入 ${res.data.imported} 行，跳过 ${res.data.skipped} 行${res.data.errors.length ? `；错误：${res.data.errors.join("；")}` : ""}`);
+        ElMessage.success(
+          `导入 ${res.data.imported} 行，跳过 ${res.data.skipped} 行${res.data.errors.length ? `；错误：${res.data.errors.join("；")}` : ""}`
+        );
         this.importDialogVisible = false;
         this.load();
       } else ElMessage.error(res.msg);

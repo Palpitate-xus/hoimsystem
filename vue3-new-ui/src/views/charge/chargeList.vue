@@ -1,56 +1,67 @@
 <template>
   <div class="app-container">
     <el-card>
-
       <div class="page-toolbar">
         <div class="page-filter-row">
           <el-input
-          v-model="searchQuery"
-          placeholder="搜索收费记录"
-          clearable
-          class="page-search-input"
-        ></el-input>
+            v-model="searchQuery"
+            placeholder="搜索收费记录"
+            clearable
+            class="page-search-input"
+          ></el-input>
           <el-button type="primary" @click="fetchList">搜索</el-button>
         </div>
       </div>
       <el-table :data="paginatedList" v-loading="loading" border empty-text="暂无数据">
         <el-table-column prop="patient_name" label="患者姓名" min-width="100">
-          <template #default="{row}">
-            <el-tag v-if="row.patient_name" type="info" effect="plain">{{ row.patient_name }}</el-tag>
-            <span class="text-muted" v-else >-</span>
+          <template #default="{ row }">
+            <el-tag v-if="row.patient_name" type="info" effect="plain">{{
+              row.patient_name
+            }}</el-tag>
+            <span class="text-muted" v-else>-</span>
           </template>
         </el-table-column>
         <el-table-column prop="doctor_name" label="开方医生" min-width="100">
-          <template #default="{row}">
+          <template #default="{ row }">
             <span v-if="row.doctor_name">{{ row.doctor_name }}</span>
-            <span class="text-muted" v-else >-</span>
+            <span class="text-muted" v-else>-</span>
           </template>
         </el-table-column>
         <el-table-column prop="amount" label="金额" sortable width="120">
-          <template #default="{row}">
-            <span style="color: #f56c6c; font-weight: bold;">¥{{ row.amount }}</span>
+          <template #default="{ row }">
+            <span style="color: #f56c6c; font-weight: bold">¥{{ row.amount }}</span>
           </template>
         </el-table-column>
         <el-table-column prop="status" label="状态" width="100">
-          <template #default="{row}">
-            <el-tag v-if="row.status===0" type="warning">未缴费</el-tag>
-            <el-tag v-else-if="row.status===1" type="success">已缴费</el-tag>
+          <template #default="{ row }">
+            <el-tag v-if="row.status === 0" type="warning">未缴费</el-tag>
+            <el-tag v-else-if="row.status === 1" type="success">已缴费</el-tag>
             <el-tag v-else type="danger">已退费</el-tag>
           </template>
         </el-table-column>
         <el-table-column prop="charge_time" label="生成时间" sortable width="180" />
         <el-table-column prop="time" label="缴费时间" sortable width="180">
-          <template #default="{row}">
+          <template #default="{ row }">
             <span v-if="row.time">{{ row.time }}</span>
-            <span class="text-muted" v-else >-</span>
+            <span class="text-muted" v-else>-</span>
           </template>
         </el-table-column>
         <el-table-column label="操作" width="320" fixed="right">
-          <template #default="{row}">
-            <el-button v-if="row.status===0" size="small" type="primary" @click="openPayDialog(row)">收费</el-button>
-            <el-button v-if="row.status===1" size="small" type="danger" @click="refund(row)">退费</el-button>
+          <template #default="{ row }">
+            <el-button
+              v-if="row.status === 0"
+              size="small"
+              type="primary"
+              @click="openPayDialog(row)"
+              >收费</el-button
+            >
+            <el-button v-if="row.status === 1" size="small" type="danger" @click="refund(row)"
+              >退费</el-button
+            >
             <el-button size="small" link type="primary" @click="showDetail(row)">详情</el-button>
-            <span v-if="row.patient_id" class="charge-ai-scope-note">AI 完整账目核对请从住院收费记录进入</span>
+            <span v-if="row.patient_id" class="charge-ai-scope-note"
+              >AI 完整账目核对请从住院收费记录进入</span
+            >
           </template>
         </el-table-column>
       </el-table>
@@ -62,7 +73,6 @@
         :total="total"
         class="pagination-wrapper"
       />
-
     </el-card>
 
     <el-dialog v-model="refundVisible" title="退费" width="500px">
@@ -72,7 +82,7 @@
         </el-form-item>
       </el-form>
       <template #footer>
-        <el-button @click="refundVisible=false">取消</el-button>
+        <el-button @click="refundVisible = false">取消</el-button>
         <el-button type="primary" @click="submitRefund">确定</el-button>
       </template>
     </el-dialog>
@@ -81,7 +91,9 @@
     <el-dialog v-model="payChannelVisible" title="选择支付方式" width="400px">
       <el-form class="dialog-form" label-width="80px">
         <el-form-item label="支付金额">
-          <span style="font-size: 18px; color: #f56c6c; font-weight: bold;">¥ {{ payForm.amount }}</span>
+          <span style="font-size: 18px; color: #f56c6c; font-weight: bold"
+            >¥ {{ payForm.amount }}</span
+          >
         </el-form-item>
         <el-form-item label="支付方式">
           <el-radio-group v-model="payForm.channel">
@@ -92,13 +104,19 @@
         </el-form-item>
       </el-form>
       <template #footer>
-        <el-button @click="payChannelVisible=false">取消</el-button>
+        <el-button @click="payChannelVisible = false">取消</el-button>
         <el-button type="primary" @click="confirmPay">确认支付</el-button>
       </template>
     </el-dialog>
 
     <!-- 二维码支付 -->
-    <el-dialog v-model="qrVisible" title="扫码支付" width="360px" :close-on-click-modal="false" @close="stopQuery">
+    <el-dialog
+      v-model="qrVisible"
+      title="扫码支付"
+      width="360px"
+      :close-on-click-modal="false"
+      @close="stopQuery"
+    >
       <payment-code
         :value="qrData"
         :channel="payForm.channel"
@@ -109,23 +127,31 @@
     </el-dialog>
     <el-dialog v-model="detailVisible" title="费用记录详情" width="500px">
       <el-descriptions :column="1" border>
-        <el-descriptions-item label="患者姓名">{{ currentDetail.patient_name || "-" }}</el-descriptions-item>
-        <el-descriptions-item label="开方医生">{{ currentDetail.doctor_name || "-" }}</el-descriptions-item>
+        <el-descriptions-item label="患者姓名">{{
+          currentDetail.patient_name || "-"
+        }}</el-descriptions-item>
+        <el-descriptions-item label="开方医生">{{
+          currentDetail.doctor_name || "-"
+        }}</el-descriptions-item>
         <el-descriptions-item label="金额">
-          <span style="color: #f56c6c; font-weight: bold;">¥{{ currentDetail.amount }}</span>
+          <span style="color: #f56c6c; font-weight: bold">¥{{ currentDetail.amount }}</span>
         </el-descriptions-item>
         <el-descriptions-item label="状态">
-          <el-tag v-if="currentDetail.status===0" type="warning">未缴费</el-tag>
-          <el-tag v-else-if="currentDetail.status===1" type="success">已缴费</el-tag>
+          <el-tag v-if="currentDetail.status === 0" type="warning">未缴费</el-tag>
+          <el-tag v-else-if="currentDetail.status === 1" type="success">已缴费</el-tag>
           <el-tag v-else type="danger">已退费</el-tag>
         </el-descriptions-item>
-        <el-descriptions-item label="生成时间">{{ currentDetail.charge_time }}</el-descriptions-item>
-        <el-descriptions-item label="缴费时间">{{ currentDetail.time || "-" }}</el-descriptions-item>
+        <el-descriptions-item label="生成时间">{{
+          currentDetail.charge_time
+        }}</el-descriptions-item>
+        <el-descriptions-item label="缴费时间">{{
+          currentDetail.time || "-"
+        }}</el-descriptions-item>
         <el-descriptions-item label="费用记录编号">
-          <span class="text-mono field-help" >{{ currentDetail.id }}</span>
+          <span class="text-mono field-help">{{ currentDetail.id }}</span>
         </el-descriptions-item>
         <el-descriptions-item label="关联处方编号">
-          <span class="text-mono field-help" >{{ currentDetail.pre_id || "-" }}</span>
+          <span class="text-mono field-help">{{ currentDetail.pre_id || "-" }}</span>
         </el-descriptions-item>
       </el-descriptions>
     </el-dialog>
@@ -135,7 +161,14 @@
 <script setup>
 import { ref, onMounted, computed } from "vue";
 import { ElMessage } from "element-plus";
-import { getChargeList, commitCharge, refundCharge, createPayment, queryPayment, mockPaymentNotify } from "@/api/charge";
+import {
+  getChargeList,
+  commitCharge,
+  refundCharge,
+  createPayment,
+  queryPayment,
+  mockPaymentNotify,
+} from "@/api/charge";
 import PaymentCode from "@/components/PaymentCode/index.vue";
 
 const list = ref([]);

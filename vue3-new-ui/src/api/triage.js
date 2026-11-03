@@ -13,7 +13,11 @@ export function getNavigationDepartments(keyword = "") {
 }
 
 export function getNavigationRoute(start_department_id, end_department_id) {
-  return request({ url: "navigation/route/departments", method: "get", params: { start_department_id, end_department_id } });
+  return request({
+    url: "navigation/route/departments",
+    method: "get",
+    params: { start_department_id, end_department_id },
+  });
 }
 
 export function getNavigationFaq(keyword = "") {

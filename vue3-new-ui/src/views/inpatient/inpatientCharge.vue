@@ -7,7 +7,13 @@
           <div class="page-filter-row">
             <el-input v-model="patientKeyword" placeholder="搜索患者" clearable size="small" />
           </div>
-          <el-table :data="filteredInpatients" size="small" highlight-current-row @current-change="onPatientSelect" empty-text="暂无在院患者">
+          <el-table
+            :data="filteredInpatients"
+            size="small"
+            highlight-current-row
+            @current-change="onPatientSelect"
+            empty-text="暂无在院患者"
+          >
             <el-table-column prop="bed_no" label="床号" width="60" />
             <el-table-column prop="patient_name" label="姓名" width="80" />
             <el-table-column prop="admission_diagnosis" label="诊断" show-overflow-tooltip />
@@ -29,28 +35,61 @@
             <el-statistic title="未结算" :value="dailyBill.unsettled_amount" prefix="¥" />
           </div>
           <div class="page-toolbar">
-            <el-button type="success" size="small" @click="settleAll" :disabled="dailyBill.unsettled_amount <= 0">全部结算</el-button>
-            <ai-action :key="currentPatient.admission_id" label="AI 收费核对" title="AI 住院账目与执行核对" :patient-id="currentPatient.patient_id" :encounter-ref="currentPatient.admission_id" :feature-keys="['charge_reconciliation']" initial-feature="charge_reconciliation" />
+            <el-button
+              type="success"
+              size="small"
+              @click="settleAll"
+              :disabled="dailyBill.unsettled_amount <= 0"
+              >全部结算</el-button
+            >
+            <ai-action
+              :key="currentPatient.admission_id"
+              label="AI 收费核对"
+              title="AI 住院账目与执行核对"
+              :patient-id="currentPatient.patient_id"
+              :encounter-ref="currentPatient.admission_id"
+              :feature-keys="['charge_reconciliation']"
+              initial-feature="charge_reconciliation"
+            />
           </div>
           <el-tabs>
             <el-tab-pane label="费用明细">
-              <el-table :data="chargeList" size="small" v-loading="chargeLoading" empty-text="暂无费用明细">
+              <el-table
+                :data="chargeList"
+                size="small"
+                v-loading="chargeLoading"
+                empty-text="暂无费用明细"
+              >
                 <el-table-column prop="item_name" label="项目名称" />
                 <el-table-column prop="item_type" label="类型" width="80" />
                 <el-table-column prop="quantity" label="数量" width="70" />
-                <el-table-column prop="unit_price" label="单价" width="80"><template #default="{row}">¥{{ row.unit_price }}</template></el-table-column>
-                <el-table-column prop="total_amount" label="金额" width="80"><template #default="{row}">¥{{ row.total_amount }}</template></el-table-column>
+                <el-table-column prop="unit_price" label="单价" width="80"
+                  ><template #default="{ row }">¥{{ row.unit_price }}</template></el-table-column
+                >
+                <el-table-column prop="total_amount" label="金额" width="80"
+                  ><template #default="{ row }">¥{{ row.total_amount }}</template></el-table-column
+                >
                 <el-table-column prop="charge_date" label="日期" width="100" />
                 <el-table-column label="状态" width="70">
-                  <template #default="{row}">
-                    <el-tag v-if="row.status===0" size="small" type="warning">{{ row.status_text }}</el-tag>
-                    <el-tag v-else-if="row.status===1" size="small" type="success">{{ row.status_text }}</el-tag>
+                  <template #default="{ row }">
+                    <el-tag v-if="row.status === 0" size="small" type="warning">{{
+                      row.status_text
+                    }}</el-tag>
+                    <el-tag v-else-if="row.status === 1" size="small" type="success">{{
+                      row.status_text
+                    }}</el-tag>
                     <el-tag v-else size="small" type="info">{{ row.status_text }}</el-tag>
                   </template>
                 </el-table-column>
                 <el-table-column label="操作" width="80">
-                  <template #default="{row}">
-                    <el-button v-if="row.status===0" size="small" type="danger" @click="refundCharge(row)">退费</el-button>
+                  <template #default="{ row }">
+                    <el-button
+                      v-if="row.status === 0"
+                      size="small"
+                      type="danger"
+                      @click="refundCharge(row)"
+                      >退费</el-button
+                    >
                   </template>
                 </el-table-column>
               </el-table>
@@ -58,7 +97,9 @@
             <el-tab-pane label="日清单">
               <el-table :data="dailyBill.daily_list" size="small" empty-text="暂无日清单">
                 <el-table-column prop="charge_date" label="日期" />
-                <el-table-column prop="amount" label="金额"><template #default="{row}">¥{{ row.amount }}</template></el-table-column>
+                <el-table-column prop="amount" label="金额"
+                  ><template #default="{ row }">¥{{ row.amount }}</template></el-table-column
+                >
               </el-table>
             </el-tab-pane>
           </el-tabs>
@@ -75,7 +116,12 @@
 import { ref, computed, onMounted } from "vue";
 import { ElMessage, ElMessageBox } from "element-plus";
 import { getInpatientList } from "@/api/admission";
-import { getInpatientChargeList, getDailyBill, settleCharges, refundCharge as apiRefundCharge } from "@/api/inpatientCharge";
+import {
+  getInpatientChargeList,
+  getDailyBill,
+  settleCharges,
+  refundCharge as apiRefundCharge,
+} from "@/api/inpatientCharge";
 import AiAction from "@/components/AIAction/index.vue";
 
 const inpatients = ref([]);
@@ -83,12 +129,18 @@ const patientKeyword = ref("");
 const currentPatient = ref(null);
 const chargeList = ref([]);
 const chargeLoading = ref(false);
-const dailyBill = ref({ total_amount: 0, deposit_amount: 0, balance: 0, unsettled_amount: 0, daily_list: [] });
+const dailyBill = ref({
+  total_amount: 0,
+  deposit_amount: 0,
+  balance: 0,
+  unsettled_amount: 0,
+  daily_list: [],
+});
 
 const filteredInpatients = computed(() => {
   if (!patientKeyword.value) return inpatients.value;
   const kw = patientKeyword.value.toLowerCase();
-  return inpatients.value.filter(p => p.patient_name.toLowerCase().includes(kw));
+  return inpatients.value.filter((p) => p.patient_name.toLowerCase().includes(kw));
 });
 
 const loadInpatients = async () => {
@@ -114,7 +166,13 @@ const loadDailyBill = async (admissionId) => {
   const id = admissionId || currentPatient.value?.admission_id;
   if (!id) return;
   const res = await getDailyBill({ admission_id: id });
-  dailyBill.value = res.data || { total_amount: 0, deposit_amount: 0, balance: 0, unsettled_amount: 0, daily_list: [] };
+  dailyBill.value = res.data || {
+    total_amount: 0,
+    deposit_amount: 0,
+    balance: 0,
+    unsettled_amount: 0,
+    daily_list: [],
+  };
 };
 
 const settleAll = async () => {

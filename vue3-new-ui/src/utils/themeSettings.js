@@ -2,7 +2,11 @@
 export function parseThemeSettings(raw) {
   if (typeof raw !== "string") return {};
   let value;
-  try { value = JSON.parse(raw); } catch { return {}; }
+  try {
+    value = JSON.parse(raw);
+  } catch {
+    return {};
+  }
   if (!value || typeof value !== "object" || Array.isArray(value)) return {};
 
   const settings = {};
@@ -16,7 +20,8 @@ export function parseThemeSettings(raw) {
   }
   if (Object.hasOwn(value, "tabsBar")) {
     if (typeof value.tabsBar === "boolean") settings.tabsBar = value.tabsBar;
-    else if (typeof value.tabsBar === "string" && ["true", "false"].includes(value.tabsBar.trim())) settings.tabsBar = value.tabsBar.trim() === "true";
+    else if (typeof value.tabsBar === "string" && ["true", "false"].includes(value.tabsBar.trim()))
+      settings.tabsBar = value.tabsBar.trim() === "true";
   }
   return settings;
 }

@@ -5,9 +5,15 @@
 <script setup>
 import { ref, watch, nextTick, onMounted, onBeforeUnmount, onActivated, onDeactivated } from "vue";
 
-const props = defineProps({ option: { type: Object, required: true }, label: { type: String, required: true } });
+const props = defineProps({
+  option: { type: Object, required: true },
+  label: { type: String, required: true },
+});
 const host = ref(null);
-let chart, observer, active = true, version = 0;
+let chart,
+  observer,
+  active = true,
+  version = 0;
 async function render() {
   const current = ++version;
   await nextTick();
@@ -27,17 +33,40 @@ function dispose() {
 }
 function observe() {
   if (!host.value || observer) return;
-  observer = new ResizeObserver(() => { if (active) chart?.resize(); });
+  observer = new ResizeObserver(() => {
+    if (active) chart?.resize();
+  });
   observer.observe(host.value);
 }
 watch(() => props.option, render, { deep: true });
-onMounted(() => { observe(); render(); });
-onActivated(() => { active = true; observe(); render(); });
-onDeactivated(() => { active = false; dispose(); });
-onBeforeUnmount(() => { active = false; dispose(); });
+onMounted(() => {
+  observe();
+  render();
+});
+onActivated(() => {
+  active = true;
+  observe();
+  render();
+});
+onDeactivated(() => {
+  active = false;
+  dispose();
+});
+onBeforeUnmount(() => {
+  active = false;
+  dispose();
+});
 </script>
 
 <style scoped>
-.dashboard-chart { width: 100%; min-width: 0; height: 280px; }
-@media (max-width: 640px) { .dashboard-chart { height: 250px; } }
+.dashboard-chart {
+  width: 100%;
+  min-width: 0;
+  height: 280px;
+}
+@media (max-width: 640px) {
+  .dashboard-chart {
+    height: 250px;
+  }
+}
 </style>

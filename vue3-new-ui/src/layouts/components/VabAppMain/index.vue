@@ -1,12 +1,20 @@
 <template>
-  <div v-if="routerView" class="app-main-container" :style="{ '--page-footer-height': footerCopyright ? '55px' : '0px' }">
+  <div
+    v-if="routerView"
+    class="app-main-container"
+    :style="{ '--page-footer-height': footerCopyright ? '55px' : '0px' }"
+  >
     <transition mode="out-in" name="fade-transform">
       <keep-alive :include="cachedRoutes" :max="keepAliveMaxNum">
         <router-view :key="key" class="app-main-height" />
       </keep-alive>
     </transition>
     <footer v-show="footerCopyright" class="footer-copyright">
-      <a href="https://github.com/Palpitate-xus" target="_blank" style="color: rgba(0,0,0,0.45); text-decoration: none;">
+      <a
+        href="https://github.com/Palpitate-xus"
+        target="_blank"
+        style="color: rgba(0, 0, 0, 0.45); text-decoration: none"
+      >
         Copyright <el-icon><CopyDocument /></el-icon> Palpitate-xus {{ fullYear }}
       </a>
     </footer>
@@ -91,7 +99,13 @@ export default {
   display: flex;
   flex-direction: column;
   --page-viewport-height: 100vh;
-  --page-min-height: calc(var(--page-viewport-height) - var(--page-chrome-height, 115px) - var(--page-footer-height, 55px) - var(--page-gutter, 20px) * 2);
+  --page-min-height: calc(
+    var(--page-viewport-height) - var(--page-chrome-height, 115px) - var(
+        --page-footer-height,
+        55px
+      ) - var(--page-gutter, 20px) *
+      2
+  );
   width: 100%;
   min-width: 0;
   min-height: calc(var(--page-min-height) + var(--page-footer-height, 55px));

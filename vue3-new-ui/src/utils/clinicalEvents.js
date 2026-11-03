@@ -54,7 +54,11 @@ class ClinicalEventStream {
       if (response.status === 401 || response.status === 403) {
         if (this.token !== token) return;
         this.stop();
-        eventBus.emit("access-denied", { token, status: response.status, source: "clinical-event-stream" });
+        eventBus.emit("access-denied", {
+          token,
+          status: response.status,
+          source: "clinical-event-stream",
+        });
         return;
       }
       if (!response.ok || !response.body) throw new Error(`event stream HTTP ${response.status}`);
@@ -100,7 +104,8 @@ class ClinicalEventStream {
         ElNotification({
           title: event.type === "lab.critical" ? "紧急提醒" : "业务动态",
           message: message(event),
-          type: event.type === "lab.critical" || event.type === "payment.failed" ? "warning" : "info",
+          type:
+            event.type === "lab.critical" || event.type === "payment.failed" ? "warning" : "info",
           duration: event.type === "lab.critical" ? 0 : 5000,
         });
       }

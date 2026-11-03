@@ -67,7 +67,8 @@ const canRetry = (error) => {
     error.code === "ECONNABORTED" ||
     error.code === "ERR_BLOCKED_ORIGIN" ||
     config.signal?.aborted
-  ) return false;
+  )
+    return false;
 
   const method = (config.method || "get").toLowerCase();
   // 写操作只有在调用方明确提供幂等键时才允许自动重试，防止重复挂号、收费或开药。
@@ -103,13 +104,19 @@ const assertHospitalDestination = (config) => {
   let allowed = false;
   try {
     const trusted = new URL(baseURL, window.location.href);
-    const target = new URL(instance.getUri({
-      baseURL: config.baseURL,
-      url: config.url,
-      allowAbsoluteUrls: config.allowAbsoluteUrls,
-    }), document.baseURI);
-    allowed = ["http:", "https:"].includes(target.protocol) &&
-      target.origin === trusted.origin && !target.username && !target.password;
+    const target = new URL(
+      instance.getUri({
+        baseURL: config.baseURL,
+        url: config.url,
+        allowAbsoluteUrls: config.allowAbsoluteUrls,
+      }),
+      document.baseURI
+    );
+    allowed =
+      ["http:", "https:"].includes(target.protocol) &&
+      target.origin === trusted.origin &&
+      !target.username &&
+      !target.password;
   } catch {
     // Reject malformed destinations before attaching hospital credentials.
   }
@@ -128,15 +135,14 @@ instance.interceptors.request.use(
     }
 
     // 不过滤 0 / false / 空字符串，只过滤 null / undefined
-    if (isPlainObject(config.data)) config.data = pickBy(config.data, (v) => v !== null && v !== undefined);
+    if (isPlainObject(config.data))
+      config.data = pickBy(config.data, (v) => v !== null && v !== undefined);
     if (
       config.data &&
-      config.headers["Content-Type"] ===
-        "application/x-www-form-urlencoded;charset=UTF-8"
+      config.headers["Content-Type"] === "application/x-www-form-urlencoded;charset=UTF-8"
     )
       config.data = qs.stringify(config.data);
-    if (debounce.some((item) => config.url.includes(item)))
-      loadingInstance = ElLoading.service();
+    if (debounce.some((item) => config.url.includes(item))) loadingInstance = ElLoading.service();
 
     return config;
   },
@@ -167,9 +173,7 @@ instance.interceptors.response.use(
     const msg = data.msg !== undefined ? data.msg : "未知错误";
 
     // 操作正常Code数组
-    const codeVerificationArray = isArray(successCode)
-      ? [...successCode]
-      : [...[successCode]];
+    const codeVerificationArray = isArray(successCode) ? [...successCode] : [...[successCode]];
 
     // 是否操作正常
     if (code !== null && codeVerificationArray.includes(code)) {
@@ -208,9 +212,7 @@ instance.interceptors.response.use(
         const backoff = new Promise((resolve) => {
           const delay = retryDelay(error, config.__retryCount);
           setTimeout(() => {
-            console.log(
-              `重试请求: ${config.url}, 尝试次数: ${config.__retryCount}`
-            );
+            console.log(`重试请求: ${config.url}, 尝试次数: ${config.__retryCount}`);
             resolve();
           }, delay);
         });
@@ -229,7 +231,15 @@ instance.interceptors.response.use(
     const { response, message } = error;
     if (response && response.data) {
       const { status, data } = response;
-      const detail = typeof data.detail === "string" ? data.detail : Array.isArray(data.detail) ? data.detail.slice(0, 3).map(item => item.msg).join("；") : "";
+      const detail =
+        typeof data.detail === "string"
+          ? data.detail
+          : Array.isArray(data.detail)
+            ? data.detail
+                .slice(0, 3)
+                .map((item) => item.msg)
+                .join("；")
+            : "";
       handleCode(status, data.msg || detail || message || "未知错误");
       return Promise.reject(error);
     } else {

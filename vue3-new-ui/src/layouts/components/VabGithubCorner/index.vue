@@ -3,16 +3,10 @@
     aria-label="医院门诊信息管理系统"
     class="github-corner"
     href="javascript:;"
-    style="pointer-events: none;"
+    style="pointer-events: none"
     target="_blank"
   >
-    <svg
-      aria-hidden="true"
-      class="github-color"
-      height="80"
-      viewBox="0 0 250 250"
-      width="80"
-    >
+    <svg aria-hidden="true" class="github-color" height="80" viewBox="0 0 250 250" width="80">
       <path d="M0,0 L115,115 L130,115 L142,142 L250,250 L250,0 Z" />
       <path
         class="octo-arm"
@@ -29,48 +23,48 @@
   </a>
 </template>
 <script>
-  export default {
-    name: 'VabGithubCorner',
-  }
+export default {
+  name: "VabGithubCorner",
+};
 </script>
 
 <style lang="scss" scoped>
-  .github-corner {
-    position: absolute;
-    top: 0;
-    right: 0;
-    z-index: $base-z-index - 3;
+.github-corner {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: $base-z-index - 3;
 
+  .octo-arm {
+    animation: octocat-wave 560ms ease-in-out infinite;
+  }
+
+  &:hover {
     .octo-arm {
       animation: octocat-wave 560ms ease-in-out infinite;
     }
-
-    &:hover {
-      .octo-arm {
-        animation: octocat-wave 560ms ease-in-out infinite;
-      }
-    }
-
-    .github-color {
-      color: #fff;
-      fill: $base-color-blue;
-    }
   }
 
-  @keyframes octocat-wave {
-    0%,
-    100% {
-      transform: rotate(0);
-    }
-
-    20%,
-    60% {
-      transform: rotate(-25deg);
-    }
-
-    40%,
-    80% {
-      transform: rotate(100deg);
-    }
+  .github-color {
+    color: #fff;
+    fill: $base-color-blue;
   }
+}
+
+@keyframes octocat-wave {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+
+  20%,
+  60% {
+    transform: rotate(-25deg);
+  }
+
+  40%,
+  80% {
+    transform: rotate(100deg);
+  }
+}
 </style>

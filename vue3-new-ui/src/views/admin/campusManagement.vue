@@ -3,7 +3,13 @@
     <el-card>
       <div class="page-toolbar">
         <div class="page-filter-row">
-          <el-input v-model="keyword" placeholder="搜索编码或名称" clearable class="page-search-input" @keyup.enter="fetchList" />
+          <el-input
+            v-model="keyword"
+            placeholder="搜索编码或名称"
+            clearable
+            class="page-search-input"
+            @keyup.enter="fetchList"
+          />
           <el-button type="primary" @click="fetchList">搜索</el-button>
         </div>
         <div class="page-actions">
@@ -18,7 +24,9 @@
         <el-table-column prop="department_count" label="科室数" width="90" />
         <el-table-column label="状态" width="90">
           <template #default="{ row }">
-            <el-tag :type="row.status === 1 ? 'success' : 'info'">{{ row.status === 1 ? '启用' : '停用' }}</el-tag>
+            <el-tag :type="row.status === 1 ? 'success' : 'info'">{{
+              row.status === 1 ? "启用" : "停用"
+            }}</el-tag>
           </template>
         </el-table-column>
         <el-table-column label="操作" width="180">
@@ -36,8 +44,12 @@
         <el-form-item label="院区名称" required><el-input v-model="form.name" /></el-form-item>
         <el-form-item label="地址"><el-input v-model="form.address" /></el-form-item>
         <el-form-item label="电话"><el-input v-model="form.phone" /></el-form-item>
-        <el-form-item label="状态"><el-switch v-model="form.status" :active-value="1" :inactive-value="0" /></el-form-item>
-        <el-form-item label="排序"><el-input-number v-model="form.sort_order" :min="0" :max="9999" /></el-form-item>
+        <el-form-item label="状态"
+          ><el-switch v-model="form.status" :active-value="1" :inactive-value="0"
+        /></el-form-item>
+        <el-form-item label="排序"
+          ><el-input-number v-model="form.sort_order" :min="0" :max="9999"
+        /></el-form-item>
       </el-form>
       <template #footer>
         <el-button @click="dialogVisible = false">取消</el-button>

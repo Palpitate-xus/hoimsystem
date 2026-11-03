@@ -19,21 +19,17 @@
           </div>
         </div>
       </template>
-      
+
       <el-tabs v-model="activeTab" @tab-change="handleTabChange">
         <el-tab-pane label="所有成员" name="all">
           <el-row :gutter="20">
-            <el-col 
-              v-for="member in filteredMembers" 
-              :key="member.id" 
+            <el-col
+              v-for="member in filteredMembers"
+              :key="member.id"
               :span="6"
               style="margin-bottom: 20px"
             >
-              <el-card 
-                class="member-card" 
-                shadow="hover"
-                @click="viewMember(member)"
-              >
+              <el-card class="member-card" shadow="hover" @click="viewMember(member)">
                 <div class="member-avatar">
                   <el-avatar :size="64" :src="member.avatar" />
                 </div>
@@ -51,20 +47,16 @@
             </el-col>
           </el-row>
         </el-tab-pane>
-        
+
         <el-tab-pane label="在线成员" name="online">
           <el-row :gutter="20">
-            <el-col 
-              v-for="member in onlineMembers" 
-              :key="member.id" 
+            <el-col
+              v-for="member in onlineMembers"
+              :key="member.id"
               :span="6"
               style="margin-bottom: 20px"
             >
-              <el-card 
-                class="member-card" 
-                shadow="hover"
-                @click="viewMember(member)"
-              >
+              <el-card class="member-card" shadow="hover" @click="viewMember(member)">
                 <div class="member-avatar">
                   <el-avatar :size="64" :src="member.avatar" />
                   <div class="online-indicator"></div>
@@ -78,12 +70,12 @@
             </el-col>
           </el-row>
         </el-tab-pane>
-        
+
         <el-tab-pane label="部门" name="departments">
           <el-row :gutter="20">
-            <el-col 
-              v-for="department in departments" 
-              :key="department.id" 
+            <el-col
+              v-for="department in departments"
+              :key="department.id"
               :span="8"
               style="margin-bottom: 20px"
             >
@@ -96,7 +88,9 @@
                   {{ department.description }}
                 </div>
                 <div class="department-actions">
-                  <el-button type="text" @click="viewDepartment(department)">查看详情</el-button>
+                  <el-button link type="primary" @click="viewDepartment(department)"
+                    >查看详情</el-button
+                  >
                 </div>
               </el-card>
             </el-col>
@@ -104,31 +98,31 @@
         </el-tab-pane>
       </el-tabs>
     </el-card>
-    
+
     <!-- 添加/编辑成员对话框 -->
-    <el-dialog 
-      v-model="memberDialogVisible" 
+    <el-dialog
+      v-model="memberDialogVisible"
       :title="editingMember ? '编辑成员' : '添加成员'"
       width="600px"
     >
-      <el-form
-        ref="memberFormRef"
-        :model="memberForm"
-        :rules="memberRules"
-        label-width="100px"
-      >
+      <el-form ref="memberFormRef" :model="memberForm" :rules="memberRules" label-width="100px">
         <el-row :gutter="20">
           <el-col :span="12">
             <el-form-item label="姓名" prop="name">
               <el-input v-model="memberForm.name" />
             </el-form-item>
-            
+
             <el-form-item label="邮箱" prop="email">
               <el-input v-model="memberForm.email" />
             </el-form-item>
-            
+
             <el-form-item label="部门" prop="department">
-              <el-select v-model="memberForm.department" placeholder="请选择部门" style="width: 100%" filterable>
+              <el-select
+                v-model="memberForm.department"
+                placeholder="请选择部门"
+                style="width: 100%"
+                filterable
+              >
                 <el-option
                   v-for="dept in departments"
                   :key="dept.id"
@@ -137,12 +131,12 @@
                 />
               </el-select>
             </el-form-item>
-            
+
             <el-form-item label="职位" prop="role">
               <el-input v-model="memberForm.role" />
             </el-form-item>
           </el-col>
-          
+
           <el-col :span="12">
             <el-form-item label="头像">
               <el-upload
@@ -152,22 +146,27 @@
                 :on-success="handleAvatarSuccess"
                 :before-upload="beforeAvatarUpload"
               >
-                <img 
-                  v-if="memberForm.avatar" 
-                  :src="memberForm.avatar" 
-                  class="avatar" 
+                <img
+                  v-if="memberForm.avatar"
+                  :src="memberForm.avatar"
+                  class="avatar"
                   alt="Avatar"
                 />
                 <el-icon v-else class="avatar-uploader-icon"><Plus /></el-icon>
               </el-upload>
             </el-form-item>
-            
+
             <el-form-item label="手机号" prop="phone">
               <el-input v-model="memberForm.phone" />
             </el-form-item>
-            
+
             <el-form-item label="状态" prop="status">
-              <el-select v-model="memberForm.status" placeholder="请选择状态" style="width: 100%" filterable>
+              <el-select
+                v-model="memberForm.status"
+                placeholder="请选择状态"
+                style="width: 100%"
+                filterable
+              >
                 <el-option label="在线" value="online"></el-option>
                 <el-option label="忙碌" value="busy"></el-option>
                 <el-option label="离开" value="away"></el-option>
@@ -177,26 +176,17 @@
           </el-col>
         </el-row>
       </el-form>
-      
+
       <template #footer>
         <span class="dialog-footer">
           <el-button @click="memberDialogVisible = false">取消</el-button>
-          <el-button 
-            type="primary" 
-            @click="saveMember"
-          >
-            保存
-          </el-button>
+          <el-button type="primary" @click="saveMember"> 保存 </el-button>
         </span>
       </template>
     </el-dialog>
-    
+
     <!-- 成员详情对话框 -->
-    <el-dialog 
-      v-model="detailDialogVisible" 
-      title="成员详情"
-      width="600px"
-    >
+    <el-dialog v-model="detailDialogVisible" title="成员详情" width="600px">
       <el-row :gutter="20">
         <el-col :span="8">
           <div class="detail-avatar">
@@ -218,11 +208,11 @@
           </el-descriptions>
         </el-col>
       </el-row>
-      
+
       <el-tabs v-model="memberActiveTab" style="margin-top: 20px">
         <el-tab-pane label="项目参与" name="projects">
           <el-table :data="memberProjects" style="width: 100%">
-            <el-table-column prop="name" label="项目名称"  sortable />
+            <el-table-column prop="name" label="项目名称" sortable />
             <el-table-column prop="role" label="担任角色" width="120" />
             <el-table-column label="进度" width="150">
               <template #default="{ row }">
@@ -233,7 +223,7 @@
         </el-tab-pane>
         <el-tab-pane label="任务分配" name="tasks">
           <el-table :data="memberTasks" style="width: 100%">
-            <el-table-column prop="title" label="任务标题"  sortable />
+            <el-table-column prop="title" label="任务标题" sortable />
             <el-table-column prop="project" label="所属项目" width="120" />
             <el-table-column label="状态" width="100">
               <template #default="{ row }">
@@ -246,7 +236,7 @@
           </el-table>
         </el-tab-pane>
       </el-tabs>
-      
+
       <template #footer>
         <span class="dialog-footer">
           <el-button @click="detailDialogVisible = false">关闭</el-button>
@@ -264,7 +254,7 @@ export default {
   name: "Team",
   components: {
     Search,
-    Plus
+    Plus,
   },
   data() {
     return {
@@ -283,7 +273,7 @@ export default {
           role: "前端工程师",
           phone: "13800138001",
           status: "online",
-          avatar: "https://cube.elemecdn.com/0/88/03b0d39583f48206768a7534e55bcpng.png"
+          avatar: "https://cube.elemecdn.com/0/88/03b0d39583f48206768a7534e55bcpng.png",
         },
         {
           id: 2,
@@ -293,7 +283,7 @@ export default {
           role: "后端工程师",
           phone: "13800138002",
           status: "busy",
-          avatar: "https://cube.elemecdn.com/0/88/03b0d39583f48206768a7534e55bcpng.png"
+          avatar: "https://cube.elemecdn.com/0/88/03b0d39583f48206768a7534e55bcpng.png",
         },
         {
           id: 3,
@@ -303,7 +293,7 @@ export default {
           role: "UI设计师",
           phone: "13800138003",
           status: "away",
-          avatar: "https://cube.elemecdn.com/0/88/03b0d39583f48206768a7534e55bcpng.png"
+          avatar: "https://cube.elemecdn.com/0/88/03b0d39583f48206768a7534e55bcpng.png",
         },
         {
           id: 4,
@@ -313,7 +303,7 @@ export default {
           role: "产品经理",
           phone: "13800138004",
           status: "online",
-          avatar: "https://cube.elemecdn.com/0/88/03b0d39583f48206768a7534e55bcpng.png"
+          avatar: "https://cube.elemecdn.com/0/88/03b0d39583f48206768a7534e55bcpng.png",
         },
         {
           id: 5,
@@ -323,7 +313,7 @@ export default {
           role: "市场专员",
           phone: "13800138005",
           status: "offline",
-          avatar: "https://cube.elemecdn.com/0/88/03b0d39583f48206768a7534e55bcpng.png"
+          avatar: "https://cube.elemecdn.com/0/88/03b0d39583f48206768a7534e55bcpng.png",
         },
         {
           id: 6,
@@ -333,34 +323,34 @@ export default {
           role: "测试工程师",
           phone: "13800138006",
           status: "online",
-          avatar: "https://cube.elemecdn.com/0/88/03b0d39583f48206768a7534e55bcpng.png"
-        }
+          avatar: "https://cube.elemecdn.com/0/88/03b0d39583f48206768a7534e55bcpng.png",
+        },
       ],
       departments: [
         {
           id: 1,
           name: "技术部",
           description: "负责产品研发和技术支持",
-          memberCount: 3
+          memberCount: 3,
         },
         {
           id: 2,
           name: "设计部",
           description: "负责产品设计和用户体验",
-          memberCount: 1
+          memberCount: 1,
         },
         {
           id: 3,
           name: "产品部",
           description: "负责产品规划和项目管理",
-          memberCount: 1
+          memberCount: 1,
         },
         {
           id: 4,
           name: "市场部",
           description: "负责市场推广和客户关系",
-          memberCount: 1
-        }
+          memberCount: 1,
+        },
       ],
       memberForm: {
         name: "",
@@ -369,37 +359,31 @@ export default {
         role: "",
         phone: "",
         status: "online",
-        avatar: ""
+        avatar: "",
       },
       detailMember: {},
       memberRules: {
-        name: [
-          { required: true, message: "请输入姓名", trigger: "blur" }
-        ],
+        name: [{ required: true, message: "请输入姓名", trigger: "blur" }],
         email: [
           { required: true, message: "请输入邮箱", trigger: "blur" },
-          { type: "email", message: "请输入正确的邮箱地址", trigger: "blur" }
+          { type: "email", message: "请输入正确的邮箱地址", trigger: "blur" },
         ],
-        department: [
-          { required: true, message: "请选择部门", trigger: "change" }
-        ],
-        role: [
-          { required: true, message: "请输入职位", trigger: "blur" }
-        ]
+        department: [{ required: true, message: "请选择部门", trigger: "change" }],
+        role: [{ required: true, message: "请输入职位", trigger: "blur" }],
       },
       memberProjects: [
         {
           id: 1,
           name: "电商平台开发",
           role: "前端开发",
-          progress: 75
+          progress: 75,
         },
         {
           id: 2,
           name: "移动端App",
           role: "前端开发",
-          progress: 40
-        }
+          progress: 40,
+        },
       ],
       memberTasks: [
         {
@@ -407,16 +391,16 @@ export default {
           title: "首页改版",
           project: "电商平台开发",
           status: "in-progress",
-          dueDate: "2023-06-30"
+          dueDate: "2023-06-30",
         },
         {
           id: 2,
           title: "商品列表优化",
           project: "电商平台开发",
           status: "completed",
-          dueDate: "2023-06-15"
-        }
-      ]
+          dueDate: "2023-06-15",
+        },
+      ],
     };
   },
   computed: {
@@ -424,15 +408,16 @@ export default {
       if (!this.searchText) {
         return this.members;
       }
-      return this.members.filter(member => 
-        member.name.toLowerCase().includes(this.searchText.toLowerCase()) ||
-        member.role.toLowerCase().includes(this.searchText.toLowerCase()) ||
-        member.department.toLowerCase().includes(this.searchText.toLowerCase())
+      return this.members.filter(
+        (member) =>
+          member.name.toLowerCase().includes(this.searchText.toLowerCase()) ||
+          member.role.toLowerCase().includes(this.searchText.toLowerCase()) ||
+          member.department.toLowerCase().includes(this.searchText.toLowerCase())
       );
     },
     onlineMembers() {
-      return this.members.filter(member => member.status === "online");
-    }
+      return this.members.filter((member) => member.status === "online");
+    },
   },
   methods: {
     handleTabChange(tab) {
@@ -443,7 +428,7 @@ export default {
         "online": "在线",
         "busy": "忙碌",
         "away": "离开",
-        "offline": "离线"
+        "offline": "离线",
       };
       return statusMap[status] || status;
     },
@@ -452,7 +437,7 @@ export default {
         "online": "success",
         "busy": "warning",
         "away": "info",
-        "offline": "danger"
+        "offline": "danger",
       };
       return typeMap[status] || "info";
     },
@@ -468,7 +453,7 @@ export default {
       const statusMap = {
         "pending": "待办",
         "in-progress": "进行中",
-        "completed": "已完成"
+        "completed": "已完成",
       };
       return statusMap[status] || status;
     },
@@ -476,7 +461,7 @@ export default {
       const typeMap = {
         "pending": "info",
         "in-progress": "warning",
-        "completed": "success"
+        "completed": "success",
       };
       return typeMap[status] || "info";
     },
@@ -489,7 +474,7 @@ export default {
         role: "",
         phone: "",
         status: "online",
-        avatar: ""
+        avatar: "",
       };
       this.memberDialogVisible = true;
       this.$nextTick(() => {
@@ -514,7 +499,7 @@ export default {
         if (valid) {
           if (this.editingMember) {
             // 编辑成员
-            const index = this.members.findIndex(m => m.id === this.editingMember.id);
+            const index = this.members.findIndex((m) => m.id === this.editingMember.id);
             if (index !== -1) {
               this.members[index] = { ...this.editingMember, ...this.memberForm };
               this.$message.success("成员信息更新成功");
@@ -523,7 +508,7 @@ export default {
             // 添加成员
             const newMember = {
               id: Date.now(),
-              ...this.memberForm
+              ...this.memberForm,
             };
             this.members.push(newMember);
             this.$message.success("成员添加成功");
@@ -546,61 +531,61 @@ export default {
         this.$message.error("头像图片大小不能超过 2MB!");
       }
       return isJPG && isLt2M;
-    }
-  }
+    },
+  },
 };
 </script>
 
 <style lang="scss" scoped>
 .team-container {
   padding: 20px;
-  
+
   .card-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
     font-weight: bold;
   }
-  
+
   .member-card {
     cursor: pointer;
     transition: transform 0.2s;
-    
+
     &:hover {
       transform: translateY(-5px);
     }
-    
+
     .member-avatar {
       text-align: center;
       position: relative;
-      
+
       .online-indicator {
         position: absolute;
         width: 16px;
         height: 16px;
-        background-color: #67C23A;
+        background-color: #67c23a;
         border-radius: 50%;
         border: 2px solid white;
         bottom: 0;
         right: 8px;
       }
     }
-    
+
     .member-info {
       text-align: center;
       margin-top: 15px;
-      
+
       h3 {
         margin: 10px 0 5px;
         font-size: 16px;
       }
-      
+
       .member-role {
         color: #999;
         margin: 5px 0;
         font-size: 14px;
       }
-      
+
       .member-department {
         color: #666;
         font-size: 13px;
@@ -608,30 +593,30 @@ export default {
       }
     }
   }
-  
+
   .department-card {
     .department-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
       margin-bottom: 10px;
-      
+
       h3 {
         margin: 0;
       }
     }
-    
+
     .department-description {
       color: #666;
       margin: 10px 0;
       min-height: 40px;
     }
   }
-  
+
   .detail-avatar {
     text-align: center;
   }
-  
+
   .avatar-uploader .avatar {
     width: 120px;
     height: 120px;

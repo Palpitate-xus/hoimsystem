@@ -6,13 +6,13 @@
         type="warning"
         description="您当前在 /vab/nested/menu1/menu2 路径下"
       />
-      
+
       <div style="margin-top: 20px">
         <el-button type="primary" @click="$router.push('/vab/nested/menu1/menu2/menu3')">
           进入三级菜单
         </el-button>
       </div>
-      
+
       <div style="margin-top: 20px">
         <router-view />
       </div>
@@ -22,7 +22,7 @@
 
 <script>
 export default {
-  name: "Menu2"
+  name: "Menu2",
 };
 </script>
 

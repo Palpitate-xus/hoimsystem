@@ -7,44 +7,23 @@
         type="info"
         show-icon
         :closable="false"
-        style="margin-bottom: 20px;"
+        style="margin-bottom: 20px"
       />
 
       <div class="page-toolbar">
-        <el-button type="primary" @click="createBackup" :loading="creating"
-          >立即备份</el-button
-        >
+        <el-button type="primary" @click="createBackup" :loading="creating">立即备份</el-button>
         <el-button @click="fetchList">刷新列表</el-button>
       </div>
 
       <el-table :data="list" v-loading="loading" empty-text="暂无记录">
         <el-table-column prop="filename" label="文件名" />
         <el-table-column prop="size_human" label="大小" width="120" />
-        <el-table-column
-          prop="create_time"
-          label="创建时间"
-          sortable
-          width="180"
-        />
+        <el-table-column prop="create_time" label="创建时间" sortable width="180" />
         <el-table-column label="操作" width="250">
           <template #default="{ row }">
-            <el-button size="small" @click="downloadBackup(row)">
-              下载
-            </el-button>
-            <el-button
-              size="small"
-              type="warning"
-              @click="restoreBackup(row)"
-            >
-              恢复
-            </el-button>
-            <el-button
-              size="small"
-              type="danger"
-              @click="deleteBackup(row)"
-            >
-              删除
-            </el-button>
+            <el-button size="small" @click="downloadBackup(row)"> 下载 </el-button>
+            <el-button size="small" type="warning" @click="restoreBackup(row)"> 恢复 </el-button>
+            <el-button size="small" type="danger" @click="deleteBackup(row)"> 删除 </el-button>
           </template>
         </el-table-column>
       </el-table>
@@ -125,11 +104,9 @@ const restoreBackup = async (row) => {
 
 const deleteBackup = async (row) => {
   try {
-    await ElMessageBox.confirm(
-      `确定删除备份 "${row.filename}" 吗？`,
-      "删除确认",
-      { type: "warning" }
-    );
+    await ElMessageBox.confirm(`确定删除备份 "${row.filename}" 吗？`, "删除确认", {
+      type: "warning",
+    });
     await apiDeleteBackup({ filename: row.filename });
     ElMessage.success("删除成功");
     fetchList();

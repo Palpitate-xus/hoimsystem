@@ -13,7 +13,9 @@
       <component :is="getIconComponent(routeChildren.meta.icon)" />
     </el-icon>
     <template #title>
-      <span class="menu-label" :title="routeChildren.meta.title">{{ routeChildren.meta.title }}</span>
+      <span class="menu-label" :title="routeChildren.meta.title">{{
+        routeChildren.meta.title
+      }}</span>
     </template>
   </el-menu-item>
 </template>

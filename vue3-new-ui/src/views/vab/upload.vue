@@ -6,7 +6,7 @@
           <span>文件上传</span>
         </div>
       </template>
-      
+
       <el-row :gutter="20">
         <el-col :span="12">
           <el-card shadow="hover">
@@ -24,19 +24,15 @@
                 :file-list="fileList"
               >
                 <el-icon class="el-icon--upload"><upload-filled /></el-icon>
-                <div class="el-upload__text">
-                  将文件拖到此处，或<em>点击上传</em>
-                </div>
+                <div class="el-upload__text"> 将文件拖到此处，或<em>点击上传</em> </div>
                 <template #tip>
-                  <div class="el-upload__tip">
-                    只能上传jpg/png文件，且不超过500kb
-                  </div>
+                  <div class="el-upload__tip"> 只能上传jpg/png文件，且不超过500kb </div>
                 </template>
               </el-upload>
             </div>
           </el-card>
         </el-col>
-        
+
         <el-col :span="12">
           <el-card shadow="hover">
             <div class="upload-demo">
@@ -50,7 +46,7 @@
               >
                 <el-icon><Plus /></el-icon>
               </el-upload>
-              
+
               <el-dialog v-model="dialogVisible">
                 <img w-full :src="dialogImageUrl" alt="Preview Image" />
               </el-dialog>
@@ -58,7 +54,7 @@
           </el-card>
         </el-col>
       </el-row>
-      
+
       <el-row :gutter="20" style="margin-top: 20px">
         <el-col :span="24">
           <el-card shadow="hover">
@@ -75,9 +71,9 @@
                 <template #trigger>
                   <el-button type="primary">选取文件</el-button>
                 </template>
-                <el-button 
-                  class="ml-3" 
-                  type="success" 
+                <el-button
+                  class="ml-3"
+                  type="success"
                   @click="submitUpload"
                   :loading="uploadLoading"
                 >
@@ -104,7 +100,7 @@ export default {
   name: "Upload",
   components: {
     UploadFilled,
-    Plus
+    Plus,
   },
   data() {
     return {
@@ -114,7 +110,7 @@ export default {
       dialogImageUrl: "",
       dialogVisible: false,
       uploadLoading: false,
-      uploadRef: null
+      uploadRef: null,
     };
   },
   methods: {
@@ -130,7 +126,9 @@ export default {
       return this.$confirm(`确定移除 ${uploadFile.name}？`);
     },
     handleExceed(files, fileList) {
-      this.$message.warning(`当前限制选择 3 个文件，本次选择了 ${files.length} 个文件，共选择了 ${files.length + fileList.length} 个文件`);
+      this.$message.warning(
+        `当前限制选择 3 个文件，本次选择了 ${files.length} 个文件，共选择了 ${files.length + fileList.length} 个文件`
+      );
     },
     handlePictureCardPreview(uploadFile) {
       this.dialogImageUrl = uploadFile.url;
@@ -146,32 +144,32 @@ export default {
     async submitUpload() {
       this.uploadLoading = true;
       // 模拟上传过程
-      await new Promise(resolve => setTimeout(resolve, 2000));
+      await new Promise((resolve) => setTimeout(resolve, 2000));
       this.uploadLoading = false;
       this.$message.success("手动上传成功");
-    }
-  }
+    },
+  },
 };
 </script>
 
 <style lang="scss" scoped>
 .upload-container {
   padding: 20px;
-  
+
   .card-header {
     font-weight: bold;
   }
-  
+
   .upload-demo {
     h3 {
       margin-bottom: 20px;
       color: #333;
     }
-    
+
     :deep(.el-upload-dragger) {
       width: 100%;
     }
-    
+
     :deep(.el-upload-list__item) {
       transition: none !important;
     }

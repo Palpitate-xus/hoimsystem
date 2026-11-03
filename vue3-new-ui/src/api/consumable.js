@@ -1,7 +1,11 @@
 import request from "@/utils/request";
 
 export function getConsumableList(keyword = "", page, page_size) {
-  return request({ url: "consumable/getList", method: "get", params: { keyword, page, page_size } });
+  return request({
+    url: "consumable/getList",
+    method: "get",
+    params: { keyword, page, page_size },
+  });
 }
 
 export function createConsumable(data) {

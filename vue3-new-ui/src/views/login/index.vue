@@ -7,19 +7,9 @@
           <h3 class="system-title">{{ title }}</h3>
         </div>
 
-        <el-form
-          ref="loginForm"
-          :model="form"
-          :rules="rules"
-          class="login-form"
-        >
+        <el-form ref="loginForm" :model="form" :rules="rules" class="login-form">
           <el-form-item prop="username">
-            <el-input
-              v-model="form.username"
-              placeholder="请输入用户名"
-              tabindex="1"
-              type="text"
-            >
+            <el-input v-model="form.username" placeholder="请输入用户名" tabindex="1" type="text">
               <template #prefix>
                 <el-icon><User /></el-icon>
               </template>
@@ -66,9 +56,7 @@
 
           <div class="register-link">
             <span>还没有账号?</span>
-            <router-link to="/register" class="create-account">
-              立即注册
-            </router-link>
+            <router-link to="/register" class="create-account"> 立即注册 </router-link>
           </div>
         </el-form>
       </div>
@@ -174,7 +162,11 @@ const handleLogin = () => {
 
         // 不再手动处理后续逻辑，让导航守卫处理
       } catch (error) {
-        const message = error?.message || (typeof error === "string" ? "登录失败，请检查用户名和密码" : "登录失败，请检查用户名和密码");
+        const message =
+          error?.message ||
+          (typeof error === "string"
+            ? "登录失败，请检查用户名和密码"
+            : "登录失败，请检查用户名和密码");
         ElMessage.error(message);
       } finally {
         state.loading = false;
@@ -323,8 +315,7 @@ const { form, rules, loading, passwordType, redirect } = toRefs(state);
 .login-image {
   width: 50%;
   position: relative;
-  background: url("~@/assets/login_images/background.jpg") center center
-    no-repeat;
+  background: url("~@/assets/login_images/background.jpg") center center no-repeat;
   background-size: cover;
 
   .overlay {

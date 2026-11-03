@@ -3,15 +3,14 @@
     <el-card shadow="never">
       <el-tabs v-model="activeTab">
         <el-tab-pane label="角色权限" name="role">
-
-      <el-input
-        v-model="searchQuery"
-        placeholder="搜索..."
-        clearable
-        style="width: 200px; margin-bottom: 10px;"
-      ></el-input>
+          <el-input
+            v-model="searchQuery"
+            placeholder="搜索..."
+            clearable
+            style="width: 200px; margin-bottom: 10px"
+          ></el-input>
           <el-table :data="filteredRoles" style="width: 100%" row-key="id">
-            <el-table-column prop="name" label="角色名称" width="180"  sortable />
+            <el-table-column prop="name" label="角色名称" width="180" sortable />
             <el-table-column label="权限">
               <template #default="{ row }">
                 <el-tag
@@ -25,31 +24,27 @@
             </el-table-column>
             <el-table-column label="操作" width="180">
               <template #default="{ row }">
-                <el-button type="text" @click="editRole(row)">编辑</el-button>
-                <el-button type="text" @click="deleteRole(row)">删除</el-button>
+                <el-button link type="primary" @click="editRole(row)">编辑</el-button>
+                <el-button link type="primary" @click="deleteRole(row)">删除</el-button>
               </template>
             </el-table-column>
           </el-table>
         </el-tab-pane>
         <el-tab-pane label="用户管理" name="user">
           <el-table :data="users" style="width: 100%" row-key="id">
-            <el-table-column prop="name" label="用户名" width="180"  sortable />
+            <el-table-column prop="name" label="用户名" width="180" sortable />
             <el-table-column label="角色">
               <template #default="{ row }">
-                <el-tag
-                  v-for="role in row.roles"
-                  :key="role"
-                  style="margin-right: 10px"
-                >
+                <el-tag v-for="role in row.roles" :key="role" style="margin-right: 10px">
                   {{ roleMap[role] || role }}
                 </el-tag>
               </template>
             </el-table-column>
-            <el-table-column prop="email" label="邮箱" width="200"  sortable />
+            <el-table-column prop="email" label="邮箱" width="200" sortable />
             <el-table-column label="操作" width="180">
               <template #default="{ row }">
-                <el-button type="text" @click="editUser(row)">编辑</el-button>
-                <el-button type="text" @click="deleteUser(row)">删除</el-button>
+                <el-button link type="primary" @click="editUser(row)">编辑</el-button>
+                <el-button link type="primary" @click="deleteUser(row)">删除</el-button>
               </template>
             </el-table-column>
           </el-table>
@@ -65,11 +60,7 @@
         </el-form-item>
         <el-form-item label="权限">
           <el-checkbox-group v-model="currentRole.permissions">
-            <el-checkbox
-              v-for="(label, key) in permissionMap"
-              :key="key"
-              :label="key"
-            >
+            <el-checkbox v-for="(label, key) in permissionMap" :key="key" :label="key">
               {{ label }}
             </el-checkbox>
           </el-checkbox-group>
@@ -94,11 +85,7 @@
         </el-form-item>
         <el-form-item label="角色">
           <el-checkbox-group v-model="currentUser.roles">
-            <el-checkbox
-              v-for="(label, key) in roleMap"
-              :key="key"
-              :label="key"
-            >
+            <el-checkbox v-for="(label, key) in roleMap" :key="key" :label="key">
               {{ label }}
             </el-checkbox>
           </el-checkbox-group>
@@ -188,9 +175,11 @@ export default {
     filteredRoles() {
       if (!this.searchQuery) return this.roles;
       const kw = this.searchQuery.toLowerCase();
-      return this.roles.filter(item =>
-        Object.values(item).some(val =>
-          String(val ?? "").toLowerCase().includes(kw)
+      return this.roles.filter((item) =>
+        Object.values(item).some((val) =>
+          String(val ?? "")
+            .toLowerCase()
+            .includes(kw)
         )
       );
     },

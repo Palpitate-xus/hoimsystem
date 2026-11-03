@@ -3,7 +3,12 @@
     <el-card>
       <div class="page-toolbar">
         <div class="page-filter-row">
-          <el-input v-model="searchQuery" placeholder="搜索耗材" clearable class="page-search-input" />
+          <el-input
+            v-model="searchQuery"
+            placeholder="搜索耗材"
+            clearable
+            class="page-search-input"
+          />
           <el-button type="primary" @click="fetchList">搜索</el-button>
         </div>
         <div class="page-actions">
@@ -20,15 +25,39 @@
         <el-table-column prop="price" label="单价" width="80" />
         <el-table-column prop="supplier" label="供应商" />
         <el-table-column prop="status" label="状态" width="80">
-          <template #default="{row}">
-            <el-tag v-if="row.status===0" type="success">正常</el-tag>
+          <template #default="{ row }">
+            <el-tag v-if="row.status === 0" type="success">正常</el-tag>
             <el-tag v-else type="danger">停用</el-tag>
           </template>
         </el-table-column>
-        <el-table-column v-if="canUseSupplyAI" label="AI 原量预测" width="160"><template #default="{ row }"><ai-action :key="supplyAuth" v-if="Number.isSafeInteger(row.consumable_id)&&row.consumable_id>0" label="核对原量与预测" title="受审物资原量预测" :feature-keys="['supply_forecast']" initial-feature="supply_forecast" :initial-input="{ item_kind: 'consumable', item_id: row.consumable_id }" /></template></el-table-column>
-        <el-table-column v-if="canUseSupplyAI" label="AI 库存候选比较" width="175"><template #default="{ row }"><ai-action :key="supplyAuth+'-inventory'" v-if="Number.isSafeInteger(row.consumable_id)&&row.consumable_id>0&&row.consumable_id<=2147483647" label="核对库存候选" title="受审完整库存候选比较" :feature-keys="['inventory_optimization']" initial-feature="inventory_optimization" :initial-input="{ item_kind: 'consumable', item_id: row.consumable_id }" /></template></el-table-column>
+        <el-table-column v-if="canUseSupplyAI" label="AI 原量预测" width="160"
+          ><template #default="{ row }"
+            ><ai-action
+              :key="supplyAuth"
+              v-if="Number.isSafeInteger(row.consumable_id) && row.consumable_id > 0"
+              label="核对原量与预测"
+              title="受审物资原量预测"
+              :feature-keys="['supply_forecast']"
+              initial-feature="supply_forecast"
+              :initial-input="{ item_kind: 'consumable', item_id: row.consumable_id }" /></template
+        ></el-table-column>
+        <el-table-column v-if="canUseSupplyAI" label="AI 库存候选比较" width="175"
+          ><template #default="{ row }"
+            ><ai-action
+              :key="supplyAuth + '-inventory'"
+              v-if="
+                Number.isSafeInteger(row.consumable_id) &&
+                row.consumable_id > 0 &&
+                row.consumable_id <= 2147483647
+              "
+              label="核对库存候选"
+              title="受审完整库存候选比较"
+              :feature-keys="['inventory_optimization']"
+              initial-feature="inventory_optimization"
+              :initial-input="{ item_kind: 'consumable', item_id: row.consumable_id }" /></template
+        ></el-table-column>
         <el-table-column label="操作" width="150">
-          <template #default="{row}">
+          <template #default="{ row }">
             <el-button size="small" @click="handleEdit(row)">编辑</el-button>
             <el-button size="small" type="danger" @click="handleDelete(row)">删除</el-button>
           </template>
@@ -42,7 +71,7 @@
           <el-input v-model="form.name" />
         </el-form-item>
         <el-form-item label="分类">
-          <el-select class="form-full-width" v-model="form.category" placeholder="选择分类" >
+          <el-select class="form-full-width" v-model="form.category" placeholder="选择分类">
             <el-option label="注射类" value="注射类" />
             <el-option label="敷料类" value="敷料类" />
             <el-option label="检验类" value="检验类" />
@@ -51,13 +80,13 @@
           </el-select>
         </el-form-item>
         <el-form-item label="库存">
-          <el-input-number class="form-full-width" v-model="form.stock" :min="0"  />
+          <el-input-number class="form-full-width" v-model="form.stock" :min="0" />
         </el-form-item>
         <el-form-item label="单位">
           <el-input v-model="form.unit" placeholder="个/包/支/套" />
         </el-form-item>
         <el-form-item label="单价">
-          <el-input-number class="form-full-width" v-model="form.price" :min="0" :precision="2"  />
+          <el-input-number class="form-full-width" v-model="form.price" :min="0" :precision="2" />
         </el-form-item>
         <el-form-item label="供应商">
           <el-input v-model="form.supplier" />
@@ -85,12 +114,36 @@ import { ref, onMounted, onActivated, onDeactivated, computed } from "vue";
 import { useStore } from "vuex";
 import AiAction from "@/components/AIAction/index.vue";
 import { ElMessage, ElMessageBox } from "element-plus";
-import { getConsumableList, createConsumable, updateConsumable, deleteConsumable } from "@/api/consumable";
+import {
+  getConsumableList,
+  createConsumable,
+  updateConsumable,
+  deleteConsumable,
+} from "@/api/consumable";
 
-const supplyStore=useStore(),supplyViewActive=ref(true);
-const canUseSupplyAI=computed(()=>supplyViewActive.value&&!!supplyStore.state.user.accessToken&&(supplyStore.getters['user/permissions']||[]).some(role=>['super_admin','admin','director','pharmacist'].includes(role)));
-const supplyAuth=computed(()=>JSON.stringify([supplyStore.state.user.username,supplyStore.state.user.accessToken,supplyStore.getters['user/permissions']]));
-onDeactivated(()=>{supplyViewActive.value=false;});onActivated(()=>{supplyViewActive.value=true;});
+const supplyStore = useStore(),
+  supplyViewActive = ref(true);
+const canUseSupplyAI = computed(
+  () =>
+    supplyViewActive.value &&
+    !!supplyStore.state.user.accessToken &&
+    (supplyStore.getters["user/permissions"] || []).some((role) =>
+      ["super_admin", "admin", "director", "pharmacist"].includes(role)
+    )
+);
+const supplyAuth = computed(() =>
+  JSON.stringify([
+    supplyStore.state.user.username,
+    supplyStore.state.user.accessToken,
+    supplyStore.getters["user/permissions"],
+  ])
+);
+onDeactivated(() => {
+  supplyViewActive.value = false;
+});
+onActivated(() => {
+  supplyViewActive.value = true;
+});
 const list = ref([]);
 const loading = ref(false);
 const searchQuery = ref("");

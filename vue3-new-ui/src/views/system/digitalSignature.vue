@@ -28,7 +28,7 @@
         </el-descriptions>
       </div>
 
-      <div v-if="verifyResult !== null" style="margin-top: 16px;">
+      <div v-if="verifyResult !== null" style="margin-top: 16px">
         <el-alert
           :title="verifyResult ? '签名验证通过' : '签名验证失败'"
           :type="verifyResult ? 'success' : 'error'"

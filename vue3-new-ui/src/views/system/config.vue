@@ -15,7 +15,7 @@
         <el-table-column prop="config_value" label="参数值" />
         <el-table-column prop="description" label="说明" />
         <el-table-column label="操作" width="120">
-          <template #default="{row}">
+          <template #default="{ row }">
             <el-button size="small" @click="handleEdit(row)">编辑</el-button>
           </template>
         </el-table-column>
@@ -28,7 +28,6 @@
         :total="total"
         class="pagination-wrapper"
       />
-
     </el-card>
 
     <el-dialog v-model="dialogVisible" title="编辑参数" width="500px">
@@ -41,7 +40,7 @@
         </el-form-item>
       </el-form>
       <template #footer>
-        <el-button @click="dialogVisible=false">取消</el-button>
+        <el-button @click="dialogVisible = false">取消</el-button>
         <el-button type="primary" @click="submit">确定</el-button>
       </template>
     </el-dialog>

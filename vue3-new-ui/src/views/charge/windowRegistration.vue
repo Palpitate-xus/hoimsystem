@@ -15,7 +15,13 @@
           clearable
           @keyup.enter="verifyPatient"
         />
-        <el-button type="primary" size="large" class="form-full-width" @click="verifyPatient" :loading="loading">
+        <el-button
+          type="primary"
+          size="large"
+          class="form-full-width"
+          @click="verifyPatient"
+          :loading="loading"
+        >
           查询患者
         </el-button>
       </div>
@@ -40,19 +46,23 @@
                 <div class="selection-title page-filter-row">
                   {{ s.department_name }} - {{ s.doctor_name }}
                   <el-tag size="small" :type="s.specialist === 1 ? 'danger' : 'info'">
-                    {{ s.specialist === 1 ? '专家号' : '普通号' }}
+                    {{ s.specialist === 1 ? "专家号" : "普通号" }}
                   </el-tag>
                 </div>
-                <div class="selection-meta">
-                  余号: {{ s.number }} | 时段: {{ s.time }}
-                </div>
+                <div class="selection-meta"> 余号: {{ s.number }} | 时段: {{ s.time }} </div>
               </div>
               <el-radio :label="s.schedule_id" />
             </div>
           </el-card>
         </el-radio-group>
         <div v-if="schedules.length > 0" class="page-actions">
-          <el-button type="primary" size="large" @click="submit" :disabled="!selectedSchedule" :loading="submitting">
+          <el-button
+            type="primary"
+            size="large"
+            @click="submit"
+            :disabled="!selectedSchedule"
+            :loading="submitting"
+          >
             确认挂号
           </el-button>
         </div>
@@ -76,7 +86,11 @@
 <script setup>
 import { ref } from "vue";
 import { ElMessage } from "element-plus";
-import { getWindowRegistrationPatient, getWindowRegistrationSchedules, windowRegistration } from "@/api/charge";
+import {
+  getWindowRegistrationPatient,
+  getWindowRegistrationSchedules,
+  windowRegistration,
+} from "@/api/charge";
 
 const step = ref(0);
 const form = ref({ identity: "" });
@@ -101,7 +115,7 @@ const verifyPatient = async () => {
     }
     const scheduleRes = await getWindowRegistrationSchedules();
     if (scheduleRes.code === 200) {
-      schedules.value = (scheduleRes.data || []).filter(s => s.number > 0);
+      schedules.value = (scheduleRes.data || []).filter((s) => s.number > 0);
       patientName.value = patientRes.data.name;
       step.value = 1;
       selectedSchedule.value = null;
@@ -117,7 +131,7 @@ const submit = async () => {
     ElMessage.warning("请选择一个号源");
     return;
   }
-  const s = schedules.value.find(x => x.schedule_id === selectedSchedule.value);
+  const s = schedules.value.find((x) => x.schedule_id === selectedSchedule.value);
   if (!s) return;
   submitting.value = true;
   try {
@@ -149,5 +163,4 @@ const reset = () => {
   selectedSchedule.value = null;
   registrationId.value = null;
 };
-
 </script>

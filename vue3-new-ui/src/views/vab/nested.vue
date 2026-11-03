@@ -7,7 +7,7 @@
         description="这是一个嵌套路由的示例页面，展示了如何在Vue中实现多级路由"
         show-icon
       />
-      
+
       <el-row :gutter="20" style="margin-top: 20px">
         <el-col :span="8">
           <el-card class="nested-card" shadow="hover">
@@ -21,7 +21,7 @@
             </div>
           </el-card>
         </el-col>
-        
+
         <el-col :span="8">
           <el-card class="nested-card" shadow="hover">
             <div class="card-content">
@@ -34,7 +34,7 @@
             </div>
           </el-card>
         </el-col>
-        
+
         <el-col :span="8">
           <el-card class="nested-card" shadow="hover">
             <div class="card-content">
@@ -48,7 +48,7 @@
           </el-card>
         </el-col>
       </el-row>
-      
+
       <div style="margin-top: 20px">
         <router-view />
       </div>
@@ -72,21 +72,21 @@ export default {
 <style lang="scss" scoped>
 .nested-container {
   padding: 20px;
-  
+
   .nested-card {
     text-align: center;
-    
+
     .card-content {
       .card-icon {
         font-size: 48px;
         color: #409eff;
         margin-bottom: 15px;
       }
-      
+
       h3 {
         margin-bottom: 10px;
       }
-      
+
       p {
         color: #666;
         margin-bottom: 15px;

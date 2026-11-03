@@ -1,32 +1,31 @@
 <template>
   <div class="app-container">
     <el-card>
-
       <div class="page-toolbar">
         <div class="page-filter-row">
           <el-input
-          v-model="searchQuery"
-          placeholder="搜索处方"
-          clearable
-          class="page-search-input"
-        ></el-input>
+            v-model="searchQuery"
+            placeholder="搜索处方"
+            clearable
+            class="page-search-input"
+          ></el-input>
           <el-button type="primary" @click="fetchList">搜索</el-button>
         </div>
       </div>
       <el-table :data="paginatedList" v-loading="loading" border empty-text="暂无数据">
-        <el-table-column prop="doctor_name" label="医生"  sortable />
-        <el-table-column prop="patient_name" label="患者"  sortable />
+        <el-table-column prop="doctor_name" label="医生" sortable />
+        <el-table-column prop="patient_name" label="患者" sortable />
         <el-table-column prop="status" label="状态">
-          <template #default="{row}">
-            <el-tag v-if="row.status===0" type="warning">待审核</el-tag>
-            <el-tag v-else-if="row.status===1" type="primary">已审核</el-tag>
-            <el-tag v-else-if="row.status===2" type="success">已发药</el-tag>
+          <template #default="{ row }">
+            <el-tag v-if="row.status === 0" type="warning">待审核</el-tag>
+            <el-tag v-else-if="row.status === 1" type="primary">已审核</el-tag>
+            <el-tag v-else-if="row.status === 2" type="success">已发药</el-tag>
             <el-tag v-else type="danger">已取消</el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="create_time" label="创建时间"  sortable />
+        <el-table-column prop="create_time" label="创建时间" sortable />
         <el-table-column label="药品明细">
-          <template #default="{row}">
+          <template #default="{ row }">
             <div v-for="(p, i) in row.phas" :key="i">{{ p.name }} x{{ p.number }}</div>
           </template>
         </el-table-column>
@@ -39,7 +38,6 @@
         :total="total"
         class="pagination-wrapper"
       />
-
     </el-card>
   </div>
 </template>

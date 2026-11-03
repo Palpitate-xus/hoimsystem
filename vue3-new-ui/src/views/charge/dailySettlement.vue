@@ -18,7 +18,12 @@
 
       <!-- 缴费日口径：按支付渠道拆分 -->
       <template v-if="basis === 'paid' && result.date">
-        <el-alert type="info" :closable="false" title="以 Payment.paid_time 实际资金发生日统计；跨日缴费/退费不再错配到开单日" style="margin-bottom: 12px" />
+        <el-alert
+          type="info"
+          :closable="false"
+          title="以 Payment.paid_time 实际资金发生日统计；跨日缴费/退费不再错配到开单日"
+          style="margin-bottom: 12px"
+        />
         <el-descriptions :column="3" border>
           <el-descriptions-item label="日期">{{ result.date }}</el-descriptions-item>
           <el-descriptions-item label="总收入">{{ result.total_income }}</el-descriptions-item>
@@ -67,12 +72,24 @@ const date = ref("");
 const basis = ref("charge");
 const result = ref({});
 
-const channelText = { wechat: "微信支付", alipay: "支付宝", cash: "现金", card: "银行卡", unknown: "未知" };
+const channelText = {
+  wechat: "微信支付",
+  alipay: "支付宝",
+  cash: "现金",
+  card: "银行卡",
+  unknown: "未知",
+};
 const incomeRows = computed(() =>
-  Object.entries(result.value.income_by_channel || {}).map(([channel, amount]) => ({ channel: channelText[channel] || channel, amount }))
+  Object.entries(result.value.income_by_channel || {}).map(([channel, amount]) => ({
+    channel: channelText[channel] || channel,
+    amount,
+  }))
 );
 const refundRows = computed(() =>
-  Object.entries(result.value.refund_by_channel || {}).map(([channel, amount]) => ({ channel: channelText[channel] || channel, amount }))
+  Object.entries(result.value.refund_by_channel || {}).map(([channel, amount]) => ({
+    channel: channelText[channel] || channel,
+    amount,
+  }))
 );
 
 const query = async () => {

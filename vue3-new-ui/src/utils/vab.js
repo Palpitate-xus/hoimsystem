@@ -1,10 +1,5 @@
 import { loadingText, messageDuration, title } from "@/config";
-import {
-  ElLoading,
-  ElMessage,
-  ElMessageBox,
-  ElNotification,
-} from "element-plus";
+import { ElLoading, ElMessage, ElMessageBox, ElNotification } from "element-plus";
 import { getAccessToken } from "@/utils/accessToken";
 
 export { resolveIcon as faToElIcon } from "@/utils/icons";

@@ -12,19 +12,29 @@
         <el-table-column prop="status_text" label="状态" />
         <el-table-column label="操作" width="350">
           <template #default="scope">
-            <ai-action v-if="scope.row.patient_id" label="AI 转诊准备" title="AI 所选转诊记录辅助" :patient-id="scope.row.patient_id" :initial-input="{ referral_id: String(scope.row.referral_id) }" :feature-keys="['referral_mdt', 'patient_summary']" initial-feature="referral_mdt" />
+            <ai-action
+              v-if="scope.row.patient_id"
+              label="AI 转诊准备"
+              title="AI 所选转诊记录辅助"
+              :patient-id="scope.row.patient_id"
+              :initial-input="{ referral_id: String(scope.row.referral_id) }"
+              :feature-keys="['referral_mdt', 'patient_summary']"
+              initial-feature="referral_mdt"
+            />
             <el-button
               v-if="scope.row.status === 1"
               size="small"
               type="success"
               @click="handleUpdateStatus(scope.row.id, 2)"
-            >接收</el-button>
+              >接收</el-button
+            >
             <el-button
               v-if="scope.row.status === 1"
               size="small"
               type="danger"
               @click="handleUpdateStatus(scope.row.id, 3)"
-            >退回</el-button>
+              >退回</el-button
+            >
           </template>
         </el-table-column>
       </el-table>
@@ -37,12 +47,22 @@
         </el-form-item>
         <el-form-item label="转出科室">
           <el-select v-model="form.from_department_id" placeholder="请选择转出科室">
-            <el-option v-for="item in departmentList" :key="item.department_id" :label="item.department_name" :value="item.department_id" />
+            <el-option
+              v-for="item in departmentList"
+              :key="item.department_id"
+              :label="item.department_name"
+              :value="item.department_id"
+            />
           </el-select>
         </el-form-item>
         <el-form-item label="转入科室">
           <el-select v-model="form.to_department_id" placeholder="请选择转入科室">
-            <el-option v-for="item in departmentList" :key="item.department_id" :label="item.department_name" :value="item.department_id" />
+            <el-option
+              v-for="item in departmentList"
+              :key="item.department_id"
+              :label="item.department_name"
+              :value="item.department_id"
+            />
           </el-select>
         </el-form-item>
         <el-form-item label="转诊类型">
@@ -95,7 +115,13 @@ const fetchList = async () => {
 };
 
 const handleAdd = () => {
-  form.value = { patient_id: "", from_department_id: "", to_department_id: "", referral_type: "门诊转诊", reason: "" };
+  form.value = {
+    patient_id: "",
+    from_department_id: "",
+    to_department_id: "",
+    referral_type: "门诊转诊",
+    reason: "",
+  };
   dialogVisible.value = true;
 };
 

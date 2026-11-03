@@ -1,16 +1,15 @@
 <template>
   <div class="table-container">
     <el-card shadow="never">
-
       <el-input
         v-model="searchQuery"
         placeholder="搜索..."
         clearable
-        style="width: 200px; margin-bottom: 10px;"
+        style="width: 200px; margin-bottom: 10px"
       ></el-input>
       <el-table v-loading="listLoading" :data="filteredList" style="width: 100%">
-        <el-table-column label="ID" prop="id"  sortable />
-        <el-table-column label="标题" prop="title" show-overflow-tooltip  sortable />
+        <el-table-column label="ID" prop="id" sortable />
+        <el-table-column label="标题" prop="title" show-overflow-tooltip sortable />
         <el-table-column label="作者" prop="author" />
         <el-table-column label="状态" width="100">
           <template #default="{ row }">
@@ -20,16 +19,11 @@
           </template>
         </el-table-column>
         <el-table-column label="页面浏览量" prop="pageViews" />
-        <el-table-column
-          label="日期"
-          prop="datetime"
-          show-overflow-tooltip
-          width="160"
-        />
+        <el-table-column label="日期" prop="datetime" show-overflow-tooltip width="160" />
         <el-table-column fixed="right" label="操作" width="180">
           <template #default="{ row }">
-            <el-button type="text" @click="handleEdit(row)">编辑</el-button>
-            <el-button type="text" @click="handleDelete(row)">删除</el-button>
+            <el-button link type="primary" @click="handleEdit(row)">编辑</el-button>
+            <el-button link type="primary" @click="handleDelete(row)">删除</el-button>
           </template>
         </el-table-column>
       </el-table>
@@ -84,9 +78,11 @@ export default {
     filteredList() {
       if (!this.searchQuery) return this.list;
       const kw = this.searchQuery.toLowerCase();
-      return this.list.filter(item =>
-        Object.values(item).some(val =>
-          String(val ?? "").toLowerCase().includes(kw)
+      return this.list.filter((item) =>
+        Object.values(item).some((val) =>
+          String(val ?? "")
+            .toLowerCase()
+            .includes(kw)
         )
       );
     },

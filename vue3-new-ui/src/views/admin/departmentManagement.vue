@@ -3,15 +3,26 @@
     <el-card>
       <div class="page-toolbar">
         <div class="page-filter-row">
-          <el-select v-model="selectedCampus" placeholder="全部院区" clearable class="page-search-input" @change="fetchList">
-          <el-option v-for="campus in campusOptions" :key="campus.id" :label="campus.name" :value="campus.id" />
-        </el-select>
+          <el-select
+            v-model="selectedCampus"
+            placeholder="全部院区"
+            clearable
+            class="page-search-input"
+            @change="fetchList"
+          >
+            <el-option
+              v-for="campus in campusOptions"
+              :key="campus.id"
+              :label="campus.name"
+              :value="campus.id"
+            />
+          </el-select>
           <el-input
-          v-model="searchQuery"
-          placeholder="搜索科室"
-          clearable
-          class="page-search-input"
-        ></el-input>
+            v-model="searchQuery"
+            placeholder="搜索科室"
+            clearable
+            class="page-search-input"
+          ></el-input>
           <el-button type="primary" @click="fetchList">搜索</el-button>
         </div>
         <div class="page-actions">
@@ -19,13 +30,13 @@
         </div>
       </div>
       <el-table :data="paginatedList" v-loading="loading" empty-text="暂无记录">
-        <el-table-column prop="name" label="科室名称"  sortable />
-        <el-table-column prop="phone" label="电话"  sortable />
+        <el-table-column prop="name" label="科室名称" sortable />
+        <el-table-column prop="phone" label="电话" sortable />
         <el-table-column prop="location" label="位置" />
         <el-table-column prop="campus_name" label="所属院区" />
         <el-table-column prop="director" label="主任" />
         <el-table-column label="操作" width="180">
-          <template #default="{row}">
+          <template #default="{ row }">
             <el-button size="small" @click="handleEdit(row)">编辑</el-button>
             <el-button size="small" type="danger" @click="handleDelete(row)">删除</el-button>
           </template>
@@ -39,10 +50,9 @@
         :total="total"
         class="pagination-wrapper"
       />
-
     </el-card>
 
-    <el-dialog v-model="dialogVisible" :title="isEdit?'编辑科室':'新增科室'" width="500px">
+    <el-dialog v-model="dialogVisible" :title="isEdit ? '编辑科室' : '新增科室'" width="500px">
       <el-form :model="form" label-width="100px" class="dialog-form">
         <el-form-item label="科室名称">
           <el-input v-model="form.name" />
@@ -54,18 +64,34 @@
           <el-input v-model="form.location" />
         </el-form-item>
         <el-form-item label="所属院区">
-          <el-select v-model="form.campus_id" placeholder="请选择院区" clearable class="form-full-width">
-            <el-option v-for="campus in campusOptions" :key="campus.id" :label="campus.name" :value="campus.id" />
+          <el-select
+            v-model="form.campus_id"
+            placeholder="请选择院区"
+            clearable
+            class="form-full-width"
+          >
+            <el-option
+              v-for="campus in campusOptions"
+              :key="campus.id"
+              :label="campus.name"
+              :value="campus.id"
+            />
           </el-select>
         </el-form-item>
         <el-form-item label="主任医生">
-          <el-select v-model="form.director" placeholder="请选择主任医生" clearable class="form-full-width" filterable>
+          <el-select
+            v-model="form.director"
+            placeholder="请选择主任医生"
+            clearable
+            class="form-full-width"
+            filterable
+          >
             <el-option v-for="d in doctorOptions" :key="d.id" :label="d.name" :value="d.id" />
           </el-select>
         </el-form-item>
       </el-form>
       <template #footer>
-        <el-button @click="dialogVisible=false">取消</el-button>
+        <el-button @click="dialogVisible = false">取消</el-button>
         <el-button type="primary" @click="submit">确定</el-button>
       </template>
     </el-dialog>
@@ -75,7 +101,14 @@
 <script setup>
 import { ref, onMounted, computed } from "vue";
 import { ElMessage, ElMessageBox } from "element-plus";
-import { getCampusList, getDepartmentList, createDepartment, updateDepartment, deleteDepartment, getDoctorList } from "@/api/admin";
+import {
+  getCampusList,
+  getDepartmentList,
+  createDepartment,
+  updateDepartment,
+  deleteDepartment,
+  getDoctorList,
+} from "@/api/admin";
 
 const list = ref([]);
 const searchQuery = ref("");
@@ -143,11 +176,13 @@ const submit = async () => {
 };
 
 const handleDelete = (row) => {
-  ElMessageBox.confirm("确认删除该科室？", "提示", { type: "warning" }).then(async () => {
-    await deleteDepartment({ department_id: row.id });
-    ElMessage.success("删除成功");
-    fetchList();
-  }).catch(() => {});
+  ElMessageBox.confirm("确认删除该科室？", "提示", { type: "warning" })
+    .then(async () => {
+      await deleteDepartment({ department_id: row.id });
+      ElMessage.success("删除成功");
+      fetchList();
+    })
+    .catch(() => {});
 };
 
 onMounted(async () => {

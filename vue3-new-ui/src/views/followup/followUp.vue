@@ -4,11 +4,11 @@
       <div class="page-toolbar">
         <div class="page-filter-row">
           <el-input
-          v-model="searchQuery"
-          placeholder="搜索随访"
-          clearable
-          class="page-search-input"
-        ></el-input>
+            v-model="searchQuery"
+            placeholder="搜索随访"
+            clearable
+            class="page-search-input"
+          ></el-input>
           <el-button type="primary" @click="fetchList">搜索</el-button>
         </div>
         <div class="page-actions">
@@ -16,19 +16,25 @@
         </div>
       </div>
       <el-table :data="paginatedList" v-loading="loading" empty-text="暂无记录">
-        <el-table-column prop="patient_name" label="患者"  sortable />
+        <el-table-column prop="patient_name" label="患者" sortable />
         <el-table-column prop="plan_date" label="计划日期" />
         <el-table-column prop="content" label="随访内容" show-overflow-tooltip />
         <el-table-column prop="status" label="状态">
-          <template #default="{row}">
-            <el-tag v-if="row.status===0" type="warning">待随访</el-tag>
+          <template #default="{ row }">
+            <el-tag v-if="row.status === 0" type="warning">待随访</el-tag>
             <el-tag v-else type="success">已完成</el-tag>
           </template>
         </el-table-column>
         <el-table-column label="操作" width="200">
-          <template #default="{row}">
+          <template #default="{ row }">
             <el-button size="small" @click="handleView(row)">查看</el-button>
-            <el-button v-if="row.status===0" size="small" type="primary" @click="handleRecord(row)">记录</el-button>
+            <el-button
+              v-if="row.status === 0"
+              size="small"
+              type="primary"
+              @click="handleRecord(row)"
+              >记录</el-button
+            >
           </template>
         </el-table-column>
       </el-table>
@@ -40,13 +46,17 @@
         :total="total"
         class="pagination-wrapper"
       />
-
     </el-card>
 
     <el-dialog v-model="dialogVisible" title="新增随访计划" width="600px">
       <el-form :model="form" label-width="100px" class="dialog-form">
         <el-form-item label="患者">
-          <el-select v-model="form.patient_id" placeholder="请选择患者" class="form-full-width" filterable>
+          <el-select
+            v-model="form.patient_id"
+            placeholder="请选择患者"
+            class="form-full-width"
+            filterable
+          >
             <el-option v-for="p in patientOptions" :key="p.id" :label="p.name" :value="p.id" />
           </el-select>
         </el-form-item>
@@ -58,7 +68,7 @@
         </el-form-item>
       </el-form>
       <template #footer>
-        <el-button @click="dialogVisible=false">取消</el-button>
+        <el-button @click="dialogVisible = false">取消</el-button>
         <el-button type="primary" @click="submit">确定</el-button>
       </template>
     </el-dialog>
@@ -69,11 +79,13 @@
         <el-descriptions-item label="计划日期">{{ detail.plan_date }}</el-descriptions-item>
         <el-descriptions-item label="随访内容">{{ detail.content }}</el-descriptions-item>
         <el-descriptions-item label="状态">
-          <el-tag v-if="detail.status===0" type="warning">待随访</el-tag>
+          <el-tag v-if="detail.status === 0" type="warning">待随访</el-tag>
           <el-tag v-else type="success">已完成</el-tag>
         </el-descriptions-item>
         <el-descriptions-item label="随访结果">{{ detail.result || "—" }}</el-descriptions-item>
-        <el-descriptions-item label="患者反馈">{{ detail.patient_feedback || "—" }}</el-descriptions-item>
+        <el-descriptions-item label="患者反馈">{{
+          detail.patient_feedback || "—"
+        }}</el-descriptions-item>
       </el-descriptions>
     </el-dialog>
 
@@ -87,7 +99,7 @@
         </el-form-item>
       </el-form>
       <template #footer>
-        <el-button @click="recordVisible=false">取消</el-button>
+        <el-button @click="recordVisible = false">取消</el-button>
         <el-button type="primary" @click="submitRecord">确定</el-button>
       </template>
     </el-dialog>
@@ -173,5 +185,4 @@ const submitRecord = async () => {
     ElMessage.error(e.msg || "记录失败");
   }
 };
-
 </script>

@@ -6,11 +6,9 @@
         type="error"
         description="您当前在 /vab/nested/menu1/menu2/menu3 路径下，这是最深层的嵌套路由"
       />
-      
+
       <div style="margin-top: 20px">
-        <el-button type="primary" @click="$router.push('/vab/nested')">
-          返回顶层
-        </el-button>
+        <el-button type="primary" @click="$router.push('/vab/nested')"> 返回顶层 </el-button>
       </div>
     </el-card>
   </div>
@@ -18,7 +16,7 @@
 
 <script>
 export default {
-  name: "Menu3"
+  name: "Menu3",
 };
 </script>
 

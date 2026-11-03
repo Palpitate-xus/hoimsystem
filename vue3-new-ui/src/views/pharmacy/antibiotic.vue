@@ -17,13 +17,21 @@
         </el-table>
       </el-tab-pane>
       <el-tab-pane label="使用统计" name="stats">
-        <div class="page-toolbar"><el-button type="primary" @click="loadStats">刷新统计</el-button></div>
+        <div class="page-toolbar"
+          ><el-button type="primary" @click="loadStats">刷新统计</el-button></div
+        >
         <el-descriptions v-if="submission" :column="3" border>
-          <el-descriptions-item label="抗菌药处方数">{{ submission.antibiotic_prescriptions }}</el-descriptions-item>
-          <el-descriptions-item label="有检验申请数">{{ submission.with_lab_orders }}</el-descriptions-item>
-          <el-descriptions-item label="送检率">{{ submission.submission_rate }}%</el-descriptions-item>
+          <el-descriptions-item label="抗菌药处方数">{{
+            submission.antibiotic_prescriptions
+          }}</el-descriptions-item>
+          <el-descriptions-item label="有检验申请数">{{
+            submission.with_lab_orders
+          }}</el-descriptions-item>
+          <el-descriptions-item label="送检率"
+            >{{ submission.submission_rate }}%</el-descriptions-item
+          >
         </el-descriptions>
-        <el-table :data="ddds" border style="margin-top:16px" empty-text="暂无用药数据">
+        <el-table :data="ddds" border style="margin-top: 16px" empty-text="暂无用药数据">
           <el-table-column prop="drug_name" label="药品" />
           <el-table-column prop="total_units" label="使用数量" />
           <el-table-column prop="prescription_count" label="处方数" />
@@ -37,7 +45,12 @@
 <script setup>
 import { onMounted, ref } from "vue";
 import { ElMessage } from "element-plus";
-import { getAntibioticApprovals, getAntibioticDdds, getAntibioticGrades, getAntibioticSubmissionRate } from "@/api/antibiotic";
+import {
+  getAntibioticApprovals,
+  getAntibioticDdds,
+  getAntibioticGrades,
+  getAntibioticSubmissionRate,
+} from "@/api/antibiotic";
 
 const activeTab = ref("grade");
 const loading = ref(false);
@@ -48,14 +61,24 @@ const submission = ref(null);
 const loadData = async () => {
   loading.value = true;
   try {
-    const [gradeRes, approvalRes] = await Promise.all([getAntibioticGrades(), getAntibioticApprovals()]);
+    const [gradeRes, approvalRes] = await Promise.all([
+      getAntibioticGrades(),
+      getAntibioticApprovals(),
+    ]);
     grades.value = gradeRes.data || [];
     approvals.value = approvalRes.data || [];
     await loadStats();
-  } catch (e) { ElMessage.error(e.msg || "加载抗菌药物数据失败"); } finally { loading.value = false; }
+  } catch (e) {
+    ElMessage.error(e.msg || "加载抗菌药物数据失败");
+  } finally {
+    loading.value = false;
+  }
 };
 const loadStats = async () => {
-  const [dddsRes, submissionRes] = await Promise.all([getAntibioticDdds({}), getAntibioticSubmissionRate({})]);
+  const [dddsRes, submissionRes] = await Promise.all([
+    getAntibioticDdds({}),
+    getAntibioticSubmissionRate({}),
+  ]);
   ddds.value = dddsRes.data || [];
   submission.value = submissionRes.data || null;
 };

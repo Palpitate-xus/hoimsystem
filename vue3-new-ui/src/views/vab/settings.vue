@@ -13,15 +13,11 @@
             <el-form-item label="网站名称" prop="siteName">
               <el-input v-model="basicForm.siteName" />
             </el-form-item>
-            
+
             <el-form-item label="网站描述" prop="description">
-              <el-input 
-                v-model="basicForm.description" 
-                type="textarea"
-                :rows="3"
-              />
+              <el-input v-model="basicForm.description" type="textarea" :rows="3" />
             </el-form-item>
-            
+
             <el-form-item label="网站Logo">
               <el-upload
                 class="avatar-uploader"
@@ -30,27 +26,22 @@
                 :on-success="handleAvatarSuccess"
                 :before-upload="beforeAvatarUpload"
               >
-                <img 
-                  v-if="basicForm.logo" 
-                  :src="basicForm.logo" 
-                  class="avatar" 
-                  alt="Logo"
-                />
+                <img v-if="basicForm.logo" :src="basicForm.logo" class="avatar" alt="Logo" />
                 <el-icon v-else class="avatar-uploader-icon"><Plus /></el-icon>
               </el-upload>
             </el-form-item>
-            
+
             <el-form-item label="启用维护模式">
               <el-switch v-model="basicForm.maintenanceMode" />
             </el-form-item>
-            
+
             <el-form-item>
               <el-button type="primary" @click="saveBasicSettings">保存设置</el-button>
               <el-button @click="resetBasicForm">重置</el-button>
             </el-form-item>
           </el-form>
         </el-tab-pane>
-        
+
         <el-tab-pane label="安全设置" name="security">
           <el-form
             ref="securityFormRef"
@@ -60,40 +51,28 @@
             style="max-width: 600px"
           >
             <el-form-item label="密码最小长度" prop="minPasswordLength">
-              <el-input-number 
-                v-model="securityForm.minPasswordLength" 
-                :min="6" 
-                :max="20" 
-              />
+              <el-input-number v-model="securityForm.minPasswordLength" :min="6" :max="20" />
             </el-form-item>
-            
+
             <el-form-item label="启用双重认证">
               <el-switch v-model="securityForm.twoFactorAuth" />
             </el-form-item>
-            
+
             <el-form-item label="会话超时时间(分钟)" prop="sessionTimeout">
-              <el-input-number 
-                v-model="securityForm.sessionTimeout" 
-                :min="1" 
-                :max="1440" 
-              />
+              <el-input-number v-model="securityForm.sessionTimeout" :min="1" :max="1440" />
             </el-form-item>
-            
+
             <el-form-item label="登录失败尝试次数" prop="maxLoginAttempts">
-              <el-input-number 
-                v-model="securityForm.maxLoginAttempts" 
-                :min="1" 
-                :max="10" 
-              />
+              <el-input-number v-model="securityForm.maxLoginAttempts" :min="1" :max="10" />
             </el-form-item>
-            
+
             <el-form-item>
               <el-button type="primary" @click="saveSecuritySettings">保存设置</el-button>
               <el-button @click="resetSecurityForm">重置</el-button>
             </el-form-item>
           </el-form>
         </el-tab-pane>
-        
+
         <el-tab-pane label="邮件设置" name="email">
           <el-form
             ref="emailFormRef"
@@ -105,31 +84,23 @@
             <el-form-item label="SMTP服务器" prop="smtpServer">
               <el-input v-model="emailForm.smtpServer" />
             </el-form-item>
-            
+
             <el-form-item label="SMTP端口" prop="smtpPort">
-              <el-input-number 
-                v-model="emailForm.smtpPort" 
-                :min="1" 
-                :max="65535" 
-              />
+              <el-input-number v-model="emailForm.smtpPort" :min="1" :max="65535" />
             </el-form-item>
-            
+
             <el-form-item label="用户名" prop="username">
               <el-input v-model="emailForm.username" />
             </el-form-item>
-            
+
             <el-form-item label="密码" prop="password">
-              <el-input 
-                v-model="emailForm.password" 
-                type="password"
-                show-password
-              />
+              <el-input v-model="emailForm.password" type="password" show-password />
             </el-form-item>
-            
+
             <el-form-item label="发件人邮箱" prop="senderEmail">
               <el-input v-model="emailForm.senderEmail" />
             </el-form-item>
-            
+
             <el-form-item>
               <el-button type="primary" @click="saveEmailSettings">保存设置</el-button>
               <el-button @click="resetEmailForm">重置</el-button>
@@ -148,7 +119,7 @@ import { Plus } from "@element-plus/icons-vue";
 export default {
   name: "Settings",
   components: {
-    Plus
+    Plus,
   },
   data() {
     return {
@@ -157,58 +128,40 @@ export default {
         siteName: "医院门诊信息管理系统",
         description: "智慧医疗服务平台，提供便捷的门诊就医体验",
         logo: "",
-        maintenanceMode: false
+        maintenanceMode: false,
       },
       securityForm: {
         minPasswordLength: 8,
         twoFactorAuth: false,
         sessionTimeout: 30,
-        maxLoginAttempts: 5
+        maxLoginAttempts: 5,
       },
       emailForm: {
         smtpServer: "smtp.example.com",
         smtpPort: 587,
         username: "user@example.com",
         password: "",
-        senderEmail: "noreply@example.com"
+        senderEmail: "noreply@example.com",
       },
       basicRules: {
-        siteName: [
-          { required: true, message: "请输入网站名称", trigger: "blur" }
-        ],
-        description: [
-          { required: true, message: "请输入网站描述", trigger: "blur" }
-        ]
+        siteName: [{ required: true, message: "请输入网站名称", trigger: "blur" }],
+        description: [{ required: true, message: "请输入网站描述", trigger: "blur" }],
       },
       securityRules: {
-        minPasswordLength: [
-          { required: true, message: "请输入密码最小长度", trigger: "blur" }
-        ],
-        sessionTimeout: [
-          { required: true, message: "请输入会话超时时间", trigger: "blur" }
-        ],
-        maxLoginAttempts: [
-          { required: true, message: "请输入登录失败尝试次数", trigger: "blur" }
-        ]
+        minPasswordLength: [{ required: true, message: "请输入密码最小长度", trigger: "blur" }],
+        sessionTimeout: [{ required: true, message: "请输入会话超时时间", trigger: "blur" }],
+        maxLoginAttempts: [{ required: true, message: "请输入登录失败尝试次数", trigger: "blur" }],
       },
       emailRules: {
-        smtpServer: [
-          { required: true, message: "请输入SMTP服务器", trigger: "blur" }
-        ],
-        smtpPort: [
-          { required: true, message: "请输入SMTP端口", trigger: "blur" }
-        ],
-        username: [
-          { required: true, message: "请输入用户名", trigger: "blur" }
-        ],
-        password: [
-          { required: true, message: "请输入密码", trigger: "blur" }
-        ],
+        smtpServer: [{ required: true, message: "请输入SMTP服务器", trigger: "blur" }],
+        smtpPort: [{ required: true, message: "请输入SMTP端口", trigger: "blur" }],
+        username: [{ required: true, message: "请输入用户名", trigger: "blur" }],
+        password: [{ required: true, message: "请输入密码", trigger: "blur" }],
         senderEmail: [
           { required: true, message: "请输入发件人邮箱", trigger: "blur" },
-          { type: "email", message: "请输入正确的邮箱地址", trigger: "blur" }
-        ]
-      }
+          { type: "email", message: "请输入正确的邮箱地址", trigger: "blur" },
+        ],
+      },
     };
   },
   methods: {
@@ -276,19 +229,19 @@ export default {
           }, 1000);
         }
       });
-    }
-  }
+    },
+  },
 };
 </script>
 
 <style lang="scss" scoped>
 .settings-container {
   padding: 20px;
-  
+
   :deep(.el-tabs__content) {
     padding: 20px 0;
   }
-  
+
   .avatar-uploader .avatar {
     width: 120px;
     height: 120px;

@@ -1,32 +1,37 @@
 <template>
   <div class="app-container">
     <el-card>
-
       <div class="page-toolbar">
         <div class="page-filter-row">
           <el-input
-          v-model="searchQuery"
-          placeholder="搜索待缴费用"
-          clearable
-          class="page-search-input"
-        ></el-input>
+            v-model="searchQuery"
+            placeholder="搜索待缴费用"
+            clearable
+            class="page-search-input"
+          ></el-input>
           <el-button type="primary" @click="fetchList">搜索</el-button>
         </div>
       </div>
       <el-table :data="paginatedList" v-loading="loading" border empty-text="暂无缴费记录">
-        <el-table-column prop="charge_time" label="创建时间"  sortable />
-        <el-table-column prop="time" label="缴费时间"  sortable />
-        <el-table-column prop="amount" label="金额"  sortable />
+        <el-table-column prop="charge_time" label="创建时间" sortable />
+        <el-table-column prop="time" label="缴费时间" sortable />
+        <el-table-column prop="amount" label="金额" sortable />
         <el-table-column prop="status" label="状态">
-          <template #default="{row}">
-            <el-tag v-if="row.status===0" type="warning">未缴费</el-tag>
-            <el-tag v-else-if="row.status===1" type="success">已缴费</el-tag>
+          <template #default="{ row }">
+            <el-tag v-if="row.status === 0" type="warning">未缴费</el-tag>
+            <el-tag v-else-if="row.status === 1" type="success">已缴费</el-tag>
             <el-tag v-else type="danger">已退费</el-tag>
           </template>
         </el-table-column>
         <el-table-column label="操作" width="120">
-          <template #default="{row}">
-            <el-button v-if="row.status===0" size="small" type="primary" @click="openPayDialog(row)">缴费</el-button>
+          <template #default="{ row }">
+            <el-button
+              v-if="row.status === 0"
+              size="small"
+              type="primary"
+              @click="openPayDialog(row)"
+              >缴费</el-button
+            >
           </template>
         </el-table-column>
       </el-table>
@@ -38,14 +43,15 @@
         :total="total"
         class="pagination-wrapper"
       />
-
     </el-card>
 
     <!-- 支付方式选择 -->
     <el-dialog v-model="payChannelVisible" title="选择支付方式" width="400px">
       <el-form label-width="80px" class="dialog-form">
         <el-form-item label="支付金额">
-          <span style="font-size: 18px; color: #f56c6c; font-weight: bold;">¥ {{ payForm.amount }}</span>
+          <span style="font-size: 18px; color: #f56c6c; font-weight: bold"
+            >¥ {{ payForm.amount }}</span
+          >
         </el-form-item>
         <el-form-item label="支付方式">
           <el-radio-group v-model="payForm.channel">
@@ -56,13 +62,19 @@
         </el-form-item>
       </el-form>
       <template #footer>
-        <el-button @click="payChannelVisible=false">取消</el-button>
+        <el-button @click="payChannelVisible = false">取消</el-button>
         <el-button type="primary" @click="confirmPay">确认支付</el-button>
       </template>
     </el-dialog>
 
     <!-- 二维码支付 -->
-    <el-dialog v-model="qrVisible" title="扫码支付" width="360px" :close-on-click-modal="false" @close="stopQuery">
+    <el-dialog
+      v-model="qrVisible"
+      title="扫码支付"
+      width="360px"
+      :close-on-click-modal="false"
+      @close="stopQuery"
+    >
       <payment-code
         :value="qrData"
         :channel="payForm.channel"
@@ -77,7 +89,13 @@
 <script setup>
 import { ref, onMounted, computed } from "vue";
 import { ElMessage } from "element-plus";
-import { getChargeList, commitCharge, createPayment, queryPayment, mockPaymentNotify } from "@/api/charge";
+import {
+  getChargeList,
+  commitCharge,
+  createPayment,
+  queryPayment,
+  mockPaymentNotify,
+} from "@/api/charge";
 import PaymentCode from "@/components/PaymentCode/index.vue";
 
 const list = ref([]);

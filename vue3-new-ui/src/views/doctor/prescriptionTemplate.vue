@@ -1,12 +1,18 @@
 <template>
   <div class="app-container">
     <el-card>
-      <div class="page-toolbar"><el-button type="primary" @click="openCreate">新建模板</el-button></div>
+      <div class="page-toolbar"
+        ><el-button type="primary" @click="openCreate">新建模板</el-button></div
+      >
       <el-table :data="templates" v-loading="loading" border empty-text="暂无模板">
         <el-table-column prop="name" label="模板名称" width="180" />
         <el-table-column label="药品明细">
           <template #default="{ row }">
-            <div class="page-filter-row"><el-tag v-for="item in row.items" :key="item.id">{{ item.name }} x{{ item.number }}</el-tag></div>
+            <div class="page-filter-row"
+              ><el-tag v-for="item in row.items" :key="item.id"
+                >{{ item.name }} x{{ item.number }}</el-tag
+              ></div
+            >
           </template>
         </el-table-column>
         <el-table-column prop="update_time" label="更新时间" width="180" />
@@ -19,19 +25,32 @@
       </el-table>
     </el-card>
 
-    <el-dialog v-model="dialogVisible" :title="editing ? '编辑处方模板' : '新建处方模板'" width="680px">
+    <el-dialog
+      v-model="dialogVisible"
+      :title="editing ? '编辑处方模板' : '新建处方模板'"
+      width="680px"
+    >
       <el-form class="dialog-form" ref="formRef" :model="form" :rules="rules" label-width="90px">
-        <el-form-item label="模板名称" prop="name"><el-input v-model="form.name" maxlength="50" /></el-form-item>
+        <el-form-item label="模板名称" prop="name"
+          ><el-input v-model="form.name" maxlength="50"
+        /></el-form-item>
         <el-form-item label="药品明细" prop="items">
           <div class="item-list">
             <div v-for="(item, index) in form.items" :key="index" class="item-row">
               <el-select v-model="item.id" placeholder="选择药品" filterable>
-                <el-option v-for="drug in drugs" :key="drug.id" :label="drug.name" :value="drug.id" />
+                <el-option
+                  v-for="drug in drugs"
+                  :key="drug.id"
+                  :label="drug.name"
+                  :value="drug.id"
+                />
               </el-select>
               <el-input-number v-model="item.number" :min="1" aria-label="药品数量" />
               <el-button type="danger" link @click="form.items.splice(index, 1)">删除</el-button>
             </div>
-            <el-button type="primary" link @click="form.items.push({ id: null, number: 1 })">添加药品</el-button>
+            <el-button type="primary" link @click="form.items.push({ id: null, number: 1 })"
+              >添加药品</el-button
+            >
           </div>
         </el-form-item>
       </el-form>
@@ -46,7 +65,12 @@
 <script setup>
 import { onMounted, ref } from "vue";
 import { ElMessage, ElMessageBox } from "element-plus";
-import { createPrescriptionTemplate, deletePrescriptionTemplate, getPrescriptionTemplates, updatePrescriptionTemplate } from "@/api/doctor";
+import {
+  createPrescriptionTemplate,
+  deletePrescriptionTemplate,
+  getPrescriptionTemplates,
+  updatePrescriptionTemplate,
+} from "@/api/doctor";
 import { getPharmaceuticalList } from "@/api/pharmacy";
 
 const templates = ref([]);
@@ -66,7 +90,10 @@ const rules = {
 const fetchData = async () => {
   loading.value = true;
   try {
-    const [templateRes, drugRes] = await Promise.all([getPrescriptionTemplates(), getPharmaceuticalList()]);
+    const [templateRes, drugRes] = await Promise.all([
+      getPrescriptionTemplates(),
+      getPharmaceuticalList(),
+    ]);
     templates.value = templateRes.data || [];
     drugs.value = drugRes.data || [];
   } catch (error) {
@@ -76,12 +103,28 @@ const fetchData = async () => {
   }
 };
 
-const openCreate = () => { editing.value = false; form.value = emptyForm(); dialogVisible.value = true; };
-const openEdit = (row) => { editing.value = true; form.value = { template_id: row.template_id, name: row.name, items: row.items.map((item) => ({ id: item.id, number: item.number })) }; dialogVisible.value = true; };
+const openCreate = () => {
+  editing.value = false;
+  form.value = emptyForm();
+  dialogVisible.value = true;
+};
+const openEdit = (row) => {
+  editing.value = true;
+  form.value = {
+    template_id: row.template_id,
+    name: row.name,
+    items: row.items.map((item) => ({ id: item.id, number: item.number })),
+  };
+  dialogVisible.value = true;
+};
 
 const submit = async () => {
   const valid = await formRef.value?.validate().catch(() => false);
-  if (!valid || !form.value.items.length || form.value.items.some((item) => !item.id || !item.number)) {
+  if (
+    !valid ||
+    !form.value.items.length ||
+    form.value.items.some((item) => !item.id || !item.number)
+  ) {
     ElMessage.warning("请完整填写药品明细");
     return;
   }
@@ -114,10 +157,22 @@ onMounted(fetchData);
 </script>
 
 <style scoped>
-.item-list { width: 100%; }
-.item-row { display: grid; grid-template-columns: minmax(0, 1fr) 120px auto; gap: 8px; align-items: center; margin-bottom: 12px; }
+.item-list {
+  width: 100%;
+}
+.item-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 120px auto;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 12px;
+}
 @media (max-width: 767px) {
-  .item-row { grid-template-columns: minmax(0, 1fr) auto; }
-  .item-row > .el-select { grid-column: 1 / -1; }
+  .item-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .item-row > .el-select {
+    grid-column: 1 / -1;
+  }
 }
 </style>

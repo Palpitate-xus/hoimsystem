@@ -1,4 +1,4 @@
-import { storage, tokenTableName } from '@/config'
+import { storage, tokenTableName } from "@/config";
 
 /**
 
@@ -7,15 +7,15 @@ import { storage, tokenTableName } from '@/config'
  */
 export function getAccessToken() {
   if (storage) {
-    if ('localStorage' === storage) {
-      return localStorage.getItem(tokenTableName)
-    } else if ('sessionStorage' === storage) {
-      return sessionStorage.getItem(tokenTableName)
+    if ("localStorage" === storage) {
+      return localStorage.getItem(tokenTableName);
+    } else if ("sessionStorage" === storage) {
+      return sessionStorage.getItem(tokenTableName);
     } else {
-      return localStorage.getItem(tokenTableName)
+      return localStorage.getItem(tokenTableName);
     }
   } else {
-    return localStorage.getItem(tokenTableName)
+    return localStorage.getItem(tokenTableName);
   }
 }
 
@@ -27,15 +27,15 @@ export function getAccessToken() {
  */
 export function setAccessToken(accessToken) {
   if (storage) {
-    if ('localStorage' === storage) {
-      return localStorage.setItem(tokenTableName, accessToken)
-    } else if ('sessionStorage' === storage) {
-      return sessionStorage.setItem(tokenTableName, accessToken)
+    if ("localStorage" === storage) {
+      return localStorage.setItem(tokenTableName, accessToken);
+    } else if ("sessionStorage" === storage) {
+      return sessionStorage.setItem(tokenTableName, accessToken);
     } else {
-      return localStorage.setItem(tokenTableName, accessToken)
+      return localStorage.setItem(tokenTableName, accessToken);
     }
   } else {
-    return localStorage.setItem(tokenTableName, accessToken)
+    return localStorage.setItem(tokenTableName, accessToken);
   }
 }
 
@@ -46,14 +46,14 @@ export function setAccessToken(accessToken) {
  */
 export function removeAccessToken() {
   if (storage) {
-    if ('localStorage' === storage) {
-      return localStorage.removeItem(tokenTableName)
-    } else if ('sessionStorage' === storage) {
-      return sessionStorage.removeItem(tokenTableName)
+    if ("localStorage" === storage) {
+      return localStorage.removeItem(tokenTableName);
+    } else if ("sessionStorage" === storage) {
+      return sessionStorage.removeItem(tokenTableName);
     } else {
-      return localStorage.removeItem(tokenTableName)
+      return localStorage.removeItem(tokenTableName);
     }
   } else {
-    return localStorage.removeItem(tokenTableName)
+    return localStorage.removeItem(tokenTableName);
   }
 }

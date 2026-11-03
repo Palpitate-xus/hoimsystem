@@ -19,7 +19,9 @@
           <el-card class="icon-card" shadow="hover">
             <div class="icon-item">
               <el-icon class="icon-display">
-                <svg viewBox="0 0 1024 1024" aria-hidden="true"><use :href="iconSprite + '#icon-' + icon" /></svg>
+                <svg viewBox="0 0 1024 1024" aria-hidden="true">
+                  <use :href="iconSprite + '#icon-' + icon" />
+                </svg>
               </el-icon>
               <div class="icon-name">{{ icon }}</div>
             </div>
@@ -39,7 +41,7 @@ export default {
   data() {
     return {
       iconList: gallery.names,
-      iconSprite: iconSprite ? iconSprite + '?v=' + gallery.sprite_sha256 : '',
+      iconSprite: iconSprite ? iconSprite + "?v=" + gallery.sprite_sha256 : "",
       searchText: "",
     };
   },

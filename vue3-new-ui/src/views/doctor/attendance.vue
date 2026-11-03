@@ -8,13 +8,28 @@
           </template>
           <div class="page-section">
             <div class="page-actions">
-              <el-button type="primary" @click="handleCheckIn" :disabled="checkedIn">签到</el-button>
-              <el-button type="success" @click="handleCheckOut" :disabled="!checkedIn || checkedOut">签退</el-button>
+              <el-button type="primary" @click="handleCheckIn" :disabled="checkedIn"
+                >签到</el-button
+              >
+              <el-button type="success" @click="handleCheckOut" :disabled="!checkedIn || checkedOut"
+                >签退</el-button
+              >
             </div>
             <div v-if="todayRecord" class="attendance-record">
-              <div><span class="text-muted">签到时间：</span>{{ todayRecord.check_in_time || "未签到" }}</div>
-              <div><span class="text-muted">签退时间：</span>{{ todayRecord.check_out_time || "未签退" }}</div>
-              <div><span class="text-muted">状态：</span><el-tag :type="statusTagType(todayRecord.status_code)">{{ todayRecord.status }}</el-tag></div>
+              <div
+                ><span class="text-muted">签到时间：</span
+                >{{ todayRecord.check_in_time || "未签到" }}</div
+              >
+              <div
+                ><span class="text-muted">签退时间：</span
+                >{{ todayRecord.check_out_time || "未签退" }}</div
+              >
+              <div
+                ><span class="text-muted">状态：</span
+                ><el-tag :type="statusTagType(todayRecord.status_code)">{{
+                  todayRecord.status
+                }}</el-tag></div
+              >
             </div>
           </div>
         </el-card>
@@ -74,7 +89,7 @@ const loading = ref(false);
 
 const todayRecord = computed(() => {
   const today = new Date().toISOString().split("T")[0];
-  return attendanceList.value.find(r => r.date === today);
+  return attendanceList.value.find((r) => r.date === today);
 });
 
 const checkedIn = computed(() => !!todayRecord.value?.check_in_time);
@@ -82,7 +97,7 @@ const checkedOut = computed(() => !!todayRecord.value?.check_out_time);
 
 const stat = computed(() => {
   const s = { normal: 0, late: 0, early: 0, absent: 0 };
-  attendanceList.value.forEach(r => {
+  attendanceList.value.forEach((r) => {
     if (r.status_code === 0) s.normal++;
     else if (r.status_code === 1) s.late++;
     else if (r.status_code === 2) s.early++;
@@ -132,8 +147,18 @@ onMounted(loadRecords);
 </script>
 
 <style scoped>
-.attendance-summary { row-gap: 16px; }
-.attendance-summary > .el-col { display: flex; }
-.attendance-summary .el-card { flex: 1; }
-.attendance-record { display: grid; gap: 10px; line-height: 1.6; }
+.attendance-summary {
+  row-gap: 16px;
+}
+.attendance-summary > .el-col {
+  display: flex;
+}
+.attendance-summary .el-card {
+  flex: 1;
+}
+.attendance-record {
+  display: grid;
+  gap: 10px;
+  line-height: 1.6;
+}
 </style>

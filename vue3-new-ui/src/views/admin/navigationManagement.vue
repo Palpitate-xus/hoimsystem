@@ -14,7 +14,11 @@
           <el-table-column prop="department_name" label="关联科室" />
           <el-table-column prop="floor" label="楼层" />
           <el-table-column label="操作" width="100">
-            <template #default="{ row }"><el-button size="small" type="danger" @click="removeNode(row)">删除</el-button></template>
+            <template #default="{ row }"
+              ><el-button size="small" type="danger" @click="removeNode(row)"
+                >删除</el-button
+              ></template
+            >
           </el-table-column>
         </el-table>
       </el-tab-pane>
@@ -29,7 +33,11 @@
           <el-table-column prop="distance" label="距离（米）" />
           <el-table-column prop="instruction" label="指引" />
           <el-table-column label="操作" width="100">
-            <template #default="{ row }"><el-button size="small" type="danger" @click="removeEdge(row)">删除</el-button></template>
+            <template #default="{ row }"
+              ><el-button size="small" type="danger" @click="removeEdge(row)"
+                >删除</el-button
+              ></template
+            >
           </el-table-column>
         </el-table>
       </el-tab-pane>
@@ -39,24 +47,67 @@
       <el-form class="dialog-form" :model="nodeForm" label-width="90px">
         <el-form-item label="编码" required><el-input v-model="nodeForm.code" /></el-form-item>
         <el-form-item label="名称" required><el-input v-model="nodeForm.name" /></el-form-item>
-        <el-form-item label="类型"><el-select v-model="nodeForm.node_type"><el-option label="入口" value="entrance" /><el-option label="科室" value="department" /><el-option label="途经点" value="waypoint" /></el-select></el-form-item>
-        <el-form-item label="院区"><el-select v-model="nodeForm.campus_id" clearable><el-option v-for="item in campuses" :key="item.id" :label="item.name" :value="item.id" /></el-select></el-form-item>
-        <el-form-item label="关联科室"><el-select v-model="nodeForm.department_id" clearable filterable><el-option v-for="item in departments" :key="item.id" :label="item.name" :value="item.id" /></el-select></el-form-item>
+        <el-form-item label="类型"
+          ><el-select v-model="nodeForm.node_type"
+            ><el-option label="入口" value="entrance" /><el-option
+              label="科室"
+              value="department" /><el-option label="途经点" value="waypoint" /></el-select
+        ></el-form-item>
+        <el-form-item label="院区"
+          ><el-select v-model="nodeForm.campus_id" clearable
+            ><el-option
+              v-for="item in campuses"
+              :key="item.id"
+              :label="item.name"
+              :value="item.id" /></el-select
+        ></el-form-item>
+        <el-form-item label="关联科室"
+          ><el-select v-model="nodeForm.department_id" clearable filterable
+            ><el-option
+              v-for="item in departments"
+              :key="item.id"
+              :label="item.name"
+              :value="item.id" /></el-select
+        ></el-form-item>
         <el-form-item label="楼层"><el-input v-model="nodeForm.floor" /></el-form-item>
         <el-form-item label="位置"><el-input v-model="nodeForm.location" /></el-form-item>
       </el-form>
-      <template #footer><el-button @click="nodeDialogVisible = false">取消</el-button><el-button type="primary" @click="submitNode">保存</el-button></template>
+      <template #footer
+        ><el-button @click="nodeDialogVisible = false">取消</el-button
+        ><el-button type="primary" @click="submitNode">保存</el-button></template
+      >
     </el-dialog>
 
     <el-dialog v-model="edgeDialogVisible" title="新增路线" width="520px">
       <el-form class="dialog-form" :model="edgeForm" label-width="90px">
-        <el-form-item label="起点" required><el-select v-model="edgeForm.from_node_id" filterable><el-option v-for="item in nodes" :key="item.node_id" :label="item.name" :value="item.node_id" /></el-select></el-form-item>
-        <el-form-item label="终点" required><el-select v-model="edgeForm.to_node_id" filterable><el-option v-for="item in nodes" :key="item.node_id" :label="item.name" :value="item.node_id" /></el-select></el-form-item>
-        <el-form-item label="距离（米）" required><el-input-number v-model="edgeForm.distance" :min="0.1" :max="100000" :precision="1" /></el-form-item>
+        <el-form-item label="起点" required
+          ><el-select v-model="edgeForm.from_node_id" filterable
+            ><el-option
+              v-for="item in nodes"
+              :key="item.node_id"
+              :label="item.name"
+              :value="item.node_id" /></el-select
+        ></el-form-item>
+        <el-form-item label="终点" required
+          ><el-select v-model="edgeForm.to_node_id" filterable
+            ><el-option
+              v-for="item in nodes"
+              :key="item.node_id"
+              :label="item.name"
+              :value="item.node_id" /></el-select
+        ></el-form-item>
+        <el-form-item label="距离（米）" required
+          ><el-input-number v-model="edgeForm.distance" :min="0.1" :max="100000" :precision="1"
+        /></el-form-item>
         <el-form-item label="路线指引"><el-input v-model="edgeForm.instruction" /></el-form-item>
-        <el-form-item label="双向"><el-switch v-model="edgeForm.bidirectional" :active-value="1" :inactive-value="0" /></el-form-item>
+        <el-form-item label="双向"
+          ><el-switch v-model="edgeForm.bidirectional" :active-value="1" :inactive-value="0"
+        /></el-form-item>
       </el-form>
-      <template #footer><el-button @click="edgeDialogVisible = false">取消</el-button><el-button type="primary" @click="submitEdge">保存</el-button></template>
+      <template #footer
+        ><el-button @click="edgeDialogVisible = false">取消</el-button
+        ><el-button type="primary" @click="submitEdge">保存</el-button></template
+      >
     </el-dialog>
   </div>
 </template>
@@ -65,7 +116,14 @@
 import { onMounted, ref } from "vue";
 import { ElMessage, ElMessageBox } from "element-plus";
 import { getCampusList, getDepartmentList } from "@/api/admin";
-import { createNavigationEdge, createNavigationNode, deleteNavigationEdge, deleteNavigationNode, getNavigationEdgesAdmin, getNavigationNodesAdmin } from "@/api/navigation";
+import {
+  createNavigationEdge,
+  createNavigationNode,
+  deleteNavigationEdge,
+  deleteNavigationNode,
+  getNavigationEdgesAdmin,
+  getNavigationNodesAdmin,
+} from "@/api/navigation";
 
 const activeTab = ref("nodes");
 const loading = ref(false);
@@ -81,7 +139,12 @@ const edgeForm = ref({ distance: 1, bidirectional: 1, status: 1 });
 const loadData = async () => {
   loading.value = true;
   try {
-    const [nodeRes, edgeRes, campusRes, departmentRes] = await Promise.all([getNavigationNodesAdmin(), getNavigationEdgesAdmin(), getCampusList(), getDepartmentList()]);
+    const [nodeRes, edgeRes, campusRes, departmentRes] = await Promise.all([
+      getNavigationNodesAdmin(),
+      getNavigationEdgesAdmin(),
+      getCampusList(),
+      getDepartmentList(),
+    ]);
     nodes.value = nodeRes.data || [];
     edges.value = edgeRes.data || [];
     campuses.value = campusRes.data || [];
@@ -91,11 +154,51 @@ const loadData = async () => {
   }
 };
 
-const openNodeDialog = () => { nodeForm.value = { node_type: "waypoint", status: 1 }; nodeDialogVisible.value = true; };
-const openEdgeDialog = () => { edgeForm.value = { distance: 1, bidirectional: 1, status: 1 }; edgeDialogVisible.value = true; };
-const submitNode = async () => { try { await createNavigationNode(nodeForm.value); ElMessage.success("节点已保存"); nodeDialogVisible.value = false; await loadData(); } catch (error) { ElMessage.error(error.msg || "节点保存失败"); } };
-const submitEdge = async () => { try { await createNavigationEdge(edgeForm.value); ElMessage.success("路线已保存"); edgeDialogVisible.value = false; await loadData(); } catch (error) { ElMessage.error(error.msg || "路线保存失败"); } };
-const removeNode = (row) => { ElMessageBox.confirm("确认删除该节点？被路线使用时无法删除。", "提示", { type: "warning" }).then(async () => { await deleteNavigationNode({ node_id: row.node_id }); ElMessage.success("删除成功"); await loadData(); }).catch(() => {}); };
-const removeEdge = (row) => { ElMessageBox.confirm("确认删除该路线？", "提示", { type: "warning" }).then(async () => { await deleteNavigationEdge({ edge_id: row.edge_id }); ElMessage.success("删除成功"); await loadData(); }).catch(() => {}); };
+const openNodeDialog = () => {
+  nodeForm.value = { node_type: "waypoint", status: 1 };
+  nodeDialogVisible.value = true;
+};
+const openEdgeDialog = () => {
+  edgeForm.value = { distance: 1, bidirectional: 1, status: 1 };
+  edgeDialogVisible.value = true;
+};
+const submitNode = async () => {
+  try {
+    await createNavigationNode(nodeForm.value);
+    ElMessage.success("节点已保存");
+    nodeDialogVisible.value = false;
+    await loadData();
+  } catch (error) {
+    ElMessage.error(error.msg || "节点保存失败");
+  }
+};
+const submitEdge = async () => {
+  try {
+    await createNavigationEdge(edgeForm.value);
+    ElMessage.success("路线已保存");
+    edgeDialogVisible.value = false;
+    await loadData();
+  } catch (error) {
+    ElMessage.error(error.msg || "路线保存失败");
+  }
+};
+const removeNode = (row) => {
+  ElMessageBox.confirm("确认删除该节点？被路线使用时无法删除。", "提示", { type: "warning" })
+    .then(async () => {
+      await deleteNavigationNode({ node_id: row.node_id });
+      ElMessage.success("删除成功");
+      await loadData();
+    })
+    .catch(() => {});
+};
+const removeEdge = (row) => {
+  ElMessageBox.confirm("确认删除该路线？", "提示", { type: "warning" })
+    .then(async () => {
+      await deleteNavigationEdge({ edge_id: row.edge_id });
+      ElMessage.success("删除成功");
+      await loadData();
+    })
+    .catch(() => {});
+};
 onMounted(loadData);
 </script>

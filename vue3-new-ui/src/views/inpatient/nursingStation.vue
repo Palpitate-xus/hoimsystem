@@ -9,7 +9,13 @@
           <div class="page-filter-row">
             <el-input v-model="patientKeyword" placeholder="搜索患者" clearable size="small" />
           </div>
-          <el-table :data="filteredInpatients" size="small" highlight-current-row @current-change="onPatientSelect" empty-text="暂无在院患者">
+          <el-table
+            :data="filteredInpatients"
+            size="small"
+            highlight-current-row
+            @current-change="onPatientSelect"
+            empty-text="暂无在院患者"
+          >
             <el-table-column prop="bed_no" label="床号" width="60" />
             <el-table-column prop="patient_name" label="姓名" width="80" />
             <el-table-column prop="admission_diagnosis" label="诊断" show-overflow-tooltip />
@@ -20,42 +26,81 @@
         <el-card v-if="currentPatient" shadow="never" class="workspace-panel">
           <el-tabs v-model="activeTab">
             <el-tab-pane label="结构化观测" name="observations" lazy>
-              <inpatient-observation-panel v-if="activeTab === 'observations'" :patient-id="Number(currentPatient.patient_id)" :admission-id="currentPatient.admission_id" :active="activeTab === 'observations'" />
+              <inpatient-observation-panel
+                v-if="activeTab === 'observations'"
+                :patient-id="Number(currentPatient.patient_id)"
+                :admission-id="currentPatient.admission_id"
+                :active="activeTab === 'observations'"
+              />
             </el-tab-pane>
-            <el-tab-pane label="检验来源" name="laboratory" lazy><inpatient-lab-source-panel v-if="activeTab === 'laboratory'" :patient-id="Number(currentPatient.patient_id)" :admission-id="currentPatient.admission_id" :active="activeTab === 'laboratory'" /></el-tab-pane>
+            <el-tab-pane label="检验来源" name="laboratory" lazy
+              ><inpatient-lab-source-panel
+                v-if="activeTab === 'laboratory'"
+                :patient-id="Number(currentPatient.patient_id)"
+                :admission-id="currentPatient.admission_id"
+                :active="activeTab === 'laboratory'"
+            /></el-tab-pane>
             <el-tab-pane label="医嘱执行" name="execution">
               <div class="page-toolbar">
-                <el-select v-model="executionFilter" placeholder="状态" clearable size="small" style="width: 120px;">
+                <el-select
+                  v-model="executionFilter"
+                  placeholder="状态"
+                  clearable
+                  size="small"
+                  style="width: 120px"
+                >
                   <el-option label="待执行" :value="0" />
                   <el-option label="已执行" :value="1" />
                 </el-select>
                 <el-button type="primary" size="small" @click="loadExecutions">查询</el-button>
               </div>
-              <el-table :data="filteredExecutions" size="small" v-loading="executionLoading" empty-text="暂无医嘱执行">
+              <el-table
+                :data="filteredExecutions"
+                size="small"
+                v-loading="executionLoading"
+                empty-text="暂无医嘱执行"
+              >
                 <el-table-column prop="patient_name" label="患者" width="80" />
                 <el-table-column prop="item_names" label="医嘱内容" show-overflow-tooltip />
                 <el-table-column prop="order_type_text" label="类型" width="60" />
                 <el-table-column prop="planned_time" label="计划时间" width="140" />
                 <el-table-column prop="execution_time" label="执行时间" width="140" />
                 <el-table-column label="状态" width="70">
-                  <template #default="{row}">
-                    <el-tag v-if="row.status===0" size="small" type="warning">{{ row.status_text }}</el-tag>
-                    <el-tag v-else-if="row.status===1" size="small" type="success">{{ row.status_text }}</el-tag>
+                  <template #default="{ row }">
+                    <el-tag v-if="row.status === 0" size="small" type="warning">{{
+                      row.status_text
+                    }}</el-tag>
+                    <el-tag v-else-if="row.status === 1" size="small" type="success">{{
+                      row.status_text
+                    }}</el-tag>
                     <el-tag v-else size="small" type="info">{{ row.status_text }}</el-tag>
                   </template>
                 </el-table-column>
                 <el-table-column label="操作" width="100">
-                  <template #default="{row}">
-                    <el-button v-if="row.status===0" size="small" type="success" @click="executeItem(row)">执行</el-button>
+                  <template #default="{ row }">
+                    <el-button
+                      v-if="row.status === 0"
+                      size="small"
+                      type="success"
+                      @click="executeItem(row)"
+                      >执行</el-button
+                    >
                   </template>
                 </el-table-column>
               </el-table>
             </el-tab-pane>
             <el-tab-pane label="护理记录" name="nursing">
               <div class="page-toolbar">
-                <el-button type="primary" size="small" @click="openNursingDialog()">新增护理记录</el-button>
+                <el-button type="primary" size="small" @click="openNursingDialog()"
+                  >新增护理记录</el-button
+                >
               </div>
-              <el-table :data="nursingRecords" size="small" v-loading="nursingLoading" empty-text="暂无护理记录">
+              <el-table
+                :data="nursingRecords"
+                size="small"
+                v-loading="nursingLoading"
+                empty-text="暂无护理记录"
+              >
                 <el-table-column prop="record_time" label="记录时间" width="140" />
                 <el-table-column prop="consciousness" label="意识" width="70" />
                 <el-table-column prop="temperature" label="体温" width="70" />
@@ -70,10 +115,23 @@
             </el-tab-pane>
             <el-tab-pane label="体温单" name="temperature">
               <div class="page-toolbar">
-                <el-date-picker v-model="tempDate" type="date" placeholder="选择日期" size="small" value-format="YYYY-MM-DD" />
-                <el-button type="primary" size="small" @click="openTempDialog()">录入体温</el-button>
+                <el-date-picker
+                  v-model="tempDate"
+                  type="date"
+                  placeholder="选择日期"
+                  size="small"
+                  value-format="YYYY-MM-DD"
+                />
+                <el-button type="primary" size="small" @click="openTempDialog()"
+                  >录入体温</el-button
+                >
               </div>
-              <el-table :data="temperatureRecords" size="small" v-loading="tempLoading" empty-text="暂无体温记录">
+              <el-table
+                :data="temperatureRecords"
+                size="small"
+                v-loading="tempLoading"
+                empty-text="暂无体温记录"
+              >
                 <el-table-column prop="time_point" label="时间点" width="80" />
                 <el-table-column prop="temperature" label="体温" width="70" />
                 <el-table-column prop="pulse" label="脉搏" width="60" />
@@ -98,10 +156,19 @@
     <el-dialog v-model="nursingDialogVisible" title="新增护理记录" width="500px">
       <el-form class="dialog-form" :model="nursingForm" label-width="80px">
         <el-form-item label="记录时间">
-          <el-date-picker v-model="nursingForm.record_time" type="datetime" placeholder="选择时间" value-format="YYYY-MM-DD HH:mm:ss" />
+          <el-date-picker
+            v-model="nursingForm.record_time"
+            type="datetime"
+            placeholder="选择时间"
+            value-format="YYYY-MM-DD HH:mm:ss"
+          />
         </el-form-item>
         <el-form-item label="意识">
-          <el-select v-model="nursingForm.consciousness" placeholder="选择意识状态" class="form-full-width">
+          <el-select
+            v-model="nursingForm.consciousness"
+            placeholder="选择意识状态"
+            class="form-full-width"
+          >
             <el-option label="清醒" value="清醒" />
             <el-option label="嗜睡" value="嗜睡" />
             <el-option label="昏迷" value="昏迷" />
@@ -111,7 +178,12 @@
         <el-row :gutter="10">
           <el-col :xs="24" :sm="12">
             <el-form-item label="体温">
-              <el-input-number v-model="nursingForm.temperature" :precision="1" :min="30" :max="45" />
+              <el-input-number
+                v-model="nursingForm.temperature"
+                :precision="1"
+                :min="30"
+                :max="45"
+              />
             </el-form-item>
           </el-col>
           <el-col :xs="24" :sm="12">
@@ -161,7 +233,12 @@
     <el-dialog v-model="tempDialogVisible" title="录入体温" width="500px">
       <el-form class="dialog-form" :model="tempForm" label-width="80px">
         <el-form-item label="日期">
-          <el-date-picker v-model="tempForm.record_date" type="date" placeholder="选择日期" value-format="YYYY-MM-DD" />
+          <el-date-picker
+            v-model="tempForm.record_date"
+            type="date"
+            placeholder="选择日期"
+            value-format="YYYY-MM-DD"
+          />
         </el-form-item>
         <el-form-item label="时间点">
           <el-select v-model="tempForm.time_point" placeholder="选择时间点" class="form-full-width">
@@ -240,8 +317,12 @@ import { getInpatientList } from "@/api/admission";
 import { getExecutionList, executeOrder } from "@/api/inpatientOrder";
 import { getNursingRecordList, createNursingRecord } from "@/api/nursing";
 import { getTemperatureRecordList, createTemperatureRecord } from "@/api/nursing";
-const InpatientObservationPanel = defineAsyncComponent(() => import("@/components/InpatientObservationPanel/index.vue"));
-const InpatientLabSourcePanel = defineAsyncComponent(() => import("@/components/InpatientLabSourcePanel/index.vue"));
+const InpatientObservationPanel = defineAsyncComponent(
+  () => import("@/components/InpatientObservationPanel/index.vue")
+);
+const InpatientLabSourcePanel = defineAsyncComponent(
+  () => import("@/components/InpatientLabSourcePanel/index.vue")
+);
 
 const inpatients = ref([]);
 const patientKeyword = ref("");
@@ -266,12 +347,17 @@ const tempForm = ref({ time_point: "06:00" });
 const filteredInpatients = computed(() => {
   if (!patientKeyword.value) return inpatients.value;
   const kw = patientKeyword.value.toLowerCase();
-  return inpatients.value.filter(p => p.patient_name.toLowerCase().includes(kw));
+  return inpatients.value.filter((p) => p.patient_name.toLowerCase().includes(kw));
 });
 
 const filteredExecutions = computed(() => {
-  if (executionFilter.value === "" || executionFilter.value === undefined || executionFilter.value === null) return executions.value;
-  return executions.value.filter(e => e.status === executionFilter.value);
+  if (
+    executionFilter.value === "" ||
+    executionFilter.value === undefined ||
+    executionFilter.value === null
+  )
+    return executions.value;
+  return executions.value.filter((e) => e.status === executionFilter.value);
 });
 
 const loadInpatients = async () => {
@@ -295,7 +381,9 @@ const loadAllData = async () => {
 const loadExecutions = async () => {
   executionLoading.value = true;
   const res = await getExecutionList({ order_id: undefined });
-  executions.value = (res.data || []).filter(e => e.patient_name === currentPatient.value.patient_name);
+  executions.value = (res.data || []).filter(
+    (e) => e.patient_name === currentPatient.value.patient_name
+  );
   executionLoading.value = false;
 };
 
@@ -333,7 +421,11 @@ const openNursingDialog = () => {
 const submitNursing = async () => {
   if (!currentPatient.value) return;
   try {
-    await createNursingRecord({ ...nursingForm.value, admission_id: currentPatient.value.admission_id, patient_id: currentPatient.value.patient_id });
+    await createNursingRecord({
+      ...nursingForm.value,
+      admission_id: currentPatient.value.admission_id,
+      patient_id: currentPatient.value.patient_id,
+    });
     ElMessage.success("记录成功");
     nursingDialogVisible.value = false;
     loadNursingRecords();
@@ -350,7 +442,11 @@ const openTempDialog = () => {
 const submitTemp = async () => {
   if (!currentPatient.value) return;
   try {
-    await createTemperatureRecord({ ...tempForm.value, admission_id: currentPatient.value.admission_id, patient_id: currentPatient.value.patient_id });
+    await createTemperatureRecord({
+      ...tempForm.value,
+      admission_id: currentPatient.value.admission_id,
+      patient_id: currentPatient.value.patient_id,
+    });
     ElMessage.success("录入成功");
     tempDialogVisible.value = false;
     loadTemperatureRecords();

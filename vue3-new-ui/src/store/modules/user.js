@@ -5,11 +5,7 @@
 
 import { getUserInfo, login, logout } from "@/api/user";
 import { getMyAccess } from "@/api/access";
-import {
-  getAccessToken,
-  removeAccessToken,
-  setAccessToken,
-} from "@/utils/accessToken";
+import { getAccessToken, removeAccessToken, setAccessToken } from "@/utils/accessToken";
 import { resetRouter } from "@/router";
 import { tokenName } from "@/config";
 import { ElMessage } from "element-plus";
@@ -46,13 +42,20 @@ const mutations = {
     state.avatar = avatar;
   },
   setPermissions(state, permissions) {
-    if (JSON.stringify(state.permissions) !== JSON.stringify(permissions)) state.authorization = null;
+    if (JSON.stringify(state.permissions) !== JSON.stringify(permissions))
+      state.authorization = null;
     state.permissions = permissions;
   },
 };
 function validAuthorization(value) {
-  return value == null || typeof value.version === 'string' && ['existing', 'assigned'].includes(value.data_scope) &&
-    ['permission_codes', 'denied_route_names'].every(key => Array.isArray(value[key]) && value[key].every(item => typeof item === 'string'));
+  return (
+    value == null ||
+    (typeof value.version === "string" &&
+      ["existing", "assigned"].includes(value.data_scope) &&
+      ["permission_codes", "denied_route_names"].every(
+        (key) => Array.isArray(value[key]) && value[key].every((item) => typeof item === "string")
+      ))
+  );
 }
 const actions = {
   setPermissions({ commit }, permissions) {
@@ -89,7 +92,8 @@ const actions = {
     }
   },
   async refreshAuthorization({ commit, state }) {
-    const token = state.accessToken, username = state.username;
+    const token = state.accessToken,
+      username = state.username;
     if (!token) return null;
     const { data } = await getMyAccess();
     if (state.accessToken !== token || state.username !== username) return null;

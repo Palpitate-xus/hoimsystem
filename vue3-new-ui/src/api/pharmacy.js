@@ -39,11 +39,19 @@ export function returnMedicine(data) {
 }
 
 export function getLowStockDrugs(threshold = 10, keyword = "") {
-  return request({ url: "pharmaceuticalManagement/lowStock", method: "get", params: { threshold, keyword } });
+  return request({
+    url: "pharmaceuticalManagement/lowStock",
+    method: "get",
+    params: { threshold, keyword },
+  });
 }
 
 export function getNearExpiryDrugs(days = 30, keyword = "") {
-  return request({ url: "pharmaceuticalManagement/nearExpiry", method: "get", params: { days, keyword } });
+  return request({
+    url: "pharmaceuticalManagement/nearExpiry",
+    method: "get",
+    params: { days, keyword },
+  });
 }
 
 export function stockCheck(data) {
@@ -58,17 +66,33 @@ export function getReviewList(keyword = "") {
   return request({ url: "pharmacy/reviewList", method: "get", params: { keyword } });
 }
 
-export function getDrugDamageList(status) { return request({ url: "pharmacy/drugDamage/list", method: "get", params: status === undefined ? {} : { status } }); }
-export function createDrugDamage(data) { return request({ url: "pharmacy/drugDamage/create", method: "post", data }); }
-export function approveDrugDamage(data) { return request({ url: "pharmacy/drugDamage/approve", method: "post", data }); }
-export function rejectDrugDamage(data) { return request({ url: "pharmacy/drugDamage/reject", method: "post", data }); }
+export function getDrugDamageList(status) {
+  return request({
+    url: "pharmacy/drugDamage/list",
+    method: "get",
+    params: status === undefined ? {} : { status },
+  });
+}
+export function createDrugDamage(data) {
+  return request({ url: "pharmacy/drugDamage/create", method: "post", data });
+}
+export function approveDrugDamage(data) {
+  return request({ url: "pharmacy/drugDamage/approve", method: "post", data });
+}
+export function rejectDrugDamage(data) {
+  return request({ url: "pharmacy/drugDamage/reject", method: "post", data });
+}
 
 export function getDispenseStats(params = {}) {
   return request({ url: "pharmacy/dispenseStats", method: "get", params });
 }
 
 export function getInventoryAdjustments(status) {
-  return request({ url: "pharmacy/inventoryAdjustment/list", method: "get", params: status === undefined ? {} : { status } });
+  return request({
+    url: "pharmacy/inventoryAdjustment/list",
+    method: "get",
+    params: status === undefined ? {} : { status },
+  });
 }
 
 export function createInventoryAdjustment(data) {
@@ -83,9 +107,21 @@ export function rejectInventoryAdjustment(data) {
   return request({ url: "pharmacy/inventoryAdjustment/reject", method: "post", data });
 }
 
-export function getDispenseVerificationList() { return request({ url: "pharmacy/verificationList", method: "get" }); }
-export function verifyDispense(data) { return request({ url: "pharmacy/verify", method: "post", data }); }
-export function getSpecialDrugList() { return request({ url: "specialDrug/list", method: "get" }); }
-export function createSpecialDrug(data) { return request({ url: "specialDrug/create", method: "post", data }); }
-export function approveSpecialDrug(data) { return request({ url: "specialDrug/approve", method: "post", data }); }
-export function rejectSpecialDrug(data) { return request({ url: "specialDrug/reject", method: "post", data }); }
+export function getDispenseVerificationList() {
+  return request({ url: "pharmacy/verificationList", method: "get" });
+}
+export function verifyDispense(data) {
+  return request({ url: "pharmacy/verify", method: "post", data });
+}
+export function getSpecialDrugList() {
+  return request({ url: "specialDrug/list", method: "get" });
+}
+export function createSpecialDrug(data) {
+  return request({ url: "specialDrug/create", method: "post", data });
+}
+export function approveSpecialDrug(data) {
+  return request({ url: "specialDrug/approve", method: "post", data });
+}
+export function rejectSpecialDrug(data) {
+  return request({ url: "specialDrug/reject", method: "post", data });
+}

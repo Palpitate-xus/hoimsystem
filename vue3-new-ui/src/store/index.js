@@ -4,24 +4,24 @@
  * @description 这是一个兼容层，允许项目逐步从Vuex迁移到Pinia
  */
 
-import { createStore } from 'vuex'
+import { createStore } from "vuex";
 
 // 从modules目录导入所有模块
-const files = require.context('./modules', false, /\.js$/)
-const modules = {}
+const files = require.context("./modules", false, /\.js$/);
+const modules = {};
 
 files.keys().forEach((key) => {
-  modules[key.replace(/(\.\/|\.js)/g, '')] = files(key).default
-})
+  modules[key.replace(/(\.\/|\.js)/g, "")] = files(key).default;
+});
 
 // 为所有模块添加namespaced
 Object.keys(modules).forEach((key) => {
-  modules[key]['namespaced'] = true
-})
+  modules[key]["namespaced"] = true;
+});
 
 // 创建store
 const store = createStore({
   modules,
-})
+});
 
-export default store
+export default store;

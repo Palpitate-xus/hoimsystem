@@ -12,6 +12,7 @@
 | 选择记录 | `selection-list`、`selection-card`、`selected-card` |
 | 步骤页面 | `step-form`、`step-content` |
 | 次要信息 | `field-help`、`text-muted`；状态使用 `text-success`、`text-warning`、`text-danger` |
+| 登录与注册 | 共用 `components/AuthPanel`，系统名称读取同一配置，表单自然滚动，密码显隐按钮支持键盘 |
 
 普通查询控件统一为 36px，表格行内的小按钮保持紧凑。主卡片使用单边框、12px 圆角和 20px 内容间距；弹窗、子表格和展开明细分别使用自身内容布局。空列表保留表头、空态与分页，主体随可用视口延展。
 

@@ -330,6 +330,20 @@ html body {
   html body .el-dialog .el-form-item__content {
     min-width: 0;
   }
+  html body .el-dialog .el-radio-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    max-width: 100%;
+  }
+  html body .el-dialog .el-radio-button__inner {
+    border: var(--el-border);
+    border-radius: var(--ui-radius);
+    box-shadow: none;
+  }
+  html body .el-dialog .el-radio-button.is-active .el-radio-button__inner {
+    border-color: var(--el-color-primary);
+  }
   html body .page-toolbar > .page-actions {
     margin-left: 0;
   }

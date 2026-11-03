@@ -1,0 +1,102 @@
+{
+  "date": "2026-11-03",
+  "change": "HOIM医疗品牌、业务流程AI入口、右下角非模态助手",
+  "artifact": {
+    "index_sha256": "d5720951ca8ce89fa6eee697ccb605c223cada323f6703c7fde6f71b1030282e",
+    "asset_files": 402,
+    "deployed_index_sha256": "d5720951ca8ce89fa6eee697ccb605c223cada323f6703c7fde6f71b1030282e",
+    "preview_url": "http://172.20.137.133:51891",
+    "bind": "0.0.0.0:51891"
+  },
+  "entry_points": {
+    "existing_ai_action_buttons": 42,
+    "other_verified_source_launchers": 4,
+    "selected_inpatient_pages": [
+      "inpatientOrder",
+      "emr",
+      "nursingStation",
+      "inpatientCharge",
+      "discharge"
+    ],
+    "management_route": "/ai/manage",
+    "direct_task_route": "/ai/workbench"
+  },
+  "validation": {
+    "node_unit_tests": {
+      "passed": 396,
+      "failed": 0
+    },
+    "general_browser_tests": {
+      "unique_passed": 314,
+      "failed": 0
+    },
+    "existing_ai_browser_tests": {
+      "unique_passed": 130,
+      "failed": 0
+    },
+    "floating_assistant_browser_tests": {
+      "unique_passed": 25,
+      "failed": 0
+    },
+    "total_browser_unique_passed": 469,
+    "browser_api_source": "显式API夹具与真实生产构建",
+    "live_preview": {
+      "roles": 11,
+      "viewports": [
+        1440,
+        390
+      ],
+      "passed": true,
+      "business_writes": 0,
+      "ai_tasks_created": 0
+    },
+    "brand_combinations": 15,
+    "format_checked_source_files": 626,
+    "static_style_audited_sources": 619
+  },
+  "bundle_bytes": {
+    "largest_javascript": 664608,
+    "total_javascript": 5946870,
+    "total_assets": 6766124,
+    "limits": {
+      "largest_javascript": 700000,
+      "total_javascript": 6000000,
+      "total_assets": 7000000
+    }
+  },
+  "reruns": [
+    {
+      "group": "general",
+      "reason": "新增隐藏AI任务路由，更新固定隐藏页期望",
+      "initial_passed": 313,
+      "initial_failed": 1,
+      "targeted_passed": 1
+    },
+    {
+      "group": "existing_ai",
+      "reason": "预览异步请求到达后再断言原AKI绑定",
+      "initial_passed": 129,
+      "initial_failed": 1,
+      "targeted_complete_file_passed": 9
+    },
+    {
+      "group": "floating_assistant",
+      "reason": "精确定位顶级菜单；跨页等待目标业务视图过渡结束",
+      "final_unique_passed": 25
+    }
+  ],
+  "raw_evidence_root": ".local-preview/floating-ai-20261103",
+  "summaries": [
+    "general-summary.json",
+    "ai-summary.json",
+    "shell-summary.json",
+    "shell-workflow-summary.json"
+  ],
+  "live_evidence_root": ".local-preview/ai-shell-20261103",
+  "screenshots": [
+    "doc_assets/ui-cockpit.png",
+    "doc_assets/ui-mobile.png",
+    "doc_assets/ui-ai-assistant.png",
+    "doc_assets/ui-ai-assistant-mobile.png"
+  ]
+}

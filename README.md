@@ -533,7 +533,8 @@ python seed_default_accounts.py
 | [API 文档](doc/apiDoc.md) | 核心接口定义；当前 1,093 个 RBAC 路由方法见 [访问矩阵](doc/api-rbac-matrix.md) |
 | [数据库文档](doc/databaseDoc.md) | 核心表结构说明；当前 269 个 ORM 表定义以模型源码为准 |
 | [权限管理](doc/permission-management.md) | 岗位与用户策略、接口与字段权限、数据范围、停用、审计和会话升级 |
-| [AI 使用指南](doc/ai-guide.md) | 工作台、超管配置、来源准备与功能启用 |
+| [AI 使用指南](doc/ai-guide.md) | 流程内助手、超管配置、来源准备与功能启用 |
+| [流程内助手验证](doc/validation/2026-11-03-floating-assistant.md) | 医疗品牌、悬浮助手、患者隔离、角色权限与生产回归 |
 | [模型报错与恢复](doc/ai-error-handling.md) | 错误分类、重试边界、查询恢复和故障排查 |
 | [AI 能力清单](doc/ai-capabilities.md) | 全部 80 项功能、输入、产出及默认角色 |
 | [默认 Prompt](doc/ai-prompts.json) | 任务文本、目录版本及固定系统契约 |

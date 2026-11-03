@@ -600,6 +600,10 @@ docker compose down -v
 
 ![运营驾驶舱](doc_assets/ui-cockpit.png)
 
+| 病历核查悬浮助手 | 手机悬浮助手 |
+|:---:|:---:|
+| <img src="doc_assets/ui-ai-assistant.png" width="760" alt="病历页中绑定当前记录的 AI 助手"> | <img src="doc_assets/ui-ai-assistant-mobile.png" width="260" alt="手机上的 AI 悬浮助手"> |
+
 | 手机工作区 | 登录 |
 |:---:|:---:|
 | <img src="doc_assets/ui-mobile.png" width="260" alt="手机工作区"> | <img src="doc_assets/ui-login.png" width="260" alt="登录页"> |

@@ -67,7 +67,7 @@ for (const [role, label] of Object.entries(roles)) test('the avatar identifies '
   await expect(avatar.locator('.user-role')).toHaveText(label);
   await expect(avatar.getByRole('img', { name: '用户头像' })).toHaveText('合');
   await avatar.click();
-  const settings = page.getByRole('menuitem', { name: '系统设置', exact: true });
+  const settings = page.locator('.custom-dropdown').getByRole('menuitem', { name: '系统设置', exact: true });
   if (['super_admin', 'admin'].includes(role)) {
     await expect(settings).toBeVisible();
     await settings.click();

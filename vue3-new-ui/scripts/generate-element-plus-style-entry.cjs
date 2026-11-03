@@ -21,7 +21,7 @@ const AUDITED_DYNAMIC = /* AUDITED_DYNAMIC */ {
   "src/layouts/components/VabSide/components/VabMenuItem.vue|template|getIconComponent(routeChildren.meta.icon)": "cc267d367f4c0b59bb70f9342cce58523daf92dcd7c84a9bda351d11041bd612",
   "src/layouts/components/VabSide/components/VabSideItem.vue|template|menuComponent": "783e4d710e0324a3a0ce7cd0ace917134a78901d15ee39cdb857bd84530e877a",
   "src/layouts/components/VabSide/components/VabSubmenu.vue|template|getIconComponent(item.meta.icon)": "cd03d090402bd4a2686a7cefbf2a712a07af365e0172471dd276da9e82f49d10",
-  "src/layouts/components/VabTabs/index.vue|template|getTabIcon(item)": "03a6a939e7ba97519a097831c537091bdd92b503df20e90b2b437546834d4cd7",
+  "src/layouts/components/VabTabs/index.vue|template|getTabIcon(item)": "9593c3687d12bc24285e7d358299627f616f5f752c91def43754cd8c523f6b43",
   "src/plugins/index.js|render|iconComponent": "20f6f3e70c4a25a596334482d25ac1124a2f02a4e2ff084042139f0950d23b99",
   "src/views/vab/campaign.vue|template|getCampaignIcon(row.type)": "375d7b1c498a6abb29305c0adb3fd8b749cb4022d5f31b0322e1918a135c98da",
   "src/views/vab/campaign.vue|template|getCampaignIcon(detailCampaign.type)": "375d7b1c498a6abb29305c0adb3fd8b749cb4022d5f31b0322e1918a135c98da",

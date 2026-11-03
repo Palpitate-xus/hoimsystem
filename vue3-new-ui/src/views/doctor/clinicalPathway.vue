@@ -56,9 +56,7 @@
             placeholder='填写步骤数组或含steps数组的对象；保留适用、排除条件及原始数值。例如 {"inclusion":"适用条件","exclusion":"排除条件","steps":["原步骤"]}'
           />
         </el-form-item>
-        <p
-          >空步骤数组仅保存模板草稿。步骤修改后，原AI审核快照失效，须由超级管理员重新导入并审核；预计天数不作个体出院目标。</p
-        >
+
         <el-form-item label="预计天数">
           <el-input-number v-model="form.expected_days" :min="1" />
         </el-form-item>

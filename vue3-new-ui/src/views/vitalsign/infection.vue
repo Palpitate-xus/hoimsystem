@@ -25,12 +25,6 @@
         name="alerts"
         v-if="canCall('GET /api/infection/outbreakAlert')"
       >
-        <el-alert
-          title="同一感染类型/病原体30天内达到3例将标记为预警"
-          type="warning"
-          :closable="false"
-          style="margin-bottom: 16px"
-        />
         <el-table :data="alerts" border empty-text="暂无聚集性病例"
           ><el-table-column prop="infection_type" label="感染类型" /><el-table-column
             prop="pathogen"

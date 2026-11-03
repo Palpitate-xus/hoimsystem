@@ -18,12 +18,6 @@
 
       <!-- 缴费日口径：按支付渠道拆分 -->
       <template v-if="basis === 'paid' && result.date">
-        <el-alert
-          type="info"
-          :closable="false"
-          title="以 Payment.paid_time 实际资金发生日统计；跨日缴费/退费不再错配到开单日"
-          style="margin-bottom: 12px"
-        />
         <el-descriptions :column="3" border>
           <el-descriptions-item label="日期">{{ result.date }}</el-descriptions-item>
           <el-descriptions-item label="总收入">{{ result.total_income }}</el-descriptions-item>

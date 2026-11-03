@@ -2,12 +2,6 @@
   <div class="app-container">
     <el-card>
       <div class="page-section">
-        <el-alert
-          title="请逐一输入各药品的实盘数量，系统将自动对比系统库存并生成盈亏"
-          type="info"
-          :closable="false"
-          show-icon
-        />
         <el-table :data="drugList" v-loading="loading" empty-text="暂无记录">
           <el-table-column prop="name" label="药品名称" />
           <el-table-column prop="stock" label="系统库存" />

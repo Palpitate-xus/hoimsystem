@@ -59,9 +59,6 @@
               >退费</el-button
             >
             <el-button size="small" link type="primary" @click="showDetail(row)">详情</el-button>
-            <span v-if="row.patient_id" class="charge-ai-scope-note"
-              >AI 完整账目核对请从住院收费记录进入</span
-            >
           </template>
         </el-table-column>
       </el-table>

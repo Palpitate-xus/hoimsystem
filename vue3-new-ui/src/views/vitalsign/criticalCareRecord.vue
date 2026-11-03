@@ -92,7 +92,6 @@
           ><el-button @click="load">刷新</el-button></el-form-item
         >
       </el-form>
-      <p>观测时点留空时仅保留登记时间；GCS 总分为人工原记录，未提供分项时不能验证其计算。</p>
     </el-card>
     <el-card>
       <el-table :data="records" v-loading="loading" border empty-text="暂无危重护理记录">

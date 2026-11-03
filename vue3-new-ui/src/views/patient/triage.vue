@@ -27,13 +27,7 @@
             :initial-input="{ question: symptomText }"
           />
         </div>
-        <el-alert
-          title="请选择症状，查询建议就诊科室。"
-          description="如出现胸痛、呼吸困难、意识不清、大出血等情况，请立即前往急诊或拨打急救电话。"
-          type="warning"
-          show-icon
-          :closable="false"
-        />
+
         <el-alert
           v-if="emergency"
           title="可能存在急症风险"

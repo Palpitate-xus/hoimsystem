@@ -1,8 +1,5 @@
 <template>
   <div class="app-container">
-    <p
-      >ADR处理与药物过敏分别登记；确认ADR不会自动新增过敏记录。历史结果缺少明确说明时，须核实是已处理还是已排除。</p
-    >
     <el-card>
       <div class="page-toolbar">
         <el-button v-if="canManageAdr" type="primary" @click="handleAdd">上报ADR</el-button>
@@ -104,11 +101,7 @@
       >
     </el-dialog>
     <el-dialog v-model="resolutionDialog" title="ADR处理结果核实" width="540px">
-      <p
-        >原上报 #{{
-          resolutionRow?.reaction_id
-        }}。本次结果为人工处理记录，不自动认定药物因果关系或药物过敏。</p
-      >
+      <el-tag>上报 #{{ resolutionRow?.reaction_id }}</el-tag>
       <el-form class="dialog-form" label-position="top" :disabled="resolutionSaving">
         <el-form-item label="明确处理结果"
           ><el-select v-model="resolutionForm.resolution"

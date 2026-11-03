@@ -335,9 +335,6 @@
         </el-table>
         <el-collapse v-if="checkResult.dose_evaluations?.length"
           ><el-collapse-item title="剂量规则计算依据">
-            <p
-              >逐行比较原始单位一致的剂量。按需、单次或未知频次不计算每日总量；成分累计和未记录用药需药师核实。</p
-            >
             <el-table :data="checkResult.dose_evaluations" size="small" border>
               <el-table-column label="规则" width="120"
                 ><template #default="{ row }"

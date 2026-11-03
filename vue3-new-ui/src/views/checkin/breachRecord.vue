@@ -25,14 +25,6 @@
         show-icon
         style="margin-bottom: 12px"
       />
-      <el-alert
-        v-else
-        title="暂无违约记录"
-        type="success"
-        :closable="false"
-        show-icon
-        style="margin-bottom: 12px"
-      />
 
       <el-table :data="filteredList" v-loading="loading" border empty-text="暂无数据">
         <el-table-column prop="patient_name" label="患者姓名" min-width="120">

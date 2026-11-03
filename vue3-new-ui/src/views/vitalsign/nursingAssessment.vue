@@ -1,12 +1,7 @@
 <template>
   <div class="app-container">
     <el-card>
-      <el-alert
-        v-if="editingId"
-        :title="`继续填写草稿 #${editingId}；保存后仍须单独完成评估`"
-        type="info"
-        :closable="false"
-      />
+      <el-tag v-if="editingId" type="info">正在编辑 #{{ editingId }}</el-tag>
       <el-form label-position="top" class="form-grid" :model="form" @submit.prevent>
         <el-form-item label="住院患者"
           ><el-select
@@ -72,7 +67,6 @@
           ><el-button @click="load">刷新</el-button></el-form-item
         >
       </el-form>
-      <p>空项表示未评估；0分需手动录入。至少评估一项才能完成，请填写实际评估时间。</p>
     </el-card>
     <el-card>
       <el-table :data="records" v-loading="loading" border empty-text="暂无护理评估">

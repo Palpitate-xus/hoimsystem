@@ -8,7 +8,7 @@
           >{{ favorites.length }} 项，保存在当前浏览器</el-descriptions-item
         >
       </el-descriptions>
-      <p class="field-help">账号资料和权限由管理员维护。</p>
+
       <el-button :disabled="!favorites.length" @click="clearFavorites">清空本机任务收藏</el-button>
     </el-card>
   </div>

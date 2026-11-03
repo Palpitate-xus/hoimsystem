@@ -32,7 +32,7 @@
           :closable="false"
           show-icon
         />
-        <el-alert v-else title="所有药品库存充足" type="success" :closable="false" show-icon />
+
         <el-table :data="lowStockList" v-loading="loading" empty-text="暂无记录">
           <el-table-column prop="name" label="药品名称" />
           <el-table-column prop="stock" label="当前库存" sortable>
@@ -89,7 +89,7 @@
           :closable="false"
           show-icon
         />
-        <el-alert v-else title="暂无即将过期的药品" type="success" :closable="false" show-icon />
+
         <el-table :data="nearExpiryList" v-loading="loading" empty-text="暂无记录">
           <el-table-column prop="name" label="药品名称" />
           <el-table-column prop="stock" label="库存" />

@@ -103,11 +103,6 @@
     </el-dialog>
 
     <el-dialog v-model="importDialogVisible" title="批量导入" width="640px">
-      <el-alert
-        type="info"
-        :closable="false"
-        title="先下载模板填写，再按行粘贴到下方（Tab 或逗号分隔），列顺序：本院项目类型、本院项目名称、医保编码、医保名称、类别、自付比例、限价"
-      />
       <el-input
         v-model="importText"
         type="textarea"

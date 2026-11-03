@@ -17,12 +17,12 @@ const dayjs = require("dayjs");
 const time = dayjs().format("YYYY-M-D HH:mm:ss");
 
 // 设置环境变量
-process.env.VUE_APP_TITLE = title || "vue-admin-better";
+process.env.VUE_APP_TITLE = title || "HOIM";
 process.env.VUE_APP_UPDATE_TIME = time;
 process.env.BASE_URL = publicPath;
 // 删除这一行，避免覆盖rspack.js中设置的值
 // process.env.NODE_ENV = process.env.NODE_ENV || 'development'
-process.env.VUE_APP_AUTHOR = "vue-admin-better"; // 设置作者
+process.env.VUE_APP_AUTHOR = "Palpitate-xus";
 
 const resolve = (dir) => path.join(__dirname, dir);
 // 定义一个模式变量，避免冲突
@@ -210,7 +210,7 @@ module.exports = {
     new HtmlRspackPlugin({
       template: "./public/index.html",
       filename: "index.html",
-      title: title || "vue-admin-better",
+      title: title || "HOIM",
       inject: "body",
       templateParameters: {
         BASE_URL: mode === "production" ? "./" : "/",

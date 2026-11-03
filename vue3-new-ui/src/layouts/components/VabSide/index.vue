@@ -18,7 +18,7 @@
     <el-menu
       ref="menu"
       active-text-color=" hsla(0, 0%, 100%, 0.95)"
-      background-color="#21252b"
+      background-color="#202b3c"
       :collapse="collapse && !mobile"
       :collapse-transition="false"
       :default-active="activeMenu"
@@ -59,26 +59,36 @@ const navigation = computed(() => store.getters["routes/navigation"]);
 const routes = computed(() => filterNavigation(navigation.value, query.value));
 
 const defaultOpens = computed(() => {
-  if (query.value.trim()) return routes.value.filter((item) => item.children?.length).map((item) => item.path);
-  const current = findNavigationTrail(navigation.value, route).find((item) => item.children?.length);
+  if (query.value.trim())
+    return routes.value.filter((item) => item.children?.length).map((item) => item.path);
+  const current = findNavigationTrail(navigation.value, route).find(
+    (item) => item.children?.length
+  );
   const first = routes.value.find((item) => item.children?.length);
   return current ? [current.path] : first ? [first.path] : [];
 });
 
 const activeMenu = computed(() => activeNavigationPath(navigation.value, route));
 
-watch([defaultOpens, collapse], async ([open, collapsed], previous) => {
-  await nextTick();
-  if (collapsed) return;
-  for (const path of previous?.[0] || []) {
-    if (!open.includes(path)) menu.value?.close(path);
-  }
-  for (const path of open) menu.value?.open(path);
-}, { immediate: true });
+watch(
+  [defaultOpens, collapse],
+  async ([open, collapsed], previous) => {
+    await nextTick();
+    if (collapsed) return;
+    for (const path of previous?.[0] || []) {
+      if (!open.includes(path)) menu.value?.close(path);
+    }
+    for (const path of open) menu.value?.open(path);
+  },
+  { immediate: true }
+);
 
-watch(() => route.fullPath, () => {
-  query.value = "";
-});
+watch(
+  () => route.fullPath,
+  () => {
+    query.value = "";
+  }
+);
 </script>
 
 <style lang="scss" scoped>
@@ -115,11 +125,19 @@ watch(() => route.fullPath, () => {
       box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.15) inset;
     }
 
-    :deep(.el-input__inner) { color: #f1f5f9; }
-    :deep(.el-input__inner::placeholder) { color: #aab4c4; }
+    :deep(.el-input__inner) {
+      color: #f1f5f9;
+    }
+    :deep(.el-input__inner::placeholder) {
+      color: #aab4c4;
+    }
   }
 
-  .menu-empty { padding: 12px 20px; color: #b9c3d2; font-size: 13px; }
+  .menu-empty {
+    padding: 12px 20px;
+    color: #b9c3d2;
+    font-size: 13px;
+  }
 
   &.is-collapse {
     width: $base-left-menu-width-min;

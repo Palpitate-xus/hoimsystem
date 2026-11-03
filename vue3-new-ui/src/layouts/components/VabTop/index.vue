@@ -8,7 +8,7 @@
         <el-col :lg="12" :md="12" :sm="12" :xl="12" :xs="12">
           <el-menu
             active-text-color=" hsla(0, 0%, 100%, 0.95)"
-            background-color="#21252b"
+            background-color="#202b3c"
             :collapse="collapse"
             :collapse-transition="false"
             :default-active="activeMenu"
@@ -231,10 +231,14 @@ onBeforeUnmount(() => {
       .nav-icon {
         color: rgba($base-color-white, 0.95);
 
-        &:hover { background: rgba($base-color-white, 0.14); }
+        &:hover {
+          background: rgba($base-color-white, 0.14);
+        }
       }
 
-      .avatar-dropdown-icon { color: rgba($base-color-white, 0.9); }
+      .avatar-dropdown-icon {
+        color: rgba($base-color-white, 0.9);
+      }
 
       button {
         svg {

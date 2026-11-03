@@ -6,11 +6,9 @@ process.noDeprecation = true;
 const { rspack } = require("@rspack/core");
 const path = require("path");
 const fs = require("fs");
-// 引入layouts中的donationConsole函数
-const { donationConsole } = require("./layouts");
+const { printProjectInfo } = require("./layouts");
 
-// 在命令行控制台打印信息
-donationConsole();
+printProjectInfo();
 
 const mode = process.argv[2] === "build" ? "production" : "development";
 
@@ -35,7 +33,7 @@ config.mode = mode;
 
 if (mode === "production") {
   // 生产环境配置
-  console.log("正在极速打包中，预计用时3秒，请稍后...");
+  console.log("正在构建生产资源...");
 
   // 生产环境下增加额外配置
   config.optimization = {

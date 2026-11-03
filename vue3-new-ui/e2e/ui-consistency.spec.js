@@ -1,6 +1,7 @@
 const { test, expect } = require('@playwright/test');
 const { leafRoutes, startEmptyBackend, setupEmptyPage, startEmptyProductionServer } = require('./fixtures/page-layout-empty.cjs');
 const { settledWorkspace, toolbarGeometry, expectAlignedToolbars, formGeometry, expectHealthyState } = require('./fixtures/ui-layout-measurements.cjs');
+const { selectManagementTab } = require('./fixtures/ai-management-navigation.cjs');
 
 const routes = new Map(leafRoutes().map(route => [route.name, route]));
 let server, backend;
@@ -182,6 +183,39 @@ test('390px 开立医嘱的六项分类完整可点击，切换后准确选中�
   await info.attach('mobile-order-category-controls', { body: JSON.stringify(measurements), contentType: 'application/json' });
   await category.screenshot().then(body => info.attach('mobile-order-category', { body, contentType: 'image/png' }));
   await dialog.getByRole('button', { name: '取消', exact: true }).click();
+  await expect(dialog).not.toBeVisible();
+  expectHealthyState(state);
+});
+
+test('390px 脱敏草稿审核的五个底部操作自然换行，保留禁用条件且关闭不写入', async ({ page }, info) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const state = await openRoute(page, 'AIManagement');
+  const draft = { excerpt_id: 'isolated-layout-excerpt', review_id: 1, version: 1, department_id: 1, status: 'draft', revision: 1, source_state: 'current', source_hash: 'a'.repeat(64), redacted_text: '仅用于移动布局回归的脱敏内容。', change_note: '隔离布局记录' };
+  await page.route('**/api/ai/admin/review-excerpts?*', route => route.fulfill({ json: { code: 200, data: { items: [draft], total: 1, page: 1 } } }));
+  await page.route('**/api/ai/admin/review-excerpts/isolated-layout-excerpt', route => route.fulfill({ json: { code: 200, data: draft } }));
+  await selectManagementTab(page, '反馈脱敏审核');
+  await page.getByRole('button', { name: '查看并审核', exact: true }).click();
+  const dialog = page.getByRole('dialog', { name: '脱敏版本审核', exact: true });
+  await expectInViewport(dialog, 390);
+  const footer = dialog.locator('.el-dialog__footer');
+  await footer.scrollIntoViewIfNeeded();
+  await expect(footer.getByRole('button')).toHaveCount(5);
+  const measurements = await footer.getByRole('button').evaluateAll(nodes => nodes.map(node => {
+    const rect = node.getBoundingClientRect();
+    return { label: node.textContent.trim(), x: rect.x, right: rect.right, y: rect.y, bottom: rect.bottom, height: rect.height, disabled: node.disabled };
+  }));
+  for (const button of measurements) {
+    expect(button.x, button.label).toBeGreaterThanOrEqual(0);
+    expect(button.right, button.label).toBeLessThanOrEqual(391);
+    expect(button.y, button.label).toBeGreaterThanOrEqual(0);
+    expect(button.bottom, button.label).toBeLessThanOrEqual(845);
+  }
+  expect(new Set(measurements.map(button => Math.round(button.y))).size).toBeGreaterThan(1);
+  expect(measurements.filter(button => button.disabled).map(button => button.label)).toEqual(['驳回稿件', '停用版本', '审核通过并发布']);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  await info.attach('mobile-review-footer', { body: await footer.screenshot(), contentType: 'image/png' });
+  await info.attach('mobile-review-footer-measurements', { body: JSON.stringify(measurements), contentType: 'application/json' });
+  await footer.getByRole('button', { name: '关闭', exact: true }).click();
   await expect(dialog).not.toBeVisible();
   expectHealthyState(state);
 });

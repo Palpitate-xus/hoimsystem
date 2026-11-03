@@ -2,6 +2,7 @@ const { test, expect } = require('@playwright/test');
 const fs = require('node:fs/promises');
 const qs = require('qs');
 const { leafRoutes, excludedRoutes, roles, startEmptyBackend, setupEmptyPage, startEmptyProductionServer } = require('./fixtures/page-layout-empty.cjs');
+const { settledWorkspace, toolbarGeometry, expectAlignedToolbars } = require('./fixtures/ui-layout-measurements.cjs');
 
 const routes = leafRoutes();
 let server, backend;
@@ -26,14 +27,9 @@ test('自动枚举真实带标题叶路由，业务页均有可用岗位且覆�
 });
 
 async function settled(page, state) {
-  await expect(page.locator('.app-main-container > .app-main-height')).toBeVisible();
-  await expect.poll(() => state.bootstrap.length).toBeGreaterThan(0);
   // A few legacy views have no loading indicator around their first read.
   // Wait for their actual requests/chunks to finish before measuring a pane.
-  await page.waitForLoadState('networkidle');
-  await expect.poll(() => state.pending, { timeout: 30000 }).toBe(0);
-  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
-  await expect(page.locator('.app-main-container .el-loading-mask:visible')).toHaveCount(0);
+  await settledWorkspace(page, state);
 }
 
 async function inspectLayout(page, label) {
@@ -66,7 +62,9 @@ async function inspectLayout(page, label) {
   }
   for (const empty of report.workspace_empty) expect(empty.height, `${label}: 工作站空态过短 ${JSON.stringify(empty)}`).toBeGreaterThanOrEqual(report.viewport.width < 600 ? 225 : 255);
   if (report.trailing_card) expect(report.trailing_card.bottom, `${label}: 卡片底部应延伸到页面内容区`).toBeGreaterThanOrEqual(report.root.bottom - report.trailing_card.root_padding_bottom - 3);
-  return report;
+  const toolbars = await toolbarGeometry(page);
+  expectAlignedToolbars(toolbars, label);
+  return { ...report, toolbars };
 }
 
 async function tabInventory(page) {

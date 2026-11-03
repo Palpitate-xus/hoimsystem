@@ -1,0 +1,152 @@
+const { test, expect } = require('@playwright/test');
+const { leafRoutes, startEmptyBackend, setupEmptyPage, startEmptyProductionServer } = require('./fixtures/page-layout-empty.cjs');
+const { settledWorkspace, toolbarGeometry, expectAlignedToolbars, formGeometry, expectHealthyState } = require('./fixtures/ui-layout-measurements.cjs');
+
+const routes = new Map(leafRoutes().map(route => [route.name, route]));
+let server, backend;
+test.beforeAll(async () => {
+  [server, backend] = await Promise.all([startEmptyProductionServer(), startEmptyBackend()]);
+});
+test.afterAll(async ({}, info) => {
+  try { expect(server?.unhandled || []).toEqual([]); }
+  finally {
+    await backend?.close();
+    await server?.close();
+    await info.attach('ui-consistency-cleanup', { body: JSON.stringify({ backend_closed: backend?.closed, static_closed: !server?.listening, unhandled: server?.unhandled, dist_manifest: server?.manifest }), contentType: 'application/json' });
+    await info.attach('ui-consistency-api-log', { body: backend?.log.join('') || '', contentType: 'text/plain' });
+  }
+});
+
+async function openRoute(page, name) {
+  const route = routes.get(name);
+  expect(route, `真实路由 ${name}`).toBeTruthy();
+  const state = await setupEmptyPage(page, server, backend, route.role);
+  await page.goto(server.origin + '/#' + route.path);
+  await expect(page).toHaveURL(new RegExp('#' + route.path.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '$'));
+  await settledWorkspace(page, state);
+  return state;
+}
+
+async function expectInViewport(locator, width) {
+  await expect(locator).toBeVisible();
+  const rect = await locator.boundingBox();
+  expect(rect.x).toBeGreaterThanOrEqual(-1);
+  expect(rect.x + rect.width).toBeLessThanOrEqual(width + 1);
+  return rect;
+}
+
+for (const width of [1440, 390]) {
+  test(`${width}px 跨科室工具栏控件同高对齐，圆角和字体保持一致`, async ({ browser }, info) => {
+    test.setTimeout(120000);
+    const names = ['DoctorManagement', 'Pharmaceutical', 'ChargeList', 'DoctorSchedule', 'LabResult', 'Reports', 'OperationalAnalytics', 'AIWorkbench'];
+    const reports = [], profiles = new Map();
+    for (const name of names) {
+      const context = await browser.newContext({ viewport: { width, height: 1000 }, serviceWorkers: 'block' });
+      const page = await context.newPage();
+      try {
+        const state = await openRoute(page, name);
+        const toolbars = await toolbarGeometry(page);
+        expectAlignedToolbars(toolbars, name);
+        const controls = toolbars.flatMap(toolbar => toolbar.controls);
+        for (const control of controls) {
+          const profile = { height: control.height, radius: control.radius, font_size: control.font_size };
+          const prior = profiles.get(control.kind);
+          if (prior) {
+            expect(profile.height, `${name}/${control.label} 与 ${prior.route} 的 ${control.kind} 高度一致`).toBeCloseTo(prior.profile.height, 0);
+            expect(profile.radius, `${name}/${control.label} 与 ${prior.route} 的 ${control.kind} 圆角一致`).toBe(prior.profile.radius);
+            expect(profile.font_size, `${name}/${control.label} 与 ${prior.route} 的 ${control.kind} 字体一致`).toBe(prior.profile.font_size);
+          } else profiles.set(control.kind, { route: name, profile });
+        }
+        reports.push({ route: name, toolbars });
+        expectHealthyState(state);
+      } finally { await context.close(); }
+    }
+    expect(profiles.has('input')).toBe(true);
+    expect(profiles.has('select')).toBe(true);
+    expect(profiles.has('button')).toBe(true);
+    expect(reports.reduce((sum, item) => sum + item.toolbars.flatMap(toolbar => toolbar.controls).length, 0)).toBeGreaterThan(20);
+    await info.attach('cross-page-controls', { body: JSON.stringify({ width, profiles: Object.fromEntries(profiles), reports }), contentType: 'application/json' });
+  });
+
+  for (const scenario of [
+    { route: 'DoctorManagement', button: '新增医生', dialog: '新增医生', fields: 8 },
+    { route: 'Pharmaceutical', button: '新增药品', dialog: '新增药品', fields: 6 },
+  ]) {
+    test(`${width}px ${scenario.dialog}弹窗输入选择数字日期对齐，取消不提交`, async ({ page }, info) => {
+      await page.setViewportSize({ width, height: 1000 });
+      const state = await openRoute(page, scenario.route);
+      await page.getByRole('button', { name: scenario.button, exact: true }).click();
+      const dialog = page.getByRole('dialog', { name: scenario.dialog, exact: true });
+      await expectInViewport(dialog, width);
+      const geometry = await formGeometry(dialog.locator('form'));
+      expect(geometry.length).toBeGreaterThanOrEqual(scenario.fields);
+      expect(Math.max(...geometry.map(item => item.control_left)) - Math.min(...geometry.map(item => item.control_left)), JSON.stringify(geometry)).toBeLessThanOrEqual(2);
+      expect(Math.max(...geometry.map(item => item.control_right)) - Math.min(...geometry.map(item => item.control_right)), JSON.stringify(geometry)).toBeLessThanOrEqual(2);
+      for (const item of geometry) {
+        const stacked = item.control_top >= item.label_bottom - 1;
+        if (stacked) expect(Math.abs(item.label_left - item.control_left), item.label + ' 上方标签对齐').toBeLessThanOrEqual(2);
+        else expect(Math.abs(item.label_center - item.control_center), item.label + ' 左侧标签垂直居中').toBeLessThanOrEqual(2);
+      }
+      const footer = dialog.locator('.el-dialog__footer');
+      await expect(footer.getByRole('button', { name: '取消', exact: true })).toBeVisible();
+      await expect(footer.getByRole('button', { name: '确定', exact: true })).toBeVisible();
+      await info.attach('aligned-dialog', { body: await dialog.screenshot(), contentType: 'image/png' });
+      await info.attach('aligned-form-measurements', { body: JSON.stringify(geometry), contentType: 'application/json' });
+      await footer.getByRole('button', { name: '取消', exact: true }).click();
+      await expect(dialog).not.toBeVisible();
+      expectHealthyState(state);
+    });
+  }
+}
+
+test('390px 日期范围弹层两个月份完整可用，查询保留选择的日期', async ({ page }, info) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const state = await openRoute(page, 'DispenseStats');
+  const start = page.getByPlaceholder('开始日期', { exact: true });
+  const end = page.getByPlaceholder('结束日期', { exact: true });
+  await start.click();
+  const panel = page.locator('.el-date-range-picker:visible');
+  await expectInViewport(panel, 390);
+  await expect(panel.locator('.el-date-range-picker__content')).toHaveCount(2);
+  const months = await panel.locator('.el-date-range-picker__content').evaluateAll(nodes => nodes.map(node => {
+    const rect = node.getBoundingClientRect();
+    return { x: rect.x, right: rect.right, width: rect.width, calendar_width: node.querySelector('.el-date-table').getBoundingClientRect().width };
+  }));
+  for (const month of months) {
+    expect(month.x).toBeGreaterThanOrEqual(0);
+    expect(month.right).toBeLessThanOrEqual(391);
+    expect(month.calendar_width).toBeGreaterThanOrEqual(250);
+  }
+  await page.keyboard.press('Escape');
+  await start.fill('2026-10-01');
+  await end.fill('2026-10-31');
+  await end.press('Enter');
+  await end.press('Tab');
+  await expect(start).toHaveValue('2026-10-01');
+  await expect(end).toHaveValue('2026-10-31');
+  await page.getByRole('button', { name: '查询', exact: true }).click();
+  await expect.poll(() => Object.fromEntries(state.reads.filter(call => call.path === '/api/pharmacy/dispenseStats').at(-1)?.query || [])).toEqual({ start_date: '2026-10-01', end_date: '2026-10-31' });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  expectHealthyState(state);
+  await info.attach('mobile-calendar-months', { body: JSON.stringify(months), contentType: 'application/json' });
+});
+
+test('390px 弹窗下拉保留可选项、选择和键盘关闭，页面不横向溢出', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const state = await openRoute(page, 'DoctorManagement');
+  await page.getByRole('button', { name: '新增医生', exact: true }).click();
+  const dialog = page.getByRole('dialog', { name: '新增医生', exact: true });
+  const select = dialog.locator('.el-select').first();
+  await select.click();
+  const popup = page.locator('.el-select__popper:visible');
+  await expectInViewport(popup, 390);
+  await page.getByRole('option', { name: '女', exact: true }).click();
+  await expect(select).toContainText('女');
+  await select.click();
+  await page.keyboard.press('Escape');
+  await expect(popup).not.toBeVisible();
+  await dialog.getByRole('button', { name: '取消', exact: true }).click();
+  await expect(dialog).not.toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  expectHealthyState(state);
+});

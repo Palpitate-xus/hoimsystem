@@ -69,26 +69,32 @@
           :title="'过敏史：' + selectedPatientAllergy"
           type="warning"
           :closable="false"
-          style="margin-bottom: 15px; margin-left: 100px;"
+          class="prescription-allergy"
         />
         <el-form-item label="药品">
-          <div v-for="(item, i) in form.phas" :key="i" style="margin-bottom:10px">
-            <el-select v-model="item.id" placeholder="选择药品" style="width:200px;margin-right:10px" filterable>
-              <el-option v-for="p in pharmaceuticals" :key="p.id" :label="p.name" :value="p.id" />
-            </el-select>
-            <el-input-number v-model="item.number" :min="1" style="width:120px;margin-right:10px" />
-            <el-button type="danger" size="small" @click="removePharmaceutical(i)">删除</el-button>
-            <el-tag v-if="getAntibioticLevel(item.id) === 2" type="warning" size="small" style="margin-left:5px">限制级抗菌药</el-tag>
-            <el-tag v-if="getAntibioticLevel(item.id) === 3" type="danger" size="small" style="margin-left:5px">特殊使用级抗菌药</el-tag>
-            <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">
-              <el-input-number v-model="item.dosage" :min="0.000001" :precision="6" aria-label="每次剂量" placeholder="每次剂量" style="width:150px" />
-              <el-select v-model="item.dose_unit" filterable allow-create default-first-option clearable placeholder="剂量单位" style="width:110px"><el-option v-for="unit in ['mg','g','μg','mL','片','粒','支','单位']" :key="unit" :label="unit" :value="unit" /></el-select>
-              <el-input v-model="item.frequency" placeholder="频次，如 bid" maxlength="40" style="width:130px" />
-              <el-select v-model="item.route" filterable allow-create default-first-option clearable placeholder="给药途径" style="width:120px"><el-option v-for="route in ['口服','静滴','静注','肌注','皮下','外用']" :key="route" :label="route" :value="route" /></el-select>
-              <el-input-number v-model="item.duration_days" :min="1" :max="3650" aria-label="疗程天数" placeholder="疗程天数" style="width:130px" />
+          <div class="prescription-items">
+            <div v-for="(item, i) in form.phas" :key="i" class="prescription-item">
+              <div class="prescription-item-main">
+                <el-select v-model="item.id" placeholder="选择药品" filterable>
+                  <el-option v-for="p in pharmaceuticals" :key="p.id" :label="p.name" :value="p.id" />
+                </el-select>
+                <el-input-number v-model="item.number" :min="1" aria-label="药品数量" />
+                <el-button type="danger" size="small" @click="removePharmaceutical(i)">删除</el-button>
+              </div>
+              <div class="prescription-tags">
+                <el-tag v-if="getAntibioticLevel(item.id) === 2" type="warning" size="small">限制级抗菌药</el-tag>
+                <el-tag v-if="getAntibioticLevel(item.id) === 3" type="danger" size="small">特殊使用级抗菌药</el-tag>
+              </div>
+              <div class="prescription-dose-grid">
+                <el-input-number v-model="item.dosage" :min="0.000001" :precision="6" aria-label="每次剂量" placeholder="每次剂量" />
+                <el-select v-model="item.dose_unit" filterable allow-create default-first-option clearable placeholder="剂量单位"><el-option v-for="unit in ['mg','g','μg','mL','片','粒','支','单位']" :key="unit" :label="unit" :value="unit" /></el-select>
+                <el-input v-model="item.frequency" placeholder="频次，如 bid" maxlength="40" />
+                <el-select v-model="item.route" filterable allow-create default-first-option clearable placeholder="给药途径"><el-option v-for="route in ['口服','静滴','静注','肌注','皮下','外用']" :key="route" :label="route" :value="route" /></el-select>
+                <el-input-number v-model="item.duration_days" :min="1" :max="3650" aria-label="疗程天数" placeholder="疗程天数" />
+              </div>
             </div>
+            <div class="page-actions"><el-button type="primary" size="small" @click="addPharmaceutical">添加药品</el-button></div>
           </div>
-          <el-button type="primary" size="small" @click="addPharmaceutical">添加药品</el-button>
         </el-form-item>
       </el-form>
       <template #footer>
@@ -215,3 +221,17 @@ const cancel = async (row) => {
 
 onMounted(fetchList);
 </script>
+
+<style scoped>
+.prescription-allergy { margin-bottom: 16px; }
+.prescription-items { display: grid; gap: 12px; width: 100%; }
+.prescription-item { display: grid; gap: 12px; padding: 12px; border: 1px solid var(--el-border-color-lighter); border-radius: 8px; }
+.prescription-item-main { display: grid; grid-template-columns: minmax(0, 1fr) 120px auto; align-items: center; gap: 8px; }
+.prescription-tags { display: flex; flex-wrap: wrap; gap: 8px; }
+.prescription-tags:empty { display: none; }
+.prescription-dose-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 130px), 1fr)); gap: 8px; }
+@media (max-width: 767px) {
+  .prescription-item-main { grid-template-columns: minmax(0, 1fr) auto; }
+  .prescription-item-main > .el-select { grid-column: 1 / -1; }
+}
+</style>

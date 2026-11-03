@@ -25,10 +25,10 @@
         <el-form-item label="药品明细" prop="items">
           <div class="item-list">
             <div v-for="(item, index) in form.items" :key="index" class="item-row">
-              <el-select v-model="item.id" placeholder="选择药品" filterable style="width: 300px;">
+              <el-select v-model="item.id" placeholder="选择药品" filterable>
                 <el-option v-for="drug in drugs" :key="drug.id" :label="drug.name" :value="drug.id" />
               </el-select>
-              <el-input-number v-model="item.number" :min="1" style="width: 130px;" />
+              <el-input-number v-model="item.number" :min="1" aria-label="药品数量" />
               <el-button type="danger" link @click="form.items.splice(index, 1)">删除</el-button>
             </div>
             <el-button type="primary" link @click="form.items.push({ id: null, number: 1 })">添加药品</el-button>
@@ -115,5 +115,9 @@ onMounted(fetchData);
 
 <style scoped>
 .item-list { width: 100%; }
-.item-row { display: flex; gap: 10px; align-items: center; margin-bottom: 10px; }
+.item-row { display: grid; grid-template-columns: minmax(0, 1fr) 120px auto; gap: 8px; align-items: center; margin-bottom: 12px; }
+@media (max-width: 767px) {
+  .item-row { grid-template-columns: minmax(0, 1fr) auto; }
+  .item-row > .el-select { grid-column: 1 / -1; }
+}
 </style>

@@ -5,12 +5,12 @@
   "start_url": "./#/login",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f5f7fa",
-  "theme_color": "#409eff",
+  "background_color": "#f5f7fb",
+  "theme_color": "#3974d8",
   "description": "患者与医务人员移动 Web 入口",
   "icons": [
     {
-      "src": "medical-cross.svg",
+      "src": "medical-cross.svg?v=hoim-20261103",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any maskable"

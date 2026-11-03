@@ -1,4 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="96" fill="#409eff"/>
-  <path d="M208 96h96v112h112v96H304v112h-96V304H96v-96h112z" fill="#fff"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+  <title>HOIM</title>
+  <defs>
+    <symbol id="hoim-glyph" viewBox="0 0 48 48">
+      <path d="M20 11h8v9h9v8h-9v9h-8v-9h-9v-8h9z" fill="#fff"/>
+    </symbol>
+  </defs>
+  <rect width="48" height="48" rx="14" fill="#3974d8"/>
+  <use href="#hoim-glyph"/>
 </svg>

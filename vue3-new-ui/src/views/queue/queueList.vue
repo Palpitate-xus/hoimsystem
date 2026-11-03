@@ -32,7 +32,7 @@
         </el-table-column>
         <el-table-column label="操作" width="280">
           <template #default="{row}">
-            <div class="queue-actions">
+            <div class="queue-actions page-actions">
               <el-button size="small" type="primary" @click="callN(row)">叫号</el-button>
               <el-button size="small" @click="pass(row)">过号</el-button>
               <el-button size="small" @click="skip(row)">跳过</el-button>
@@ -121,8 +121,3 @@ const emergency = async (row) => {
 
 onMounted(fetchList);
 </script>
-
-<style scoped>
-.queue-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
-.queue-actions .el-button { margin-left: 0; }
-</style>

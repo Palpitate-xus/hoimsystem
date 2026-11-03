@@ -1,9 +1,9 @@
 <template>
   <div class="app-container">
-    <el-row :gutter="16" style="margin-bottom: 16px"><el-col :xs="12" :sm="8"><el-card><div class="metric-label">质控总数</div><div class="metric-value">{{ summary.total }}</div></el-card></el-col><el-col :xs="12" :sm="8"><el-card><div class="metric-label">不通过</div><div class="metric-value danger">{{ summary.failed }}</div></el-card></el-col><el-col :xs="12" :sm="8"><el-card><div class="metric-label">通过率</div><div class="metric-value">{{ summary.pass_rate }}%</div></el-card></el-col></el-row>
-    <el-card style="margin-bottom: 16px"><template #header><span>质控趋势图</span></template><div ref="chartRef" class="qc-chart"></div></el-card>
+    <el-row :gutter="16" class="qc-metrics"><el-col :xs="12" :sm="8"><el-card><div class="metric-label">质控总数</div><div class="metric-value">{{ summary.total }}</div></el-card></el-col><el-col :xs="12" :sm="8"><el-card><div class="metric-label">不通过</div><div class="metric-value danger text-danger">{{ summary.failed }}</div></el-card></el-col><el-col :xs="12" :sm="8"><el-card><div class="metric-label">通过率</div><div class="metric-value">{{ summary.pass_rate }}%</div></el-card></el-col></el-row>
+    <el-card><template #header><span>质控趋势图</span></template><div ref="chartRef" class="qc-chart"></div></el-card>
     <el-card>
-      <template #header><div class="page-toolbar">
+      <template #header><div class="page-toolbar no-border">
         <div class="page-filter-row">
           <el-input v-model="qcName" placeholder="搜索质控品" clearable size="small" style="width: 220px" @keyup.enter="loadAll" />
           <el-button size="small" type="primary" @click="loadAll">查询</el-button>
@@ -33,5 +33,6 @@ onMounted(loadAll); onBeforeUnmount(() => chart?.dispose());
 </script>
 
 <style scoped>
-.metric-label { color: #909399; font-size: 13px; }.metric-value { color: #303133; font-size: 24px; font-weight: 600; margin-top: 8px; }.metric-value.danger { color: #f56c6c; }.qc-chart { width: 100%; height: 280px; }
+.qc-metrics { row-gap: 16px; }
+.qc-chart { width: 100%; height: 280px; }
 </style>

@@ -8,7 +8,7 @@
         <el-card shadow="hover" class="import-card">
           <template #header><span>{{ item.label }}</span></template>
           <p class="description">{{ item.description }}</p>
-          <div class="actions">
+          <div class="actions page-actions">
             <el-button @click="download(item.key, true)">下载模板</el-button>
             <el-button type="primary" @click="chooseFile(item.key)">选择 Excel 导入</el-button>
             <el-button type="success" plain @click="download(item.key, false)">导出全部</el-button>
@@ -76,6 +76,4 @@ const handleImport = async (entity, event) => {
 .import-grid > .el-col { display: flex; min-width: 0; }
 .import-card { flex: 1; min-width: 0; }
 .description { color: var(--el-text-color-secondary); min-height: 42px; }
-.actions { display: flex; flex-wrap: wrap; gap: 8px; }
-.actions .el-button { margin-left: 0; }
 </style>

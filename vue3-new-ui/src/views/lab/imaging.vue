@@ -58,8 +58,8 @@
     <el-dialog v-model="imageAIVisible" title="影像辅助识别与原像素复核" width="min(1100px, 96vw)" destroy-on-close><ai-assistant v-if="imageAIVisible && imageAIOrder" :key="imageAIOrder.imaging_order_id" :patient-id="imageAIOrder.patient_id" initial-feature="imaging_detection" :feature-keys="['imaging_detection']" :initial-input="{ imaging_order_id: imageAIOrder.imaging_order_id }" /></el-dialog>
     <el-dialog v-model="orderDialog" title="新建影像申请" width="520px">
       <el-form class="dialog-form" :model="orderForm" label-width="100px">
-        <el-form-item label="患者" required><el-select v-model="orderForm.patient_id" filterable class="full-width"><el-option v-for="item in patients" :key="item.id" :label="`${item.name} (${item.identity || ''})`" :value="item.id" /></el-select></el-form-item>
-        <el-form-item label="检查类型"><el-select v-model="orderForm.modality" class="full-width"><el-option v-for="item in modalities" :key="item" :label="item" :value="item" /></el-select></el-form-item>
+        <el-form-item label="患者" required><el-select v-model="orderForm.patient_id" filterable class="form-full-width"><el-option v-for="item in patients" :key="item.id" :label="`${item.name} (${item.identity || ''})`" :value="item.id" /></el-select></el-form-item>
+        <el-form-item label="检查类型"><el-select v-model="orderForm.modality" class="form-full-width"><el-option v-for="item in modalities" :key="item" :label="item" :value="item" /></el-select></el-form-item>
         <el-form-item label="检查部位" required><el-input v-model="orderForm.body_part" /></el-form-item>
         <el-form-item label="临床诊断"><el-input v-model="orderForm.clinical_diagnosis" type="textarea" /></el-form-item>
       </el-form>
@@ -80,7 +80,7 @@
     </el-dialog>
     <el-dialog v-model="filmDialog" title="新建胶片申请" width="520px">
       <el-form class="dialog-form" :model="filmForm" label-width="100px">
-        <el-form-item label="影像检查" required><el-select v-model="filmForm.imaging_order_id" filterable class="full-width"><el-option v-for="item in orders" :key="item.imaging_order_id" :label="`${item.accession_no} - ${item.patient_name || '患者'}`" :value="item.imaging_order_id" /></el-select></el-form-item>
+        <el-form-item label="影像检查" required><el-select v-model="filmForm.imaging_order_id" filterable class="form-full-width"><el-option v-for="item in orders" :key="item.imaging_order_id" :label="`${item.accession_no} - ${item.patient_name || '患者'}`" :value="item.imaging_order_id" /></el-select></el-form-item>
         <el-form-item label="交付方式"><el-radio-group v-model="filmForm.delivery_type"><el-radio label="print">实体胶片</el-radio><el-radio label="cloud">云胶片</el-radio></el-radio-group></el-form-item>
         <el-form-item label="份数"><el-input-number v-model="filmForm.copies" :min="1" :max="10" /></el-form-item>
       </el-form>
@@ -135,6 +135,3 @@ const openViewer = async (row) => { try { const response = await getImagingViewe
 onMounted(() => { loadOrders(); loadReports(); loadTemplates(); loadFilms(); });
 </script>
 
-<style scoped>
-.full-width { width: 100%; }
-</style>

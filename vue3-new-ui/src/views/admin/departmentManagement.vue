@@ -3,7 +3,7 @@
     <el-card>
       <div class="page-toolbar">
         <div class="page-filter-row">
-          <el-select v-model="selectedCampus" placeholder="全部院区" clearable class="campus-filter" @change="fetchList">
+          <el-select v-model="selectedCampus" placeholder="全部院区" clearable class="page-search-input" @change="fetchList">
           <el-option v-for="campus in campusOptions" :key="campus.id" :label="campus.name" :value="campus.id" />
         </el-select>
           <el-input
@@ -155,10 +155,3 @@ onMounted(async () => {
   await fetchList();
 });
 </script>
-
-<style scoped>
-.campus-filter {
-  width: 180px;
-  margin-left: 12px;
-}
-</style>

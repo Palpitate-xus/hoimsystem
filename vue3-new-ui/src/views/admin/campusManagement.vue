@@ -2,9 +2,13 @@
   <div class="app-container">
     <el-card>
       <div class="page-toolbar">
-        <el-button type="primary" @click="handleAdd">新增院区</el-button>
-        <el-input v-model="keyword" placeholder="搜索编码或名称" clearable class="page-search-input" @keyup.enter="fetchList" />
-        <el-button type="primary" @click="fetchList">搜索</el-button>
+        <div class="page-filter-row">
+          <el-input v-model="keyword" placeholder="搜索编码或名称" clearable class="page-search-input" @keyup.enter="fetchList" />
+          <el-button type="primary" @click="fetchList">搜索</el-button>
+        </div>
+        <div class="page-actions">
+          <el-button type="primary" @click="handleAdd">新增院区</el-button>
+        </div>
       </div>
       <el-table :data="list" v-loading="loading" empty-text="暂无院区">
         <el-table-column prop="code" label="院区编码" />

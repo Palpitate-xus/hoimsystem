@@ -22,7 +22,7 @@
     </el-card>
 
     <el-dialog v-model="dialogVisible" :title="editing ? '编辑家庭成员' : '添加家庭成员'" width="560px">
-      <el-form ref="formRef" :model="form" :rules="rules" label-width="100px">
+      <el-form class="dialog-form" ref="formRef" :model="form" :rules="rules" label-width="100px">
         <el-form-item label="姓名" prop="name"><el-input v-model="form.name" maxlength="24" /></el-form-item>
         <el-form-item label="身份证号" prop="identity">
           <el-input v-model="form.identity" maxlength="18" :disabled="editing" />

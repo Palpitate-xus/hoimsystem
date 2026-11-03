@@ -1,7 +1,7 @@
 <template>
   <div class="app-container">
     <el-card>
-      <el-form :inline="true" label-width="100px" class="page-toolbar">
+      <el-form :inline="true" label-width="100px" class="page-toolbar page-filter-row">
         <el-form-item label="患者身份证号">
           <el-input v-model="identity" placeholder="请输入身份证号" style="width: 280px;" />
         </el-form-item>

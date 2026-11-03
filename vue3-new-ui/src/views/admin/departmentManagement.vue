@@ -2,17 +2,21 @@
   <div class="app-container">
     <el-card>
       <div class="page-toolbar">
-        <el-button type="primary" @click="handleAdd">新增科室</el-button>
-        <el-select v-model="selectedCampus" placeholder="全部院区" clearable class="campus-filter" @change="fetchList">
+        <div class="page-filter-row">
+          <el-select v-model="selectedCampus" placeholder="全部院区" clearable class="campus-filter" @change="fetchList">
           <el-option v-for="campus in campusOptions" :key="campus.id" :label="campus.name" :value="campus.id" />
         </el-select>
-        <el-input
+          <el-input
           v-model="searchQuery"
           placeholder="搜索科室"
           clearable
           class="page-search-input"
         ></el-input>
-        <el-button type="primary" @click="fetchList">搜索</el-button>
+          <el-button type="primary" @click="fetchList">搜索</el-button>
+        </div>
+        <div class="page-actions">
+          <el-button type="primary" @click="handleAdd">新增科室</el-button>
+        </div>
       </div>
       <el-table :data="paginatedList" v-loading="loading" empty-text="暂无记录">
         <el-table-column prop="name" label="科室名称"  sortable />

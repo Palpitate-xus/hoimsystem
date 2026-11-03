@@ -36,7 +36,7 @@
     </el-tabs>
 
     <el-dialog v-model="nodeDialogVisible" title="新增导航节点" width="520px">
-      <el-form :model="nodeForm" label-width="90px">
+      <el-form class="dialog-form" :model="nodeForm" label-width="90px">
         <el-form-item label="编码" required><el-input v-model="nodeForm.code" /></el-form-item>
         <el-form-item label="名称" required><el-input v-model="nodeForm.name" /></el-form-item>
         <el-form-item label="类型"><el-select v-model="nodeForm.node_type"><el-option label="入口" value="entrance" /><el-option label="科室" value="department" /><el-option label="途经点" value="waypoint" /></el-select></el-form-item>
@@ -49,7 +49,7 @@
     </el-dialog>
 
     <el-dialog v-model="edgeDialogVisible" title="新增路线" width="520px">
-      <el-form :model="edgeForm" label-width="90px">
+      <el-form class="dialog-form" :model="edgeForm" label-width="90px">
         <el-form-item label="起点" required><el-select v-model="edgeForm.from_node_id" filterable><el-option v-for="item in nodes" :key="item.node_id" :label="item.name" :value="item.node_id" /></el-select></el-form-item>
         <el-form-item label="终点" required><el-select v-model="edgeForm.to_node_id" filterable><el-option v-for="item in nodes" :key="item.node_id" :label="item.name" :value="item.node_id" /></el-select></el-form-item>
         <el-form-item label="距离（米）" required><el-input-number v-model="edgeForm.distance" :min="0.1" :max="100000" :precision="1" /></el-form-item>

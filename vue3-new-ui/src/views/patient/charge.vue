@@ -3,13 +3,15 @@
     <el-card>
 
       <div class="page-toolbar">
-        <el-input
+        <div class="page-filter-row">
+          <el-input
           v-model="searchQuery"
           placeholder="搜索待缴费用"
           clearable
           class="page-search-input"
         ></el-input>
-        <el-button type="primary" @click="fetchList">搜索</el-button>
+          <el-button type="primary" @click="fetchList">搜索</el-button>
+        </div>
       </div>
       <el-table :data="paginatedList" v-loading="loading" border empty-text="暂无缴费记录">
         <el-table-column prop="charge_time" label="创建时间"  sortable />

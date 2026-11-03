@@ -2,9 +2,13 @@
   <div class="app-container navigation-workspace">
     <el-card shadow="never" class="navigation-content workspace-panel">
       <div class="page-toolbar">
-        <el-input v-model="keyword" placeholder="搜索科室名称" clearable class="page-search-input" @keyup.enter="fetchDepartments" />
-        <el-button type="primary" :loading="loading" @click="fetchDepartments">查询</el-button>
-        <ai-action label="AI 办事与导航" title="AI 院内办事与路线解释" :feature-keys="['hospital_navigation']" initial-feature="hospital_navigation" />
+        <div class="page-filter-row">
+          <el-input v-model="keyword" placeholder="搜索科室名称" clearable class="page-search-input" @keyup.enter="fetchDepartments" />
+          <el-button type="primary" :loading="loading" @click="fetchDepartments">查询</el-button>
+        </div>
+        <div class="page-actions">
+          <ai-action label="AI 办事与导航" title="AI 院内办事与路线解释" :feature-keys="['hospital_navigation']" initial-feature="hospital_navigation" />
+        </div>
       </div>
       <section class="route-card" aria-labelledby="route-heading">
         <h2 id="route-heading" class="route-heading">院内路线指引</h2>

@@ -15,16 +15,6 @@
     />
     <p v-if="v.error" role="alert">{{ v.error }}</p>
     <template v-if="v.authorized">
-      <el-alert
-        title="选择未核实逐字草稿抽取的原文"
-        description="请选择已发布、已完成隐私和原意审核的原文。"
-        type="info"
-        :closable="false"
-      />
-      <details
-        ><summary>原文容量与核验详情</summary
-        ><p>原文登记上限4MiB，模型任务的完整请求和结果按65535字节存储上限检查。</p></details
-      >
       <el-button :loading="v.busy" @click="v.loadPage(1)">刷新原文目录并清除选择</el-button>
       <p v-if="v.preset"
         >预置原文ID：<code>{{ v.preset }}</code>
@@ -66,26 +56,14 @@
       />
       <el-button v-if="v.original || v.busy" @click="v.clear">清除并关闭原件核对</el-button>
       <div v-if="v.original" aria-label="已核对抽取原件">
-        <p role="status"
-          >原件已完整核对；仅建立原件引用，仍须由服务器核对完整任务容量与当前权限。</p
-        >
+        <p role="status">已选择原文。</p>
         <p
           >声明标题与版本：{{ v.original.snapshot.metadata.title }} /
           {{ v.original.snapshot.metadata.version }}</p
         >
         <details
-          ><summary>原件核验详情</summary
-          ><p
-            >原文ID：<code>{{ v.original.snapshot.original_id }}</code
-            >；原UTF8 {{ v.original.snapshot.raw_bytes_length }}字节；Unicode codepoint
-            {{ v.original.snapshot.codepoint_length }}。</p
-          >
-          <p
-            >原字节SHA256：<code>{{ v.original.snapshot.raw_bytes_hash }}</code
-            >；原件SHA256：<code>{{ v.original.content_hash }}</code
-            >；治理SHA256：<code>{{ v.original.governance_hash }}</code
-            >。</p
-          >
+          ><summary>原件核验详情</summary>
+
           <p
             >登记UTC：{{ v.original.snapshot.recorded_at }}；实际审核UTC：{{
               v.original.governance.reviewed_at

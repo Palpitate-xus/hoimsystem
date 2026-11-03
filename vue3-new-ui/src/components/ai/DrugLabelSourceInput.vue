@@ -1,6 +1,5 @@
 <template>
   <section aria-label="药品说明书明确来源选择">
-    <el-alert title="请选择已审核发布、经药师签署的说明书版本。" type="info" :closable="false" />
     <p v-if="!v.referencesValid || !v.scopeValid" role="alert"
       >来源引用或实际目录药品范围无效；不会转为其它输入模式。</p
     >

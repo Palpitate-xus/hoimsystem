@@ -2,13 +2,13 @@
   <section aria-label="原文条款抽取任务" class="document-task-panel">
     <el-alert
       v-if="!mode"
-      title="此面板仅处理第71项原文抽取，请恢复指南入库助手及原文提取模式；不会降级为通用问答。"
+      title="原文提取配置不可用，请联系管理员。"
       type="warning"
       :closable="false"
     />
     <el-alert
       v-else-if="!scopeValid || !initialValid"
-      title="原文引用范围无效：不接受患者、就诊或其他业务字段。"
+      title="原文引用无效，请重新选择。"
       type="error"
       :closable="false"
     />
@@ -23,7 +23,6 @@
       >重新打开原文抽取</el-button
     >
     <template v-if="active">
-      <el-alert title="逐条审核模型草稿后，可保存为知识候选。" type="warning" :closable="false" />
       <el-button @click="close">关闭并清除原文抽取任务</el-button>
       <document-extraction-input
         :key="inputKey"
@@ -101,7 +100,6 @@
       destroy-on-close
     >
       <template v-if="previewData && active"
-        ><p>原文来源、版本与授权是提交方声明，不自动等于官方指南或临床验证。</p
         ><p>{{ previewData.document_original.snapshot.metadata.title }}</p
         ><p>本次查找问题：{{ previewData.model_preview.question ?? "未填写" }}</p
         ><el-button @click="evidenceOpen = !evidenceOpen">{{

@@ -1,7 +1,7 @@
 <template>
   <section :aria-label="label">
     <h4>{{ label }}</h4>
-    <p>只选择当前已发布且明确完成隐私与原意审核的完整原文；这里不生成或保存模型草稿。</p>
+
     <p v-if="v.error" role="alert">{{ v.error }}</p>
     <template v-if="v.authorized">
       <el-button :loading="v.busy" @click="v.loadPage(1)">刷新原文目录并清除选择</el-button>
@@ -35,10 +35,9 @@
       />
       <div v-if="v.original" role="status"
         >已核对 {{ v.original.snapshot.metadata.title }} /
-        {{ v.original.snapshot.metadata.version }}。<details
-          ><summary>原文字节数</summary
-          ><p>原UTF8 {{ v.original.snapshot.raw_bytes_length }}字节。</p></details
-        ><el-button @click="v.clear">清除原件</el-button></div
+        {{ v.original.snapshot.metadata.version }}。<el-button @click="v.clear"
+          >清除原件</el-button
+        ></div
       >
     </template>
   </section>

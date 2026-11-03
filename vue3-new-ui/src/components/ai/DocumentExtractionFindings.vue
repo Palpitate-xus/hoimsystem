@@ -12,11 +12,6 @@
       <el-alert v-if="error" :title="error" type="error" :closable="false" />
       <p v-if="busy" role="status">正在核对原文与条款草稿…</p>
       <template v-if="proof">
-        <el-alert
-          title="待审核草稿：请核对条款内容、适用范围和隐私信息"
-          type="warning"
-          :closable="false"
-        />
         <p v-if="auditOnly" aria-label="抽取审计只读">冻结审计，只读；不能保存候选或发布知识。</p>
         <dl
           ><dt>原文</dt
@@ -28,9 +23,6 @@
             >{{ originalStates[proof.run.document_original.governance.status]
             }}{{ proof.run.document_original.eligible ? "" : "；历史冻结签署不恢复当前资格。" }}</dd
           ><dt>任务状态</dt><dd>{{ states[proof.run.status] }}</dd></dl
-        ><details
-          ><summary>模型核验详情</summary
-          ><p>已核对本次任务的Prompt版本、模型摘要和原始响应。</p></details
         >
         <p aria-label="抽取实际用量"
           >实际输入用量：{{ shown(proof.run.usage_receipt.input_tokens) }}；实际输出用量：{{
@@ -54,13 +46,7 @@
             :aria-label="`未审核条款草稿${index + 1}`"
           >
             <p>模型拟题（未审核）：{{ span.proposed_heading }}</p
-            ><p>{{ clauseKinds[span.clause_kind] }}</p
-            ><details
-              ><summary>引文位置</summary
-              ><p
-                >Unicode codepoint 区间 [{{ span.start }}, {{ span.end }})，零起点、右端不包含。</p
-              ></details
-            >
+            ><p>{{ clauseKinds[span.clause_kind] }}</p>
             <pre :aria-label="`第${index + 1}条逐字引文`">{{ span.quote }}</pre>
             <el-button
               v-if="!auditOnly"

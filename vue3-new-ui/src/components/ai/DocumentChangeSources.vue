@@ -1,12 +1,7 @@
 <template>
   <section aria-label="双原文版本核对来源治理">
     <h3>双原文与有限关联范围</h3>
-    <el-alert
-      title="这里只登记和审核人工声明的比较范围"
-      description="选择两份原文，登记比较范围和相关依赖。"
-      type="info"
-      :closable="false"
-    />
+
     <el-alert
       v-if="!v.allowed"
       title="仅当前超级管理员可以读取和治理这些完整原件"
@@ -35,15 +30,13 @@
       </div>
       <el-alert
         v-if="v.baseline && v.candidate && !v.pairValid"
-        title="必须明确选择两件不同的原文，不能将同一原件作为两侧"
+        title="请选择两份不同的原文。"
         type="warning"
         :closable="false"
       />
       <fieldset :disabled="v.busy || !v.optionsReady">
         <legend>读取明确的院内目标</legend>
-        <p
-          >从现有规则或临床路径管理复制真实标识，读取完整当前目标后再明确加入范围；不会自动选取或推断全院范围。</p
-        >
+
         <el-form label-position="top" :disabled="v.busy || !v.optionsReady">
           <el-form-item label="目标种类"
             ><el-select v-model="v.form.targetKind" aria-label="目标种类" placeholder="明确选择"
@@ -96,10 +89,7 @@
           <el-form-item label="Unicode codepoint 终点（不含）"
             ><el-input v-model="v.form.end" aria-label="关联终点" placeholder="明确正整数"
           /></el-form-item>
-          <details
-            ><summary>资料核验详情</summary
-            ><p>单条关联引文最多65535 UTF8字节；超限不会截取或替换原文。</p></details
-          ><pre v-if="v.quote" aria-label="逐字关联引文">{{ v.quote.quote }}</pre>
+          <pre v-if="v.quote" aria-label="逐字关联引文">{{ v.quote.quote }}</pre>
           <el-form-item label="声明的关系"
             ><el-select
               v-model="v.form.dependency"
@@ -183,7 +173,6 @@
             >按此完整摘要登记范围草稿</el-button
           ></div
         >
-        <p>每份原文上限4MiB，任务整体上限8MiB，提交时统一检查。</p>
       </fieldset>
       <div
         v-for="kind in ['links', 'scopes']"
@@ -239,7 +228,7 @@
         >
         <el-alert
           v-if="!v.detail.value.eligible"
-          title="本件当前不具备新任务资格，完整原件仍保留供人工核对"
+          title="当前来源不可用于新任务。"
           type="warning"
           :closable="false"
         />

@@ -25,11 +25,6 @@
       >重新打开说明书助手</el-button
     >
     <template v-if="v.active">
-      <el-alert
-        title="仅提出待药师逐项复核的逐字字段草稿；不会自动修改药品目录、发布知识或生成临床规则。"
-        type="warning"
-        :closable="false"
-      />
       <el-button @click="v.close">关闭并清除说明书助手</el-button>
       <DrugLabelSourceInput
         :key="v.inputKey"
@@ -59,7 +54,7 @@
           >附带任务审计详情</el-checkbox
         ></el-form
       >
-      <p>请核对所提供版本的完整性与适用性；模型处理需有资料使用许可。</p>
+
       <div
         ><el-button :disabled="!v.canGenerate || v.busy" @click="v.inspect"
           >预览完整说明书来源</el-button
@@ -145,7 +140,7 @@
       "
     >
       <template v-if="v.previewData && v.active"
-        ><p>本次说明书来源与签署已核对。</p><p>待提交的本地问题：{{ v.question }}</p
+        ><p>待提交的本地问题：{{ v.question }}</p
         ><p
           >目录
           {{ v.previewData.drug_label_source_record.snapshot.identity.pharmaceutical_id }}；版本

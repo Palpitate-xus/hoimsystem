@@ -14,11 +14,6 @@
       <p v-if="v.busy" role="status">正在核对说明书来源与结果…</p>
       <p v-if="v.error" role="alert">{{ v.error }}</p>
       <template v-if="v.proof">
-        <el-alert
-          title="字段草稿待药师复核，请结合完整说明书判断含义和适用条件"
-          type="warning"
-          :closable="false"
-        />
         <p v-if="auditOnly" aria-label="说明书冻结审计"
           >冻结审计只读；当前失效来源未恢复执行、签署或发布资格。</p
         >
@@ -27,17 +22,7 @@
             v.source.sku.name === null ? "名称未记录" : v.source.sku.name
           }}；提交者声明版本 {{ v.source.declared_version }}。</p
         >
-        <details
-          ><summary>来源核验详情</summary
-          ><p
-            >原文 {{ v.source.raw_bytes_length }} UTF8字节 /
-            {{ v.source.codepoint_length }} Unicode码点；未归一化、改写或截断。</p
-          ><p aria-label="说明书核验范围">{{ v.proofNote }}</p
-          ><p v-if="v.proof.run"
-            >Run原时钟为旧表秒级naive ISO，Artifact创建/接收时钟另保留UTC6。</p
-          ></details
-        >
-        <p>签署针对当前提供的说明书版本；正式采用前仍需核对官方版本和适用性。</p>
+
         <p v-if="v.proof.run" aria-label="说明书任务状态">{{ states[v.proof.run.status] }}</p>
         <p v-if="v.proof.run" aria-label="说明书实际用量"
           >输入用量：{{ shown(v.proof.run.input_tokens) }}；输出用量：{{
@@ -60,7 +45,7 @@
               noticeText(v.result.summary)
             }}</p></details
           >
-          <p>{{ coverageNote }}</p>
+
           <p v-if="!v.rows.length">本次未生成字段草稿。</p>
           <el-table v-if="v.rows.length" :data="v.visibleRows" aria-label="说明书逐字字段表">
             <el-table-column label="模型类别（未核实）"

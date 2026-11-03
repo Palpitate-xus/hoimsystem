@@ -23,7 +23,7 @@
         <dt>实际模型调用</dt
         ><dd>{{ attempted(checked.run.usage_receipt.model_call_attempted) }}</dd>
       </dl>
-      <p>请选择两份原文及待核对的规则范围。</p>
+
       <template v-if="checked.result">
         <p>本次提出 {{ changes.length }} 项待核问题。</p
         ><details
@@ -41,11 +41,7 @@
             <strong>{{ side === "baseline" ? "基准原文" : "候选原文" }}</strong>
             <p v-if="!change[side + '_spans'].length">本项未引用此版本的内容。</p>
             <figure v-for="(span, ordinal) in change[side + '_spans']" :key="ordinal">
-              <figcaption>原文引文</figcaption
-              ><details
-                ><summary>引文位置</summary
-                ><p>Unicode codepoint [{{ span.start }}, {{ span.end }})</p></details
-              ><pre>{{ span.quote }}</pre>
+              <figcaption>原文引文</figcaption><pre>{{ span.quote }}</pre>
             </figure>
           </div>
           <p v-if="!change.link_overlaps.length">本问题暂无逐字相交记录。</p>
@@ -69,8 +65,7 @@
           ><strong>{{ side === "baseline" ? "基准原文" : "候选原文" }}</strong
           ><pre>{{ checked.source.document_change_source[side].text }}</pre>
         </div>
-        <h4>完整私有目标与治理原件</h4><p>以下为院内证据，模型接收的资料见“公开输入”。</p
-        ><pre>{{ privateEvidence }}</pre>
+        <h4>完整私有目标与治理原件</h4><pre>{{ privateEvidence }}</pre>
       </section>
     </template>
   </el-card>

@@ -2,13 +2,13 @@
   <section class="document-change-assistant" aria-label="双原文核对问题任务">
     <el-alert
       v-if="!mode"
-      title="请恢复第72项双原文核对模式；此面板不会降级为通用问答。"
+      title="原文比较配置不可用，请联系管理员。"
       type="warning"
       :closable="false"
     />
     <el-alert
       v-else-if="!scopeValid || !initialValid"
-      title="有限范围输入无效：不接受患者、就诊或其它业务字段。"
+      title="比较范围无效，请重新选择。"
       type="error"
       :closable="false"
     />
@@ -95,10 +95,6 @@
     >
       <template v-if="previewData && active"
         ><p>本次问题：{{ previewData.question }}</p
-        ><p>只有完整公开双原文投影与该问题发送给模型；私有目标原件保留院内。</p
-        ><details
-          ><summary>请求容量详情</summary
-          ><p>完整提供方报文包括 Prompt 与协议头，提交前仍需服务器容量检查。</p></details
         ><el-button @click="evidenceOpen = !evidenceOpen">{{
           evidenceOpen ? "收起双原文证据" : "展开完整双原文证据"
         }}</el-button

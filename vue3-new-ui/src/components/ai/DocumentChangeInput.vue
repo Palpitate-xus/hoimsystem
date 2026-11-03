@@ -1,12 +1,6 @@
 <template>
   <section class="document-change-input" aria-label="双原文比较范围选择">
     <el-alert
-      title="只选择已审核的有限比较范围，生成结果仍是未核实的问题草稿"
-      type="info"
-      :closable="false"
-    />
-    <p class="note">版本关系由审核人登记，请核对两份原文及其关联。</p>
-    <el-alert
       v-if="!allowed"
       title="仅当前超级管理员可以读取和选择完整原文范围"
       type="warning"
@@ -14,7 +8,7 @@
     />
     <el-alert
       v-else-if="!referencesValid"
-      title="比较范围引用须仅含规范的 document_change_scope_id，不接受患者、就诊或其它输入"
+      title="比较范围引用无效，请重新选择。"
       type="warning"
       :closable="false"
     />
@@ -68,7 +62,6 @@
           {{ publicSource.targets.filter((t) => !t.within_declared_scope).length }}
           项；全院盘点未提供。</p
         >
-        <p>已核对原件及模型输入，生成前会检查请求大小。</p>
       </div>
     </template>
   </section>

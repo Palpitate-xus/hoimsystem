@@ -1,10 +1,5 @@
 <template>
   <section class="drug-label-sources" aria-label="药品说明书来源治理">
-    <el-alert
-      title="请核对药品目录和完整说明书。厂家、批准号、规格和单位需在原文中确认。"
-      type="info"
-      :closable="false"
-    />
     <p v-if="!v.authorized" role="status">仅当前药师或超级管理员可访问本项已释放来源。</p>
     <template v-else>
       <el-button :loading="v.loading" @click="v.refresh">刷新来源目录</el-button>
@@ -34,7 +29,7 @@
           display(v.selectedSku.identity.status)
         }}。库存、价格、批次和供应商不在说明书身份比较范围。</p
       >
-      <p v-if="auditOnly">超级管理员冻结审计：原件与原签署可供核对，不恢复当前执行或治理资格。</p>
+      <p v-if="auditOnly">当前为只读审计。</p>
       <el-button
         v-if="v.options?.can_release && !auditOnly"
         :disabled="!v.selectedSku || v.busy"
@@ -43,7 +38,7 @@
       >
       <p v-if="v.error" role="alert">{{ v.error }}</p
       ><p v-if="v.notice" role="status">{{ v.notice }}</p>
-      <p v-if="!v.selectedId && !auditOnly">尚未选择药品；不会自动选取第一项。</p>
+
       <el-table :data="v.directory" aria-label="说明书来源完整元数据目录"
         ><el-table-column label="来源标识" prop="source_binding_id" /><el-table-column
           label="目录药品"
@@ -56,7 +51,6 @@
           ></el-table-column
         ></el-table
       >
-      <p>请选择一份原文，核对内容和签署记录后再抽取。</p>
     </template>
     <el-dialog
       v-model="v.detailOpen"
@@ -75,12 +69,7 @@
             v.detail.eligible ? "满足本项当前来源条件" : "未满足，不能执行"
           }}。</p
         >
-        <p
-          >原UTF8 {{ v.detail.snapshot.original.snapshot.raw_bytes_length }} 字节；Unicode codepoint
-          {{ v.detail.snapshot.original.snapshot.codepoint_length }}；原字节SHA256：<code>{{
-            v.detail.snapshot.original.snapshot.raw_bytes_hash
-          }}</code></p
-        >
+
         <el-button @click="v.showText = !v.showText">{{
           v.showText ? "收起完整说明书" : "显式展开完整说明书"
         }}</el-button
@@ -176,7 +165,6 @@
       width="85%"
       :close-on-click-modal="false"
     >
-      <p>只提供现有71原文证据中真实已发布的说明书，不能手填原件ID、代药师签署或访问外部地址。</p>
       <el-select
         v-model="v.originalId"
         aria-label="选择实际已发布说明书原件"
@@ -192,10 +180,6 @@
         >读取所选原件完整证明</el-button
       >
       <template v-if="v.original"
-        ><p
-          >声明版本：{{ v.original.snapshot.metadata.version }}；原字节SHA256：<code>{{
-            v.original.snapshot.raw_bytes_hash
-          }}</code></p
         ><el-button @click="v.showOriginal = !v.showOriginal">{{
           v.showOriginal ? "收起待关联原文" : "显式展开待关联完整原文"
         }}</el-button

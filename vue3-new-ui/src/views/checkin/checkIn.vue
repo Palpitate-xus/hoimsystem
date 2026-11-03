@@ -8,9 +8,8 @@
         <el-step title="报到成功" />
       </el-steps>
 
-      <!-- Step 1: 输入身份证号+手机号后4位（双因子防枚举） -->
-      <div v-if="step === 0" style="margin-top: 20px; text-align: center; max-width: 500px; margin-left: auto; margin-right: auto;">
-        <el-form :model="form" label-width="0">
+      <div v-if="step === 0" class="step-form">
+        <el-form :model="form" label-width="0" class="dialog-form">
           <el-form-item>
             <el-input class="form-full-width"
               v-model="form.identity"
@@ -44,10 +43,9 @@
         </el-form>
       </div>
 
-      <!-- Step 2: 选择预约 -->
-      <div v-if="step === 1" style="margin-top: 20px;">
-        <div style="margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center;">
-          <span style="font-weight: bold;">请选择要报到的预约</span>
+      <div v-if="step === 1" class="step-content page-section">
+        <div class="workspace-panel-header">
+          <strong>请选择要报到的预约</strong>
           <el-button link type="primary" @click="step = 0">返回重填</el-button>
         </div>
         <el-empty v-if="appointments.length === 0" description="暂无待报到预约" />
@@ -55,18 +53,18 @@
           v-for="(appt, idx) in appointments"
           :key="idx"
           shadow="hover"
-          style="margin-bottom: 12px; cursor: pointer;"
+          class="selection-card"
           :class="selectedUuid === appt.uuid ? 'selected-card' : ''"
           @click="selectedUuid = appt.uuid"
         >
-          <div style="display: flex; justify-content: space-between; align-items: center;">
+          <div class="selection-card-content">
             <div>
-              <div style="font-size: 16px; font-weight: bold; margin-bottom: 4px;">
+              <div class="selection-title">
                 {{ appt.department_name }} - {{ appt.doctor_name }}
               </div>
-              <div style="color: #666; font-size: 14px;">
+              <div class="selection-meta page-filter-row">
                 预约日期: {{ appt.time }} {{ appt.appointment_time }}
-                <el-tag size="small" :type="appt.specialist === '专家号' ? 'danger' : 'info'" style="margin-left: 8px;">
+                <el-tag size="small" :type="appt.specialist === '专家号' ? 'danger' : 'info'">
                   {{ appt.specialist }}
                 </el-tag>
               </div>
@@ -74,19 +72,18 @@
             <el-radio v-model="selectedUuid" :label="appt.uuid" size="large" />
           </div>
         </el-card>
-        <div v-if="appointments.length > 0" style="text-align: center; margin-top: 16px;">
+        <div v-if="appointments.length > 0" class="page-actions">
           <el-button type="primary" size="large" @click="submitCheckIn" :disabled="!selectedUuid" :loading="submitting">
             确认报到
           </el-button>
         </div>
       </div>
 
-      <!-- Step 3: 报到成功 -->
-      <div v-if="step === 2" style="margin-top: 40px; text-align: center;">
+      <div v-if="step === 2" class="step-content">
         <el-result icon="success" title="报到成功">
           <template #sub-title>
-            <p>您的排队序号为: <span style="font-size: 24px; color: #f56c6c; font-weight: bold;">{{ queueNumber }}</span></p>
-            <p style="color: #999; margin-top: 8px;">请前往候诊区等待叫号</p>
+            <p>您的排队序号为: <strong class="text-danger">{{ queueNumber }}</strong></p>
+            <p class="text-muted">请前往候诊区等待叫号</p>
           </template>
           <template #extra>
             <el-button type="primary" @click="reset">继续报到</el-button>
@@ -169,10 +166,3 @@ const reset = () => {
   queueNumber.value = 0;
 };
 </script>
-
-<style scoped>
-.selected-card {
-  border: 2px solid #409eff;
-  background-color: #f0f9ff;
-}
-</style>

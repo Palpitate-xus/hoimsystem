@@ -1,14 +1,13 @@
 <template>
   <div class="app-container">
     <el-card>
-      <el-steps :active="step" finish-status="success" simple style="margin-bottom: 20px;">
+      <el-steps :active="step" finish-status="success" simple>
         <el-step title="验证患者" />
         <el-step title="选择号源" />
         <el-step title="挂号成功" />
       </el-steps>
 
-      <!-- Step 1: 输入身份证号 -->
-      <div v-if="step === 0" style="max-width: 400px; margin: 0 auto; text-align: center;">
+      <div v-if="step === 0" class="step-form page-section">
         <el-input
           v-model="form.identity"
           placeholder="请输入患者身份证号"
@@ -16,36 +15,35 @@
           clearable
           @keyup.enter="verifyPatient"
         />
-        <el-button type="primary" size="large" style="margin-top: 16px; width: 100%;" @click="verifyPatient" :loading="loading">
+        <el-button type="primary" size="large" class="form-full-width" @click="verifyPatient" :loading="loading">
           查询患者
         </el-button>
       </div>
 
-      <!-- Step 2: 选择号源 -->
-      <div v-if="step === 1">
-        <div style="margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center;">
-          <span style="font-weight: bold;">患者: {{ patientName }}</span>
+      <div v-if="step === 1" class="step-content page-section">
+        <div class="workspace-panel-header">
+          <strong>患者: {{ patientName }}</strong>
           <el-button link type="primary" @click="step = 0">重新输入</el-button>
         </div>
         <el-empty v-if="schedules.length === 0" description="今日暂无可用号源" />
-        <el-radio-group v-model="selectedSchedule" v-else>
+        <el-radio-group v-model="selectedSchedule" v-else class="selection-list">
           <el-card
             v-for="s in schedules"
             :key="s.schedule_id"
             shadow="hover"
-            style="margin-bottom: 10px; cursor: pointer;"
+            class="selection-card"
             :class="selectedSchedule === s.schedule_id ? 'selected-card' : ''"
             @click="selectedSchedule = s.schedule_id"
           >
-            <div style="display: flex; justify-content: space-between; align-items: center;">
+            <div class="selection-card-content">
               <div>
-                <div style="font-size: 15px; font-weight: bold;">
+                <div class="selection-title page-filter-row">
                   {{ s.department_name }} - {{ s.doctor_name }}
-                  <el-tag size="small" :type="s.specialist === 1 ? 'danger' : 'info'" style="margin-left: 8px;">
+                  <el-tag size="small" :type="s.specialist === 1 ? 'danger' : 'info'">
                     {{ s.specialist === 1 ? '专家号' : '普通号' }}
                   </el-tag>
                 </div>
-                <div style="color: #666; font-size: 13px; margin-top: 4px;">
+                <div class="selection-meta">
                   余号: {{ s.number }} | 时段: {{ s.time }}
                 </div>
               </div>
@@ -53,15 +51,14 @@
             </div>
           </el-card>
         </el-radio-group>
-        <div v-if="schedules.length > 0" style="text-align: center; margin-top: 16px;">
+        <div v-if="schedules.length > 0" class="page-actions">
           <el-button type="primary" size="large" @click="submit" :disabled="!selectedSchedule" :loading="submitting">
             确认挂号
           </el-button>
         </div>
       </div>
 
-      <!-- Step 3: 成功 -->
-      <div v-if="step === 2" style="text-align: center; margin-top: 40px;">
+      <div v-if="step === 2" class="step-content">
         <el-result icon="success" title="挂号成功">
           <template #sub-title>
             <p>患者 {{ patientName }} 挂号成功</p>
@@ -77,7 +74,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from "vue";
+import { ref } from "vue";
 import { ElMessage } from "element-plus";
 import { getWindowRegistrationPatient, getWindowRegistrationSchedules, windowRegistration } from "@/api/charge";
 
@@ -153,12 +150,4 @@ const reset = () => {
   registrationId.value = null;
 };
 
-onMounted(() => {});
 </script>
-
-<style scoped>
-.selected-card {
-  border: 2px solid #409eff;
-  background-color: #f0f9ff;
-}
-</style>

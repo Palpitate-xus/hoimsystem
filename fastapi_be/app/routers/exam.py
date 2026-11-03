@@ -470,9 +470,12 @@ def complete_exam_record(
         record.status = 3
         record.report_time = datetime.datetime.now()
         db.add(record)
-        if record.appointment and record.appointment.status != 3:
-            record.appointment.status = 3
-            db.add(record.appointment)
+        appointment = db.query(ExamAppointment).filter(
+            ExamAppointment.appointment_id == record.appointment_id
+        ).first()
+        if appointment and appointment.status != 3:
+            appointment.status = 3
+            db.add(appointment)
         db.commit()
         return {"code": 200, "msg": "success"}
     except Exception:

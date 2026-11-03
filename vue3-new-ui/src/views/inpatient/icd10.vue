@@ -24,7 +24,7 @@
       </el-tabs>
     </el-card>
     <el-dialog v-model="dialogVisible" :title="form.id ? '编辑编码' : '新增编码'" width="480px">
-      <el-form :model="form" label-width="90px"><el-form-item label="编码" required><el-input v-model="form.code" maxlength="20" /></el-form-item><el-form-item label="名称" required><el-input v-model="form.name" maxlength="200" /></el-form-item><el-form-item label="分类"><el-input v-model="form.category" maxlength="100" /></el-form-item></el-form>
+      <el-form class="dialog-form" :model="form" label-width="90px"><el-form-item label="编码" required><el-input v-model="form.code" maxlength="20" /></el-form-item><el-form-item label="名称" required><el-input v-model="form.name" maxlength="200" /></el-form-item><el-form-item label="分类"><el-input v-model="form.category" maxlength="100" /></el-form-item></el-form>
       <template #footer><el-button @click="dialogVisible = false">取消</el-button><el-button type="primary" @click="save">保存</el-button></template>
     </el-dialog>
   </div>

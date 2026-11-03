@@ -64,7 +64,7 @@
         <el-descriptions-item label="出院诊断">{{ currentHome.discharge_diagnosis || currentHome.admission_diagnosis }}</el-descriptions-item>
         <el-descriptions-item v-if="currentHome.other_diagnosis" label="其他诊断">{{ currentHome.other_diagnosis }}</el-descriptions-item>
       </el-descriptions>
-      <el-form label-width="90px">
+      <el-form class="dialog-form" label-width="90px">
         <el-form-item label="编码类型">
           <el-radio-group v-model="bindForm.kind">
             <el-radio label="diagnosis">诊断编码</el-radio>
@@ -72,7 +72,7 @@
           </el-radio-group>
         </el-form-item>
         <el-form-item label="ICD 编码">
-          <el-select v-model="bindForm.icd_code" filterable remote :remote-method="searchIcd" :loading="icdSearching" placeholder="输入编码/名称搜索字典" style="width: 100%">
+          <el-select v-model="bindForm.icd_code" filterable remote :remote-method="searchIcd" :loading="icdSearching" placeholder="输入编码/名称搜索字典">
             <el-option v-for="d in icdOptions" :key="d.code" :label="`${d.code} ${d.name}`" :value="d.code" />
           </el-select>
         </el-form-item>

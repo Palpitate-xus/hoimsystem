@@ -1,14 +1,14 @@
 <template>
   <div class="app-container page-workspace patient-workspace">
     <el-row :gutter="20" class="page-split-workspace">
-      <el-col :span="8">
+      <el-col :xs="24" :md="8" :lg="6" class="workspace-sidebar">
         <el-card shadow="never" class="workspace-panel">
           <template #header>
             <div class="workspace-panel-header">
               <span>在院患者</span>
-              <el-input v-model="patientKeyword" placeholder="搜索" clearable size="small" style="width: 120px;" />
             </div>
           </template>
+          <div class="page-filter-row"><el-input v-model="patientKeyword" placeholder="搜索" clearable size="small" /></div>
           <el-table :data="filteredInpatients" v-loading="loading" size="small" highlight-current-row @current-change="onPatientSelect" empty-text="暂无在院患者">
             <el-table-column prop="bed_no" label="床号" width="60" />
             <el-table-column prop="patient_name" label="姓名" width="80" />
@@ -25,12 +25,12 @@
               <el-button type="danger" @click="openDischargeDialog">办理出院</el-button>
             </div>
           </template>
-          <el-row :gutter="20" style="margin-bottom: 20px;">
-            <el-col :xs="24" :md="8" :lg="6" class="workspace-sidebar"><el-statistic title="住院天数" :value="currentPatient.days" /></el-col>
-            <el-col :span="6"><el-statistic title="总费用" :value="dailyBill.total_amount" prefix="¥" /></el-col>
-            <el-col :span="6"><el-statistic title="押金" :value="dailyBill.deposit_amount" prefix="¥" /></el-col>
-            <el-col :span="6"><el-statistic title="应退/补" :value="dailyBill.refund" prefix="¥" /></el-col>
-          </el-row>
+          <div class="page-metrics">
+            <el-statistic title="住院天数" :value="currentPatient.days" />
+            <el-statistic title="总费用" :value="dailyBill.total_amount" prefix="¥" />
+            <el-statistic title="押金" :value="dailyBill.deposit_amount" prefix="¥" />
+            <el-statistic title="应退/补" :value="dailyBill.refund" prefix="¥" />
+          </div>
           <el-descriptions :column="2" border size="small">
             <el-descriptions-item label="住院号">{{ currentPatient.admission_no }}</el-descriptions-item>
             <el-descriptions-item label="入院时间">{{ currentPatient.admission_time }}</el-descriptions-item>
@@ -49,7 +49,7 @@
 
     <!-- 出院对话框 -->
     <el-dialog v-model="dischargeDialogVisible" title="办理出院" width="500px">
-      <el-form :model="dischargeForm" label-width="100px">
+      <el-form class="dialog-form" :model="dischargeForm" label-width="100px">
         <el-form-item label="患者">{{ currentPatient?.patient_name }}</el-form-item>
         <el-form-item label="出院诊断">
           <el-input v-model="dischargeForm.discharge_diagnosis" type="textarea" :rows="2" />

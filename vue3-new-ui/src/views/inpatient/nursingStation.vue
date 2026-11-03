@@ -6,7 +6,9 @@
           <template #header>
             <span>在院患者</span>
           </template>
-          <el-input v-model="patientKeyword" placeholder="搜索患者" clearable size="small" style="margin-bottom: 10px;" />
+          <div class="page-filter-row">
+            <el-input v-model="patientKeyword" placeholder="搜索患者" clearable size="small" />
+          </div>
           <el-table :data="filteredInpatients" size="small" highlight-current-row @current-change="onPatientSelect" empty-text="暂无在院患者">
             <el-table-column prop="bed_no" label="床号" width="60" />
             <el-table-column prop="patient_name" label="姓名" width="80" />
@@ -94,9 +96,9 @@
 
     <!-- 护理记录对话框 -->
     <el-dialog v-model="nursingDialogVisible" title="新增护理记录" width="500px">
-      <el-form :model="nursingForm" label-width="80px">
+      <el-form class="dialog-form" :model="nursingForm" label-width="80px">
         <el-form-item label="记录时间">
-          <el-date-picker v-model="nursingForm.record_time" type="datetime" placeholder="选择时间" style="width: 100%;" value-format="YYYY-MM-DD HH:mm:ss" />
+          <el-date-picker v-model="nursingForm.record_time" type="datetime" placeholder="选择时间" value-format="YYYY-MM-DD HH:mm:ss" />
         </el-form-item>
         <el-form-item label="意识">
           <el-select v-model="nursingForm.consciousness" placeholder="选择意识状态" class="form-full-width">
@@ -107,26 +109,26 @@
           </el-select>
         </el-form-item>
         <el-row :gutter="10">
-          <el-col :span="12">
+          <el-col :xs="24" :sm="12">
             <el-form-item label="体温">
-              <el-input-number v-model="nursingForm.temperature" :precision="1" :min="30" :max="45" style="width: 100%;" />
+              <el-input-number v-model="nursingForm.temperature" :precision="1" :min="30" :max="45" />
             </el-form-item>
           </el-col>
-          <el-col :span="12">
+          <el-col :xs="24" :sm="12">
             <el-form-item label="脉搏">
-              <el-input-number v-model="nursingForm.pulse" :min="0" :max="300" style="width: 100%;" />
+              <el-input-number v-model="nursingForm.pulse" :min="0" :max="300" />
             </el-form-item>
           </el-col>
         </el-row>
         <el-row :gutter="10">
-          <el-col :span="12">
+          <el-col :xs="24" :sm="12">
             <el-form-item label="呼吸">
-              <el-input-number v-model="nursingForm.respiration" :min="0" :max="100" style="width: 100%;" />
+              <el-input-number v-model="nursingForm.respiration" :min="0" :max="100" />
             </el-form-item>
           </el-col>
-          <el-col :span="12">
+          <el-col :xs="24" :sm="12">
             <el-form-item label="血氧">
-              <el-input-number v-model="nursingForm.spo2" :min="0" :max="100" style="width: 100%;" />
+              <el-input-number v-model="nursingForm.spo2" :min="0" :max="100" />
             </el-form-item>
           </el-col>
         </el-row>
@@ -157,9 +159,9 @@
 
     <!-- 体温录入对话框 -->
     <el-dialog v-model="tempDialogVisible" title="录入体温" width="500px">
-      <el-form :model="tempForm" label-width="80px">
+      <el-form class="dialog-form" :model="tempForm" label-width="80px">
         <el-form-item label="日期">
-          <el-date-picker v-model="tempForm.record_date" type="date" placeholder="选择日期" style="width: 100%;" value-format="YYYY-MM-DD" />
+          <el-date-picker v-model="tempForm.record_date" type="date" placeholder="选择日期" value-format="YYYY-MM-DD" />
         </el-form-item>
         <el-form-item label="时间点">
           <el-select v-model="tempForm.time_point" placeholder="选择时间点" class="form-full-width">
@@ -172,50 +174,50 @@
           </el-select>
         </el-form-item>
         <el-row :gutter="10">
-          <el-col :span="12">
+          <el-col :xs="24" :sm="12">
             <el-form-item label="体温">
-              <el-input-number v-model="tempForm.temperature" :precision="1" :min="30" :max="45" style="width: 100%;" />
+              <el-input-number v-model="tempForm.temperature" :precision="1" :min="30" :max="45" />
             </el-form-item>
           </el-col>
-          <el-col :span="12">
+          <el-col :xs="24" :sm="12">
             <el-form-item label="脉搏">
-              <el-input-number v-model="tempForm.pulse" :min="0" :max="300" style="width: 100%;" />
+              <el-input-number v-model="tempForm.pulse" :min="0" :max="300" />
             </el-form-item>
           </el-col>
         </el-row>
         <el-row :gutter="10">
-          <el-col :span="12">
+          <el-col :xs="24" :sm="12">
             <el-form-item label="呼吸">
-              <el-input-number v-model="tempForm.respiration" :min="0" :max="100" style="width: 100%;" />
+              <el-input-number v-model="tempForm.respiration" :min="0" :max="100" />
             </el-form-item>
           </el-col>
-          <el-col :span="12">
+          <el-col :xs="24" :sm="12">
             <el-form-item label="血压">
               <el-input v-model="tempForm.blood_pressure" placeholder="120/80" />
             </el-form-item>
           </el-col>
         </el-row>
         <el-row :gutter="10">
-          <el-col :span="12">
+          <el-col :xs="24" :sm="12">
             <el-form-item label="大便次数">
-              <el-input-number v-model="tempForm.stool_count" :min="0" style="width: 100%;" />
+              <el-input-number v-model="tempForm.stool_count" :min="0" />
             </el-form-item>
           </el-col>
-          <el-col :span="12">
+          <el-col :xs="24" :sm="12">
             <el-form-item label="体重(kg)">
-              <el-input-number v-model="tempForm.weight" :precision="1" :min="0" style="width: 100%;" />
+              <el-input-number v-model="tempForm.weight" :precision="1" :min="0" />
             </el-form-item>
           </el-col>
         </el-row>
         <el-row :gutter="10">
-          <el-col :span="12">
+          <el-col :xs="24" :sm="12">
             <el-form-item label="入量(ml)">
-              <el-input-number v-model="tempForm.intake" :min="0" style="width: 100%;" />
+              <el-input-number v-model="tempForm.intake" :min="0" />
             </el-form-item>
           </el-col>
-          <el-col :span="12">
+          <el-col :xs="24" :sm="12">
             <el-form-item label="出量(ml)">
-              <el-input-number v-model="tempForm.output" :min="0" style="width: 100%;" />
+              <el-input-number v-model="tempForm.output" :min="0" />
             </el-form-item>
           </el-col>
         </el-row>

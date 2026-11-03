@@ -61,9 +61,9 @@
       </el-table>
     </el-card>
     <el-dialog v-model="dialogVisible" title="建立归档记录" width="500px">
-      <el-form :model="form" label-width="100px">
+      <el-form class="dialog-form" :model="form" label-width="100px">
         <el-form-item label="病案首页" required>
-          <el-select v-model="form.home_id" filterable placeholder="请选择已提交病案" style="width: 100%">
+          <el-select v-model="form.home_id" filterable placeholder="请选择已提交病案">
             <el-option v-for="item in homes" :key="item.home_id" :label="`${item.patient_name}（${item.admission_no}）`" :value="item.home_id" />
           </el-select>
         </el-form-item>

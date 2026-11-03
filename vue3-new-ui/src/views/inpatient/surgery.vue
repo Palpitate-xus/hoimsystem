@@ -92,7 +92,7 @@
     </el-card>
 
     <el-dialog v-if="canApplySurgery" v-model="applyDialogVisible" title="手术申请" width="500px">
-      <el-form :model="applyForm" label-width="100px">
+      <el-form class="dialog-form" :model="applyForm" label-width="100px">
         <el-form-item label="患者" required>
           <el-select v-model="applyForm.patient_id" placeholder="选择在院患者" filterable class="form-full-width" @change="onPatientChange">
             <el-option v-for="p in inpatients" :key="p.patient_id" :label="p.patient_name + ' (' + p.bed_no + '床)'" :value="p.patient_id" />
@@ -118,7 +118,7 @@
           </el-select>
         </el-form-item>
         <el-form-item label="计划日期">
-          <el-date-picker v-model="applyForm.scheduled_date" type="date" placeholder="选择日期" style="width: 100%;" value-format="YYYY-MM-DD" />
+          <el-date-picker v-model="applyForm.scheduled_date" type="date" placeholder="选择日期" value-format="YYYY-MM-DD" />
         </el-form-item>
         <el-form-item label="术前诊断">
           <el-input v-model="applyForm.preop_diagnosis" />
@@ -131,7 +131,7 @@
     </el-dialog>
 
     <el-dialog v-model="scheduleDialogVisible" title="手术排台" width="500px">
-      <el-form :model="scheduleForm" label-width="100px">
+      <el-form class="dialog-form" :model="scheduleForm" label-width="100px">
         <el-form-item label="手术申请" required>
           <el-select v-model="scheduleForm.application_id" placeholder="选择已批准的手术申请" class="form-full-width">
             <el-option v-for="a in approvedApps" :key="a.application_id" :label="a.patient_name + ' - ' + a.surgery_name" :value="a.application_id" />
@@ -141,7 +141,7 @@
           <el-input v-model="scheduleForm.operating_room" placeholder="如：手术室1" />
         </el-form-item>
         <el-form-item label="手术日期">
-          <el-date-picker v-model="scheduleForm.surgery_date" type="date" placeholder="选择日期" style="width: 100%;" value-format="YYYY-MM-DD" />
+          <el-date-picker v-model="scheduleForm.surgery_date" type="date" placeholder="选择日期" value-format="YYYY-MM-DD" />
         </el-form-item>
         <el-form-item label="主刀医生">
           <el-select v-model="scheduleForm.surgeon_id" placeholder="选择医生" class="form-full-width">
@@ -161,24 +161,24 @@
     </el-dialog>
 
     <el-dialog v-model="anesthesiaDialogVisible" title="麻醉记录" width="600px">
-      <el-form :model="anesthesiaForm" label-width="100px">
+      <el-form class="dialog-form" :model="anesthesiaForm" label-width="100px">
         <el-form-item label="入室时间">
-          <el-date-picker v-model="anesthesiaForm.enter_time" type="datetime" placeholder="选择时间" style="width: 100%;" value-format="YYYY-MM-DD HH:mm:ss" />
+          <el-date-picker v-model="anesthesiaForm.enter_time" type="datetime" placeholder="选择时间" value-format="YYYY-MM-DD HH:mm:ss" />
         </el-form-item>
         <el-form-item label="麻醉方法">
           <el-input v-model="anesthesiaForm.anesthesia_method" />
         </el-form-item>
         <el-form-item label="出血量(ml)">
-          <el-input-number v-model="anesthesiaForm.blood_loss" :min="0" style="width: 100%;" />
+          <el-input-number v-model="anesthesiaForm.blood_loss" :min="0" />
         </el-form-item>
         <el-form-item label="尿量(ml)">
-          <el-input-number v-model="anesthesiaForm.urine_output" :min="0" style="width: 100%;" />
+          <el-input-number v-model="anesthesiaForm.urine_output" :min="0" />
         </el-form-item>
         <el-form-item label="输液量(ml)">
-          <el-input-number v-model="anesthesiaForm.fluid_input" :min="0" style="width: 100%;" />
+          <el-input-number v-model="anesthesiaForm.fluid_input" :min="0" />
         </el-form-item>
         <el-form-item label="出室时间">
-          <el-date-picker v-model="anesthesiaForm.leave_time" type="datetime" placeholder="选择时间" style="width: 100%;" value-format="YYYY-MM-DD HH:mm:ss" />
+          <el-date-picker v-model="anesthesiaForm.leave_time" type="datetime" placeholder="选择时间" value-format="YYYY-MM-DD HH:mm:ss" />
         </el-form-item>
         <el-form-item label="并发症">
           <el-input v-model="anesthesiaForm.complications" />
@@ -190,7 +190,7 @@
       </template>
     </el-dialog>
     <el-dialog v-model="perioperativeDialogVisible" title="新增围术期预防用药" width="520px">
-      <el-form :model="perioperativeForm" label-width="100px">
+      <el-form class="dialog-form" :model="perioperativeForm" label-width="100px">
         <el-form-item label="手术申请" required><el-select v-model="perioperativeForm.application_id" class="form-full-width"><el-option v-for="item in approvedApps" :key="item.application_id" :label="`${item.patient_name} - ${item.surgery_name}`" :value="item.application_id" /></el-select></el-form-item>
         <el-form-item label="抗菌药物" required><el-select v-model="perioperativeForm.pharmaceutical_id" class="form-full-width"><el-option v-for="item in antibioticDrugs" :key="item.id" :label="item.name" :value="item.id" /></el-select></el-form-item>
         <el-form-item label="剂量" required><el-input v-model="perioperativeForm.dose" placeholder="如 1g" /></el-form-item>

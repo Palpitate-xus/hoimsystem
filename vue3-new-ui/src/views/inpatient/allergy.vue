@@ -18,8 +18,8 @@
     </el-card>
 
     <el-dialog v-model="dialogVisible" :title="form.allergy_id ? '编辑过敏标识' : '新增过敏标识'" width="520px">
-      <el-form :model="form" label-width="90px">
-        <el-form-item label="患者" required><el-select v-model="form.patient_id" placeholder="请选择患者" filterable style="width: 100%" :disabled="!!form.allergy_id"><el-option v-for="item in patients" :key="item.id" :label="`${item.name}（${item.phone || '无手机号'}）`" :value="item.id" /></el-select></el-form-item>
+      <el-form class="dialog-form" :model="form" label-width="90px">
+        <el-form-item label="患者" required><el-select v-model="form.patient_id" placeholder="请选择患者" filterable :disabled="!!form.allergy_id"><el-option v-for="item in patients" :key="item.id" :label="`${item.name}（${item.phone || '无手机号'}）`" :value="item.id" /></el-select></el-form-item>
         <el-form-item label="过敏原" required><el-input v-model="form.allergen" maxlength="100" /></el-form-item>
         <el-form-item label="反应表现" required><el-input v-model="form.reaction" maxlength="200" /></el-form-item>
         <el-form-item label="严重程度"><el-radio-group v-model="form.severity"><el-radio :value="1">轻度</el-radio><el-radio :value="2">中度</el-radio><el-radio :value="3">重度</el-radio></el-radio-group></el-form-item>

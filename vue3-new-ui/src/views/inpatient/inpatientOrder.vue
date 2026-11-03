@@ -6,7 +6,9 @@
           <template #header>
             <span>在院患者</span>
           </template>
-          <el-input v-if="canReadInpatients" v-model="patientKeyword" placeholder="搜索患者" clearable size="small" style="margin-bottom: 10px;" />
+          <div class="page-filter-row">
+            <el-input v-if="canReadInpatients" v-model="patientKeyword" placeholder="搜索患者" clearable size="small" />
+          </div>
           <el-table v-if="canReadInpatients" :data="filteredInpatients" size="small" highlight-current-row @current-change="onPatientSelect" empty-text="暂无在院患者">
             <el-table-column prop="bed_no" label="床号" width="60" />
             <el-table-column prop="patient_name" label="姓名" width="80" />
@@ -20,8 +22,8 @@
           <template #header>
             <div class="workspace-panel-header">
               <span>{{ currentPatient.patient_name }} - {{ currentPatient.bed_no }}床 - 医嘱列表</span>
-              <div>
-                <el-radio-group v-model="orderFilterType" size="small" style="margin-right: 10px;">
+              <div class="page-actions">
+                <el-radio-group v-model="orderFilterType" size="small">
                   <el-radio-button label="">全部</el-radio-button>
                   <el-radio-button :label="0">长期</el-radio-button>
                   <el-radio-button :label="1">临时</el-radio-button>
@@ -33,7 +35,7 @@
           <el-table :data="filteredOrders" size="small" v-loading="orderLoading">
             <el-table-column type="expand">
               <template #default="{row}">
-                <el-table :data="row.items" size="small" style="margin: 10px 20px;">
+                <el-table :data="row.items" size="small" class="order-detail-table compact-table">
                   <el-table-column prop="item_name" label="名称" />
                   <el-table-column prop="dose" label="剂量" width="80" />
                   <el-table-column prop="frequency" label="频次" width="80" />
@@ -81,7 +83,7 @@
 
     <!-- 开立医嘱对话框 -->
     <el-dialog v-model="orderDialogVisible" title="开立医嘱" width="700px">
-      <el-form :model="orderForm" label-width="100px">
+      <el-form class="dialog-form" :model="orderForm" label-width="100px">
         <el-form-item label="医嘱类型">
           <el-radio-group v-model="orderForm.order_type">
             <el-radio-button :label="0">长期医嘱</el-radio-button>
@@ -106,10 +108,13 @@
           </el-radio-group>
         </el-form-item>
         <el-form-item label="医嘱项目">
-          <div v-for="(item, idx) in orderItems" :key="idx" style="display: flex; gap: 5px; margin-bottom: 8px; align-items: center;">
-            <el-input v-model="item.item_name" placeholder="名称" style="width: 120px;" />
-            <el-input v-model="item.dose" placeholder="剂量" style="width: 70px;" />
-            <el-select v-model="item.unit" placeholder="单位" style="width: 80px;">
+          <div class="order-items">
+            <section v-for="(item, idx) in orderItems" :key="idx" class="order-item">
+              <div class="order-item-header"><span>项目 {{ idx + 1 }}</span><el-button type="danger" size="small" link @click="removeItem(idx)">删除</el-button></div>
+              <div class="order-item-fields">
+                <label class="order-item-field"><span>名称</span><el-input v-model="item.item_name" aria-label="名称" placeholder="名称" /></label>
+                <label class="order-item-field"><span>剂量</span><el-input v-model="item.dose" aria-label="剂量" placeholder="剂量" /></label>
+                <label class="order-item-field"><span>单位</span><el-select v-model="item.unit" aria-label="单位" placeholder="单位">
               <el-option label="片" value="片" />
               <el-option label="支" value="支" />
               <el-option label="瓶" value="瓶" />
@@ -119,8 +124,8 @@
               <el-option label="g" value="g" />
               <el-option label="ml" value="ml" />
               <el-option label="IU" value="IU" />
-            </el-select>
-            <el-select v-model="item.frequency" placeholder="频次" style="width: 100px;">
+            </el-select></label>
+                <label class="order-item-field"><span>频次</span><el-select v-model="item.frequency" aria-label="频次" placeholder="频次">
               <el-option label="qd 每日一次" value="qd" />
               <el-option label="bid 每日两次" value="bid" />
               <el-option label="tid 每日三次" value="tid" />
@@ -130,8 +135,8 @@
               <el-option label="q8h 每8小时" value="q8h" />
               <el-option label="q6h 每6小时" value="q6h" />
               <el-option label="prn 必要时" value="prn" />
-            </el-select>
-            <el-select v-model="item.route" placeholder="途径" style="width: 110px;">
+            </el-select></label>
+                <label class="order-item-field"><span>途径</span><el-select v-model="item.route" aria-label="途径" placeholder="途径">
               <el-option label="口服" value="口服" />
               <el-option label="静脉滴注" value="静脉滴注" />
               <el-option label="肌肉注射" value="肌肉注射" />
@@ -140,13 +145,14 @@
               <el-option label="吸入" value="吸入" />
               <el-option label="含服" value="含服" />
               <el-option label="直肠给药" value="直肠给药" />
-            </el-select>
-            <el-input-number v-model="item.days" :min="1" style="width: 70px;" />
-            <el-input-number v-model="item.quantity" :min="1" style="width: 70px;" />
-            <el-input-number v-model="item.unit_price" :min="0" :precision="2" style="width: 80px;" />
-            <el-button type="danger" size="small" @click="removeItem(idx)">删除</el-button>
-          </div>
+            </el-select></label>
+                <label class="order-item-field"><span>天数</span><el-input-number v-model="item.days" aria-label="天数" :min="1" /></label>
+                <label class="order-item-field"><span>数量</span><el-input-number v-model="item.quantity" aria-label="数量" :min="1" /></label>
+                <label class="order-item-field"><span>单价</span><el-input-number v-model="item.unit_price" aria-label="单价" :min="0" :precision="2" /></label>
+              </div>
+            </section>
           <el-button type="primary" size="small" @click="addItem">+ 添加项目</el-button>
+          </div>
         </el-form-item>
         <el-form-item label="备注">
           <el-input v-model="orderForm.note" type="textarea" :rows="2" />
@@ -287,3 +293,13 @@ watch(inpatientSessionKey, () => {
   if (canReadInpatients.value) loadInpatients();
 }, { immediate: true });
 </script>
+
+<style scoped>
+.order-items { display: grid; gap: 12px; width: 100%; }
+.order-item { padding: 16px; border: 1px solid var(--el-border-color-lighter); border-radius: var(--el-border-radius-base); background: var(--el-fill-color-extra-light); }
+.order-item-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; font-weight: 500; }
+.order-item-fields { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.order-item-field { display: grid; gap: 6px; min-width: 0; color: var(--el-text-color-regular); line-height: 1.5; }
+.order-detail-table { margin: 8px 0; }
+@media (max-width: 767px) { .order-item-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+</style>

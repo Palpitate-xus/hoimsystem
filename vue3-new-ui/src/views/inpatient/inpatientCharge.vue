@@ -4,7 +4,9 @@
       <el-col :xs="24" :md="8" :lg="6" class="workspace-sidebar">
         <el-card shadow="never" class="workspace-panel">
           <template #header><span>在院患者</span></template>
-          <el-input v-model="patientKeyword" placeholder="搜索患者" clearable size="small" style="margin-bottom: 10px;" />
+          <div class="page-filter-row">
+            <el-input v-model="patientKeyword" placeholder="搜索患者" clearable size="small" />
+          </div>
           <el-table :data="filteredInpatients" size="small" highlight-current-row @current-change="onPatientSelect" empty-text="暂无在院患者">
             <el-table-column prop="bed_no" label="床号" width="60" />
             <el-table-column prop="patient_name" label="姓名" width="80" />
@@ -20,20 +22,12 @@
               <el-button type="primary" size="small" @click="loadDailyBill">刷新日清单</el-button>
             </div>
           </template>
-          <el-row :gutter="20" style="margin-bottom: 20px;">
-            <el-col :span="6">
-              <el-statistic title="总费用" :value="dailyBill.total_amount" prefix="¥" />
-            </el-col>
-            <el-col :span="6">
-              <el-statistic title="押金" :value="dailyBill.deposit_amount" prefix="¥" />
-            </el-col>
-            <el-col :span="6">
-              <el-statistic title="余额" :value="dailyBill.balance" prefix="¥" />
-            </el-col>
-            <el-col :span="6">
-              <el-statistic title="未结算" :value="dailyBill.unsettled_amount" prefix="¥" />
-            </el-col>
-          </el-row>
+          <div class="page-metrics">
+            <el-statistic title="总费用" :value="dailyBill.total_amount" prefix="¥" />
+            <el-statistic title="押金" :value="dailyBill.deposit_amount" prefix="¥" />
+            <el-statistic title="余额" :value="dailyBill.balance" prefix="¥" />
+            <el-statistic title="未结算" :value="dailyBill.unsettled_amount" prefix="¥" />
+          </div>
           <div class="page-toolbar">
             <el-button type="success" size="small" @click="settleAll" :disabled="dailyBill.unsettled_amount <= 0">全部结算</el-button>
             <ai-action :key="currentPatient.admission_id" label="AI 收费核对" title="AI 住院账目与执行核对" :patient-id="currentPatient.patient_id" :encounter-ref="currentPatient.admission_id" :feature-keys="['charge_reconciliation']" initial-feature="charge_reconciliation" />

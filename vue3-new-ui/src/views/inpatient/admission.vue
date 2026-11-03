@@ -70,7 +70,7 @@
 
     <!-- 入院登记对话框 -->
     <el-dialog v-model="admissionDialogVisible" title="办理入院登记" width="600px">
-      <el-form :model="admissionForm" label-width="100px">
+      <el-form class="dialog-form" :model="admissionForm" label-width="100px">
         <el-form-item label="患者" required>
           <el-select v-model="admissionForm.patient_id" placeholder="选择患者" filterable class="form-full-width" @change="onPatientChange">
             <el-option v-for="p in patients" :key="p.patient_id" :label="p.name + ' (' + maskIdentity(p.identity) + ')'" :value="p.patient_id" />
@@ -117,7 +117,7 @@
           <el-input v-model="admissionForm.past_history" type="textarea" :rows="2" placeholder="既往史" />
         </el-form-item>
         <el-form-item label="入院押金">
-          <el-input-number v-model="admissionForm.deposit_amount" :min="0" :precision="2" style="width: 100%;" />
+          <el-input-number v-model="admissionForm.deposit_amount" :min="0" :precision="2" />
         </el-form-item>
       </el-form>
       <template #footer>
@@ -155,7 +155,7 @@
 
     <!-- 换床对话框 -->
     <el-dialog v-model="transferDialogVisible" title="换床" width="400px">
-      <el-form label-width="80px">
+      <el-form class="dialog-form" label-width="80px">
         <el-form-item label="当前床位">
           <el-input :model-value="transferRow ? transferRow.bed_no : ''" disabled />
         </el-form-item>

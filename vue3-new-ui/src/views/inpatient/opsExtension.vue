@@ -142,7 +142,7 @@
     </el-dialog>
 
     <el-dialog v-if="canCall('POST /api/cssd/transition')" v-model="cssdTransitionVisible" title="器械包流转" width="440px">
-      <el-form label-width="110px">
+      <el-form class="dialog-form" label-width="110px">
         <el-form-item label="目标状态">
           <el-select v-model="cssdTransitionForm.status">
             <el-option v-for="s in cssdNextStates" :key="s.value" :label="s.label" :value="s.value" />
@@ -161,7 +161,7 @@
           </el-radio-group>
         </el-form-item>
         <el-form-item v-if="cssdTransitionForm.status === 4" label="无菌效期">
-          <el-date-picker v-model="cssdTransitionForm.expire_date" type="date" value-format="YYYY-MM-DD" style="width: 100%" />
+          <el-date-picker v-model="cssdTransitionForm.expire_date" type="date" value-format="YYYY-MM-DD" />
         </el-form-item>
         <el-form-item v-if="cssdTransitionForm.status === 5" label="发放位置">
           <el-input v-model="cssdTransitionForm.current_location" placeholder="如：手术室3间" />
@@ -175,10 +175,10 @@
       <el-form :model="pivasForm" label-width="100px" class="dialog-form">
         <el-form-item label="批次号"><el-input v-model="pivasForm.batch_no" placeholder="如 0801-A" /></el-form-item>
         <el-form-item label="调配日期">
-          <el-date-picker v-model="pivasForm.plan_date" type="date" value-format="YYYY-MM-DD" style="width: 100%" />
+          <el-date-picker v-model="pivasForm.plan_date" type="date" value-format="YYYY-MM-DD" />
         </el-form-item>
         <el-form-item label="病区ID"><el-input v-model="pivasForm.ward_id" placeholder="选填" /></el-form-item>
-        <el-form-item label="贴签数"><el-input-number v-model="pivasForm.label_count" :min="0" :controls="false" style="width: 100%" /></el-form-item>
+        <el-form-item label="贴签数"><el-input-number v-model="pivasForm.label_count" :min="0" :controls="false" /></el-form-item>
         <el-form-item label="含细胞毒"><el-switch v-model="pivasForm.cytotoxic" /></el-form-item>
         <el-form-item label="含肠外营养"><el-switch v-model="pivasForm.tpn" /></el-form-item>
       </el-form>
@@ -187,7 +187,7 @@
 
     <el-dialog v-if="canCall('POST /api/pivas/transition')" v-model="pivasTransitionVisible" title="批次流转" width="400px">
       <el-alert :closable="false" :title="`当前状态：${pivasCurrent.status_text}；配置与核对须双人`" type="info" />
-      <el-form label-width="100px" style="margin-top: 12px">
+      <el-form class="dialog-form" label-width="100px" style="margin-top: 12px">
         <el-form-item label="目标状态">
           <el-select v-model="pivasTransitionStatus">
             <el-option :label="pivasNextLabel" :value="pivasCurrent.status + 1" />
@@ -221,7 +221,7 @@
         <el-form-item label="路径ID"><el-input v-model="pathwayForm.pathway_id" placeholder="临床路径模板编号" /></el-form-item>
         <el-form-item label="患者ID"><el-input v-model="pathwayForm.patient_id" /></el-form-item>
         <el-form-item label="住院ID"><el-input v-model="pathwayForm.admission_id" placeholder="选填" /></el-form-item>
-        <el-form-item label="应完成节点"><el-input-number v-model="pathwayForm.total_items" :min="0" :controls="false" style="width: 100%" /></el-form-item>
+        <el-form-item label="应完成节点"><el-input-number v-model="pathwayForm.total_items" :min="0" :controls="false" /></el-form-item>
       </el-form>
       <template #footer><el-button @click="pathwayDialogVisible = false">取消</el-button><el-button type="primary" @click="handleEnroll">入组</el-button></template>
     </el-dialog>

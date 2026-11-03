@@ -29,14 +29,14 @@
             <el-table-column prop="administration_time" label="给药时间" width="180" />
             <el-table-column prop="note" label="备注" />
           </el-table>
-          <el-pagination v-model:current-page="page" :page-size="20" :total="total" @current-change="loadHistory" />
+          <el-pagination class="pagination-wrapper" v-model:current-page="page" :page-size="20" :total="total" @current-change="loadHistory" />
         </el-card>
       </el-tab-pane>
     </el-tabs>
 
     <el-dialog v-model="verifyVisible" title="双条码核对" width="560px" :close-on-click-modal="false">
       <el-alert title="请先扫描患者腕带/就诊卡，再逐一扫描本次医嘱中的药品条码。" type="warning" :closable="false" />
-      <el-form label-width="120px" style="margin-top: 18px">
+      <el-form class="dialog-form" label-width="120px" style="margin-top: 18px">
         <el-form-item label="患者">
           <strong>{{ selected?.patient_name }}</strong>
         </el-form-item>

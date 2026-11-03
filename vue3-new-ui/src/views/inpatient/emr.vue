@@ -4,7 +4,9 @@
       <el-col :xs="24" :md="8" :lg="6" class="workspace-sidebar">
         <el-card shadow="never" class="workspace-panel">
           <template #header><span>在院患者</span></template>
-          <el-input v-if="canReadInpatients" v-model="patientKeyword" placeholder="搜索患者" clearable size="small" style="margin-bottom: 10px;" />
+          <div class="page-filter-row">
+            <el-input v-if="canReadInpatients" v-model="patientKeyword" placeholder="搜索患者" clearable size="small" />
+          </div>
           <el-table v-if="canReadInpatients" :data="filteredInpatients" size="small" highlight-current-row @current-change="onPatientSelect" empty-text="暂无在院患者">
             <el-table-column prop="bed_no" label="床号" width="60" />
             <el-table-column prop="patient_name" label="姓名" width="80" />
@@ -18,7 +20,7 @@
           <template #header>
             <div class="workspace-panel-header">
               <span>{{ currentPatient.patient_name }} - {{ currentPatient.bed_no }}床</span>
-              <div>
+              <div class="page-actions">
                 <el-button type="primary" size="small" @click="openRecordDialog()">书写病历</el-button>
                 <el-button type="success" size="small" @click="openProgressDialog()">病程记录</el-button>
                 <el-button type="warning" size="small" @click="openRoundDialog()">查房记录</el-button>
@@ -88,7 +90,7 @@
 
     <!-- 书写病历对话框 -->
     <el-dialog v-model="recordDialogVisible" title="书写病历" width="700px">
-      <el-form :model="recordForm" label-width="100px">
+      <el-form class="dialog-form" :model="recordForm" label-width="100px">
         <el-form-item label="病历类型">
           <el-radio-group v-model="recordForm.record_type">
             <el-radio-button :label="0">入院记录</el-radio-button>
@@ -156,9 +158,9 @@
 
     <!-- 病程记录对话框 -->
     <el-dialog v-model="progressDialogVisible" title="新增病程记录" width="500px">
-      <el-form :model="progressForm" label-width="80px">
+      <el-form class="dialog-form" :model="progressForm" label-width="80px">
         <el-form-item label="日期" required>
-          <el-date-picker v-model="progressForm.note_date" type="date" placeholder="选择日期" style="width: 100%;" value-format="YYYY-MM-DD" />
+          <el-date-picker v-model="progressForm.note_date" type="date" placeholder="选择日期" value-format="YYYY-MM-DD" />
         </el-form-item>
         <el-form-item label="内容" required>
           <el-input v-model="progressForm.content" type="textarea" :rows="4" placeholder="记录患者病情变化、诊疗措施及效果" />
@@ -172,7 +174,7 @@
 
     <!-- 查房记录对话框 -->
     <el-dialog v-model="roundDialogVisible" title="新增查房记录" width="500px">
-      <el-form :model="roundForm" label-width="100px">
+      <el-form class="dialog-form" :model="roundForm" label-width="100px">
         <el-form-item label="查房类型">
           <el-radio-group v-model="roundForm.round_type">
             <el-radio-button :label="0">主任医师</el-radio-button>

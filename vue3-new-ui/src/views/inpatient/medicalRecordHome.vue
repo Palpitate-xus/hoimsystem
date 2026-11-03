@@ -35,9 +35,9 @@
     </el-card>
 
     <el-dialog v-model="dialogVisible" :title="form.home_id ? '编辑病案首页' : '填写病案首页'" width="680px">
-      <el-form :model="form" label-width="100px">
+      <el-form class="dialog-form" :model="form" label-width="100px">
         <el-form-item label="住院患者" required>
-          <el-select v-model="form.admission_id" filterable placeholder="请选择住院患者" style="width: 100%" :disabled="!!form.home_id" @change="onAdmissionChange">
+          <el-select v-model="form.admission_id" filterable placeholder="请选择住院患者" :disabled="!!form.home_id" @change="onAdmissionChange">
             <el-option v-for="item in availableAdmissions" :key="item.admission_id" :label="`${item.patient_name}（${item.admission_no}）`" :value="item.admission_id" />
           </el-select>
         </el-form-item>

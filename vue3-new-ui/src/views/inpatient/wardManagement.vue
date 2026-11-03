@@ -10,7 +10,9 @@
               <el-button type="primary" size="small" @click="openWardDialog()">新增病区</el-button>
             </div>
           </template>
-          <el-input v-model="wardKeyword" placeholder="搜索病区" clearable :prefix-icon="Search" style="margin-bottom: 15px;" />
+          <div class="page-filter-row">
+            <el-input v-model="wardKeyword" placeholder="搜索病区" clearable :prefix-icon="Search" />
+          </div>
           <el-table :data="filteredWards" size="small" highlight-current-row @current-change="onWardSelect" empty-text="暂无记录">
             <el-table-column prop="name" label="病区名称" show-overflow-tooltip />
             <el-table-column label="床位" width="80">
@@ -36,8 +38,8 @@
             </div>
           </template>
           <el-empty v-if="!currentWard" class="workspace-empty" description="选择病区后管理床位" :image-size="96" />
-          <div v-else>
-            <div style="margin-bottom: 15px;">
+          <div v-else class="page-section">
+            <div class="page-actions">
               <el-tag>总床位: {{ currentWard.bed_total }}</el-tag>
               <el-tag type="success">空闲: {{ currentWard.bed_free }}</el-tag>
               <el-tag type="danger">占用: {{ currentWard.bed_used }}</el-tag>
@@ -72,7 +74,7 @@
 
     <!-- 病区对话框 -->
     <el-dialog v-model="wardDialogVisible" :title="wardForm.ward_id ? '编辑病区' : '新增病区'" width="500px">
-      <el-form :model="wardForm" label-width="100px">
+      <el-form class="dialog-form" :model="wardForm" label-width="100px">
         <el-form-item label="病区名称" required>
           <el-input v-model="wardForm.name" placeholder="如：内科一病区" />
         </el-form-item>
@@ -82,7 +84,7 @@
           </el-select>
         </el-form-item>
         <el-form-item label="床位数">
-          <el-input-number v-model="wardForm.bed_count" :min="0" style="width: 100%;" />
+          <el-input-number v-model="wardForm.bed_count" :min="0" />
         </el-form-item>
         <el-form-item label="护士站电话">
           <el-input v-model="wardForm.nurse_station_phone" placeholder="联系电话" />
@@ -99,7 +101,7 @@
 
     <!-- 床位对话框 -->
     <el-dialog v-model="bedDialogVisible" :title="bedForm.bed_id ? '编辑床位' : '新增床位'" width="500px">
-      <el-form :model="bedForm" label-width="100px">
+      <el-form class="dialog-form" :model="bedForm" label-width="100px">
         <el-form-item label="床位号" required>
           <el-input v-model="bedForm.bed_no" placeholder="如：01" />
         </el-form-item>
@@ -116,7 +118,7 @@
           </el-select>
         </el-form-item>
         <el-form-item label="每日费用">
-          <el-input-number v-model="bedForm.price_per_day" :min="0" :precision="2" style="width: 100%;" />
+          <el-input-number v-model="bedForm.price_per_day" :min="0" :precision="2" />
         </el-form-item>
       </el-form>
       <template #footer>

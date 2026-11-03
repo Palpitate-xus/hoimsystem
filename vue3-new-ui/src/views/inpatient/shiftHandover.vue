@@ -1,7 +1,7 @@
 <template>
   <div class="app-container">
     <el-card class="form-card">
-      <el-form :model="form" inline @submit.prevent>
+      <el-form class="page-filter-row" :model="form" inline @submit.prevent>
         <el-form-item label="班次"><el-select v-model="form.shift_type" style="width: 130px"><el-option label="白班" value="白班" /><el-option label="夜班" value="夜班" /><el-option label="其他" value="其他" /></el-select></el-form-item>
         <el-form-item label="交班内容"><el-input v-model="form.content" placeholder="患者重点情况、待办事项和风险提醒" maxlength="2000" show-word-limit style="width: 520px" /></el-form-item>
         <el-form-item><el-button type="primary" :loading="submitting" @click="submit">提交交班</el-button></el-form-item>

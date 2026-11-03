@@ -39,7 +39,7 @@
             <el-table-column label="变更摘要" min-width="280"><template #default="{row}"><span class="audit-summary">{{ row.change.summary }}</span></template></el-table-column>
             <el-table-column label="详情" width="110"><template #default="{row}"><el-button size="small" @click="openAudit(row)">查看详情</el-button></template></el-table-column>
           </el-table>
-          <el-pagination v-model:current-page="auditPage" :page-size="20" :total="auditTotal" layout="prev, pager, next, total" @current-change="fetchAudit" />
+          <el-pagination class="pagination-wrapper" v-model:current-page="auditPage" :page-size="20" :total="auditTotal" layout="prev, pager, next, total" @current-change="fetchAudit" />
         </el-tab-pane>
       </el-tabs>
     </el-card>
@@ -71,7 +71,7 @@
       <template #footer><el-button @click="auditVisible = false">关闭详情</el-button></template>
     </el-dialog>
     <el-dialog v-model="roleVisible" title="修改用户角色" width="420px" destroy-on-close>
-      <el-form label-width="90px">
+      <el-form class="dialog-form" label-width="90px">
         <el-form-item label="用户名">{{ currentUser.username }}</el-form-item>
         <el-form-item label="角色"><el-select v-model="newRole" aria-label="新角色"><el-option v-for="role in roles.filter(item => isSuper || item.manageable)" :key="role.key" :label="role.label" :value="role.key" /></el-select></el-form-item>
       </el-form>
@@ -81,7 +81,7 @@
       <div v-loading="policyLoading">
         <template v-if="policy">
           <el-alert v-if="conflict" title="权限已被其他管理员修改。请重新加载后保存。" type="warning" :closable="false" />
-          <el-form label-width="100px">
+          <el-form class="dialog-form" label-width="100px">
             <el-form-item label="权限来源">
               <el-radio-group v-model="inherit" :disabled="!canEdit || saving" aria-label="权限来源"><el-radio :value="true">继承{{ policy.kind === 'user' ? '角色' : '默认' }}权限</el-radio><el-radio :value="false">自定义权限</el-radio></el-radio-group>
             </el-form-item>
@@ -100,7 +100,7 @@
               <span>{{ item.label }}</span><code>{{ item.method }} {{ item.path }}</code>
             </el-checkbox>
           </el-checkbox-group>
-          <el-pagination v-model:current-page="permissionPage" :page-size="40" :total="filteredPermissions.length" layout="prev, pager, next, total" />
+          <el-pagination class="pagination-wrapper" v-model:current-page="permissionPage" :page-size="40" :total="filteredPermissions.length" layout="prev, pager, next, total" />
         </template>
       </div>
       <template #footer><el-button :disabled="policyLoading || saving" @click="reloadPolicy">重新加载</el-button><el-button @click="policyVisible = false">关闭</el-button><el-button type="primary" :loading="saving" :disabled="!canEdit || policyLoading || conflict" @click="submitPolicy">保存权限</el-button></template>

@@ -5,22 +5,24 @@
       <p>映射审核仅核对来源系统、项目身份、单位、方法和标本；不验证临床模型，不转换原值，不自动启用AI。草稿、发布和撤销保留版本，变更须另建映射。</p>
       <el-tabs v-model="tab">
         <el-tab-pane label="项目映射" name="mappings">
+          <div class="page-toolbar">
           <el-button type="primary" @click="openCreate">新建项目映射草稿</el-button>
           <el-select v-model="mappingStatus" aria-label="项目映射状态筛选" clearable placeholder="全部状态"><el-option label="草稿" value="draft" /><el-option label="已发布" value="published" /><el-option label="已撤销" value="revoked" /></el-select>
           <el-button :loading="loading" @click="load">查询项目映射</el-button>
+          </div>
           <el-table :data="items" v-loading="loading" empty-text="本页没有项目映射">
             <el-table-column prop="source_namespace" label="来源命名空间" min-width="170" /><el-table-column label="原精确签名" min-width="260"><template #default="{ row }">{{ signatureLabel(row.signature) }}</template></el-table-column><el-table-column label="项目身份" min-width="160"><template #default="{ row }">{{ row.label || row.analyte_label || row.analyte_key }}</template></el-table-column><el-table-column label="状态与版本" min-width="130"><template #default="{ row }">{{ statusLabel(row.status) }} · v{{ row.revision }}</template></el-table-column><el-table-column label="核对" width="130"><template #default="{ row }"><el-button @click="inspectMapping(row)">核对项目映射</el-button></template></el-table-column>
           </el-table>
         </el-tab-pane>
         <el-tab-pane label="检验来源全院审计" name="sources">
-          <el-form inline @submit.prevent="load"><el-form-item label="患者ID"><el-input v-model="filters.patient_id" aria-label="检验来源治理患者ID" inputmode="numeric" clearable /></el-form-item><el-form-item label="原住院ID"><el-input v-model="filters.admission_id" aria-label="检验来源治理原住院ID" clearable /></el-form-item><el-form-item label="状态"><el-select v-model="filters.status" aria-label="检验来源治理状态" clearable placeholder="全部状态"><el-option label="活动" value="active" /><el-option label="已撤销" value="revoked" /></el-select></el-form-item><el-button native-type="submit" :loading="loading">查询全院检验来源</el-button></el-form>
+          <el-form class="page-filter-row" inline @submit.prevent="load"><el-form-item label="患者ID"><el-input v-model="filters.patient_id" aria-label="检验来源治理患者ID" inputmode="numeric" clearable /></el-form-item><el-form-item label="原住院ID"><el-input v-model="filters.admission_id" aria-label="检验来源治理原住院ID" clearable /></el-form-item><el-form-item label="状态"><el-select v-model="filters.status" aria-label="检验来源治理状态" clearable placeholder="全部状态"><el-option label="活动" value="active" /><el-option label="已撤销" value="revoked" /></el-select></el-form-item><el-button native-type="submit" :loading="loading">查询全院检验来源</el-button></el-form>
           <p>清单保留任务当时的检验记录；点击详情查看原值和当前来源状态。</p>
           <el-table :data="items" v-loading="loading" empty-text="本页没有匹配检验来源"><el-table-column prop="lab_source_id" label="来源ID" min-width="250" /><el-table-column label="原患者与住院" min-width="220"><template #default="{ row }">#{{ row.patient_id }} · {{ row.admission_id }}</template></el-table-column><el-table-column prop="collected_at_utc" label="人工核实采样UTC" min-width="220" /><el-table-column prop="available_at" label="本次纳入可用UTC" min-width="220" /><el-table-column label="状态与版本"><template #default="{ row }">{{ statusLabel(row.status) }} · v{{ row.revision }}</template></el-table-column><el-table-column label="核对" width="130"><template #default="{ row }"><el-button @click="inspectSource(row)">核对冻结检验</el-button></template></el-table-column></el-table>
         </el-tab-pane>
       </el-tabs>
-      <p v-if="error" role="alert">{{ error }}</p><el-pagination v-if="total > pageSize" v-model:current-page="page" :page-size="pageSize" :total="total" layout="prev,pager,next" @current-change="load" />
+      <p class="text-danger" v-if="error" role="alert">{{ error }}</p><el-pagination class="pagination-wrapper" v-if="total > pageSize" v-model:current-page="page" :page-size="pageSize" :total="total" layout="prev,pager,next" @current-change="load" />
       <el-dialog v-model="createOpen" title="新建检验项目映射草稿" width="min(850px,96vw)" @closed="clearCreate">
-        <el-form v-if="allowed" label-position="top" :disabled="creating" @submit.prevent>
+        <el-form class="dialog-form" v-if="allowed" label-position="top" :disabled="creating" @submit.prevent>
           <el-form-item label="来源命名空间"><el-input v-model="form.source_namespace" aria-label="映射来源命名空间" maxlength="120" placeholder="明确原系统/来源域，不从本地编码猜测" /></el-form-item>
           <div class="fields"><el-form-item v-for="field in signatureFields" :key="field.key" :label="field.label"><el-input v-model="form.signature[field.key]" :aria-label="field.label" :maxlength="field.max" /></el-form-item></div>
           <el-form-item label="结果类型"><el-select v-model="form.signature.value_kind" aria-label="映射结果类型" placeholder="明确选择"><el-option label="数值" value="numeric" /><el-option label="定性" value="qualitative" /></el-select></el-form-item>
@@ -31,7 +33,7 @@
         </el-form><template #footer><el-button @click="createOpen = false">取消</el-button><el-button type="primary" :loading="creating" :disabled="!canCreate" @click="create">仅保存映射草稿</el-button></template>
       </el-dialog>
       <el-dialog v-model="detailOpen" :title="detailKind === 'mappings' ? '检验项目映射审核' : '冻结检验来源审计'" width="min(1100px,96vw)" @closed="clearDetail">
-        <div v-if="allowed" v-loading="inspecting"><p v-if="detailError" role="alert">{{ detailError }}</p>
+        <div v-if="allowed" v-loading="inspecting"><p class="text-danger" v-if="detailError" role="alert">{{ detailError }}</p>
           <template v-if="detail && detailKind === 'mappings'">
             <p class="hash">映射 {{ detail.mapping_id }} · {{ detail.label || detail.analyte_label || detail.analyte_key }} · {{ statusLabel(detail.status) }} · v{{ detail.revision }}<br />内容摘要 {{ detail.content_hash }}<br />治理摘要 {{ detail.governance_hash }}</p><p>来源命名空间 {{ detail.source_namespace }}；{{ signatureLabel(detail.signature) }}</p><p>原依据标识：{{ detail.evidence_reference }}</p><p>项目身份依据：{{ detail.rationale }}</p><p>登记 {{ detail.created_at }}；发布 {{ detail.published_at || '未发布' }}；原审核说明 {{ detail.review_note || '未提供' }}</p>
             <template v-if="detail.status === 'draft'"><el-checkbox v-model="semanticConfirmed">我已核对目标项目语义身份</el-checkbox><el-checkbox v-model="signatureConfirmed">我已核对来源命名空间和完整原签名</el-checkbox><el-input v-model="reviewNote" aria-label="项目映射审核说明" type="textarea" maxlength="2000" placeholder="至少20字，说明审核依据" /><el-button type="primary" :disabled="!semanticConfirmed || !signatureConfirmed || reviewNote.trim().length < 20" :loading="acting" @click="publish">审核并发布此映射版本</el-button></template>
@@ -78,4 +80,4 @@ watch([tab, mappingStatus, () => JSON.stringify(filters.value)], () => { listSeq
 watch(session, () => { clearAll(); loadOptions(); load(); }, { immediate: true, flush: "sync" });
 onDeactivated(() => { inactive = true; clearAll(); }); onActivated(() => { if (inactive) { inactive = false; clearAll(); loadOptions(); load(); } }); onBeforeUnmount(() => { inactive = true; clearAll(); });
 </script>
-<style scoped>.fields { display: grid; grid-template-columns: repeat(auto-fit,minmax(230px,1fr)); gap: 12px; }.hash { overflow-wrap: anywhere; }p { line-height: 1.7; }.el-checkbox { display: flex; white-space: normal; margin: 12px 0; }.el-button { margin-top: 10px; }</style>
+<style scoped>.fields { display: grid; grid-template-columns: repeat(auto-fit,minmax(230px,1fr)); gap: 12px; }.hash { overflow-wrap: anywhere; }p { line-height: 1.7; }.el-checkbox { display: flex; white-space: normal; margin: 12px 0; }</style>

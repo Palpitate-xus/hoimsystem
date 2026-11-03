@@ -140,12 +140,12 @@
     </el-card>
 
     <el-dialog v-model="featureDialog" :title="selectedFeature?.name + '：功能配置'" width="680px">
-      <el-form v-if="selectedFeature" label-width="120px">
+      <el-form class="dialog-form" v-if="selectedFeature" label-width="120px">
         <el-form-item v-if="selectedFeature.setup_check?.issues?.length" label="当前待补齐"><div><p v-for="item in selectedFeature.setup_check.issues" :key="item.code">{{ item.message }}</p></div></el-form-item>
         <el-form-item label="需要的资料"><span>{{ selectedFeature.inputs.join('、') }}</span></el-form-item>
         <el-form-item label="输出要求"><span>{{ selectedFeature.deliverables.join('；') }}</span></el-form-item>
         <el-form-item label="模型服务">
-          <div class="feature-provider-field">
+          <div class="page-actions feature-provider-field">
             <el-select v-model="featureForm.provider_id" clearable placeholder="选择已配置的服务"><el-option v-for="item in providers" :key="item.provider_id" :label="item.name" :value="item.provider_id" /></el-select>
             <el-button v-if="canCheckForecast" link type="primary" @click="editProvider()">新增模型服务</el-button>
           </div>
@@ -160,24 +160,30 @@
     </el-dialog>
 
     <el-dialog v-model="providerDialog" :title="providerId ? '编辑模型服务' : '新增模型服务'" width="700px" @closed="providerForm.api_key = ''">
-      <el-form label-width="130px">
+      <el-form class="dialog-form" label-position="top">
+        <div class="form-grid">
         <el-form-item label="服务名称"><el-input v-model="providerForm.name" maxlength="80" /></el-form-item>
         <el-form-item label="服务类型"><el-select v-model="providerForm.kind"><el-option label="Chat Completions 兼容接口" value="chat" /><el-option label="Responses API" value="responses" /><el-option label="专用模型适配器" value="specialist" /></el-select></el-form-item>
+        </div>
         <el-form-item label="API 基础地址"><el-input v-model="providerForm.api_base" placeholder="例如 http://localhost:11434/v1" /></el-form-item>
         <el-form-item label="模型标识"><el-input v-model="providerForm.model" placeholder="服务端实际提供的模型名称" /></el-form-item>
+        <el-divider content-position="left">连接凭证</el-divider>
         <el-form-item label="API 密钥"><el-input v-model="providerForm.api_key" type="password" show-password autocomplete="new-password" placeholder="留空保留已保存密钥，保存后不回显" /></el-form-item>
         <el-form-item label="密钥环境变量"><el-input v-model="providerForm.api_key_env" placeholder="可选，填写部署环境中的变量名称" /></el-form-item>
         <el-form-item label="清除保存密钥"><el-checkbox v-model="providerForm.clear_api_key">清除加密保存的旧密钥</el-checkbox></el-form-item>
-        <el-form-item label="患者资料传输"><el-switch v-model="providerForm.allows_patient_data" /><span class="field-hint">仅在该模型服务获授权处理患者资料时开启</span></el-form-item>
+        <el-form-item label="患者资料传输"><el-switch v-model="providerForm.allows_patient_data" /><span class="field-help">仅在该模型服务获授权处理患者资料时开启</span></el-form-item>
+        <el-divider content-position="left">调用参数</el-divider>
+        <div class="form-grid">
         <el-form-item label="超时秒数"><el-input-number v-model="providerForm.timeout_seconds" :min="3" :max="120" /></el-form-item>
-        <el-form-item label="最多尝试次数（含首次）" label-width="190px">
+        <el-form-item label="最多尝试次数（含首次）">
           <el-select v-model="providerAttempts" aria-label="最多尝试次数（含首次）" :disabled="providerForm.kind === 'specialist'">
             <el-option v-for="attempts in 3" :key="attempts" :label="attempts === 1 ? '1（关闭自动重试）' : String(attempts)" :value="attempts" />
           </el-select>
-          <span class="field-hint">{{ providerForm.kind === 'specialist' ? '专用模型仅单次调用。' : '1表示关闭自动重试。仅连接失败或HTTP 429/502/503/504时重试，总耗时不超过配置的超时秒数。' }}</span>
+          <span class="field-help">{{ providerForm.kind === 'specialist' ? '专用模型仅单次调用。' : '1表示关闭自动重试。仅连接失败或HTTP 429/502/503/504时重试，总耗时不超过配置的超时秒数。' }}</span>
         </el-form-item>
         <el-form-item label="最大输出Token"><el-input-number v-model="providerForm.max_output_tokens" :min="256" :max="16000" /></el-form-item>
         <el-form-item label="生成温度"><el-input-number v-model="providerForm.temperature" :min="0" :max="1" :step="0.1" /></el-form-item>
+        </div>
         <template v-if="providerForm.kind === 'specialist'">
           <el-form-item label="适配功能"><el-select v-model="providerForm.supported_features" multiple filterable><el-option v-for="item in features.filter(f => f.engine !== 'llm')" :key="item.key" :label="item.name" :value="item.key" /></el-select></el-form-item>
           <el-form-item label="适配器验证报告"><el-input v-model="providerForm.validation_report" type="textarea" :rows="3" placeholder="登记模型版本、输入要求、适用范围和验证结果" /></el-form-item>
@@ -280,8 +286,8 @@
     </el-dialog>
 
     <el-dialog v-model="promptDialog" :title="selectedFeature?.name + '：Prompt 版本'" width="850px">
-      <el-form label-width="110px">
-        <el-form-item label="历史版本"><el-select v-model="promptSelection" @change="selectPrompt"><el-option v-for="item in promptVersions" :key="item.prompt_id || 'baseline'" :label="'v' + item.version + ' · ' + item.change_note" :value="item.prompt_id || 'baseline'" /></el-select><el-button class="field-hint" @click="activateSelectedPrompt" :loading="saving">启用所选版本</el-button></el-form-item>
+      <el-form class="dialog-form" label-width="110px">
+        <el-form-item label="历史版本"><el-select v-model="promptSelection" @change="selectPrompt"><el-option v-for="item in promptVersions" :key="item.prompt_id || 'baseline'" :label="'v' + item.version + ' · ' + item.change_note" :value="item.prompt_id || 'baseline'" /></el-select><el-button class="field-help" @click="activateSelectedPrompt" :loading="saving">启用所选版本</el-button></el-form-item>
         <el-form-item label="任务 Prompt"><el-input v-model="taskPrompt" type="textarea" :rows="14" maxlength="20000" /></el-form-item>
         <el-form-item label="修改说明"><el-input v-model="promptChange" maxlength="1000" placeholder="说明本次修改目的和适用范围" /></el-form-item>
         <el-form-item label="保存后启用"><el-checkbox v-model="activateNewPrompt">启用后重新验证该功能</el-checkbox></el-form-item>
@@ -291,13 +297,13 @@
     </el-dialog>
 
     <el-dialog v-model="knowledgeDialog" title="新增知识版本" width="760px">
-      <el-form label-width="100px">
+      <el-form class="dialog-form" label-width="100px">
         <el-form-item label="标题"><el-input v-model="knowledgeForm.title" maxlength="200" /></el-form-item>
         <el-form-item label="版本"><el-input v-model="knowledgeForm.version" maxlength="80" /></el-form-item>
         <el-form-item label="来源"><el-input v-model="knowledgeForm.source_uri" placeholder="原始文件或官方地址；院内资料可填写 hospital://..." /></el-form-item>
         <el-form-item label="类别"><el-select v-model="knowledgeForm.category"><el-option label="临床规范" value="clinical" /><el-option label="药品资料" value="drug" /><el-option label="院内服务" value="hospital" /><el-option label="运维" value="operations" /><el-option label="模拟培训" value="training" /></el-select></el-form-item>
-        <el-form-item label="适用功能"><el-select v-model="knowledgeForm.feature_keys" multiple filterable style="width: 100%"><el-option v-for="item in features" :key="item.key" :label="item.name" :value="item.key" /></el-select></el-form-item>
-        <el-form-item label="科室ID"><el-input-number v-model="knowledgeForm.department_id" :min="1" /><span class="field-hint">可选，留空表示院内通用</span></el-form-item>
+        <el-form-item label="适用功能"><el-select v-model="knowledgeForm.feature_keys" multiple filterable><el-option v-for="item in features" :key="item.key" :label="item.name" :value="item.key" /></el-select></el-form-item>
+        <el-form-item label="科室ID"><el-input-number v-model="knowledgeForm.department_id" :min="1" /><span class="field-help">可选，留空表示院内通用</span></el-form-item>
         <el-form-item label="生效时间"><el-date-picker v-model="knowledgeForm.effective_from" type="datetime" placeholder="可选" /></el-form-item>
         <el-form-item label="失效时间"><el-date-picker v-model="knowledgeForm.effective_to" type="datetime" placeholder="可选" /></el-form-item>
         <el-form-item label="正文"><el-input v-model="knowledgeForm.content" type="textarea" :rows="12" maxlength="200000" show-word-limit placeholder="保留章节、适用条件和原文出处，录入后审核发布" /></el-form-item>
@@ -308,11 +314,11 @@
     <el-dialog v-model="pathwayImportDialog" title="导入临床路径待审核快照" width="760px">
       <div v-loading="pathwaySourcesLoading">
         <p>从原路径生成独立版本，保留适用条件、排除条件和完整步骤。保存后须检查全文并审核发布；原路径修改或停用后，旧快照不再用于生成。</p>
-        <el-form label-width="110px">
-          <el-form-item label="原临床路径"><el-select v-model="pathwayImportForm.pathway_id" filterable clearable placeholder="选择可导入的原路径" style="width: 100%" aria-label="待导入临床路径"><el-option v-for="item in pathwaySources.items || []" :key="item.pathway_id" :value="item.pathway_id" :disabled="!item.importable" :label="`${item.name} · #${item.pathway_id}${item.importable ? '' : ' · ' + item.issues.join('；')}`" /></el-select></el-form-item>
+        <el-form class="dialog-form" label-width="110px">
+          <el-form-item label="原临床路径"><el-select v-model="pathwayImportForm.pathway_id" filterable clearable placeholder="选择可导入的原路径" aria-label="待导入临床路径"><el-option v-for="item in pathwaySources.items || []" :key="item.pathway_id" :value="item.pathway_id" :disabled="!item.importable" :label="`${item.name} · #${item.pathway_id}${item.importable ? '' : ' · ' + item.issues.join('；')}`" /></el-select></el-form-item>
           <p v-if="selectedPathwaySource">原病种：{{ selectedPathwaySource.disease_name || '未记录' }} · 原编码：{{ selectedPathwaySource.disease_code || '未记录' }} · 预计天数：{{ selectedPathwaySource.expected_days ?? '未记录' }}（不作个体出院目标）</p>
-          <el-form-item label="适用AI功能"><el-select v-model="pathwayImportForm.feature_keys" multiple filterable style="width: 100%" aria-label="路径知识适用功能"><el-option v-for="item in features" :key="item.key" :value="item.key" :label="item.name" /></el-select></el-form-item>
-          <el-form-item label="适用科室ID"><el-input-number v-model="pathwayImportForm.department_id" :min="1" /><span class="field-hint">可选；留空表示院内通用，仍须审核适用条件</span></el-form-item>
+          <el-form-item label="适用AI功能"><el-select v-model="pathwayImportForm.feature_keys" multiple filterable aria-label="路径知识适用功能"><el-option v-for="item in features" :key="item.key" :value="item.key" :label="item.name" /></el-select></el-form-item>
+          <el-form-item label="适用科室ID"><el-input-number v-model="pathwayImportForm.department_id" :min="1" /><span class="field-help">可选；留空表示院内通用，仍须审核适用条件</span></el-form-item>
           <el-form-item label="生效时间"><el-date-picker v-model="pathwayImportForm.effective_from" type="datetime" placeholder="可选" /></el-form-item>
           <el-form-item label="失效时间"><el-date-picker v-model="pathwayImportForm.effective_to" type="datetime" placeholder="可选" /></el-form-item>
         </el-form>
@@ -331,7 +337,7 @@
     </el-dialog>
 
     <el-dialog v-model="grantDialog" title="新增限时患者访问授权" width="580px">
-      <el-form label-width="110px">
+      <el-form class="dialog-form" label-width="110px">
         <el-form-item label="业务用户ID"><el-input-number v-model="grantForm.user_id" :min="1" /></el-form-item>
         <el-form-item label="患者ID"><el-input-number v-model="grantForm.patient_id" :min="1" /></el-form-item>
         <el-form-item label="功能范围"><el-select v-model="grantForm.category"><el-option v-for="(label, value) in categories" :key="value" :label="label" :value="value" /></el-select></el-form-item>
@@ -754,13 +760,12 @@ onMounted(refresh);
 .management-summary > div { padding: 0 20px; border-left: 1px solid var(--el-border-color-lighter); }
 .management-summary > div:first-child { padding-left: 0; border-left: 0; }
 .management-summary dt { color: var(--el-text-color-secondary); font-size: 13px; }
-.summary-value { margin: 8px 0 0; font-size: 24px; font-weight: 600; line-height: 1.2; color: var(--el-text-color-primary); }
+.summary-value { margin: 8px 0 0; font-size: 24px; font-weight: 600; line-height: 1.2; font-variant-numeric: tabular-nums; color: var(--el-text-color-primary); }
 .management-navigation { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-bottom: 16px; }
 .management-entry-select { width: min(360px, 100%); }
-.feature-provider-field { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; width: 100%; }
+.feature-provider-field { width: 100%; }
 .feature-provider-field .el-select { flex: 1 1 220px; }
 .management-content-tabs > :deep(.el-tabs__header) { display: none; }
-.ai-management :deep(.el-card) { box-shadow: none !important; border: 1px solid var(--el-border-color-lighter); border-radius: 6px; }
 @media (max-width: 640px) {
   .management-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 16px; }
   .management-summary > div:nth-child(3) { padding-left: 0; border-left: 0; }
@@ -769,7 +774,6 @@ onMounted(refresh);
   .management-entry-select { width: 100%; }
 }
 .setup-note { font-size: 12px; color: var(--el-text-color-secondary); line-height: 1.6; }
-.field-hint { margin-left: 12px; font-size: 12px; color: #606266; }
 .prompt-text { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.7; font-family: inherit; }
 .knowledge-text { max-height: 55vh; overflow: auto; }
 .break-text { overflow-wrap: anywhere; }

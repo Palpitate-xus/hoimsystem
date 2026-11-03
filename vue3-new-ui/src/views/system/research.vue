@@ -1,9 +1,9 @@
 <template>
-  <div class="research-container">
-    <el-card class="box-card" shadow="hover">
-      <el-form :model="form" label-width="120px">
+  <div class="app-container research-container">
+    <el-card shadow="never">
+      <el-form :model="form" label-width="120px" class="dialog-form research-options">
         <el-form-item label="导出表">
-          <el-select v-model="form.table" placeholder="请选择导出的数据表" style="width: 400px">
+          <el-select v-model="form.table" placeholder="请选择导出的数据表">
             <el-option
               v-for="t in tables"
               :key="t.table"
@@ -20,7 +20,7 @@
             start-placeholder="开始日期"
             end-placeholder="结束日期"
             value-format="YYYY-MM-DD"
-            style="width: 400px"
+
           />
         </el-form-item>
         <el-form-item label="脱敏模式">
@@ -29,7 +29,7 @@
             active-text="开启(推荐)"
             inactive-text="关闭"
           />
-          <span class="form-tip">开启后姓名/身份证/手机号会被 hash 处理</span>
+          <span class="field-help">开启后姓名/身份证/手机号会被 hash 处理</span>
         </el-form-item>
         <el-form-item label="导出格式">
           <el-radio-group v-model="form.format">
@@ -37,12 +37,14 @@
           </el-radio-group>
         </el-form-item>
         <el-form-item>
+          <div class="page-actions">
           <el-button type="primary" :loading="loading" @click="handleExport">
             <el-icon><Download /></el-icon> 导出数据
           </el-button>
           <el-button type="success" @click="handleExportPackage">
             <el-icon><Folder /></el-icon> 导出全量数据包(ZIP)
           </el-button>
+          </div>
         </el-form-item>
       </el-form>
 
@@ -162,29 +164,5 @@ onMounted(fetchTables)
 </script>
 
 <style scoped>
-.research-container {
-  padding: 20px;
-}
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-.form-tip {
-  margin-left: 12px;
-  color: #909399;
-  font-size: 12px;
-}
-:deep(.el-divider) {
-  margin: 24px 0;
-}
-@media (max-width: 640px) {
-  .research-container :deep(.el-form-item) { flex-direction: column; align-items: stretch; }
-  .research-container :deep(.el-form-item__label) { justify-content: flex-start; width: auto !important; }
-  .research-container :deep(.el-form-item__content) { margin-left: 0 !important; gap: 8px; }
-  .research-container :deep(.el-form-item__content > .el-button) { margin-left: 0; }
-  .form-tip { margin-left: 0; }
-}
+.research-options { max-width: 760px; }
 </style>

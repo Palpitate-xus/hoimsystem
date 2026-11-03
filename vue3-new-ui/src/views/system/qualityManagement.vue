@@ -103,7 +103,7 @@
           <el-input v-model="rcaForm.responsible_dept" />
         </el-form-item>
         <el-form-item label="整改期限">
-          <el-date-picker v-model="rcaForm.due_date" type="date" value-format="YYYY-MM-DD" style="width: 100%" />
+          <el-date-picker v-model="rcaForm.due_date" type="date" value-format="YYYY-MM-DD" />
         </el-form-item>
       </el-form>
       <template #footer>
@@ -124,10 +124,10 @@
           <el-input v-model="hqmsForm.indicator_name" />
         </el-form-item>
         <el-form-item label="分子">
-          <el-input-number v-model="hqmsForm.numerator" :controls="false" style="width: 100%" />
+          <el-input-number v-model="hqmsForm.numerator" :controls="false" />
         </el-form-item>
         <el-form-item label="分母">
-          <el-input-number v-model="hqmsForm.denominator" :min="0" :controls="false" style="width: 100%" />
+          <el-input-number v-model="hqmsForm.denominator" :min="0" :controls="false" />
         </el-form-item>
         <el-form-item label="单位">
           <el-select v-model="hqmsForm.unit">

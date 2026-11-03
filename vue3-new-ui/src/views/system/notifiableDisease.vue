@@ -41,10 +41,10 @@
           <el-input v-model="form.disease_name" placeholder="如：肺结核、手足口病（将自动判甲/乙/丙类）" />
         </el-form-item>
         <el-form-item label="发病日期">
-          <el-date-picker v-model="form.onset_date" type="date" value-format="YYYY-MM-DD" style="width: 100%" />
+          <el-date-picker v-model="form.onset_date" type="date" value-format="YYYY-MM-DD" />
         </el-form-item>
         <el-form-item label="确诊日期">
-          <el-date-picker v-model="form.diagnosis_date" type="date" value-format="YYYY-MM-DD" style="width: 100%" />
+          <el-date-picker v-model="form.diagnosis_date" type="date" value-format="YYYY-MM-DD" />
         </el-form-item>
         <el-form-item label="病例分类">
           <el-select v-model="form.case_classification">

@@ -3,13 +3,13 @@
     <p v-if="!allowed">仅超级管理员可管理全院观测窗。</p>
     <template v-else>
       <p>按患者和住院记录查询观测窗口。</p>
-      <el-form inline @submit.prevent="load">
+      <el-form class="page-filter-row" inline @submit.prevent="load">
         <el-form-item label="患者ID"><el-input v-model="filters.patient_id" aria-label="观测窗治理患者ID" inputmode="numeric" clearable placeholder="全部患者" /></el-form-item>
         <el-form-item label="原住院ID"><el-input v-model="filters.admission_id" aria-label="观测窗治理原住院ID" clearable placeholder="全部原住院" /></el-form-item>
         <el-form-item label="窗口状态"><el-select v-model="filters.status" aria-label="观测窗治理状态" clearable placeholder="全部状态"><el-option label="活动" value="active" /><el-option label="已撤销" value="revoked" /></el-select></el-form-item>
         <el-form-item><el-button native-type="submit" type="primary" :loading="loading">查询观测窗</el-button></el-form-item>
       </el-form>
-      <p v-if="error" role="alert">{{ error }}</p>
+      <p class="text-danger" v-if="error" role="alert">{{ error }}</p>
       <p v-if="truncated">仅显示部分记录，请缩小患者、住院或状态范围。</p>
       <el-table :data="items" v-loading="loading" empty-text="暂无匹配观测窗">
         <el-table-column prop="window_id" label="窗口ID" min-width="280" />
@@ -20,7 +20,7 @@
       </el-table>
       <el-dialog v-model="detailOpen" title="冻结住院观测窗审计" width="min(1100px,96vw)" @closed="clearDetail">
         <div v-if="allowed" v-loading="inspecting">
-          <p v-if="detailError" role="alert">{{ detailError }}</p>
+          <p class="text-danger" v-if="detailError" role="alert">{{ detailError }}</p>
           <template v-if="detail">
             <p class="hash">窗口 {{ detail.window_id }} · 患者 #{{ detail.patient_id }} · 原住院 {{ detail.admission_id }}<br />{{ detail.start_at }} 至 {{ detail.end_at }}<br />截至当时可知 {{ detail.as_of }} · 冻结 {{ detail.created_at }}<br />{{ statusLabel(detail.status) }} · 版本 {{ detail.revision }} · 内容摘要 {{ detail.content_hash }}</p>
             <p>当前一致性：{{ freshnessLabel(detail.freshness) }}。{{ detail.freshness?.message || '' }}</p>
@@ -87,5 +87,5 @@ onBeforeUnmount(() => { inactive = true; clearAll(); });
 </script>
 
 <style scoped>
-.observation-governance p { line-height: 1.7; }.hash { overflow-wrap: anywhere; }.frozen-json { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 480px; overflow: auto; }.el-button { margin-top: 8px; }
+.observation-governance p { line-height: 1.7; }.hash { overflow-wrap: anywhere; }.frozen-json { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 480px; overflow: auto; }
 </style>

@@ -1,10 +1,10 @@
 <template>
   <div class="app-container">
-    <el-row :gutter="16" style="margin-bottom: 16px">
-      <el-col v-for="item in statusCards" :key="item.key" :xs="12" :sm="6">
-        <el-card><el-statistic :title="item.label" :value="counts[item.key] || 0" /></el-card>
-      </el-col>
-    </el-row>
+    <div class="page-metrics">
+      <el-card v-for="item in statusCards" :key="item.key">
+        <el-statistic :title="item.label" :value="counts[item.key] || 0" />
+      </el-card>
+    </div>
     <el-card>
       <div class="page-toolbar">
         <el-select v-model="filters.destination" clearable placeholder="目标系统" style="width: 150px">
@@ -33,7 +33,7 @@
           </template>
         </el-table-column>
       </el-table>
-      <el-pagination v-model:current-page="page" :page-size="20" :total="total" @current-change="load" />
+      <el-pagination class="pagination-wrapper" v-model:current-page="page" :page-size="20" :total="total" @current-change="load" />
     </el-card>
   </div>
 </template>

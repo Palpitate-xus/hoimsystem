@@ -1,0 +1,65 @@
+:root {
+  color-scheme: light;
+  --ui-canvas: #f5f7fb;
+  --ui-surface: #fff;
+  --ui-text: #24364b;
+  --ui-text-secondary: #65758b;
+  --ui-text-muted: #8995a7;
+  --ui-border: #e2e8f0;
+  --ui-border-soft: #edf1f6;
+  --ui-radius: 8px;
+  --ui-card-radius: 12px;
+  --ui-control-height: 36px;
+  --ui-space-1: 4px;
+  --ui-space-2: 8px;
+  --ui-space-3: 12px;
+  --ui-space-4: 16px;
+  --ui-space-5: 20px;
+  --ui-space-6: 24px;
+  --el-color-primary: #3974d8;
+  --el-color-primary-dark-2: #2c5db0;
+  --el-color-primary-light-3: #749ee4;
+  --el-color-primary-light-5: #9cbaeb;
+  --el-color-primary-light-7: #c4d5f3;
+  --el-color-primary-light-8: #d7e3f7;
+  --el-color-primary-light-9: #ebf1fb;
+  --el-color-success: #18956f;
+  --el-color-success-light-9: #edf8f3;
+  --el-color-warning: #c68a28;
+  --el-color-warning-light-9: #fcf6eb;
+  --el-color-danger: #dc5261;
+  --el-color-danger-light-9: #fdf0f2;
+  --el-color-error: var(--el-color-danger);
+  --el-color-info: #7c899b;
+  --el-color-info-light-9: #f3f5f8;
+  --el-text-color-primary: var(--ui-text);
+  --el-text-color-regular: #4c5d73;
+  --el-text-color-secondary: var(--ui-text-secondary);
+  --el-text-color-placeholder: var(--ui-text-muted);
+  --el-border-color: var(--ui-border);
+  --el-border-color-light: var(--ui-border-soft);
+  --el-border-radius-base: var(--ui-radius);
+  --el-component-size: var(--ui-control-height);
+  --el-font-family:
+    -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+
+body.hoim-theme-green {
+  --el-color-primary: #16856c;
+  --el-color-primary-dark-2: #106852;
+  --el-color-primary-light-3: #5ca993;
+  --el-color-primary-light-5: #8ac2b5;
+  --el-color-primary-light-7: #b9dad2;
+  --el-color-primary-light-8: #d0e7e1;
+  --el-color-primary-light-9: #e8f3f0;
+}
+
+body.hoim-theme-glory {
+  --el-color-primary: #7561bb;
+  --el-color-primary-dark-2: #5a4995;
+  --el-color-primary-light-3: #9e91cf;
+  --el-color-primary-light-5: #bab0dd;
+  --el-color-primary-light-7: #d6d0eb;
+  --el-color-primary-light-8: #e3dff1;
+  --el-color-primary-light-9: #f1eff8;
+}

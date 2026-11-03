@@ -1,0 +1,40 @@
+name: Frontend quality
+
+on:
+  pull_request:
+    paths: ["vue3-new-ui/**", "fastapi_be/app/access_route_map.json", ".github/workflows/frontend-quality.yml"]
+  push:
+    branches: [master]
+    paths: ["vue3-new-ui/**", "fastapi_be/app/access_route_map.json", ".github/workflows/frontend-quality.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  frontend-quality:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: vue3-new-ui
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "24"
+          package-manager-cache: false
+      - name: Install locked dependencies
+        run: npm ci --legacy-peer-deps
+      - name: Check source formatting
+        run: npm run format:check
+      - name: Run unit checks
+        run: npm run test:unit
+      - name: Build production assets
+        run: npm run build
+      - name: Check bundle budgets
+        run: npm run check:bundle

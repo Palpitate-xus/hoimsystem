@@ -8,6 +8,7 @@
 @use "./transition.scss";
 @use "./loading.scss";
 @use "./nav-icons.scss";
+@use "./design-tokens.scss";
 @use "./page-layout.scss";
 
 $base: ".vab";
@@ -69,28 +70,16 @@ a {
   cursor: pointer;
 }
 
-* {
-  transition: $base-transition;
-}
-
-svg {
-  transition: none;
-
-  * {
-    transition: none;
-  }
-}
-
 html {
   body {
     position: relative;
     height: 100vh;
     padding: 0;
     margin: 0;
-    font-family: Avenir, Helvetica, Arial, sans-serif;
+    font-family: var(--el-font-family);
     font-size: $base-font-size-default;
-    color: #2c3e50;
-    background: #f6f8f9;
+    color: var(--ui-text);
+    background: var(--ui-canvas);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
 
@@ -100,45 +89,10 @@ html {
       @include base-scrollbar;
     }
 
-    svg,
-    i {
-      &:hover {
-        opacity: 0.8;
-      }
-    }
-
-    .v-modal {
-      backdrop-filter: blur(10px);
-    }
-
-    .el-tag + .el-tag {
-      margin-left: 10px;
-    }
-
     .editor-toolbar {
       .no-mobile,
       .fa-question-circle {
         display: none;
-      }
-    }
-
-    .el-divider--horizontal {
-      margin: 10px 0 25px 0;
-
-      .el-divider__text {
-        display: -webkit-box;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        -webkit-line-clamp: 1;
-        -webkit-box-orient: vertical;
-      }
-    }
-
-    .el-image-viewer {
-      &__close {
-        .el-icon-circle-close {
-          color: $base-color-white;
-        }
       }
     }
 
@@ -168,45 +122,10 @@ html {
       }
 
       .peg {
-        box-shadow: 0 0 10px $base-color-blue, 0 0 5px $base-color-blue !important;
+        box-shadow:
+          0 0 10px $base-color-blue,
+          0 0 5px $base-color-blue !important;
       }
-    }
-
-    .el-table {
-      .el-table__body-wrapper {
-        @include base-scrollbar;
-      }
-
-      th {
-        background: #f5f7fa;
-      }
-
-      td,
-      th {
-        position: relative;
-        box-sizing: border-box;
-        padding: 7.5px 0;
-
-        .cell {
-          font-size: $base-font-size-default;
-          font-weight: normal;
-          color: #606266;
-
-          .el-image {
-            width: 50px;
-            height: 50px;
-            border-radius: $base-border-radius;
-          }
-        }
-      }
-    }
-
-    .el-pagination {
-      padding: 2px 5px;
-      margin: 15px 0 0 0;
-      font-weight: normal;
-      color: $base-color-black;
-      text-align: center;
     }
 
     .el-menu.el-menu--popup.el-menu--popup-right-start {
@@ -221,38 +140,6 @@ html {
       color: $base-color-white;
     }
 
-    .el-dialog,
-    .el-message-box {
-      &__body {
-        border-top: 1px solid $base-border-color;
-
-        .el-form {
-          padding-right: 30px;
-        }
-      }
-
-      &__footer {
-        padding: $base-padding;
-        text-align: right;
-        border-top: 1px solid $base-border-color;
-      }
-
-      &__content {
-        padding: 20px 20px 20px 20px;
-      }
-    }
-
-    .el-card {
-      margin-bottom: 15px;
-      border-radius: 12px;
-      border: none;
-      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
-
-      &__body {
-        padding: $base-padding;
-      }
-    }
-
     .select-tree-popper {
       .el-scrollbar {
         .el-scrollbar__view {
@@ -264,112 +151,6 @@ html {
             line-height: 26px;
           }
         }
-      }
-    }
-
-    /* 扩展 el-divider 样式 */
-    .el-divider {
-      position: relative;
-      border: none;
-      background: linear-gradient(90deg, transparent, #e4e7ed, transparent);
-
-      &--horizontal {
-        height: 1px;
-        margin: 20px 0 30px 0;
-
-        .el-divider__text {
-          position: relative;
-          padding: 0 16px;
-          font-size: 14px;
-          font-weight: 500;
-          color: #606266;
-          background: #fff;
-          border-radius: 4px;
-
-          &::before {
-            content: "";
-            position: absolute;
-            top: 50%;
-            left: -8px;
-            width: 4px;
-            height: 4px;
-            margin-top: -2px;
-            background: #409eff;
-            border-radius: 50%;
-          }
-        }
-      }
-
-      &--vertical {
-        width: 1px;
-        height: 1em;
-        margin: 0 16px;
-        background: #e4e7ed;
-      }
-
-      /* 主题变体 */
-      &--primary {
-        background: linear-gradient(90deg, transparent, #409eff, transparent);
-
-        .el-divider__text {
-          color: #409eff;
-
-          &::before {
-            background: #409eff;
-          }
-        }
-      }
-
-      &--success {
-        background: linear-gradient(90deg, transparent, #67c23a, transparent);
-
-        .el-divider__text {
-          color: #67c23a;
-
-          &::before {
-            background: #67c23a;
-          }
-        }
-      }
-
-      &--warning {
-        background: linear-gradient(90deg, transparent, #e6a23c, transparent);
-
-        .el-divider__text {
-          color: #e6a23c;
-
-          &::before {
-            background: #e6a23c;
-          }
-        }
-      }
-
-      &--danger {
-        background: linear-gradient(90deg, transparent, #f56c6c, transparent);
-
-        .el-divider__text {
-          color: #f56c6c;
-
-          &::before {
-            background: #f56c6c;
-          }
-        }
-      }
-
-      /* 虚线样式 */
-      &--dashed {
-        background: none;
-        border-top: 1px dashed #e4e7ed;
-
-        .el-divider__text {
-          background: #fff;
-        }
-      }
-
-      /* 粗线样式 */
-      &--thick {
-        height: 2px;
-        background: linear-gradient(90deg, transparent, #409eff, transparent);
       }
     }
   }
@@ -398,108 +179,6 @@ html {
 
       &.is-active {
         background: $base-color-default !important;
-      }
-    }
-  }
-
-  /* ========== 页面美观性统一工具类 ========== */
-
-  /* 页面顶部操作栏：搜索、筛选、新增按钮等区域 */
-  .page-toolbar {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin-bottom: 20px;
-    padding-bottom: 16px;
-    border-bottom: 1px dashed #e4e7ed;
-    flex-wrap: wrap;
-
-    &.no-border {
-      border-bottom: none;
-      padding-bottom: 0;
-    }
-
-    .page-search-input {
-      width: 220px;
-    }
-
-    .el-form--inline {
-      .el-form-item {
-        margin-bottom: 0;
-        margin-right: 12px;
-      }
-    }
-  }
-
-  /* 分页容器 */
-  .pagination-wrapper {
-    display: flex;
-    justify-content: flex-end;
-    margin-top: 20px;
-    padding-top: 10px;
-  }
-
-  /* 表单元素全宽 */
-  .form-full-width {
-    width: 100% !important;
-  }
-
-  /* 对话框表单统一样式 */
-  .dialog-form {
-    .el-form-item {
-      margin-bottom: 18px;
-
-      &:last-child {
-        margin-bottom: 0;
-      }
-    }
-
-    .el-select,
-    .el-input,
-    .el-input-number,
-    .el-date-editor {
-      width: 100%;
-    }
-  }
-
-  /* 统计卡片增强 */
-  .stat-card {
-    transition: transform 0.3s ease, box-shadow 0.3s ease;
-    cursor: default;
-
-    &:hover {
-      transform: translateY(-4px);
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12) !important;
-    }
-  }
-
-  /* 状态标签颜色映射 */
-  .status-tag {
-    &-success { color: #67c23a; }
-    &-warning { color: #e6a23c; }
-    &-danger { color: #f56c6c; }
-    &-info { color: #909399; }
-    &-primary { color: #409eff; }
-  }
-
-  /* 信息展示卡片 */
-  .info-card {
-    .el-card__header {
-      font-weight: 600;
-      font-size: 15px;
-      color: #303133;
-      border-bottom: 1px solid #f0f0f0;
-      padding: 14px 20px;
-    }
-  }
-
-  /* 响应式：小屏幕下工具栏自动换行 */
-  @media (max-width: 768px) {
-    .page-toolbar {
-      gap: 8px;
-
-      .page-search-input {
-        width: 100%;
       }
     }
   }

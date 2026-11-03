@@ -1,0 +1,9 @@
+node_modules/
+dist/
+playwright-report/
+test-results/
+src/assets/
+src/api/**/*.json
+src/elementPlusUsedStyles.js
+src/components/sharedIconComponents.js
+

@@ -19,9 +19,25 @@
     fill: currentColor;
   }
 
-  &:hover { color: var(--el-color-primary); background: var(--el-color-primary-light-9); }
-  &:focus-visible { outline: 2px solid var(--el-color-primary); outline-offset: 2px; }
+  &:hover {
+    color: var(--el-color-primary);
+    background: var(--el-color-primary-light-9);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--el-color-primary);
+    outline-offset: 2px;
+  }
 }
 
-.avatar-dropdown-icon { width: 14px; height: 14px; margin-left: 8px; fill: currentColor; }
-.dropdown-icon { width: 18px; height: 18px; margin-right: 6px; fill: currentColor; }
+.avatar-dropdown-icon {
+  width: 14px;
+  height: 14px;
+  margin-left: 8px;
+  fill: currentColor;
+}
+.dropdown-icon {
+  width: 18px;
+  height: 18px;
+  margin-right: 6px;
+  fill: currentColor;
+}

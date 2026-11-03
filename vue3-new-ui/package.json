@@ -12,11 +12,13 @@
     "test:e2e": "playwright test",
     "verify": "npm run audit && npm run build && npm run check:bundle",
     "build:zip": "rimraf dist && node --no-deprecation rspack.js build && node build-zip.cjs",
-    "print-info": "node -e \"require('./layouts').donationConsole()\"",
+    "print-info": "node -e \"require('./layouts').printProjectInfo()\"",
     "clear": "rimraf node_modules && npm ci --legacy-peer-deps",
     "update": "npm outdated",
     "module:update": "npm outdated",
-    "test:unit": "node --test scripts/*.test.cjs tests/*.test.cjs"
+    "test:unit": "node --test scripts/*.test.cjs tests/*.test.cjs",
+    "format": "node scripts/format-source.cjs",
+    "format:check": "node scripts/format-source.cjs --check"
   },
   "repository": {
     "type": "git",
@@ -70,6 +72,7 @@
     "css-loader": "^7.1.5",
     "html-rspack-plugin": "^6.1.11",
     "path-browserify": "^1.0.1",
+    "prettier": "3.6.2",
     "rimraf": "^6.1.3",
     "sass": "1.107.0",
     "sass-loader": "^17.1.0",
@@ -100,7 +103,9 @@
     "picomatch": "^4.0.7",
     "serialize-javascript": "^7.1.4",
     "immutable": "^5.1.9",
-    "source-map-js": "1.2.2"
+    "source-map-js": "1.2.2",
+    "follow-redirects": "1.16.2",
+    "glob": "14.0.3"
   },
   "engines": {
     "node": "^22.22.0 || ^24.11.0 || >=26.0.0"

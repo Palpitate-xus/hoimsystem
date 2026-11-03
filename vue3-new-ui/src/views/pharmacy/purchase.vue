@@ -51,17 +51,19 @@
           <el-input v-model="form.supplier" />
         </el-form-item>
         <el-form-item label="采购明细">
-          <div v-for="(item, i) in form.items" :key="i" style="margin-bottom: 10px;">
-            <el-select v-model="item.item_type" style="width: 100px; margin-right: 5px;">
-              <el-option label="药品" value="drug" />
-              <el-option label="耗材" value="consumable" />
-            </el-select>
-            <el-input v-model="item.item_name" placeholder="名称" style="width: 120px; margin-right: 5px;" />
-            <el-input-number v-model="item.quantity" :min="1" style="width: 80px; margin-right: 5px;" />
-            <el-input-number v-model="item.unit_price" :min="0" :precision="2" style="width: 100px; margin-right: 5px;" />
-            <el-button type="danger" size="small" @click="removeItem(i)">删除</el-button>
+          <div class="purchase-items">
+            <div v-for="(item, i) in form.items" :key="i" class="purchase-item-grid">
+              <el-select v-model="item.item_type" aria-label="物资类型">
+                <el-option label="药品" value="drug" />
+                <el-option label="耗材" value="consumable" />
+              </el-select>
+              <el-input v-model="item.item_name" placeholder="名称" aria-label="物资名称" />
+              <el-input-number v-model="item.quantity" :min="1" aria-label="数量" />
+              <el-input-number v-model="item.unit_price" :min="0" :precision="2" aria-label="单价" />
+              <el-button type="danger" size="small" @click="removeItem(i)">删除</el-button>
+            </div>
+            <div class="page-actions"><el-button type="primary" size="small" @click="addItem">添加明细</el-button></div>
           </div>
-          <el-button type="primary" size="small" @click="addItem">添加明细</el-button>
         </el-form-item>
       </el-form>
       <template #footer>
@@ -151,3 +153,13 @@ const cancel = async (row) => {
 
 onMounted(fetchList);
 </script>
+
+<style scoped>
+.purchase-items { display: grid; gap: 12px; width: 100%; }
+.purchase-item-grid { display: grid; grid-template-columns: 90px minmax(100px, 1fr) 80px 90px auto; align-items: center; gap: 8px; }
+.purchase-item-grid > * { min-width: 0; }
+@media (max-width: 767px) {
+  .purchase-item-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); padding-bottom: 12px; border-bottom: 1px solid var(--el-border-color-lighter); }
+  .purchase-item-grid > .el-button { justify-self: start; }
+}
+</style>

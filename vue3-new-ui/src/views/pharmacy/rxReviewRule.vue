@@ -83,9 +83,9 @@
         </template>
         <template v-if="form.rule_type === 'context'">
           <el-row :gutter="12">
-            <el-col :xs="24" :sm="12" ><el-form-item label="年龄范围"><el-input-number v-model="form.condition.min_age" :min="0" :max="150" placeholder="最小" style="width: 48%" /> ～ <el-input-number v-model="form.condition.max_age" :min="0" :max="150" placeholder="最大" style="width: 48%" /></el-form-item></el-col>
-            <el-col :xs="24" :sm="12" ><el-form-item label="体重范围"><el-input-number v-model="form.condition.min_weight" :min="0" placeholder="最小" style="width: 48%" /> ～ <el-input-number v-model="form.condition.max_weight" :min="0" placeholder="最大" style="width: 48%" /></el-form-item></el-col>
-            <el-col :xs="24" :sm="12" ><el-form-item label="eGFR 范围"><el-input-number v-model="form.condition.min_egfr" :min="0" :max="300" placeholder="最小" style="width: 48%" /> ～ <el-input-number v-model="form.condition.max_egfr" :min="0" :max="300" placeholder="最大" style="width: 48%" /></el-form-item></el-col>
+            <el-col :xs="24" :sm="12" ><el-form-item label="年龄范围"><div class="range-fields"><el-input-number v-model="form.condition.min_age" :min="0" :max="150" placeholder="最小" /> ～ <el-input-number v-model="form.condition.max_age" :min="0" :max="150" placeholder="最大" /></div></el-form-item></el-col>
+            <el-col :xs="24" :sm="12" ><el-form-item label="体重范围"><div class="range-fields"><el-input-number v-model="form.condition.min_weight" :min="0" placeholder="最小" /> ～ <el-input-number v-model="form.condition.max_weight" :min="0" placeholder="最大" /></div></el-form-item></el-col>
+            <el-col :xs="24" :sm="12" ><el-form-item label="eGFR 范围"><div class="range-fields"><el-input-number v-model="form.condition.min_egfr" :min="0" :max="300" placeholder="最小" /> ～ <el-input-number v-model="form.condition.max_egfr" :min="0" :max="300" placeholder="最大" /></div></el-form-item></el-col>
             <el-col :xs="24" :sm="12" ><el-form-item label="妊娠"><el-select class="form-full-width" v-model="form.condition.pregnant" clearable ><el-option label="是" :value="true" /><el-option label="否" :value="false" /></el-select></el-form-item></el-col>
             <el-col :xs="24" :sm="12" ><el-form-item label="性别"><el-select class="form-full-width" v-model="form.condition.sex" clearable ><el-option label="女" :value="0" /><el-option label="男" :value="1" /></el-select></el-form-item></el-col>
             <el-col :xs="24" :sm="12" ><el-form-item label="肝损害至少"><el-select class="form-full-width" v-model="form.condition.hepatic_min" clearable ><el-option label="轻度" :value="1" /><el-option label="中度" :value="2" /><el-option label="重度" :value="3" /></el-select></el-form-item></el-col>
@@ -119,15 +119,17 @@
     <el-dialog v-model="checkDialogVisible" title="处方预检" width="640px">
       <el-form class="dialog-form" label-width="90px">
         <el-form-item label="患者ID">
-          <el-input v-model="checkForm.patient_id" placeholder="选填，用于过敏史匹配" style="width: 200px" />
-          <el-button v-if="checkForm.patient_id" style="margin-left: 8px" @click="openProfile">维护临床档案</el-button>
+          <div class="page-filter-row form-full-width">
+            <el-input v-model="checkForm.patient_id" placeholder="选填，用于过敏史匹配" class="page-search-input" />
+            <el-button v-if="checkForm.patient_id" @click="openProfile">维护临床档案</el-button>
+          </div>
         </el-form-item>
         <el-form-item v-for="(item, i) in checkForm.items" :key="i" :label="`药品${i + 1}`">
-          <div style="display: flex; gap: 8px; width: 100%">
-            <el-input v-model="item.name" placeholder="药品名" style="flex: 1" />
-            <el-input-number v-model="item.dosage" :min="0" placeholder="每次剂量" :controls="false" style="width: 110px" />
-            <el-input v-model="item.dose_unit" placeholder="剂量单位" maxlength="24" style="width: 100px" />
-            <el-select v-model="item.frequency" placeholder="频次" clearable style="width: 100px">
+          <div class="check-item-grid">
+            <el-input v-model="item.name" placeholder="药品名" class="check-item-name" />
+            <el-input-number v-model="item.dosage" :min="0" placeholder="每次剂量" :controls="false" />
+            <el-input v-model="item.dose_unit" placeholder="剂量单位" maxlength="24" />
+            <el-select v-model="item.frequency" placeholder="频次" clearable>
               <el-option v-for="f in ['qd', 'bid', 'tid', 'qid', 'q8h', 'q6h', 'q12h', 'qn', 'prn', 'st']" :key="f" :label="f" :value="f" />
             </el-select>
             <el-button type="danger" circle size="small" @click="checkForm.items.splice(i, 1)">−</el-button>
@@ -317,3 +319,13 @@ export default {
   },
 };
 </script>
+
+<style scoped>
+.range-fields { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 6px; width: 100%; }
+.check-item-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) auto; align-items: center; gap: 8px; width: 100%; }
+.check-item-name { grid-column: 1 / -1; }
+@media (max-width: 767px) {
+  .check-item-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .check-item-grid > .el-button { justify-self: start; }
+}
+</style>

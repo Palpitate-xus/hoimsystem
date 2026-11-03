@@ -1,12 +1,12 @@
 <template>
-  <div class="account-page">
+  <div class="app-container account-page">
     <el-card shadow="never">
       <el-descriptions title="账号信息" :column="1" border>
         <el-descriptions-item label="用户名">{{ username }}</el-descriptions-item>
         <el-descriptions-item label="角色">{{ role }}</el-descriptions-item>
         <el-descriptions-item label="常用 AI 任务">{{ favorites.length }} 项，保存在当前浏览器</el-descriptions-item>
       </el-descriptions>
-      <p>账号资料和权限由管理员维护。</p>
+      <p class="field-help">账号资料和权限由管理员维护。</p>
       <el-button :disabled="!favorites.length" @click="clearFavorites">清空本机任务收藏</el-button>
     </el-card>
   </div>
@@ -34,8 +34,3 @@ function clearFavorites() {
   ElMessage.success('已清空本机任务收藏');
 }
 </script>
-
-<style scoped>
-.account-page { padding: 20px; }
-p { color: var(--el-text-color-secondary); margin: 20px 0; }
-</style>

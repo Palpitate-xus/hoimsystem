@@ -183,14 +183,14 @@ onBeforeUnmount(() => { pause(); document.removeEventListener('visibilitychange'
 </script>
 
 <style lang="scss" scoped>
-.dashboard-cockpit { --dash-ink: #23344d; --dash-muted: #8b98ac; --dash-line: #edf1f7; color: var(--dash-ink); padding: 0 !important; min-width: 0; }
+.dashboard-cockpit { --dash-ink: var(--el-text-color-primary); --dash-muted: var(--el-text-color-secondary); --dash-line: var(--el-border-color-lighter); color: var(--dash-ink); padding: 0 !important; min-width: 0; }
 .dashboard-cockpit:fullscreen { padding: 24px !important; overflow: auto; background: #f2f5fa; }
 .cockpit-heading { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 27px 30px; margin-bottom: 20px; overflow: hidden; border-radius: 14px; color: #fff; background: radial-gradient(ellipse at 82% 0%, #294974 0%, transparent 65%), #162a47; }
 .cockpit-heading::after { content: ''; position: absolute; width: 260px; height: 260px; right: 12%; top: -175px; border: 1px solid #ffffff0b; border-radius: 50%; box-shadow: 0 0 0 45px #ffffff03, 0 0 0 90px #ffffff03; pointer-events: none; }
 .heading-copy, .heading-actions { position: relative; z-index: 1; }
 .scope-chip { display: inline-flex; align-items: center; gap: 7px; color: #c4d7ee; font-size: 12px; letter-spacing: 0.4px; }
 .scope-chip > span, .live-indicator i, .panel-status i, .dashboard-footnote i { width: 6px; height: 6px; flex: none; border-radius: 50%; background: #49cfbb; }
-.heading-copy h1 { font-size: 27px; font-weight: 650; letter-spacing: 2px; line-height: 1.35; margin: 9px 0 12px; color: #fff; }
+.heading-copy h1 { font-size: 27px; font-weight: 650; line-height: 1.35; margin: 9px 0 12px; color: #fff; }
 .heading-copy p { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin: 0; color: #9fb3cd; font-size: 12px; }
 .heading-divider { width: 1px; height: 10px; background: #ffffff28; }
 .heading-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
@@ -199,7 +199,7 @@ onBeforeUnmount(() => { pause(); document.removeEventListener('visibilitychange'
 .live-indicator { display: inline-flex; align-items: center; gap: 7px; color: #adbed5; font-size: 12px; margin-right: 8px; }
 .dashboard-error { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; padding: 12px 18px; margin-bottom: 16px; border: 1px solid #f4dab5; border-radius: 9px; background: #fff9ee; color: #976522; }
 .metric-grid { display: grid; grid-template-columns: repeat(var(--metric-columns, 6), minmax(0, 1fr)); gap: 15px; margin-bottom: 20px; }
-.stat-card, .skeleton-card { position: relative; min-width: 0; border-radius: 12px; border: 1px solid #e8edf5; background: #fff; padding: 18px 20px; text-align: left; font: inherit; color: inherit; }
+.stat-card, .skeleton-card { position: relative; min-width: 0; border-radius: 12px; border: 1px solid var(--el-border-color-lighter); background: var(--el-bg-color); padding: 18px 20px; text-align: left; font: inherit; color: inherit; }
 .stat-card { --tone: #467ef2; --tone-bg: #eef4ff; transition: border-color 0.18s, transform 0.18s, box-shadow 0.18s; }
 .stat-card.is-link { cursor: pointer; }
 .stat-card.is-link:hover { border-color: #c0d3f9; transform: translateY(-2px); box-shadow: 0 7px 22px #1d46880a; }

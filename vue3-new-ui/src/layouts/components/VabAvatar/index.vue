@@ -1,8 +1,9 @@
 <template>
   <el-dropdown @command="handleCommand" trigger="click">
-    <div
+    <button
+      type="button"
+      aria-label="账户菜单"
       class="avatar-container"
-      :class="{ 'horizontal-layout': isHorizontalLayout }"
     >
       <div class="avatar-wrapper">
         <img v-if="showAvatar" :src="avatar" alt="用户头像" class="user-avatar" referrerpolicy="no-referrer" @error="avatarFailed = true" />
@@ -12,9 +13,8 @@
         <div class="username">{{ username }}</div>
         <div class="user-role">{{ userRole }}</div>
       </div>
-      <!-- 直接使用图标组件 -->
       <ArrowDown class="avatar-dropdown-icon" />
-    </div>
+    </button>
 
     <template #dropdown>
       <el-dropdown-menu class="custom-dropdown">
@@ -28,13 +28,11 @@
         </div>
 
         <el-dropdown-item command="personalCenter" class="dropdown-item">
-          <!-- 直接使用图标组件 -->
           <User class="dropdown-icon" />
           <span>个人中心</span>
         </el-dropdown-item>
 
         <el-dropdown-item v-if="canManageSystem" command="settings" class="dropdown-item">
-          <!-- 直接使用图标组件 -->
           <Setting class="dropdown-icon" />
           <span>系统设置</span>
         </el-dropdown-item>
@@ -42,7 +40,6 @@
         <el-divider></el-divider>
 
         <el-dropdown-item command="logout" class="dropdown-item logout-item">
-          <!-- 直接使用图标组件 -->
           <SwitchButton class="dropdown-icon" />
           <span>退出登录</span>
         </el-dropdown-item>
@@ -72,7 +69,6 @@ const store = useStore();
 const router = useRouter();
 const route = useRoute();
 
-// 计算属性
 const avatar = computed(() => store.getters["user/avatar"]);
 const username = computed(() => store.getters["user/username"]);
 const avatarFailed = ref(false);
@@ -80,12 +76,9 @@ const showAvatar = computed(() => typeof avatar.value === "string" && avatar.val
 const initial = computed(() => userInitial(username.value));
 watch(avatar, () => { avatarFailed.value = false; });
 const canManageSystem = computed(() => (store.getters["user/permissions"] || []).some(role => ["super_admin", "admin"].includes(role)));
-const layout = computed(() => store.getters["settings/layout"]);
-const isHorizontalLayout = computed(() => layout.value === "horizontal");
 
 const userRole = computed(() => roleLabel(store.getters["user/permissions"]));
 
-// 方法
 const handleCommand = (command) => {
   switch (command) {
     case "logout":
@@ -118,157 +111,25 @@ const logout = () => {
 </script>
 
 <style lang="scss" scoped>
-.avatar-fallback {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  background: var(--el-color-primary-light-9);
-  color: var(--el-color-primary);
-  font-size: 18px;
-  font-weight: 600;
-}
-.avatar-container {
-  display: flex;
-  align-items: center;
-  padding: 8px 12px;
-  border-radius: 8px;
-  cursor: pointer;
-
-  &.horizontal-layout {
-    .user-info {
-      .username,
-      .user-role {
-        color: rgba(255, 255, 255, 0.9) !important;
-      }
-    }
-
-    .avatar-dropdown-icon {
-      color: rgba(255, 255, 255, 0.9) !important;
-    }
-  }
-
-  .avatar-wrapper {
-    position: relative;
-    margin-right: 12px;
-
-    .user-avatar {
-      width: 40px;
-      height: 40px;
-      border-radius: 50%;
-      object-fit: cover;
-      border: 2px solid rgba(255, 255, 255, 0.3);
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-    }
-  }
-
-  .user-info {
-    flex: 1;
-    min-width: 0;
-
-    .username {
-      font-size: 14px;
-      font-weight: 600;
-      color: #333;
-      margin-bottom: 2px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .user-role {
-      font-size: 12px;
-      color: #666;
-      opacity: 0.8;
-    }
-  }
-
-  .avatar-dropdown-icon {
-    margin-left: 5px;
-    color: #666;
-  }
-}
-
-.custom-dropdown {
-  border-radius: 12px;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  backdrop-filter: blur(10px);
-  background: rgba(255, 255, 255, 0.95);
-  padding: 0;
-  min-width: 220px;
-
-  .dropdown-header {
-    display: flex;
-    align-items: center;
-    padding: 16px;
-    border-bottom: 1px solid rgba(0, 0, 0, 0.06);
-    background: linear-gradient(135deg, #409EFF 0%, #69C0FF 100%);
-    border-radius: 12px 12px 0 0;
-    color: white;
-
-    .header-avatar {
-      width: 48px;
-      height: 48px;
-      border-radius: 50%;
-      border: 2px solid rgba(255, 255, 255, 0.3);
-      margin-right: 12px;
-      object-fit: cover;
-    }
-
-    .header-info {
-      flex: 1;
-
-      .header-username {
-        font-size: 16px;
-        font-weight: 600;
-        margin-bottom: 4px;
-      }
-
-      .header-role {
-        font-size: 12px;
-        opacity: 0.8;
-      }
-    }
-  }
-
-  .dropdown-item {
-    display: flex;
-    align-items: center;
-    padding: 6px 12px;
-    transition: background-color 0.2s;
-
-    &.logout-item {
-      color: #f56c6c;
-    }
-  }
-
-  .el-divider {
-    margin: 8px 0;
-  }
-}
-
-// 响应式设计
-@media (max-width: 768px) {
-  .avatar-container {
-    padding: 6px 8px;
-
-    .user-info {
-      display: none;
-    }
-
-    .dropdown-icon {
-      display: none;
-    }
-  }
-
-  .custom-dropdown {
-    min-width: 200px;
-  }
-}
-
-// 隐藏下拉菜单箭头
-:deep() .popper__arrow {
-  display: none !important;
-}
+.avatar-container { display: inline-flex; align-items: center; gap: 10px; padding: 6px 8px; border: 0; border-radius: var(--ui-radius); background: transparent; color: var(--ui-text); font: inherit; text-align: left; cursor: pointer; }
+.avatar-container:hover { background: var(--el-fill-color-light); }
+.avatar-container:focus-visible { outline: 2px solid var(--el-color-primary); outline-offset: 2px; }
+.avatar-wrapper { display: flex; flex: none; }
+.user-avatar { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; }
+.avatar-fallback { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; background: var(--el-color-primary-light-9); color: var(--el-color-primary); font-size: 16px; font-weight: 600; }
+.user-info { min-width: 0; max-width: 160px; }
+.username { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; font-weight: 500; }
+.user-role { margin-top: 3px; color: var(--ui-text-secondary); font-size: 12px; }
+.avatar-dropdown-icon { width: 14px; height: 14px; color: var(--ui-text-secondary); }
+.custom-dropdown { min-width: 220px; padding: 4px; background: var(--ui-surface); }
+.dropdown-header { display: flex; align-items: center; gap: 12px; padding: 12px; margin-bottom: 4px; border-bottom: 1px solid var(--ui-border); color: var(--ui-text); }
+.header-avatar { width: 40px; height: 40px; flex: none; border-radius: 50%; object-fit: cover; }
+.header-info { min-width: 0; }
+.header-username { font-size: 14px; font-weight: 500; overflow-wrap: anywhere; }
+.header-role { margin-top: 4px; color: var(--ui-text-secondary); font-size: 12px; }
+.dropdown-item { display: flex; align-items: center; gap: 8px; padding: 8px 12px; }
+.dropdown-icon { width: 16px; height: 16px; flex: none; }
+.logout-item { color: var(--el-color-danger); }
+.custom-dropdown .el-divider { margin: 4px 0; }
+@media (max-width: 767px) { .user-info { display: none; } .avatar-container { gap: 6px; padding: 4px; } }
 </style>

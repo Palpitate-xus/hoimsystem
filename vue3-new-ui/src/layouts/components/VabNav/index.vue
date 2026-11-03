@@ -1,7 +1,5 @@
 <template>
   <div class="nav-container">
-    <el-row :gutter="15">
-      <el-col :lg="12" :md="12" :sm="12" :xl="12" :xs="4">
         <div class="left-panel">
           <button
             type="button"
@@ -14,23 +12,19 @@
           </button>
           <vab-breadcrumb class="hidden-xs-only" />
         </div>
-      </el-col>
-      <el-col :lg="12" :md="12" :sm="12" :xl="12" :xs="20">
         <div class="right-panel">
           <vab-full-screen @refresh="refreshRoute" />
           <vab-theme class="hidden-xs-only" />
           <button type="button" class="nav-icon" aria-label="刷新页面" title="刷新页面" @click="refreshRoute">
-            <Refresh :class="{ 'is-pulsing': pulse }" aria-hidden="true" />
+            <Refresh aria-hidden="true" />
           </button>
           <vab-avatar />
         </div>
-      </el-col>
-    </el-row>
   </div>
 </template>
 
 <script setup>
-import { ref, computed, onBeforeUnmount } from "vue";
+import { computed } from "vue";
 import { useStore } from "vuex";
 import { Refresh, DArrowLeft, DArrowRight } from "@element-plus/icons-vue";
 
@@ -39,8 +33,6 @@ defineOptions({
 });
 
 const store = useStore();
-const pulse = ref(false);
-let timeOutID = null;
 
 const collapse = computed(() => store.getters["settings/collapse"]);
 
@@ -48,97 +40,24 @@ const handleCollapse = () => {
   store.dispatch("settings/changeCollapse");
 };
 
-const refreshRoute = async () => {
+const refreshRoute = () => {
   window.$eventBus.emit("reload-router-view");
-  pulse.value = true;
-  timeOutID = setTimeout(() => {
-    pulse.value = false;
-  }, 1000);
 };
-
-onBeforeUnmount(() => {
-  clearTimeout(timeOutID);
-});
 </script>
 
 <style lang="scss" scoped>
 .nav-container {
-  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
   height: $base-nav-bar-height;
-  padding-right: $base-padding;
-  padding-left: $base-padding;
-  overflow: hidden;
-  user-select: none;
-  background: rgba(255, 255, 255, 0.8);
-  backdrop-filter: blur(20px) saturate(180%);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.3);
-  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1),
-    0 2px 4px -1px rgba(0, 0, 0, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.6);
-
-  .left-panel {
-    position: relative;
-    display: flex;
-    align-items: center;
-    justify-items: center;
-    height: $base-nav-bar-height;
-    gap: 8px; /* 折叠按钮与面包屑之间的间距 */
-  }
-
-  .right-panel {
-    position: relative;
-    display: flex;
-    align-content: center;
-    align-items: center;
-    justify-content: flex-end;
-    height: $base-nav-bar-height;
-    gap: 4px; /* 适当调整图标间距 */
-
-    .is-pulsing {
-      animation: pulse 1s infinite;
-    }
-
-    @keyframes pulse {
-      0% {
-        transform: scale(1);
-      }
-      50% {
-        transform: scale(1.2);
-      }
-      100% {
-        transform: scale(1);
-      }
-    }
-  }
-
-  :deep() {
-    .el-badge {
-      margin-right: 0;
-
-      .el-button {
-        background: rgba(255, 255, 255, 0.6);
-        border: 1px solid rgba(255, 255, 255, 0.8);
-        border-radius: 12px;
-        backdrop-filter: blur(10px);
-        -webkit-backdrop-filter: blur(10px);
-        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-
-        &:hover {
-          background: rgba(255, 255, 255, 0.8);
-          border-color: rgba(255, 255, 255, 1);
-          transform: translateY(-1px);
-          box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1),
-            0 2px 4px rgba(0, 0, 0, 0.05);
-        }
-      }
-    }
-  }
+  padding: 0 $base-padding;
+  border-bottom: 1px solid var(--ui-border);
+  background: var(--ui-surface);
 }
-
-// 响应式设计
-@media (max-width: 768px) {
-  .nav-container {
-    padding: 0 12px;
-  }
-}
+.left-panel, .right-panel { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.left-panel { flex: 1; overflow: hidden; }
+.right-panel { flex: none; }
+@media (max-width: 767px) { .nav-container { gap: 8px; padding: 0 12px; } }
 </style>

@@ -14,19 +14,21 @@
         :name="item.path"
       >
         <template #label>
+          <span class="tab-label">
           <el-icon v-if="getTabIcon(item)" class="tab-icon">
             <component :is="getTabIcon(item)"></component>
           </el-icon>
-          <span>{{ getTabTitle(item) }}</span>
+          <span class="tab-title">{{ getTabTitle(item) }}</span>
+          </span>
         </template>
       </el-tab-pane>
     </el-tabs>
 
     <el-dropdown @command="handleCommand">
-      <span style="cursor: pointer">
+      <button type="button" class="tabs-more-trigger" aria-label="更多操作">
         更多操作
         <el-icon class="el-icon--right"><arrow-down /></el-icon>
-      </span>
+      </button>
       <template #dropdown>
         <el-dropdown-menu class="tabs-more">
           <el-dropdown-item command="closeOtherstabs">
@@ -102,9 +104,6 @@ export default {
       },
       immediate: true,
     },
-  },
-  mounted() {
-    //console.log(this.visitedRoutes);
   },
   methods: {
     getTabTitle(item) {
@@ -183,9 +182,6 @@ export default {
     },
     handleCommand(command) {
       switch (command) {
-        case "refreshRoute":
-          this.refreshRoute();
-          break;
         case "closeOtherstabs":
           this.closeOtherstabs();
           break;
@@ -199,12 +195,6 @@ export default {
           this.closeAlltabs();
           break;
       }
-    },
-    async refreshRoute() {
-      // Vue 3不再支持$baseEventBus，这里需要替代方案
-      // 可以考虑使用mitt或tiny-emitter作为事件总线
-      // 这里暂时注释掉
-      // this.$baseEventBus.$emit('reloadrouter-view')
     },
     async closeSelectedTag(view) {
       const { visitedRoutes } = await this.$store.dispatch(
@@ -264,200 +254,55 @@ export default {
 
 <style lang="scss" scoped>
 .tabs-container {
-  position: relative;
-  box-sizing: border-box;
   display: flex;
-  align-content: center;
   align-items: center;
-  justify-content: space-between;
+  gap: 16px;
   height: 54px;
-  padding-right: $base-padding;
-  padding-left: $base-padding;
-  user-select: none;
-  background: rgba(255, 255, 255, 0.8);
-  backdrop-filter: blur(20px) saturate(180%);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
-  border-top: 1px solid rgba(255, 255, 255, 0.3);
-  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1),
-    0 2px 4px -1px rgba(0, 0, 0, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.6);
-
-  &::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background: linear-gradient(
-      135deg,
-      rgba(255, 255, 255, 0.4) 0%,
-      rgba(255, 255, 255, 0.1) 50%,
-      rgba(255, 255, 255, 0.2) 100%
-    );
-    pointer-events: none;
-  }
-
-  :deep(.fold-unfold) {
-    margin-right: $base-padding;
-  }
-
-  .tabs-content {
-    position: relative;
-    width: calc(100% - 90px);
-    height: $base-tag-item-height;
-
-    :deep(.el-tabs__nav-next),
-    :deep(.el-tabs__nav-prev) {
-      height: $base-tag-item-height;
-      line-height: $base-tag-item-height;
-      color: rgba(0, 0, 0, 0.6);
-      background: rgba(255, 255, 255, 0.6);
-      border: 1px solid rgba(255, 255, 255, 0.8);
-      border-radius: 12px;
-      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-
-      &:hover {
-        color: rgba(0, 0, 0, 0.8);
-        background: rgba(255, 255, 255, 0.8);
-        border-color: rgba(255, 255, 255, 1);
-        transform: translateY(-1px);
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1), 0 2px 4px rgba(0, 0, 0, 0.05);
-      }
-    }
-
-    :deep(.el-tabs__header) {
-      border-bottom: 0;
-
-      .el-tabs__nav {
-        border: 0;
-      }
-
-      .el-tabs__item {
-        position: relative;
-        box-sizing: border-box;
-        height: $base-tag-item-height;
-        margin-right: 8px;
-        margin-top: 3px;
-        padding: 0 20px;
-        line-height: $base-tag-item-height;
-        border: 1px solid $base-color-default;
-        color: $base-color-default;
-        border-radius: 5px;
-        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-        backdrop-filter: blur(10px);
-        -webkit-backdrop-filter: blur(10px);
-        overflow: hidden;
-
-        .tab-icon {
-          margin-right: 6px;
-          font-size: 12px;
-        }
-
-        &::before {
-          content: "";
-          position: absolute;
-          top: 0;
-          left: -100%;
-          width: 100%;
-          height: 100%;
-          background: linear-gradient(
-            90deg,
-            transparent,
-            rgba(255, 255, 255, 0.2),
-            transparent
-          );
-          transition: left 0.6s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-
-        &:hover {
-          color: rgba(255, 255, 255, 0.95);
-          background: $base-color-default;
-          border-color: $base-color-default;
-
-          &::before {
-            left: 100%;
-          }
-        }
-
-        &.is-active {
-          color: rgba(255, 255, 255, 0.95);
-          background: $base-color-default;
-          border-color: $base-color-default;
-        }
-
-        .el-icon-close {
-          position: relative;
-          margin-left: 8px;
-          font-size: 12px;
-          color: rgba(255, 255, 255, 0.7);
-          transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-          border-radius: 5px;
-          padding: 2px;
-
-          &:hover {
-            color: rgba(255, 255, 255, 0.9);
-            background: rgba(255, 255, 255, 0.2);
-            transform: scale(1.2);
-          }
-        }
-      }
-    }
-  }
-
-  .more {
-    position: relative;
-    display: flex;
-    align-content: center;
-    align-items: center;
-    padding: 8px 16px;
-    color: rgba(0, 0, 0, 0.7);
-    background: rgba(255, 255, 255, 0.6);
-    border: 1px solid rgba(255, 255, 255, 0.8);
-    border-radius: 16px;
-    cursor: pointer;
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-
-    &:hover {
-      color: rgba(0, 0, 0, 0.9);
-      background: rgba(255, 255, 255, 0.8);
-      border-color: rgba(255, 255, 255, 1);
-      transform: translateY(-1px);
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1), 0 2px 4px rgba(0, 0, 0, 0.05);
-    }
-
-    &:active {
-      transform: translateY(0);
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1), 0 1px 2px rgba(0, 0, 0, 0.05);
-    }
-  }
+  box-sizing: border-box;
+  padding: 0 $base-padding;
+  border-bottom: 1px solid var(--ui-border);
+  background: var(--ui-surface);
 }
-
-// 响应式设计
-@media (max-width: 768px) {
-  .tabs-container {
-    padding: 0 12px;
-
-    .tabs-content {
-      width: calc(100% - 80px);
-
-      :deep() {
-        .el-tabs__item {
-          padding: 0 12px;
-          margin-right: 6px;
-          font-size: 12px;
-          border-radius: 12px;
-        }
-      }
-    }
-
-    .more {
-      padding: 6px 12px;
-      font-size: 12px;
-    }
-  }
+.tabs-content { flex: 1; min-width: 0; height: $base-tag-item-height; }
+.tab-label { display: inline-flex; align-items: center; gap: 6px; min-width: 0; vertical-align: middle; }
+.tab-icon { flex: none; font-size: 15px; }
+.tab-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tabs-more-trigger {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  gap: 4px;
+  padding: 6px 0;
+  border: 0;
+  background: transparent;
+  color: var(--ui-text-secondary);
+  font: inherit;
+  cursor: pointer;
 }
+.tabs-more-trigger:hover { color: var(--el-color-primary); }
+.tabs-more-trigger:focus-visible { outline: 2px solid var(--el-color-primary); outline-offset: 3px; }
+.tabs-content :deep(.el-tabs__header) { margin: 0; border: 0; }
+.tabs-content :deep(.el-tabs__nav) { border: 0; }
+.tabs-content :deep(.el-tabs__item) {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  height: $base-tag-item-height;
+  margin-right: 8px;
+  padding: 0 12px;
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius);
+  background: var(--ui-surface);
+  color: var(--ui-text-secondary);
+}
+.tabs-content :deep(.el-tabs__item:hover), .tabs-content :deep(.el-tabs__item.is-active) {
+  border-color: var(--el-color-primary-light-5);
+  background: var(--el-color-primary-light-9);
+  color: var(--el-color-primary);
+}
+.tabs-content :deep(.el-tabs__item .is-icon-close) { flex: none; margin-left: 0; color: inherit; }
+.tabs-content :deep(.el-tabs__item .is-icon-close:hover) { background: var(--el-color-primary-light-8); color: var(--el-color-primary); }
+.tabs-content :deep(.el-tabs__nav-next), .tabs-content :deep(.el-tabs__nav-prev) { line-height: $base-tag-item-height; color: var(--ui-text-secondary); }
+@media (max-width: 767px) { .tabs-container { gap: 12px; padding: 0 12px; } .tabs-content :deep(.el-tabs__item) { padding: 0 10px; } }
 </style>

@@ -1,93 +1,92 @@
 <template>
-  <div :class="'logo-container-' + layout">
-    <router-link to="/">
-      <!-- 这里是logo变更的位置 -->
-      <svg v-if="logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="logo">
-        <path fill="none" d="M0 0h24v24H0z" />
-        <path d="M1 3h4l7 12 7-12h4L12 22 1 3zm8.667 0L12 7l2.333-4h4.035L12 14 5.632 3h4.035z" />
-      </svg>
-      <span :class="{ 'hidden-xs-only': layout === 'horizontal' }" :title="title" class="title">
-        {{ title }}
-      </span>
+  <div :class="[`logo-container-${layout}`, { 'is-compact': compact, 'is-text-only': !logo }]">
+    <router-link to="/" :aria-label="`HOIM · ${title}`" :title="title" class="brand-link">
+      <brand-mark v-if="logo" class="logo" />
+      <span class="title">HOIM</span>
     </router-link>
   </div>
 </template>
+
 <script>
 import { mapGetters } from "vuex";
+import BrandMark from "@/components/BrandMark/index.vue";
 
 export default {
   name: "VabLogo",
+  components: { BrandMark },
   data() {
-    return {
-      title: this.$baseTitle,
-    };
+    return { title: this.$baseTitle || "医院门诊信息管理系统" };
   },
   computed: {
     ...mapGetters({
       logo: "settings/logo",
       layout: "settings/layout",
+      collapse: "settings/collapse",
+      device: "settings/device",
     }),
+    compact() {
+      return this.layout === "vertical" && this.collapse && this.device !== "mobile";
+    },
   },
 };
 </script>
+
 <style lang="scss" scoped>
-@mixin container {
-  position: relative;
-  height: $base-top-bar-height;
-  overflow: hidden;
-  line-height: $base-top-bar-height;
-  background: $base-menu-background;
+.logo-container-vertical,
+.logo-container-horizontal {
+  flex: none;
+  min-width: 0;
+  height: $base-logo-height;
 }
 
-@mixin logo {
-  display: inline-block;
-  width: 34px;
-  height: 34px;
-  margin-right: 3px;
-  color: #fff !important;
-  fill: #fff !important;
-  vertical-align: middle;
-}
-
-@mixin title {
-  display: inline-block;
-  overflow: hidden;
-  font-size: 20px;
-  line-height: 55px;
+.brand-link {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  height: 100%;
+  padding: 0 20px;
   color: $base-title-color;
-  text-overflow: ellipsis;
+  text-decoration: none;
+
+  &:focus-visible {
+    outline: 2px solid var(--el-color-primary-light-3);
+    outline-offset: -4px;
+    border-radius: 8px;
+  }
+}
+
+.title {
+  flex: none;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.08em;
   white-space: nowrap;
-  vertical-align: middle;
 }
 
 .logo-container-horizontal {
-  @include container;
+  height: $base-top-bar-height;
 
-  .logo {
-    @include logo;
-  }
-
-  .title {
-    @include title;
+  .brand-link {
+    padding: 0;
   }
 }
 
-.logo-container-vertical {
-  @include container;
-
-  height: $base-logo-height;
-  line-height: $base-logo-height;
-  text-align: center;
-
-  .logo {
-    @include logo;
-    fill: #fff !important;
+.is-compact {
+  .brand-link {
+    justify-content: center;
+    padding: 0;
   }
 
-  .title {
-    @include title;
+  &:not(.is-text-only) .title {
+    display: none;
+  }
 
-    max-width: calc(#{$base-left-menu-width} - 60px);
+  &.is-text-only .title {
+    font-size: 14px;
+    letter-spacing: 0.04em;
   }
 }
 </style>

@@ -2981,10 +2981,7 @@ async function acceptSupportRun(value, ticket) {
       }));
     if (!supportCurrent(ticket)) return false;
     if (!valid) {
-      clearUnavailableSupport(
-        ticket,
-        "手术任务、完整来源、原资源池或固定计算绑定不一致，已拒绝展示。"
-      );
+      clearUnavailableSupport(ticket, "结果与所选资料不匹配，请重新生成。");
       return false;
     }
   }
@@ -3095,10 +3092,7 @@ async function acceptSupportRun(value, ticket) {
         ));
     if (!supportCurrent(ticket)) return false;
     if (!valid) {
-      clearUnavailableSupport(
-        ticket,
-        "排班任务与当前科室、受审原计划、完整投影或固定结果绑定不一致，已拒绝展示。"
-      );
+      clearUnavailableSupport(ticket, "结果与所选资料不匹配，请重新生成。");
       return false;
     }
   }
@@ -3139,10 +3133,7 @@ async function acceptSupportRun(value, ticket) {
           ));
     if (!supportCurrent(ticket)) return false;
     if (!valid) {
-      clearUnavailableSupport(
-        ticket,
-        "SOFA任务与当前原住院、完整原件、固定模式或数值绑定不一致，已拒绝展示。"
-      );
+      clearUnavailableSupport(ticket, "结果与所选资料不匹配，请重新生成。");
       return false;
     }
   }
@@ -4084,10 +4075,7 @@ async function inspectContext() {
       }))
     ) {
       if (supportCurrent(supportTicket))
-        clearUnavailableSupport(
-          supportTicket,
-          "编码完整证据、原患者住院首页或公开投影无法核对，不能预览。"
-        );
+        clearUnavailableSupport(supportTicket, "无法核对所选资料，请重新选择后预览。");
       return;
     }
     if (!supportCurrent(supportTicket)) return;
@@ -4107,10 +4095,7 @@ async function inspectContext() {
       ))
     ) {
       if (supportCurrent(supportTicket))
-        clearUnavailableSupport(
-          supportTicket,
-          "SOFA完整原件、公开投影或明确引用不一致，不能预览。"
-        );
+        clearUnavailableSupport(supportTicket, "无法核对所选资料，请重新选择后预览。");
       return;
     }
     if (!supportCurrent(supportTicket)) return;
@@ -4128,7 +4113,7 @@ async function inspectContext() {
       if (supportCurrent(supportTicket)) {
         contextData.value = null;
         contextDialog.value = false;
-        supportFailure.value = "本次原资料、公开原量或完整摘要绑定不一致，不能预览。";
+        supportFailure.value = "无法核对所选资料，请重新选择后预览。";
       }
       return;
     }
@@ -4209,10 +4194,7 @@ async function inspectOperationalContext() {
       }))
     ) {
       if (supportCurrent(ticket))
-        clearUnavailableSupport(
-          ticket,
-          "手术完整原件、资源池、公开投影或明确引用不一致，不能预览。"
-        );
+        clearUnavailableSupport(ticket, "无法核对所选资料，请重新选择后预览。");
       return;
     }
     if (!supportCurrent(ticket)) return;
@@ -4229,10 +4211,7 @@ async function inspectOperationalContext() {
       ))
     ) {
       if (supportCurrent(ticket))
-        clearUnavailableSupport(
-          ticket,
-          "床位完整原件、原病区、公开投影或明确预测期不一致，不能预览。"
-        );
+        clearUnavailableSupport(ticket, "无法核对所选资料，请重新选择后预览。");
       return;
     }
     if (!supportCurrent(ticket)) return;
@@ -4247,7 +4226,7 @@ async function inspectOperationalContext() {
       ))
     ) {
       if (supportCurrent(ticket))
-        clearUnavailableSupport(ticket, "排班完整原件、公开投影或明确引用不一致，不能预览。");
+        clearUnavailableSupport(ticket, "无法核对所选资料，请重新选择后预览。");
       return;
     }
     if (!supportCurrent(ticket)) return;
@@ -4259,7 +4238,7 @@ function buildTaskInput() {
   if (variableLifecycle.value) throw new Error("科研变量须在独立受审批次面板提交");
   if (chargeLifecycle.value) throw new Error("收费核对须在独立完整账目面板提交");
   if (documentLifecycle.value) throw new Error("原文提取须在独立原件面板提交");
-  if (satisfactionLifecycle.value) throw new Error("评价主题分析须在独立完整原件面板提交");
+  if (satisfactionLifecycle.value) throw new Error("请在评价分析面板选择资料后提交。");
   if (needsCodingEvidence.value || codingWasBound.value || codingLifecycle.value) {
     if (!codingModeReady.value) {
       ElMessage.warning(
@@ -4384,27 +4363,27 @@ function buildTaskInput() {
   }
   const input = { ...props.initialInput, ...extra, question: question.value };
   if (Object.hasOwn(input, "coding_case_id")) {
-    ElMessage.warning("编码证据须在专用模式下明确选择，不能混入其他功能或自由JSON输入");
+    ElMessage.warning("当前模型不支持此任务，请联系管理员调整。");
     return;
   }
   if (Object.hasOwn(input, "inventory_scenario_id")) {
-    ElMessage.warning("受审库存场景须由本地库存比较模式明确选择，不能混入外部适配器输入");
+    ElMessage.warning("当前模型不支持此任务，请联系管理员调整。");
     return;
   }
   if (Object.hasOwn(input, "supply_series_id")) {
-    ElMessage.warning("受审物资原量须由本地专用模式明确选择，不能混入外部适配器输入");
+    ElMessage.warning("当前模型不支持此任务，请联系管理员调整。");
     return;
   }
   if (Object.hasOwn(input, "surgery_scenario_id")) {
-    ElMessage.warning("受审手术场景须由本地专用入口明确选择，不能混入外部适配器输入");
+    ElMessage.warning("当前模型不支持此任务，请联系管理员调整。");
     return;
   }
   if (Object.hasOwn(input, "bed_series_id")) {
-    ElMessage.warning("受审床位序列及预测期须由本地床位专用模式明确选择，不能混入外部适配器输入");
+    ElMessage.warning("当前模型不支持此任务，请联系管理员调整。");
     return;
   }
   if (Object.hasOwn(input, "roster_plan_id")) {
-    ElMessage.warning("受审排班计划引用须由本地排班专用模式明确选择，不能混入旧外部适配器输入");
+    ElMessage.warning("当前模型不支持此任务，请联系管理员调整。");
     return;
   }
   for (const key of [

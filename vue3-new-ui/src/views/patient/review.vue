@@ -1,7 +1,7 @@
 <template>
   <div class="app-container">
     <el-card>
-      <el-form :model="form" label-width="100px">
+      <el-form :model="form" label-position="top" class="form-grid">
         <el-form-item label="医生">
           <el-select v-model="form.doctor_id" placeholder="请选择医生" class="form-full-width" filterable>
             <el-option v-for="d in doctorOptions" :key="d.id" :label="d.name" :value="d.id" />
@@ -15,10 +15,10 @@
         <el-form-item label="评分">
           <el-rate v-model="form.score" :max="5" />
         </el-form-item>
-        <el-form-item label="评价内容">
+        <el-form-item label="评价内容" class="form-grid-wide">
           <el-input v-model="form.comment" type="textarea" :rows="3" />
         </el-form-item>
-        <el-form-item>
+        <el-form-item class="form-grid-actions">
           <el-button type="primary" @click="submit">提交评价</el-button>
         </el-form-item>
       </el-form>

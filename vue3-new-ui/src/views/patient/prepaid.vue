@@ -1,77 +1,63 @@
 <template>
   <div class="app-container">
     <el-card>
-      <el-form :inline="true" label-width="100px" class="page-toolbar page-filter-row">
-        <el-form-item label="患者身份证号">
-          <el-input v-model="identity" placeholder="请输入身份证号" style="width: 280px;" />
-        </el-form-item>
-        <el-form-item>
-          <el-button type="primary" @click="handleQuery">查询余额</el-button>
-        </el-form-item>
-      </el-form>
-
-      <el-divider />
-
-      <div v-if="balance !== null" style="text-align: center; margin: 32px 0;">
-        <div style="font-size: 16px; color: #666; margin-bottom: 8px;">当前余额</div>
-        <div style="font-size: 48px; font-weight: bold; color: #409EFF;">
-          {{ balance.toFixed(2) }} 元
+      <div class="page-section">
+        <el-form :inline="true" label-width="100px" class="page-toolbar page-filter-row">
+          <el-form-item label="患者身份证号">
+            <el-input v-model="identity" placeholder="请输入身份证号" class="page-search-input" />
+          </el-form-item>
+          <el-form-item>
+            <el-button type="primary" @click="handleQuery">查询余额</el-button>
+          </el-form-item>
+        </el-form>
+        <div v-if="balance !== null" class="prepaid-balance">
+          <span class="text-muted">当前余额</span>
+          <strong>{{ balance.toFixed(2) }} 元</strong>
         </div>
+        <el-row :gutter="24" class="prepaid-entry-grid">
+          <el-col :xs="24" :lg="12">
+            <section class="prepaid-entry">
+              <h3>预交金充值</h3>
+              <el-form label-position="top" class="form-grid">
+                <el-form-item label="充值金额">
+                  <el-input-number v-model="rechargeAmount" :min="0.01" :precision="2" />
+                </el-form-item>
+                <el-form-item class="form-grid-actions">
+                  <el-button type="primary" @click="handleRecharge">充值</el-button>
+                </el-form-item>
+              </el-form>
+            </section>
+          </el-col>
+          <el-col :xs="24" :lg="12">
+            <section class="prepaid-entry">
+              <h3>预交金扣费</h3>
+              <el-form label-position="top" class="form-grid">
+                <el-form-item label="扣费金额">
+                  <el-input-number v-model="deductAmount" :min="0.01" :precision="2" />
+                </el-form-item>
+                <el-form-item class="form-grid-actions">
+                  <el-button type="danger" @click="handleDeduct">扣费</el-button>
+                </el-form-item>
+              </el-form>
+            </section>
+          </el-col>
+        </el-row>
+        <section v-if="transactions.length" class="prepaid-entry">
+          <h3>账户流水</h3>
+          <el-table :data="transactions" stripe>
+            <el-table-column label="类型" width="100">
+              <template #default="{ row }">{{ row.type === "recharge" ? "充值" : "扣费" }}</template>
+            </el-table-column>
+            <el-table-column label="金额" width="120">
+              <template #default="{ row }">{{ Number(row.amount).toFixed(2) }} 元</template>
+            </el-table-column>
+            <el-table-column label="余额" width="120">
+              <template #default="{ row }">{{ Number(row.balance_after).toFixed(2) }} 元</template>
+            </el-table-column>
+            <el-table-column prop="create_time" label="时间" />
+          </el-table>
+        </section>
       </div>
-
-      <el-divider />
-
-      <el-row :gutter="32">
-        <el-col :xs="24" :lg="12">
-          <el-card shadow="never">
-            <template #header>
-              <span>预交金充值</span>
-            </template>
-            <el-form label-width="80px">
-              <el-form-item label="充值金额">
-                <el-input-number v-model="rechargeAmount" :min="0.01" :precision="2" style="width: 200px;" />
-              </el-form-item>
-              <el-form-item>
-                <el-button type="primary" @click="handleRecharge">充值</el-button>
-              </el-form-item>
-            </el-form>
-          </el-card>
-        </el-col>
-        <el-col :xs="24" :lg="12">
-          <el-card shadow="never">
-            <template #header>
-              <span>预交金扣费</span>
-            </template>
-            <el-form label-width="80px">
-              <el-form-item label="扣费金额">
-                <el-input-number v-model="deductAmount" :min="0.01" :precision="2" style="width: 200px;" />
-              </el-form-item>
-              <el-form-item>
-                <el-button type="danger" @click="handleDeduct">扣费</el-button>
-              </el-form-item>
-            </el-form>
-          </el-card>
-        </el-col>
-      </el-row>
-
-      <el-divider />
-      <el-card shadow="never" v-if="transactions.length">
-        <template #header>
-          <span>账户流水</span>
-        </template>
-        <el-table :data="transactions" stripe>
-          <el-table-column label="类型" width="100">
-            <template #default="{ row }">{{ row.type === "recharge" ? "充值" : "扣费" }}</template>
-          </el-table-column>
-          <el-table-column label="金额" width="120">
-            <template #default="{ row }">{{ Number(row.amount).toFixed(2) }} 元</template>
-          </el-table-column>
-          <el-table-column label="余额" width="120">
-            <template #default="{ row }">{{ Number(row.balance_after).toFixed(2) }} 元</template>
-          </el-table-column>
-          <el-table-column prop="create_time" label="时间" />
-        </el-table>
-      </el-card>
     </el-card>
   </div>
 </template>
@@ -132,3 +118,10 @@ const handleDeduct = async () => {
   }
 };
 </script>
+
+<style scoped>
+.prepaid-balance { display: flex; flex-wrap: wrap; align-items: baseline; gap: 12px; padding: 16px; border-radius: 8px; background: var(--el-color-primary-light-9); }
+.prepaid-balance strong { color: var(--el-color-primary); font-size: 28px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.prepaid-entry-grid { row-gap: 24px; }
+.prepaid-entry h3 { margin: 0 0 16px; font-size: 14px; font-weight: 600; }
+</style>

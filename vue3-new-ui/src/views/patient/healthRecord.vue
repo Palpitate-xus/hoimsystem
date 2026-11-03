@@ -12,7 +12,7 @@
       </el-descriptions>
     </el-card>
 
-    <el-card style="margin-top: 20px">
+    <el-card>
       <template #header>就诊记录</template>
       <div class="page-toolbar">
         <div class="page-filter-row">

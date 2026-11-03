@@ -1,14 +1,14 @@
 <template>
   <div class="app-container">
     <el-alert title="预计等待时间按每位患者10分钟估算，实际情况以现场叫号为准" type="info" :closable="false" />
-    <el-table :data="items" v-loading="loading" border empty-text="当前没有候诊记录" style="margin-top:16px">
+    <div class="page-toolbar"><el-button @click="load">刷新进度</el-button></div>
+    <el-table :data="items" v-loading="loading" border empty-text="当前没有候诊记录">
       <el-table-column prop="doctor_name" label="医生" />
       <el-table-column prop="queue_number" label="我的序号" />
       <el-table-column prop="ahead_count" label="前面还有" />
       <el-table-column prop="estimated_wait_minutes" label="预计等待（分钟）" />
       <el-table-column prop="status_text" label="状态" />
     </el-table>
-    <el-button style="margin-top:16px" @click="load">刷新进度</el-button>
   </div>
 </template>
 

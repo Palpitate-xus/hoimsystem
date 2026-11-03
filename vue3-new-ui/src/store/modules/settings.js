@@ -3,11 +3,13 @@
  */
 
 import defaultSettings from '@/config'
+import { parseThemeSettings } from '@/utils/themeSettings'
 
 const { tabsBar, logo, layout, header, themeBar } = defaultSettings
-const theme = JSON.parse(localStorage.getItem('hoim-theme')) || ''
+let theme = {}
+try { theme = parseThemeSettings(localStorage.getItem('hoim-theme')) } catch { /* Storage can be unavailable in restricted browser contexts. */ }
 const state = () => ({
-  tabsBar: theme.tabsBar || tabsBar,
+  tabsBar: theme.tabsBar ?? tabsBar,
   logo,
   collapse: false,
   layout: theme.layout || layout,
@@ -32,7 +34,8 @@ const mutations = {
     if (header) state.header = header
   },
   changeTabsBar: (state, tabsBar) => {
-    if (tabsBar) state.tabsBar = tabsBar
+    if (typeof tabsBar === 'boolean') state.tabsBar = tabsBar
+    else if (tabsBar === 'true' || tabsBar === 'false') state.tabsBar = tabsBar === 'true'
   },
   changeCollapse: (state) => {
     state.collapse = !state.collapse

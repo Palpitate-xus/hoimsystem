@@ -42,7 +42,8 @@
         <vab-app-main />
       </div>
     </div>
-    <el-backtop />
+    <ai-floating-assistant :host="aiAssistant" />
+    <el-backtop :bottom="96" />
   </div>
 </template>
 
@@ -50,8 +51,11 @@
 import { ref, computed, onBeforeMount, onBeforeUnmount } from "vue";
 import { useStore } from "vuex";
 import { tokenName } from "@/config";
+import AiFloatingAssistant from "@/components/AIFloatingAssistant/index.vue";
+import { provideAiAssistant } from "@/composables/useAiAssistant";
 
 const store = useStore();
+const aiAssistant = provideAiAssistant();
 
 const oldLayout = ref("");
 const controller = ref(new window.AbortController());

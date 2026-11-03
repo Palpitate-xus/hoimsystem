@@ -20,7 +20,7 @@
         min-width="230"
       />
     </el-table>
-    <p>原观察与登记分别保留。以下为医生当前回顾判读，不回填为旧截止时点已知。</p>
+
     <review-fields
       :model-value="modelValue"
       :definition="definitions[member.kind]"
@@ -29,7 +29,6 @@
     />
     <details
       ><summary>院内核对完整原件与关联依据</summary
-      ><p>完整原件用于本院来源核对；模型只接收固定公开投影。</p
       ><pre>{{ JSON.stringify(member.full_source, null, 2) }}</pre>
     </details>
   </section>

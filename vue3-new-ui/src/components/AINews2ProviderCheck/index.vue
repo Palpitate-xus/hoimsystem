@@ -10,20 +10,12 @@
     "
   >
     <div v-loading="loading">
-      <p
-        >核对已保存服务：{{
-          target?.name
-        }}。只读取规则与运行声明，不发送患者点测、适用性资料或创建评分任务。</p
-      >
+      <p>服务：{{ target?.name }}</p>
       <template v-if="result">
         <el-alert
           :type="result.compatible ? 'success' : 'warning'"
           :closable="false"
-          :title="
-            result.compatible
-              ? '服务声明与登记配置匹配；临床适用性及效果仍待验证'
-              : '登记配置与服务声明存在差异'
-          "
+          :title="result.compatible ? '服务声明与登记配置匹配' : '登记配置与服务声明存在差异'"
         />
         <p v-for="issue in result.issues || []" :key="issue">{{ issue }}</p>
         <el-descriptions :column="1" border class="news2-description">

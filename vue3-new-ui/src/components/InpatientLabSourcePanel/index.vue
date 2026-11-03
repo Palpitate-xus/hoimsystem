@@ -8,14 +8,9 @@
           admissionId
         }}。这里登记已审核结构化检验的受控副本，不修改原申请、报告或旧时钟，不自动纳入未确认的住院。</p
       >
-      <p
-        >登记后可用时点由服务器记录，不能倒填原报告首次可用时间；已审核报告、项目映射与临床模型验证是不同事项。</p
-      >
+
       <el-collapse v-if="canCreate"
         ><el-collapse-item title="登记已审核检验原来源">
-          <p
-            >候选只表示同一患者的已审核原观察项，尚未确认属于本住院。所有原值只读，不从正文解析或补数值、单位。</p
-          >
           <el-button :loading="candidateLoading" :disabled="creating" @click="loadCandidates"
             >读取已审核检验候选</el-button
           >

@@ -1,10 +1,5 @@
 <template>
   <section aria-label="手术受控原件与资源登记治理">
-    <el-alert
-      :closable="false"
-      type="info"
-      title="此处登记、审核和审计原资料；不预约资源、不写入排台、不授予患者照护或岗位资格。"
-    />
     <p v-if="error" role="alert">{{ error }}</p>
     <el-tabs v-model="tab"
       ><el-tab-pane label="原资料" name="sources">
@@ -90,7 +85,6 @@
             >当前仅返回治理摘要，私有正文和父件已由服务器隐去；不会从旧缓存恢复。</p
           >
           <template v-else
-            ><p>请核对以下病例、资源数量和时间。</p
             ><el-button @click="showOriginal = !showOriginal"
               >{{ showOriginal ? "收起" : "展开" }}完整院内冻结原件</el-button
             ><el-input

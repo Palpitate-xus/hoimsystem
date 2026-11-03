@@ -1,9 +1,5 @@
 <template>
   <el-form label-position="top" @submit.prevent>
-    <p
-      >独立实盘、技术库存采集、未来出库情景与完整采购候选分别登记。未填写保持未填写，null
-      与原数值零分开；不自动确认单位、覆盖、效期或专业状态。</p
-    >
     <el-form-item label="明确绑定的受审原计数单位"
       ><el-select
         :model-value="
@@ -36,7 +32,6 @@
       @update:model-value="replace"
     />
     <template v-if="kind === 'inventory_observation'">
-      <p>独立实盘必须填写真实原观察UTC6；技术采集没有物理观察时刻，须明确选择 observed_at 为空。</p>
       <el-button @click="set('lots', [])">明确实盘批次集合为空</el-button
       ><el-button @click="addPhysical">添加实际观察批次</el-button>
       <div v-for="index in indices(payload.lots, lotPage)" :key="payload.lots[index].lot_id"
@@ -76,7 +71,7 @@
     <template v-else-if="kind === 'future_quantity_scenario'">
       <el-button :disabled="!canBuildDays" @click="buildDays"
         >按明确时区和日期生成空白日表</el-button
-      ><p>真实日界由IANA时区生成，原情景数量和核实状态仍须逐项填写。修改时区或日期后须重新生成。</p>
+      >
       <SurgeryFields
         v-if="payload.days"
         :schema="daysSchema"
@@ -92,9 +87,6 @@
       />
     </template>
     <template v-else>
-      <p
-        >每个候选保留整份采购单及所有收货批次。没有订单的基线也必须明确登记并填写原固定费用，系统不自动补零。</p
-      >
       <el-button @click="set('orders', [])">明确本候选没有采购单</el-button
       ><el-button @click="addOrder">添加完整采购单</el-button>
       <div
@@ -189,9 +181,6 @@
             })
         "
     /></el-form-item>
-    <p
-      >明确已核实或覆盖完整必须由当前药师本人签署；技术角色仅可登记未知或未核实。分页仅改变显示，提交保留全部原始条目。</p
-    >
   </el-form>
 </template>
 <script setup>

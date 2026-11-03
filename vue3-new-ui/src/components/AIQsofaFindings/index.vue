@@ -1,8 +1,6 @@
 <template>
   <section aria-label="qSOFA三项资料确定性复核">
-    <p v-if="!scoped" role="alert"
-      >qSOFA原来源与患者、住院、窗口或原分项绑定不一致，不展示其他范围数值。</p
-    >
+    <p v-if="!scoped" role="alert">结果与所选资料不匹配，请重新生成。</p>
     <template v-else>
       <p
         >评估 {{ source.assessment_id }} · 原窗 {{ source.window_id }} · 原点

@@ -111,9 +111,6 @@
           @click="upload"
           >登记所选录音</el-button
         >
-        <p
-          >登记仅保存录音，不调用模型。转写时原音频会发给本功能已配置的专用服务；上传与转写均不会自动写入病历。</p
-        >
       </el-collapse-item>
     </el-collapse>
   </section>

@@ -1,8 +1,5 @@
 <template>
   <section class="review-curation">
-    <p
-      >逐条整理并审核脱敏稿后，当前有效版本才能进入反馈分析。审核包含身份线索和原意保留，反馈事实及原因仍需调查。</p
-    >
     <div class="page-toolbar">
       <el-input-number
         v-model="reviewFilter"
@@ -23,7 +20,7 @@
       <el-button :loading="sourceLoading" @click="search">查询评价</el-button>
     </div>
     <h4>原评价目录</h4>
-    <p>目录不展示评论；填写标识时忽略日期范围，可查历史评价。打开原文会记录读取审计。</p>
+
     <el-table :data="sources" v-loading="sourceLoading" empty-text="当前范围没有关联可核实的评价">
       <el-table-column prop="review_id" label="评价标识" width="100" /><el-table-column
         prop="review_time"
@@ -205,9 +202,6 @@
               ><el-input v-model="reviewNote" type="textarea" :rows="3" maxlength="1000"
             /></el-form-item>
           </el-form>
-          <p
-            >发布新版本会停用同一原评价的旧发布版本。停用或来源失效后，后续调用不再使用，普通用户旧结果不再开放；冻结审计仍供超级管理员追查。</p
-          >
         </template>
         <p v-else>尚未取得版本资料。</p>
       </div>

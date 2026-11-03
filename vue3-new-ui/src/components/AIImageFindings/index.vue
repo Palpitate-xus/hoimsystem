@@ -110,14 +110,6 @@
             {{ localPreprocessing.prepared_max }}。</el-descriptions-item
           >
         </el-descriptions>
-        <p
-          >研究管线按原 BitsStored 可表示范围归一化，MONOCHROME1
-          只反转一次，再按原作者中心方形裁剪、224×224双线性抗锯齿缩放。裁剪区外未分析。</p
-        >
-        <p>模型按固定研究配置处理像素，下方查看器使用DICOM显示窗。</p>
-        <p
-          >各标签为单图独立原始分数，非患病概率、诊断阈值或正常结论；未提供病灶框，单图不能代表完整序列或检查。</p
-        >
       </section>
       <el-table :data="analysis.findings" empty-text="本次未返回影像候选">
         <el-table-column prop="label" label="模型候选（待复核）" min-width="160" />
@@ -140,7 +132,7 @@
           ></el-table-column
         >
       </el-table>
-      <p>图像级模型未提供位置，请结合原像素核对候选。</p>
+
       <el-button v-if="allowCopy" @click="$emit('copy')">复制影像候选草稿</el-button>
     </template>
     <ai-image-viewer :asset="source" />

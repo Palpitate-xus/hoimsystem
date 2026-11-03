@@ -2,8 +2,6 @@
   <section aria-label="受审排班计划入口"
     ><p v-if="!allowed">当前身份无法访问此排班计划范围。</p
     ><template v-else
-      ><p
-        >完整本科人员、受审原来源、明确日期会话与每人每会话的原声明，按当前捕获核对。场景净容量与候选等待人工复核。</p
       ><el-form
         inline
         @submit.prevent="
@@ -127,7 +125,6 @@
             >超级管理员冻结审计保留原件，不能恢复失效计划供新任务使用。</p
           ><details
             ><summary>院内核对完整排班原声明与冻结来源</summary
-            ><p>原人员身份、原来源正文和自由依据仅院内核对；专用优化服务只接收脱敏公开投影。</p
             ><pre>{{ JSON.stringify(detail.snapshot, null, 2) }}</pre>
           </details></template
         ><p v-else>原场景和审核备注当前已隐藏，只保留原治理元数据。</p

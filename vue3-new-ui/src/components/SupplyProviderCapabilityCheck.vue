@@ -6,20 +6,13 @@
     @update:model-value="(value) => !value && close()"
   >
     <div v-loading="loading">
-      <p
-        >核对已保存服务 {{ target?.name }}。平台仅鉴权 GET 服务
-        /capabilities，不发送物资原件、处方或问题，不创建预测任务。</p
-      >
+      <p>服务：{{ target?.name }}</p>
       <p v-if="error" role="alert">{{ error }}</p>
       <template v-if="result">
         <el-alert
           :type="result.compatible ? 'success' : 'warning'"
           :closable="false"
-          :title="
-            result.compatible
-              ? '服务声明与登记配置匹配，实际运营适用性及效果仍须验证'
-              : '已保存配置与服务实际声明存在差异'
-          "
+          :title="result.compatible ? '服务声明与登记配置匹配' : '已保存配置与服务实际声明存在差异'"
         />
         <p v-for="issue in result.issues" :key="issue">{{ issue }}</p>
         <el-descriptions :column="1" border
@@ -27,11 +20,7 @@
             ><span class="hash">{{ value }}</span></el-descriptions-item
           ></el-descriptions
         >
-        <p v-if="noticeText(result.scope_note)">{{ noticeText(result.scope_note) }}</p
-        ><p
-          >仅预测已记录数量，不输出潜在需求、采购量或缺货概率。能力核对不改变验证状态或启用配置。</p
-        >
-        <p>填写实际模型只回填编辑表单，仍须用户核对并保存当前版本。</p>
+        <p v-if="noticeText(result.scope_note)">{{ noticeText(result.scope_note) }}</p>
       </template>
     </div>
     <template #footer

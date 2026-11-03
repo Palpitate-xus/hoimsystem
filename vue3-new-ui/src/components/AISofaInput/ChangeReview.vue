@@ -1,8 +1,5 @@
 <template>
   <section aria-label="SOFA变化与感染独立复核">
-    <p
-      >变化复核分别绑定当前日、原基线与实际感染原件。未知基线保留范围；条件性零基线须明确核实两个前提，不能从缺少历史资料自动补零。</p
-    >
     <el-form-item label="待计算SOFA变化评估"
       ><el-select
         :disabled="locked || disabled"

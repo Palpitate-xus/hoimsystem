@@ -1,9 +1,5 @@
 <template>
   <el-form label-position="top" class="supply-editor" @submit.prevent>
-    <p
-      >单个真实品种 ·
-      全院库存范围。原计数单位、三个数量口径与专业确认分别填写；这里不推断库存需求，也不改业务库存。</p
-    >
     <template v-if="kind === 'daily'">
       <el-form-item label="原数量口径"
         ><el-select
@@ -144,9 +140,7 @@
           value="confirmed"
           :label="'由当前实际药师本人 #' + professionalSignerUserId + ' 明确确认'" /></el-select
     ></el-form-item>
-    <p v-if="!canConfirmProfessional"
-      >当前技术身份可以登记未知、审核或治理。专业确认必须由实际药师本人完成；技术发布不改变其状态。</p
-    >
+    <p v-if="!canConfirmProfessional">当前账号没有专业确认权限。</p>
     <el-form-item
       v-if="payload.professional_attestation?.status === 'confirmed'"
       label="药师本人专业确认依据"
@@ -163,7 +157,7 @@
     /></el-form-item>
     <template v-if="kind === 'daily'">
       <fieldset
-        ><legend>可选旧台账审计引用</legend><p>以下为原台账审计记录。</p>
+        ><legend>可选旧台账审计引用</legend>
         <el-button v-if="!Array.isArray(payload.audit_refs)" @click="set('audit_refs', [])"
           >本条不附旧台账审计引用</el-button
         >
@@ -191,10 +185,6 @@
         >
       </fieldset>
     </template>
-    <p
-      >依据至少 20 个非空白字符、最多 4000 UTF-8
-      字节。保存只创建待审核原件；未知或缺项不会自动变为已核实。</p
-    >
   </el-form>
 </template>
 

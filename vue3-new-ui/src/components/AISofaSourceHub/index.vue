@@ -1,6 +1,5 @@
 <template>
   <section aria-label="SOFA独立原资料入口">
-    <p>此入口按本次原住院独立登记与核对完整24小时清单，不依赖上方旧观测窗。</p>
     <sofa-input
       :patient-id="patientId"
       :admission-id="admissionId"

@@ -1,8 +1,5 @@
 <template>
   <section :aria-label="`${label}全院冻结审计`">
-    <p
-      >超级管理员核对全院原版本、当前治理和失效原因。失效原件只保留冻结审计；管理权不能代替实际医生签署或继续执行旧任务。</p
-    >
     <el-form v-if="allowed" inline @submit.prevent="query"
       ><el-form-item label="患者ID"
         ><el-input
@@ -115,7 +112,7 @@
             ><summary>核对完整原临床判读、覆盖与依据</summary
             ><pre>{{ JSON.stringify(detail.snapshot.attestation, null, 2) }}</pre></details
           ><details
-            ><summary>院内核对全部冻结原件和完整关联链</summary><p>以下为院内审计原文。</p
+            ><summary>院内核对全部冻结原件和完整关联链</summary
             ><pre>{{ JSON.stringify(detail.snapshot, null, 2) }}</pre></details
           ><details
             ><summary>核对固定公开原量投影</summary

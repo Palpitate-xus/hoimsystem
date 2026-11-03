@@ -1,8 +1,5 @@
 <template>
   <el-form label-position="top" :disabled="disabled" @submit.prevent>
-    <p
-      >以下填写原件声明。数量、覆盖和确认状态都须明确选择；保存草稿或超级管理员发布不会把未知变成已核实。</p
-    >
     <template v-if="kind !== 'capacity_interval'">
       <el-form-item label="原业务日期"
         ><el-input
@@ -44,9 +41,6 @@
       /></el-form-item>
     </template>
     <template v-if="kind === 'census'">
-      <p
-        >固定口径：原业务日次日当地零点的物理占床状态。服务端按明确IANA时区核对真实日界；原盘点完成钟点另存，不强迫两钟相等。</p
-      >
       <el-form-item label="原占床状态日界UTC"
         ><el-input
           v-model="draft.census_at"
@@ -73,9 +67,6 @@
       <count-field v-model="counts.occupied_beds" label="原物理占床数" :disabled="disabled" />
     </template>
     <template v-else-if="kind === 'flow_day'">
-      <p
-        >固定口径：同一原病区的物理日事件，使用半开日窗口。四种原计数分别保留；不从今日入院记录推算，不强迫与日界占床数守恒。</p
-      >
       <el-form-item
         v-for="[key, label] in [
           ['day_start_at', '原物理事件日开始UTC'],
@@ -140,7 +131,7 @@
         label="原可运营物理总床数"
         :disabled="disabled"
       />
-      <p>总床数包含已占用的可运营床。即时可收治名额请另行填写观察时间和准备条件。</p>
+
       <count-field
         v-model="counts.immediate_admittable_slots"
         label="原即时可收治空余名额"

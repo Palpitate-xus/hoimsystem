@@ -36,10 +36,7 @@
         type="textarea"
         maxlength="1000"
         placeholder="至少20字核实依据；离散记录不推为连续"
-      /><p
-        >已停止区间为[开始,停止)，未停止区间只核实至所填止点（含止点），不延长到当前。</p
-      ></template
-    >
+    /></template>
     <template v-if="kind === 'respiratory_support'"
       ><el-form-item label="原呼吸支持方式"
         ><el-select v-model="form.delivery_mode" aria-label="原呼吸支持方式"
@@ -53,25 +50,22 @@
         aria-label="原呼吸支持设备说明"
         maxlength="200"
         placeholder="可选原设备说明"
-      /><p>明确无支持与未知分别保存；高流量、低流量不自动宣称满足SOFA呼吸支持。</p></template
-    >
+    /></template>
     <template v-if="kind === 'arterial_pair'"
       ><reference-picker
         v-model="selected.pao2"
         type="pao2"
         label="原PaO₂检验来源"
-        v-bind="scope"
-      /><reference-picker
+        v-bind="scope" /><reference-picker
         v-model="selected.fio2"
         type="fio2"
         label="原FiO₂点测来源"
-        v-bind="scope"
-      /><reference-picker
+        v-bind="scope" /><reference-picker
         v-model="selected.support"
         type="respiratory_support"
         label="原呼吸支持区间来源"
-        v-bind="scope"
-      /><el-checkbox v-model="form.arterial_sample_confirmed">已核实所选原样本为动脉血</el-checkbox
+        v-bind="scope" /><el-checkbox v-model="form.arterial_sample_confirmed"
+        >已核实所选原样本为动脉血</el-checkbox
       ><el-checkbox v-model="form.same_sampling_state_confirmed"
         >已核实不同原时刻属于本次采样状态</el-checkbox
       ><el-checkbox v-model="form.fio2_applicability_confirmed"
@@ -82,17 +76,16 @@
         type="textarea"
         maxlength="1000"
         placeholder="至少20字当前医生回顾依据，三个未确认项保留false"
-      /><p
-        >保留PaO₂采样与FiO₂实际观察两个时刻；不自动最近配对，不计算P/F比或宣称评分完整。当前回顾签署不能追认为旧截止时已知。</p
-      ></template
-    >
+    /></template>
     <template v-if="kind === 'vasoactive'"
       ><reference-picker
         v-model="selected.drug_mapping"
         type="mapping"
         label="明确已发布原药物映射"
-        v-bind="scope"
-      /><el-form-item v-for="[key, label] in streamFields" :key="key" :label="label"
+        v-bind="scope" /><el-form-item
+        v-for="[key, label] in streamFields"
+        :key="key"
+        :label="label"
         ><el-input
           v-model="form.stream_identity[key]"
           :aria-label="label"
@@ -102,8 +95,7 @@
         type="origin"
         label="实际已给药eMAR原链（可选）"
         :mapping-id="selected.drug_mapping?.mapping_id || ''"
-        v-bind="scope"
-      /><el-form-item label="实际剂量输入类型"
+        v-bind="scope" /><el-form-item label="实际剂量输入类型"
         ><el-select v-model="form.mode" aria-label="实际剂量输入类型"
           ><el-option label="直接按体重剂量 ug/kg/min" value="weight_normalized" /><el-option
             label="绝对给入速率"
@@ -138,10 +130,7 @@
           type="textarea"
           maxlength="1000"
           placeholder="至少20字，不假设70kg或把直接ug/kg/min再次除体重" /></template
-      ><p
-        >原已给药eMAR仅作来源链；其旧无时区时钟不能证明连续UTC区间。保留0、未知和实际单位，不换算去甲肾上腺素等效剂量。</p
-      ></template
-    >
+    ></template>
     <template v-if="kind === 'infection_episode'"
       ><el-form-item label="医生感染核实状态"
         ><el-select v-model="form.infection_status" aria-label="医生感染核实状态"
@@ -181,7 +170,7 @@
       ><p v-for="(item, index) in evidence" :key="`${item.kind}:${item.source_id}`"
         >{{ item.kind }} · {{ item.source_id }} · {{ item.expected_content_hash }}
         <el-button @click="evidence.splice(index, 1)">移除此原证据</el-button></p
-      ><p>由本次住院的照护医生签署。请填写实际发生时间；未知时保留空值。</p></template
+      ></template
     >
     <el-form-item label="原资料备注"
       ><el-input

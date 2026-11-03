@@ -1,8 +1,5 @@
 <template>
   <section v-loading="loading" aria-label="AI录音治理">
-    <p
-      >核对原患者、就诊、登记人与授权说明。撤回阻止后续使用；清除删除当前存储原文件，保留来源哈希、任务文字和审计元数据。</p
-    >
     <div class="page-toolbar"
       ><el-input-number
         v-model="patientFilter"

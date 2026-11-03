@@ -7,12 +7,7 @@
       ><p
         >{{ supportKinds[verified.kind].label }} · 原来源
         {{ verified.support_source_id }}。原事件UTC
-        {{ verified.event_at ?? "未知，不代填当前核实时刻" }}；系统登记/当前核实签署UTC
-        {{ verified.recorded_at }}。</p
-      ><p
-        >原资料由人工记录或当前核实，尚无独立临床验证；当前回顾不能追认为旧截止时已知。原量未换算；未知和0分别保留。</p
-      ><p v-if="verified.clinical_review_signed"
-        >保留实际医生的当前核实签署，不能代替原时刻可用性。</p
+        {{ verified.event_at ?? "未知" }}；系统登记/当前核实签署UTC {{ verified.recorded_at }}。</p
       ><template v-if="['respiratory_support', 'vasoactive'].includes(verified.kind)"
         ><p
           >原开始 {{ verified.facts.start_at }}；已核实止点
@@ -24,9 +19,7 @@
       ><p v-if="verified.kind === 'arterial_pair'"
         >动脉样本{{ flag(verified.facts.arterial_sample_confirmed) }}；同采样状态{{
           flag(verified.facts.same_sampling_state_confirmed)
-        }}；FiO₂适用{{
-          flag(verified.facts.fio2_applicability_confirmed)
-        }}。三个确认独立保留，不自动最近配对或计算P/F比。</p
+        }}；FiO₂适用{{ flag(verified.facts.fio2_applicability_confirmed) }}。</p
       ><p v-if="verified.kind === 'vasoactive'"
         >明确原药物 {{ verified.reference_facts.drug_mapping.drug_key }}；活性口径
         {{ verified.reference_facts.drug_mapping.active_moiety_basis }}；原输入
@@ -48,8 +41,6 @@
           label="实际原UTC"
           min-width="230" /></el-table
       ><p v-if="verified.reference_facts?.origin">给药记录未注明时区，按原时间显示。</p
-      ><p
-        >模型只接收本次公开原量与已审核知识。完整原件、人工自由文字依据、患者/住院标识及补充问题留在本地核对。</p
       ><el-button link @click="$emit('inspect', verified.source_id)"
         >核对本条冻结完整原件</el-button
       ></template

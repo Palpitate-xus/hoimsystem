@@ -56,8 +56,6 @@
     ></fieldset>
     <fieldset
       ><legend>完整成员逐件用途</legend
-      ><p
-        >已发布、当前可用的原件也须明确填写用途。多个同日同目标有效原件不能通过排除其一制造赢家。</p
       ><table
         ><thead
           ><tr><th>类型、标识与原状态</th><th>本次用途</th><th>明确依据</th></tr></thead

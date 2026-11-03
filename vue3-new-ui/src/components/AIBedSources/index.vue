@@ -148,7 +148,6 @@
             ></dl
           ><details
             ><summary>院内核对完整原量、原时刻与自由依据</summary
-            ><p>完整原文、原病区身份、外部登记键和自由依据只院内保留，不发送预测服务。</p
             ><pre>{{
               JSON.stringify(
                 { payload: detail.payload, parent_binding: detail.parent_binding },

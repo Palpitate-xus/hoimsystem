@@ -57,7 +57,7 @@
           <el-button :loading="candidateLoading" :disabled="creating" @click="loadCandidates"
             >读取本窗AKI原来源与审核规则</el-button
           >
-          <p>请确认各SCr检验的项目及血清/血浆标本类型。尿量按完整记录区间计算平均值。</p>
+
           <el-form label-position="top" :disabled="creating" @submit.prevent>
             <el-form-item label="固定审核规则"
               ><el-select
@@ -149,9 +149,7 @@
                   >读取明确原住院基线目录</el-button
                 ></el-form-item
               >
-              <p
-                >基线候选只说明原患者及原住院已获读取授权；不能自动证明基线适用，也不会把另一住院来源改挂当前住院。</p
-              >
+
               <el-form-item label="明确原基线肌酐"
                 ><el-select
                   v-model="form.baselineId"
@@ -239,8 +237,8 @@
                   v-for="row in urine"
                   :key="row.interval_id"
                   :value="row.interval_id"
-                  :label="urineLabel(row)" /></el-select></el-form-item
-            ><p>每次最多选择64个区间。区间重叠、间隙或收集不完整时，尿量分期显示为未知。</p>
+                  :label="urineLabel(row)" /></el-select
+            ></el-form-item>
             <el-form-item label="RRT原临床状态"
               ><el-select
                 v-model="form.rrt_status"

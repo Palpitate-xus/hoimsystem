@@ -1,6 +1,6 @@
 <template>
   <section aria-label="冻结检验原来源复核">
-    <p v-if="!scoped" role="alert">检验来源与指定患者或原住院不一致，不展示其他范围原值。</p>
+    <p v-if="!scoped" role="alert">结果与所选资料不匹配，请重新生成。</p>
     <template v-else>
       <p class="hash"
         >检验来源 {{ source.lab_source_id }} · 原住院 {{ source.admission_id }} · 状态
@@ -35,7 +35,7 @@
         <p v-if="source.window_projection"
           >本窗包含所选检验项的观测值，完整报告可从原始依据中查看。</p
         >
-        <p>以下为任务当时的数据库记录；采样、报告和审核时间按原值显示。</p>
+
         <dl class="lab-fields">
           <div
             ><dt>原观察项 / 报告 / 申请</dt
@@ -103,7 +103,6 @@
         <p>采样UTC核实依据：{{ frozen.collection_time_basis_note || "未提供" }}</p>
         <p>原住院关联依据：{{ frozen.admission_binding_note || "未提供" }}</p>
         <p>来源命名空间核实依据：{{ frozen.source_namespace_basis_note || "未提供" }}</p>
-        <p>仅核对项目身份和原来源；未自动换算单位、补齐基线、推断感染、计算量表或验证临床模型。</p>
       </template>
     </template>
   </section>

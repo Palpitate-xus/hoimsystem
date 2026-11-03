@@ -59,7 +59,7 @@
           <el-button :loading="candidateLoading" :disabled="creating" @click="loadCandidates"
             >读取本窗口原点测与审核规则</el-button
           >
-          <p>请按观察时刻核实年龄、妊娠状态和SpO₂规则。</p>
+
           <el-form label-position="top" :disabled="creating" @submit.prevent>
             <el-form-item label="本窗口单个原点测量"
               ><el-select

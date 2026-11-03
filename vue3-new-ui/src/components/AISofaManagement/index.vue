@@ -5,7 +5,6 @@
       <el-tabs v-model="tab"
         ><el-tab-pane label="SOFA独立固定规则" name="profiles"
           ><template v-if="tab === 'profiles'">
-            <p>按原单位分别审核SOFA-1评分边界，发布后在功能配置中启用。</p>
             <el-button type="primary" :disabled="!option" @click="openCreate"
               >新建SOFA固定规则草稿</el-button
             >

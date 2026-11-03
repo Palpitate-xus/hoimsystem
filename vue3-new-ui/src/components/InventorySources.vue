@@ -1,9 +1,5 @@
 <template>
   <section>
-    <h3>{{ auditOnly ? "全院库存原件技术治理与冻结审计" : "实际单SKU库存原件" }}</h3>
-    <p
-      >实盘、技术采集、未来情景与采购候选分别留存。这里只登记、审核或撤销原件，不下单、不发药、不调整真实库存。</p
-    >
     <el-alert
       v-if="!allowed"
       type="info"
@@ -74,7 +70,7 @@
         ><el-button v-if="localId" @click="unitDialog = true">管理实际原计数单位</el-button></div
       >
       <p v-if="!auditOnly && !localId">先明确选择一个实际SKU。未选择不自动代入目录第一项。</p>
-      <p>目录只展示技术身份和治理元数据；点击详情才读取并核对完整原件。</p>
+
       <el-table
         v-loading="loading"
         :data="rows"
@@ -132,8 +128,7 @@
           @unit-change="chooseUnit"
         />
         <template v-if="sourceKind === 'inventory_observation'"
-          ><el-button :loading="rawLoading" @click="readRaw">读取本实际SKU完整原库存胶囊</el-button
-          ><p>分别显示资料登记时间和实际观察时间。</p>
+          ><el-button :loading="rawLoading" @click="readRaw">读取本实际SKU完整原库存胶囊</el-button>
           <template v-if="raw"
             ><p
               >实际技术采集UTC6：{{ raw.captured_at }}；原目录库存：{{

@@ -2,9 +2,6 @@
   <section aria-label="受审库存候选比较入口">
     <p v-if="!allowed">当前身份无法使用库存候选比较。</p>
     <template v-else>
-      <p
-        >明确一个真实品种，核对独立库存观察、未来出库情景和完整有限采购候选。全部候选使用同一预算及逐日约束，保留未知和全部并列项。</p
-      >
       <el-form inline @submit.prevent="refresh">
         <el-form-item label="库存品种类型"
           ><el-select
@@ -84,9 +81,6 @@
         />
       </template>
       <p v-else>先选择当前真实目录中的一个品种，再核对受审完整场景。</p>
-      <p
-        >比较结果等待人工复核，不自动选择、生成采购单、处置或改库存。采购成本口径不包含完整经济成本。</p
-      >
     </template>
   </section>
 </template>

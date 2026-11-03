@@ -6,9 +6,7 @@
         binding.participant_kind
       }}。这些锚点由业务父页面明确提供，服务器核对原记录与映射后生成保护见证。</p
     >
-    <p
-      >下面填写经人工核实的UTC区间、连续性与工时原声明。旧无时区时钟不会自动加Z；不要求操作人手填原件或见证SHA。</p
-    >
+
     <SurgeryFields
       :schema="editable"
       :root="schema"

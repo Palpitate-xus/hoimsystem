@@ -1,8 +1,6 @@
 <template>
   <section aria-label="NEWS2确定性计算复核" class="news2-findings">
-    <p v-if="!scoped" role="alert"
-      >NEWS2来源与原患者、住院、窗口或计算绑定不一致，不展示其他范围数值。</p
-    >
+    <p v-if="!scoped" role="alert">结果与所选资料不匹配，请重新生成。</p>
     <template v-else>
       <p
         >评估 {{ source.assessment_id }} · 原窗 {{ source.window_id }} · 原点 {{ source.point_id

@@ -2,10 +2,6 @@
   <section aria-label="病案编码依据来源与治理">
     <p v-if="!allowed">当前身份无法读取病案编码来源。</p>
     <template v-else>
-      <p
-        >快照保留本病案全部原始编码依据。本地前缀规则只供核对，字典发布版本和历史分组规则版本仍未知；技术发布不确认诊断，也不提供官方
-        DRG/DIP 分组器。</p
-      >
       <el-tabs v-model="tab"
         ><el-tab-pane label="完整病案快照" name="case" /><el-tab-pane
           label="本地前缀规则包"
@@ -99,7 +95,6 @@
                 >下一页编码</el-button
               ></details
             >
-            <p>旧临床记录时钟按原始文本保留，时区依据未知，不能解释为原 UTC 或当时可得证据。</p>
           </template>
           <template v-else
             ><p>冻结 {{ detail.snapshot.rules.length }} 条本地前缀规则。</p
@@ -140,7 +135,6 @@
             @click="govern('revoke')"
             >撤销本件</el-button
           >
-          <p>撤销依据至多1000个 Unicode 字符且4000 UTF-8字节；其他审核依据至多4000 UTF-8字节。</p>
         </div>
       </article>
       <el-dialog
@@ -186,7 +180,7 @@
               :disabled="(memberPage + 1) * 20 >= preview.member_manifest.length"
               @click="memberPage++"
               >下一页成员</el-button
-            ><p>分页只影响显示，登记绑定全部成员。</p></template
+            ></template
           >
           <el-input
             v-model="note"
@@ -196,7 +190,6 @@
           />
         </template>
         <template v-if="creating && tab === 'package'">
-          <p>请选择本地已登记的DRG规则及版本。</p>
           <el-select
             v-model="ruleIds"
             multiple

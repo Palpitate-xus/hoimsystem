@@ -3,11 +3,6 @@
     <p v-if="checking">正在核对完整原件、单位、原任务绑定和精确回顾计算……</p>
     <el-alert v-else-if="error" type="error" :closable="false" :title="error" />
     <template v-else-if="accepted">
-      <el-alert
-        type="info"
-        :closable="false"
-        title="三种已记录数量分别预测；不自动选最优，不推断潜在需求或生成采购指令。"
-      />
       <p
         >院内物资 {{ local.item_kind }} · {{ local.item_id }}；原计量单位
         {{ local.original_unit_text }}；范围 hospital_inventory。</p
@@ -200,7 +195,6 @@
       <p v-else>已核对本次完整来源；尚无成功计算结果，不显示预测量。</p>
       <el-collapse
         ><el-collapse-item title="查看完整院内原件与公开计算证明"
-          ><p>院内原件仅在当前获准会话中展开；服务只接收公开量、受控标记与匿名标识。</p
           ><el-button @click="showPrivate = !showPrivate"
             >{{ showPrivate ? "收起" : "展开" }}完整院内原件</el-button
           ><pre v-if="showPrivate" aria-label="完整院内物资原件">{{

@@ -1,6 +1,5 @@
 <template>
   <section v-if="verified" aria-label="排班固定优化与证明核对"
-    ><p>排班范围为所选科室和审核后的容量情景。请核对各时段人员安排。</p
     ><p class="hash"
       >原计划 {{ source.source_id }}<br />原可用截止 {{ source.as_of }} · 当前捕获
       {{ source.captured_at }}<br />{{ source.business_dates[0] }} 至

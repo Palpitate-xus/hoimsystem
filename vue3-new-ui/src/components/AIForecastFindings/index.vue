@@ -18,7 +18,6 @@
     <p v-for="note in noticeList(findings?.missing_data || [])" :key="note">{{ note }}</p>
     <el-collapse
       ><el-collapse-item title="查看原始冻结历史"
-        ><p>以下仅展示保存来源中的值；确认的0保留为0，缺失值保持未知，不补零。</p
         ><el-table
           :data="source?.observations || []"
           max-height="300"
@@ -38,7 +37,7 @@
         }}
         天。</p
       >
-      <p>经验误差区间按历史残差的90%分位数估计，数据变化会影响未来覆盖。</p>
+
       <el-table :data="analysis.forecast" aria-label="每日点预测与经验区间"
         ><el-table-column prop="date" label="预测日期" width="115" /><el-table-column
           prop="lead_days"
@@ -88,9 +87,7 @@
           ><template #default="{ row }">{{ mase(row.metrics) }}</template></el-table-column
         ></el-table
       >
-      <p
-        >WAPE=绝对误差合计÷实际量合计，以百分比显示。MASE按各预测起点前的7日滞后绝对差均值缩放；分母为0时显示为未知。</p
-      >
+
       <p
         >主算法MASE：已缩放 {{ analysis.backtest.primary_metrics.mase_scaled_pairs }} 对，零尺度
         {{ analysis.backtest.primary_metrics.mase_zero_scale_pairs }} 对。</p

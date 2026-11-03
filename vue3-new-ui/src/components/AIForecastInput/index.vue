@@ -30,7 +30,6 @@
     <p v-if="checking">正在重新核对所选冻结来源与当前原资料。</p
     ><p v-if="error" role="alert">{{ error }}</p>
     <template v-if="source"
-      ><p>来源已核对，统计口径为每日全部状态的挂号记录数（条/日）。</p
       ><p>自历史末日次日起算：{{ nextDate(source.date_to) }}，外推 {{ horizon }} 天。</p
       ><p class="hash"
         >来源 {{ source.source_id }}<br />冻结摘要 {{ source.content_hash }}<br />原登记摘要

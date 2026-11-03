@@ -148,7 +148,7 @@
           ></el-table-column
         >
       </el-table>
-      <p>全记录候选没有局部定位，点击“查看原波形”核对。</p>
+
       <el-button v-if="allowCopy" @click="$emit('copy')">复制心电候选草稿</el-button>
     </template>
     <ai-ecg-viewer ref="viewer" :source="source" allow-download />

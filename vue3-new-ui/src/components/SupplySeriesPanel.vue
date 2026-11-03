@@ -1,10 +1,5 @@
 <template>
   <section aria-label="受审物资完整日序列">
-    <el-alert
-      :closable="false"
-      type="info"
-      title="分别预测申请量、出库量和退回量，请先选择数据来源。"
-    />
     <p v-if="error" role="alert">{{ error }}</p>
     <el-button :disabled="loading || !allowed" @click="load">重新读取受审序列目录</el-button
     ><el-button :disabled="!canCreate || loading" @click="beginCreate"

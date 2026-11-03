@@ -2,9 +2,6 @@
   <section aria-label="受审手术排程入口">
     <p v-if="!allowed">当前身份或会话不能读取手术排程场景。</p>
     <template v-else>
-      <p
-        >明确实际资源池并选择一件当前已发布的完整场景。病例队列、阶段时长、有限开始时刻和目标均来自原审核声明。</p
-      >
       <el-form inline @submit.prevent="refresh">
         <el-form-item label="明确手术排程资源池"
           ><el-select

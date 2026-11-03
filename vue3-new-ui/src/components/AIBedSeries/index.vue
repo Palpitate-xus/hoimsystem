@@ -55,10 +55,6 @@
       ><p v-if="notice" role="status">{{ notice }}</p>
       <template v-if="canRecord">
         <el-card shadow="never">
-          <p
-            >先明确连续 112..366 个已闭合业务日，服务器核验截止日及实际 IANA
-            日界。首次只读预览不会创建序列。</p
-          >
           <el-input
             v-model="timezone"
             aria-label="床位序列IANA时区"
@@ -182,7 +178,7 @@
           ><pre v-if="showPublic" aria-label="床位序列固定服务公开投影">{{
             JSON.stringify(detail.public_source, null, 2)
           }}</pre>
-          <p>服务接收已审核的床位数量和容量情景；原文和外部登记号保存在院内。</p>
+
           <el-button v-if="detail.eligible" @click="emit('select', detail)"
             >选择此已发布床位序列</el-button
           > </template

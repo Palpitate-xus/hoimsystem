@@ -21,7 +21,7 @@
           : `${analysis.complete_total_score}/24`
       }}；协议完整 {{ analysis.protocol_complete_domain_count }}/6轴。</p
     >
-    <p>按原单位分别评分，kPa采用本地审核后的评分边界。</p>
+
     <el-table :data="analysis.domains" aria-label="SOFA六轴上下界与协议完整性"
       ><el-table-column label="轴"
         ><template #default="{ row }">{{ sofaAxisLabels[row.axis] }}</template></el-table-column

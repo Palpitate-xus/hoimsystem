@@ -112,7 +112,6 @@
     >
     <fieldset
       ><legend>全部候选共享逐日约束</legend
-      ><p>每日处理顺序：到期、收货、按FEFO出库、检查约束。缺失数量和上限请填写为未知。</p
       ><div v-for="d in dayPage" :key="d.date"
         ><h4>{{ d.date }}</h4
         ><InventoryConstraintField

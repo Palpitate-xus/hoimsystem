@@ -53,9 +53,7 @@
     <p v-if="locked">本次固定原始记录，登记其他文件请从未绑定原记录的工作台进入。</p>
     <el-collapse v-if="!locked"
       ><el-collapse-item title="登记成对原始心电文件">
-        <p
-          >当前支持单文件16位小端WFDB，需有明确导联、采样率、样本数、增益/基线/单位和校验字段；不接受报告截图、URL、压缩包或用文字代替原信号。</p
-        >
+        <p>上传16位小端WFDB原始文件。</p>
         <div class="file-row"
           ><label
             >原头文件（.hea）

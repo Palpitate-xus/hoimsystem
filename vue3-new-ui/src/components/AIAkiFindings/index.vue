@@ -1,8 +1,6 @@
 <template>
   <section aria-label="成人AKI确定性标准复核">
-    <p v-if="!scoped" role="alert"
-      >AKI来源与原患者、住院、窗口或冻结原资料不一致，拒绝展示其他范围数值。</p
-    >
+    <p v-if="!scoped" role="alert">结果与所选资料不匹配，请重新生成。</p>
     <template v-else>
       <p
         >评估 {{ source.assessment_id }} · 原住院 {{ scope.admission_id }} · 原窗
@@ -79,8 +77,7 @@
           ></el-table-column
         ></el-table
       >
-      <p>尿量按完整记录区间计算平均值，覆盖缺口见下方。</p
-      ><p v-for="issue in source.urine_coverage_issues" :key="issue"
+      <p v-for="issue in source.urine_coverage_issues" :key="issue"
         >原覆盖缺口：{{ issueLabels[issue] || issue }}</p
       >
       <p

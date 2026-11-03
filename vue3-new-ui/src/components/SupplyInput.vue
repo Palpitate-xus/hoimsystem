@@ -2,9 +2,6 @@
   <section aria-label="受审物资预测入口">
     <p v-if="!allowed">当前身份无法使用物资原量预测。</p>
     <template v-else>
-      <p
-        >明确一个真实物资、已审核完整原量序列及预测期限。请求量、毛实发和确认实耗分别核对，缺失与冲突不会补零。</p
-      >
       <el-form inline @submit.prevent="refresh">
         <el-form-item label="预测物资类型">
           <el-select

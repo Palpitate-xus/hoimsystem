@@ -1,6 +1,5 @@
 <template>
   <div aria-label="风险观测窗选择">
-    <el-alert type="info" :closable="false" title="选择本次住院的观测窗口。" />
     <p v-if="!admissionId">请选择原住院记录；门诊体征和患者级检验不会按日期归入住院。</p>
     <template v-else-if="canUse">
       <el-form-item label="原住院观测窗">
@@ -75,9 +74,7 @@
         </el-collapse-item>
       </el-collapse>
       <p v-if="sourceNotice">{{ sourceNotice }}</p>
-      <p
-        >可在护理工作台的“结构化观测”中登记原测量、分时尿量并冻结观测窗。观测时间和系统录入截止分别保存，晚录资料不进入较早截止时点。</p
-      >
+
       <p v-if="truncated"
         >这里只列出有限窗口目录；从原窗口入口打开时仍按明确标识核对，不把目录条数当作完整测量记录。</p
       >

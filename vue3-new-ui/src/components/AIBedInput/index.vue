@@ -2,9 +2,6 @@
   <section aria-label="受审床位预测入口">
     <p v-if="!allowed">当前身份无法访问此床位预测范围。</p>
     <template v-else>
-      <p
-        >明确科室、病区、完整受审序列与预测期限。五种历史物理目标分别核对，未来容量场景独立；不把即时可收治名额或今日床位状态当作历史资料。</p
-      >
       <el-form inline @submit.prevent="refresh">
         <el-form-item label="床位预测科室"
           ><el-select

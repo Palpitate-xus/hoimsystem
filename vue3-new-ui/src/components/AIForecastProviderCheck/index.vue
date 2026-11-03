@@ -10,7 +10,7 @@
     "
   >
     <div v-loading="loading">
-      <p>核对已保存服务：{{ target?.name }}。只读取能力声明，不发送日序列，不创建预测任务。</p>
+      <p>服务：{{ target?.name }}</p>
       <template v-if="result">
         <el-alert
           :type="result.compatible ? 'success' : 'warning'"

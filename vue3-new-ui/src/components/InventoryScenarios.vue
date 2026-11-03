@@ -1,10 +1,5 @@
 <template>
   <section aria-label="完整受审库存采购候选场景">
-    <el-alert
-      :closable="false"
-      type="info"
-      title="单SKU、独立实盘或技术采集、完整未来出库情景和全部有限采购候选。共享预算与逐日约束，保留未知与全部并列项；不自动采购或改库存。"
-    />
     <p v-if="error" role="alert">{{ error }}</p>
     <el-button :disabled="loading || !allowed" @click="load">重新读取库存场景目录</el-button
     ><el-button :disabled="loading || !canCreate" @click="beginCreate"
@@ -72,8 +67,8 @@
         ><el-button v-if="selected.can_revoke" @click="beginAction('revoke')"
           >按原版本撤销库存场景</el-button
         ></p
-      ></article
-    >
+      >
+    </article>
     <el-dialog
       :model-value="creating"
       title="完整库存候选与共同约束草稿"

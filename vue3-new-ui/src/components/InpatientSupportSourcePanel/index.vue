@@ -7,7 +7,7 @@
           governance ? "全院原资料审计与撤销" : "患者 #" + patientId + " · 原住院 " + admissionId
         }}。保留原量、未知、真实UTC和当前核实签署；登记、查看、撤销不调用模型。</p
       >
-      <p>这些原始资料供后续核对；尚未计算完整SOFA、24小时最差值、基线变化或脓毒症诊断。</p>
+
       <el-form-item label="器官支持原资料类型"
         ><el-select v-model="kind" aria-label="器官支持原资料类型"
           ><el-option

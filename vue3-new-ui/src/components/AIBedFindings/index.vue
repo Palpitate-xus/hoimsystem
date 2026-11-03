@@ -1,8 +1,5 @@
 <template>
   <section v-if="view" aria-label="床位固定预测与原量证明核对">
-    <p
-      >单一原病区的物理占床日界数与四类实际流转事件，五个目标分别核对。未来容量为明确审核场景；即时可收治名额、未满足需求和超载概率不由这些结果推定。</p
-    >
     <p class="hash"
       >原序列 {{ source.source_id }}<br />原业务日 {{ source.date_from }} 至 {{ source.date_to }} ·
       {{ source.timezone }}<br />资料可用截止UTC {{ source.as_of }} · 冻结登记UTC
@@ -69,9 +66,6 @@
           layout="prev,pager,next"
         />
         <template v-if="target.forecast">
-          <p
-            >固定主方法：最近四周同星期均值。精确分数按原分子/分母展示，未转为近似小数；事件目标单位为原事件数，占床目标单位为物理床数。</p
-          >
           <el-table :data="target.forecast" aria-label="床位固定点预测及校准区间"
             ><el-table-column label="目标业务日/原日界UTC" min-width="220"
               ><template #default="{ row }"
@@ -102,10 +96,7 @@
             }}
             个唯一目标日期；重叠目标不当作独立样本。</p
           >
-          <p
-            >校准目标须在各自拟合 origin 时已经观察；名义覆盖 9 /
-            10，经验覆盖与覆盖保证分别保留。</p
-          >
+
           <el-table :data="recipes" aria-label="床位主方法及三基线指标"
             ><el-table-column label="固定方法" min-width="210"
               ><template #default="{ row }">{{
@@ -179,7 +170,7 @@
         </template>
       </template>
       <h4>已观察历史容量的实际日长积分</h4>
-      <p>历史容量按实际业务日长度计算，含23或25小时的日期。请确认人员、设备和准备状态。</p>
+
       <el-table :data="capacityRows" aria-label="床位历史容量积分证明"
         ><el-table-column label="原业务日与日长微秒" min-width="210"
           ><template #default="{ row }"
@@ -245,11 +236,7 @@
         ></template
       >
       <h4>已审核未来场景的日界压力</h4>
-      <p
-        >按 start ≤ 原日界 &lt; end
-        查原未来场景，总床数含已占用床位；区间结束瞬时不继续提供容量。点预测和区间不按容量截断，零容量比例保持
-        null。</p
-      >
+
       <el-table :data="analysis.future_pressure" aria-label="床位未来场景日界压力"
         ><el-table-column label="未来原业务日界UTC" min-width="230"
           ><template #default="{ row }"

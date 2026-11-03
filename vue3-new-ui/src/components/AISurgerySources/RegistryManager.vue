@@ -1,8 +1,5 @@
 <template>
   <section v-if="allowed" aria-label="全局手术资源身份与声明治理">
-    <p
-      >永久物理资源和账号关联不具有撤销状态。资源池、明确别名与成员声明独立审核/撤销；任何登记都不代替岗位资格、患者照护或资源可用性。</p
-    >
     <p v-if="error" role="alert">{{ error }}</p>
     <el-form inline
       ><el-form-item label="资源登记类型"
@@ -79,7 +76,6 @@
       width="min(1000px,96vw)"
       @update:model-value="(value) => !value && closeCreate()"
       ><template v-if="creating"
-        ><p>请选择科室、人员和设备，并核对岗位资质与可用时间。</p
         ><p>{{ directories?.cssd_scope }}</p
         ><el-form inline
           ><el-form-item label="CSSD原包名或编号检索"
@@ -99,9 +95,6 @@
         />
         <el-checkbox v-if="registryKind === 'person_account'" v-model="accountReviewed"
           >已明确审阅：该真实账号只关联所选同一自然人，永久关联不可按业务撤销，不把账号角色当岗位资格。</el-checkbox
-        >
-        <p v-if="registryKind === 'room_alias'"
-          >命名空间和原文字必须明确，空白及大小写保持原样。旧执行记录映射须提供确切原记录并由服务器核对原房间文字，不自动猜配。</p
         > </template
       ><template #footer
         ><el-button @click="closeCreate">关闭</el-button
@@ -115,9 +108,7 @@
       title="独立资源声明治理"
       width="min(760px,94vw)"
       @update:model-value="(value) => !value && closeAction()"
-      ><p
-        >原声明 {{ selected?.registry_record_id }}，版本
-        {{ selected?.governance?.revision }}。审核不产生实际预约或岗位资格。</p
+      ><p>原声明 {{ selected?.registry_record_id }}，版本 {{ selected?.governance?.revision }}。</p
       ><el-input
         v-model="basis"
         aria-label="本次资源声明治理依据"

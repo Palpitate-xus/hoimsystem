@@ -15,7 +15,7 @@
         >观察区间 {{ findings.start_at }} 至 {{ findings.end_at }}；系统可用截止
         {{ findings.as_of }}。点测量包含起止两端，尿量按原始半开区间记录。</p
       >
-      <p>资料来自本次保存的历史观测记录。</p>
+
       <el-button link @click="$emit('inspect', findings.source_id)">核对原冻结观测窗依据</el-button>
       <p v-for="item in noticeList(findings.limitations || [])" :key="item">{{ item }}</p>
       <p v-if="findings.schema_version === 'inpatient_window_v1'"
@@ -28,10 +28,7 @@
           {{ findings.quality?.laboratory?.member_count ?? "未知" }} 项原来源，来源及映射核对可纳入
           {{ findings.quality?.laboratory?.eligible_count ?? "未知" }} 项。</p
         >
-        <p>采样时间须在窗口内，登记可用时间须不晚于资料截止时间。检验结果按原单位显示。</p>
-        <p v-if="findings.laboratory_projection"
-          >风险输入仅保留结构化原值和来源依据；完整父报告正文及申请自由文字未外发，仍按原哈希重核。核实说明只作来源依据。</p
-        >
+
         <p
           v-for="item in findings.quality?.laboratory?.excluded_sources || []"
           :key="item.source_id"
@@ -118,9 +115,7 @@
         >
       </el-table>
       <h4>分时尿量原记录</h4>
-      <p
-        >不自动累加、不分摊跨窗体积、不计算mL/kg/h或AKI分期。重叠、部分收集或非患者总量不能作为完整覆盖。</p
-      >
+
       <el-table
         :data="findings.urine_intervals || []"
         max-height="280"

@@ -1,8 +1,5 @@
 <template>
   <section aria-label="完整排班场景原声明">
-    <p
-      >逐项声明实际场景；留空的资格、覆盖、工时、惩罚或容量不会补成已核实、无限制或零。所有本科室人员均保留，包括没有旧排班的人。</p
-    >
     <el-form label-position="top" :disabled="disabled" @submit.prevent
       ><el-form-item
         v-for="[key, label] in [
@@ -63,9 +60,7 @@
       ></el-form-item>
       <p
         >人数 {{ staff.length }}；会话 {{ sessions.length }}；完整人员与会话配对
-        {{
-          options.length
-        }}。分页只限制页面，不省略请求成员。上限512人、256会话及32768配对，超过范围明确阻止。</p
+        {{ options.length }}。</p
       >
       <el-radio-group v-model="group" aria-label="场景声明分组"
         ><el-radio-button value="staff">所有人员覆盖</el-radio-button
@@ -107,9 +102,7 @@
         :page-size="20"
         layout="prev,pager,next"
       /> </el-form
-    ><p v-if="!valid" role="status"
-      >全部人员、会话和配对均须明确填写；未显示页也会逐项检查。不能仅提交本页。</p
-    >
+    ><p v-if="!valid" role="status">请补全本次排班资料。</p>
     <el-dialog
       v-model="editOpen"
       :title="`填写排班${group === 'staff' ? '人员覆盖' : group === 'sessions' ? '日期会话' : '人员会话配对'}原声明`"
@@ -117,7 +110,6 @@
       ><el-form v-if="editing" label-position="top" :disabled="disabled" @submit.prevent
         ><p>{{ identity(editing) }}</p>
         <template v-if="group === 'staff'"
-          ><p>请填写全部工作地点的值班记录，包括院外工作及计划前后相邻班次。</p
           ><el-form-item
             v-for="[key, label] in [
               ['start_at', '全部地点值班覆盖开始UTC'],
@@ -156,9 +148,7 @@
             unit="个场景服务量" /><nullable-value
             v-model="editing.facility_slot_ceiling"
             label="会话原场景设施净容量上限"
-            unit="个场景服务量" /><p
-            >场景净容量须有明确依据，不能填写共享库存余量、实时可预约余号或预测到诊人数。</p
-          ><el-form-item label="会话原容量依据"
+            unit="个场景服务量" /><el-form-item label="会话原容量依据"
             ><el-input
               v-model="editing.capacity_basis"
               aria-label="会话原容量依据"

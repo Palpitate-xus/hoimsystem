@@ -6,10 +6,7 @@
     @update:model-value="(value) => !value && close()"
   >
     <div v-loading="loading">
-      <p
-        >核对已保存服务
-        {{ target?.name }}。平台仅鉴权读取服务能力声明，不发送库存原件或问题，不创建比较任务。</p
-      >
+      <p>服务：{{ target?.name }}</p>
       <p v-if="error" role="alert">{{ error }}</p>
       <template v-if="result">
         <el-alert
@@ -28,10 +25,6 @@
           ></el-descriptions
         >
         <p v-if="noticeText(result.scope_note)">{{ noticeText(result.scope_note) }}</p>
-        <p>在所选候选方案中比较，保留全部并列结果。</p>
-        <p
-          >能力核对不启用功能、不改变验证状态。填写实际模型只回填编辑表单，仍须核对并保存当前版本。</p
-        >
       </template>
     </div>
     <template #footer

@@ -2,9 +2,6 @@
   <section aria-label="完整病案编码依据入口">
     <p v-if="!allowed">当前身份不能读取病案编码依据。</p>
     <template v-else>
-      <p
-        >核对本次真实住院的完整病案首页、全部编码绑定、对应字典与已记录分组。整理结果等待人工复核，不确认临床诊断，不自动写入编码或结算。</p
-      >
       <p v-if="!scopeValid">请从已授权患者的真实住院记录进入，不能手工猜测病案标识。</p>
       <template v-else>
         <el-form inline @submit.prevent="refresh">

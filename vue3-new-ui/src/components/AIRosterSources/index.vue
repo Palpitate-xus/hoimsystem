@@ -7,9 +7,7 @@
           governance ? "超级管理员全院冻结审计与来源审核" : "当前授权科室原来源登记与核对"
         }}。记录、审核和撤销均不调用优化器，不修改实际排班、共享库存或预约。</p
       >
-      <p
-        >来源已发布及原人员科室仍一致，只表示来源治理可纳入，不能代替人员资质本身、可用性、全部工时规则或排班可行性。</p
-      >
+
       <el-form
         inline
         @submit.prevent="
@@ -142,7 +140,6 @@
             >以下为独立冻结审计，保留原版本；管理权不能恢复旧来源供新计划使用。</p
           ><details
             ><summary>院内核对完整原字段、证照或可用性依据</summary
-            ><p>此完整原文字段仅院内核对，不发送优化器。</p
             ><pre>{{
               JSON.stringify(
                 { payload: detail.payload, parent_binding: detail.parent_binding },

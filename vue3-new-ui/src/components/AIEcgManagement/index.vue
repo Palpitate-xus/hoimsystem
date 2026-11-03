@@ -1,8 +1,5 @@
 <template>
   <section v-loading="loading" aria-label="AI心电原文件治理">
-    <p
-      >核对原患者、原就诊、来源授权和校准声明。当前诊疗成员按范围共享；撤回阻止后续模型使用，清除只删除当前存储原文件，冻结任务与审计仍保留。</p
-    >
     <div class="page-toolbar"
       ><el-input-number
         v-model="patientFilter"

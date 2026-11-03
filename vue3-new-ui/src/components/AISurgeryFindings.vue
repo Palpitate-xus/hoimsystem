@@ -4,9 +4,6 @@
     ><p v-if="checking" role="status">正在核对完整手术原件与结果绑定。</p>
     <template v-if="accepted">
       <p
-        >病例与资源范围来自本次冻结声明。登记标签仅帮助定位原资源；岗位资格、时长估计与未核清资料另行保留。</p
-      >
-      <p
         >场景 {{ source.source_id }}；科室 #{{ scope.department_id }}。原截止 UTC
         {{ source.as_of }}，原捕获 UTC {{ source.captured_at }}。</p
       >
@@ -153,7 +150,6 @@
       ><p v-else>此处仅核对来源与声明；尚未显示固定优化计算结果。</p>
       <el-collapse
         ><el-collapse-item title="查看完整冻结原件、公开投影与计算记录"
-          ><p>院内原件和身份映射包含当前获准核对的真实标识；独立计算服务只接收匿名公开投影。</p
           ><el-button @click="showPrivate = !showPrivate"
             >{{ showPrivate ? "收起" : "展开" }}完整院内原件</el-button
           ><pre v-if="showPrivate" aria-label="完整院内手术场景">{{

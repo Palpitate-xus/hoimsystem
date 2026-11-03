@@ -1,7 +1,7 @@
 <template>
   <section v-if="findings" class="nursing-findings" aria-label="护理与评分原始依据">
     <h4>护理与评分原始依据</h4>
-    <p>仅本次住院的有限原记录；未知项保留为未知。人工分项汇总不能作为疾病概率或自动转出决定。</p>
+
     <p v-for="note in noticeList(findings.limitations || [])" :key="note" class="data-gap">{{
       note
     }}</p>

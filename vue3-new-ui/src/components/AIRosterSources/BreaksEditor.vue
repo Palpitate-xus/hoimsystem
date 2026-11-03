@@ -1,6 +1,5 @@
 <template>
   <div
-    ><p>休息保留原区间及是否计工时；记录为空不自动声明已核全，不将休息当另一可并行班次。</p
     ><el-button
       :disabled="disabled || modelValue.length >= 256"
       @click="emit('update:modelValue', [...modelValue, { accounting: {} }])"

@@ -5,7 +5,6 @@
     aria-label="排班原来源草稿字段"
     @submit.prevent
   >
-    <p>请按原记录填写资质、可用时间和班次。证照、个人原因和审核依据保存在院内。</p>
     <el-form-item v-for="field in fields" :key="field.key" :label="field.label"
       ><el-select
         v-if="field.values"
@@ -50,8 +49,6 @@
       label="规则原有效结束UTC"
     />
     <template v-if="kind === 'work_rule_policy'"
-      ><p
-        >以下均为本次有原依据的运营约束，单位为分钟。滚动24小时/7日与固定窗口分别保留，不自动填写法定或院内默认时长。</p
       ><nullable-value
         v-for="key in rosterPolicyConstraints"
         :key="key"

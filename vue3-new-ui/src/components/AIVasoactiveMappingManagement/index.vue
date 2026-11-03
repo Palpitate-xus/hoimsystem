@@ -2,8 +2,6 @@
   <section aria-label="血管活性药物映射管理"
     ><p v-if="!allowed">仅超级管理员可管理全院药物语义映射。</p
     ><template v-else
-      ><p
-        >明确核对原实际药品身份、活性成分口径与允许的原速率单位。新映射先保存草稿，发布另行审核；没有自动临床映射。</p
       ><el-button :disabled="saving" @click="creating = !creating">新建原药物映射草稿</el-button
       ><el-button :loading="loading" @click="load">刷新原药物映射</el-button
       ><el-form v-if="creating" label-position="top" :disabled="saving" @submit.prevent

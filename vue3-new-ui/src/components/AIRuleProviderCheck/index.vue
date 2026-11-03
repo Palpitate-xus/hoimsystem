@@ -10,13 +10,7 @@
     "
   >
     <div v-loading="loading">
-      <p
-        >核对已保存服务：{{ target?.name }}。{{
-          mode === "roster"
-            ? "只读取优化器运行与固定政策声明，不发送人员或需求，不创建优化任务。"
-            : "只读取规则与运行声明，不发送患者原测量、临床判读、基线或创建计分任务。"
-        }}</p
-      >
+      <p>服务：{{ target?.name }}</p>
       <template v-if="result">
         <el-alert
           :type="result.compatible ? 'success' : 'warning'"
@@ -25,7 +19,7 @@
             result.compatible
               ? mode === 'roster'
                 ? '服务声明与登记配置匹配；运营适用性和效果仍须本地验证'
-                : '服务声明与登记配置匹配；临床适用性及效果仍待验证'
+                : '服务声明与登记配置匹配'
               : '登记配置与服务声明存在差异'
           "
         />

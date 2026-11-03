@@ -1,6 +1,5 @@
 <template>
   <div class="observation-editor">
-    <p>逐项填写原始结果。数值保留输入精度，采样时间按当前设备时区填写；未提供的信息保持为空。</p>
     <el-button size="small" @click="addItem">添加检验指标</el-button>
     <el-card
       v-for="(item, index) in modelValue"

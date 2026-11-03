@@ -1,10 +1,5 @@
 <template>
   <section aria-label="完整手术排程场景">
-    <el-alert
-      :closable="false"
-      type="info"
-      title="仅在明确病例、有限开始时刻和共享阶段资源范围内产生候选；不预订、不改变旧排台、不授予岗位资格。"
-    />
     <p v-if="error" role="alert">{{ error }}</p>
     <el-button :disabled="loading" @click="load">重新读取完整场景目录</el-button
     ><el-button :disabled="!canCreate || loading" @click="beginCreate"
@@ -104,7 +99,7 @@
             {{ preview.source_records.length }} 件，物理资源
             {{ preview.resources.length }} 件，请逐项填写用途和审核依据。</p
           >
-          <p>请从当前记录中选择人员职责，并核对岗位资质、成本和时长。</p>
+
           <SurgeryFields
             :key="preview.collection_digest"
             v-model="form"

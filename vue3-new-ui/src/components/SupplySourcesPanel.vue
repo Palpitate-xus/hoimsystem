@@ -1,7 +1,5 @@
 <template>
   <section class="supply-sources">
-    <h3>{{ governance ? "全院库存原件审核与审计" : "医院单SKU原始库存资料" }}</h3>
-    <p>请求量、毛实发量和确认实耗量分别登记，保留原计数单位及缺项。</p>
     <el-alert
       v-if="!allowed"
       type="info"

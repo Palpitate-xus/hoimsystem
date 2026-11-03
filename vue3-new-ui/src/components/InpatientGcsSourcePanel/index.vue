@@ -65,9 +65,7 @@
               type="textarea"
               maxlength="1000"
             />
-            <p
-              >原记录须先登记，再建立新的as_of观测窗。晚于旧截止的登记不会补入旧窗；不指示停镇静、唤醒或代填未测分项。</p
-            ><p v-if="draftError" role="alert">{{ draftError }}</p
+            <p>登记后可新建观测窗。</p><p v-if="draftError" role="alert">{{ draftError }}</p
             ><el-button type="primary" :disabled="!canSave" :loading="saving" @click="save"
               >仅登记GCS原来源</el-button
             >
@@ -133,7 +131,6 @@
           {{ detail.payload.same_exam_basis_note ?? "未声明" }}；原备注
           {{ detail.payload.note }}。</p
         ><p v-for="reason in detail.anchor_exclusion_reasons || []" :key="reason">{{ reason }}</p
-        ><p>历史审计保留当时的关联及NT记录。</p
         ><template v-if="detail.can_revoke === true && detail.status === 'active'"
           ><el-input v-model="reason" aria-label="GCS来源撤销依据" maxlength="1000" /><el-button
             type="danger"

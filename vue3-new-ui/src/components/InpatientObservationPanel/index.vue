@@ -6,7 +6,7 @@
         >患者 #{{ patientId }} · 原住院
         {{ admissionId }}。空项请填写未测原因，0值需明确录入；观察时间需包含时区。</p
       >
-      <p>按实际观察时间录入资料，缺项请填写未测原因。</p>
+
       <el-tabs v-model="tab" aria-label="住院观测资料类型">
         <el-tab-pane label="点测量" name="points">
           <el-form label-position="top" :disabled="saving.points" @submit.prevent>
@@ -38,9 +38,7 @@
                 /></el-select>
               </fieldset>
             </div>
-            <p
-              >FiO₂按百分数录入，心率和脉搏分别填写。每项选择数值或未测原因，并填写实际观察或测量尝试的时间。</p
-            >
+            <p>FiO₂按百分数录入，心率和脉搏分别填写。</p>
             <div class="measurement-grid">
               <el-form-item label="观察时是否正在吸氧"
                 ><el-select
@@ -154,9 +152,7 @@
                   placeholder="填写实际收集方法"
               /></el-form-item>
             </div>
-            <p
-              >填写本区间体积，不填写设备累计读数。重叠区间保留原值，不能直接相加；这里不自动求合计、速率或体重归一值。</p
-            >
+            <p>填写本区间体积。</p>
             <el-form-item label="尿量来源备注"
               ><el-input
                 v-model="urine.note"
@@ -193,9 +189,7 @@
                 >填入当前UTC</el-button
               ></el-form-item
             >
-            <p
-              >开始须早于结束，结束不晚于截至时点，截至时点不晚于现在；最长168小时是工程限额。晚于截至时点录入的资料不进入旧窗口。无资料或空区间保持未知。</p
-            >
+
             <el-button type="primary" :loading="saving.windows" @click="saveWindow"
               >冻结本住院观测窗</el-button
             >

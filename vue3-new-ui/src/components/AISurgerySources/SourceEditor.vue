@@ -1,8 +1,5 @@
 <template>
   <el-form label-position="top" aria-label="手术受控来源原件录入">
-    <p
-      >只登记本条原件，不生成排台。原未知、空值、零、否及空集合须按原资料明确填写；完整原件将独立留存并等待审核。</p
-    >
     <p v-if="clinical"
       >已绑定原手术申请
       {{ applicationId }}。专业签署使用当前真实医师别名与实际照护权限；超级管理员审核不代替签署。</p

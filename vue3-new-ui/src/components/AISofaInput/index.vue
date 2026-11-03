@@ -1,6 +1,5 @@
 <template>
   <section aria-label="SOFA独立24小时原资料评估">
-    <p>选择24小时评估资料，逐项核对覆盖时段和医生判读。</p>
     <p v-if="!admissionId">请选择实际原住院记录。</p>
     <template v-else-if="allowed">
       <el-form-item label="SOFA复核类型"
@@ -205,7 +204,6 @@
               :key="drug"
               :title="`${drug}：全部物理流关系与剂量基准`"
               :name="drug"
-              ><p>同一命名空间和原流标识保持同一物理流身份，备注不同不会拆成两路。</p
               ><review-fields
                 :model-value="groupReviews[drug]"
                 definition="VasoactiveGroupReview"

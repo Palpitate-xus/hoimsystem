@@ -8,11 +8,6 @@
     destroy-on-close
   >
     <div v-loading="loading">
-      <el-alert
-        title="请复核下方诊断字段中的全部内容。含疑似、待排或未明确项目时，保留待确认状态。此操作单独留痕。"
-        type="info"
-        :closable="false"
-      />
       <p class="diagnosis-text">{{ source.diagnosis_text || "原记录未填写诊断" }}</p>
       <el-form label-width="110px">
         <el-form-item label="当前状态"

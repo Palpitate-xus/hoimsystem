@@ -177,9 +177,7 @@
                 maxlength="1000"
                 placeholder="至少20字，NT或受限不能补正常总分，不指示停药或唤醒"
             /></template>
-            <p
-              >登记时刻由服务器记录当前临床回顾，可能晚于原窗as_of；不冒称这些临床声明在旧截止时已知，不提供历史预测。未成年人、ICU或未疑似感染可保留原事实，但不提供目标人群计数。</p
-            ><p v-if="formError" role="alert">{{ formError }}</p
+            <p v-if="formError" role="alert">{{ formError }}</p
             ><el-button type="primary" :disabled="!canCreate" :loading="creating" @click="create"
               >仅登记qSOFA评估来源</el-button
             >

@@ -1,6 +1,5 @@
 <template>
   <section v-if="allowed" aria-label="挂号预测来源管理">
-    <p>每日挂号记录数包含全部挂号状态，单位为条/日。请核对覆盖日期和时区；修改资料时需新建来源。</p>
     <div class="page-toolbar"
       ><el-button type="primary" @click="openCreate">新建覆盖声明</el-button
       ><el-button @click="load">刷新来源</el-button

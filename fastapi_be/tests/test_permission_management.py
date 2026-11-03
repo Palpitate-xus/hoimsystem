@@ -63,6 +63,31 @@ async def test_role_read_allowed_write_denied_without_losing_session(async_clien
 
 
 @pytest.mark.asyncio
+async def test_exam_navigation_requires_an_operation_used_by_the_page_and_keeps_api_guards(async_client, seed_data, auth_headers):
+    admin = auth_headers(seed_data["super_admin_user"].username)
+    doctor = auth_headers(seed_data["doctor_user"].username)
+    uid = str(seed_data["doctor_user"].user_id)
+    result_code = "GET /api/examResult/getList"
+    package_code = "GET /api/examPackage/getList"
+
+    saved = await write(async_client, admin, "user", uid, [result_code])
+    assert saved.status_code == 200, saved.text
+    snapshot = (await async_client.get("/api/access/me", headers=doctor)).json()["data"]
+    assert snapshot["permission_codes"] == [result_code]
+    assert "ExamManagement" in snapshot["denied_route_names"]
+    assert (await async_client.get("/api/examResult/getList", params={"record_id": "permission-navigation-only"}, headers=doctor)).status_code == 200
+    assert (await async_client.get("/api/examPackage/getList", headers=doctor)).status_code == 403
+
+    saved = await write(async_client, admin, "user", uid, [package_code], version=1)
+    assert saved.status_code == 200, saved.text
+    snapshot = (await async_client.get("/api/access/me", headers=doctor)).json()["data"]
+    assert snapshot["permission_codes"] == [package_code]
+    assert "ExamManagement" not in snapshot["denied_route_names"]
+    assert (await async_client.get("/api/examPackage/getList", headers=doctor)).status_code == 200
+    assert (await async_client.get("/api/examResult/getList", params={"record_id": "permission-navigation-only"}, headers=doctor)).status_code == 403
+
+
+@pytest.mark.asyncio
 async def test_user_restrictions_intersect_role_and_cannot_restore_a_denied_role_operation(async_client, seed_data, auth_headers):
     actor = auth_headers(seed_data["super_admin_user"].username)
     uid = seed_data["doctor_user"].user_id

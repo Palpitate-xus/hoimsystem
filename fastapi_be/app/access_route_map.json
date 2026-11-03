@@ -436,7 +436,6 @@
     "GET /api/examItem/getList",
     "GET /api/examAppointment/getList",
     "GET /api/examRecord/getList",
-    "GET /api/examResult/getList",
     "GET /api/examReport/getDetail"
   ],
   "Error": [],

@@ -113,7 +113,7 @@ test('真实125页原始路由均保留，隐藏页与错误页不能成为菜�
   const visit = nodes => { for (const node of nodes) { if (node.children?.length) visit(node.children); else if (node.name && node.meta?.title) all.push(node); } };
   visit(routerInventory());
   expect(all.filter(item => !['Error401', 'Error404'].includes(item.name))).toHaveLength(125);
-  expect(all.filter(item => item.hidden).map(item => item.name).sort()).toEqual(['Account', 'HtmlEditor']);
+  expect(all.filter(item => item.hidden).map(item => item.name).sort()).toEqual(['AIWorkbench', 'Account', 'HtmlEditor']);
 });
 
 for (const role of roles) {

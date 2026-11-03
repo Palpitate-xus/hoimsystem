@@ -30,7 +30,11 @@ async function openRoute(page, name, options) {
 
 async function expectInViewport(locator, width) {
   await expect(locator).toBeVisible();
-  const rect = await locator.boundingBox();
+  // Element's dialog role belongs to the viewport overlay. The painted panel
+  // is its child; measuring the overlay would miss real panel overflow.
+  const panel = locator.locator('.el-dialog');
+  const surface = await panel.count() ? panel : locator;
+  const rect = await surface.boundingBox();
   expect(rect.x).toBeGreaterThanOrEqual(-1);
   expect(rect.x + rect.width).toBeLessThanOrEqual(width + 1);
   return rect;
@@ -178,7 +182,8 @@ test('390px 开立医嘱的六项分类完整可点击，切换后准确选中�
     await expect(category.locator('input:checked')).toHaveCount(1);
     measurements.push({ label, ...rect });
   }
-  expect(await dialog.evaluate(node => node.scrollWidth)).toBeLessThanOrEqual(358);
+  const extent = await dialog.locator('.el-dialog').evaluate(node => ({ client: node.clientWidth, scroll: node.scrollWidth }));
+  expect(extent.scroll, '医嘱弹窗实际面板不横向溢出').toBeLessThanOrEqual(extent.client + 1);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
   await info.attach('mobile-order-category-controls', { body: JSON.stringify(measurements), contentType: 'application/json' });
   await category.screenshot().then(body => info.attach('mobile-order-category', { body, contentType: 'image/png' }));

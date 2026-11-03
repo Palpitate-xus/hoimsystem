@@ -1,14 +1,8 @@
 <template>
   <section :aria-label="labels[kind] + '来源治理'">
-    <el-alert
-      title="项目登记、人工授权核查、技术发布和实际研究读取资格分别核对；账户角色不代替患者授权或伦理审批。"
-      type="info"
-      :closable="false"
-    />
     <p v-if="!v.scopeValid" role="status">请先明确选择项目，再管理该项目的成员权限和患者授权。</p>
     <p v-else-if="!v.authorized" role="status">当前会话、角色或本项范围不满足读取条件。</p>
     <template v-else>
-      <p v-if="auditOnly">冻结技术审计：只供核对，不恢复当前授权或执行资格。</p>
       <el-button :disabled="v.busy" @click="v.refresh(1)">刷新{{ labels[kind] }}目录</el-button>
       <el-button v-if="v.canCreate" :disabled="v.busy" @click="v.openCreate"
         >登记{{ labels[kind] }}原件</el-button
@@ -30,7 +24,7 @@
           ></el-table-column
         >
       </el-table>
-      <p>目录仅供定位本件，尚未核对完整原件；明确选择项目也不会建立患者读取或AI执行权限。</p>
+
       <el-button :disabled="v.busy || v.page <= 1" @click="v.refresh(v.page - 1)">上一页</el-button
       ><span>第{{ v.page }}页，共{{ v.total }}件</span
       ><el-button :disabled="v.busy || v.page * 100 >= v.total" @click="v.refresh(v.page + 1)"
@@ -66,7 +60,7 @@
                 >项目编号：{{ v.detail.original.payload.protocol_key }}；标题：{{
                   v.detail.original.payload.title
                 }}</p
-              ><p>完整目的：</p><pre>{{ v.detail.original.payload.purpose }}</pre
+              ><pre>{{ v.detail.original.payload.purpose }}</pre
               ><p
                 >明确患者：{{ v.detail.original.payload.patient_ids.join("、") }}；明确用户：{{
                   v.detail.original.payload.proposed_user_ids.join("、")
@@ -84,7 +78,7 @@
                 {{ v.detail.original.payload.record_window.date_to }}；历史日期的原时区未知。</p
               ><p>外部模型处理：{{ outbound[v.detail.original.payload.external_model_use] }}</p
               ><pre>{{ v.detail.original.payload.external_model_use_basis }}</pre
-              ><p>授权声明：</p><pre>{{ v.detail.original.payload.authorization_basis }}</pre>
+              ><pre>{{ v.detail.original.payload.authorization_basis }}</pre>
             </template>
             <template v-else-if="kind === 'acl'"
               ><p
@@ -97,13 +91,12 @@
                 >明确患者 {{ v.detail.original.payload.patient_id }}；授权类型
                 {{ authorizations[v.detail.original.payload.authorization_kind] }}；访问依据
                 {{ access[v.detail.original.payload.access_basis] }}。</p
-              ><p>所提供授权原文：</p
               ><pre>{{
                 v.detail.original.payload.original_authority_text === null
                   ? "未提供"
                   : v.detail.original.payload.original_authority_text
               }}</pre
-              ><p>登记依据：</p><pre>{{ v.detail.original.payload.basis_note }}</pre>
+              ><pre>{{ v.detail.original.payload.basis_note }}</pre>
             </template>
             <p
               >有效起止UTC：{{
@@ -132,8 +125,8 @@
             ><pre v-if="v.detail.original.authorization_review">{{
               v.detail.original.authorization_review.authorization_review_basis
             }}</pre>
-            <p>技术审核依据：</p><pre>{{ v.detail.original.governance.review_basis_note }}</pre
-            ><p>撤销依据：</p><pre>{{ v.detail.original.governance.revoke_reason }}</pre>
+            <pre>{{ v.detail.original.governance.review_basis_note }}</pre
+            ><pre>{{ v.detail.original.governance.revoke_reason }}</pre>
           </div>
           <fieldset v-if="v.canManual || v.canReview || v.canRevoke" :disabled="v.writePending"
             ><legend>本次明确治理决定</legend>

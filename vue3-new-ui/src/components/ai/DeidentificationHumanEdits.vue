@@ -1,6 +1,5 @@
 <template>
   <section aria-label="明确人工编辑表单">
-    <p>按原文 Unicode codepoint 位置选择。不会自动采用 AI 候选、合并重叠区间或识别其他姓名。</p>
     <fieldset :disabled="busy">
       <el-form-item label="明确原文字段"
         ><el-select v-model="field" aria-label="明确原文字段" placeholder="请明确选择"
@@ -26,7 +25,7 @@
             label="移除此段"
             value="remove" /></el-select
       ></el-form-item>
-      <p>由原文字段逐字取得的待选内容：</p><pre aria-label="待选逐字原文">{{ quote }}</pre>
+      <pre aria-label="待选逐字原文">{{ quote }}</pre>
       <el-button @click="add">加入明确编辑清单</el-button>
       <ol aria-label="明确人工编辑清单"
         ><li v-for="(e, i) in edits" :key="i"
@@ -50,10 +49,8 @@
     </fieldset>
     <p v-if="error" role="alert">{{ error }}</p>
     <div v-if="output" aria-label="完整明确编辑预览"
-      ><p>完整选定输出仍有残余风险；没有匿名保证。</p
-      ><div v-for="d in output.documents" :key="d.source_id"
-        ><p>{{ d.field }}，{{ d.text === null ? "未记录" : d.codepoint_length + " CP" }}</p
-        ><pre>{{ d.text }}</pre>
+      ><div v-for="d in output.documents" :key="d.source_id">
+        <pre>{{ d.text }}</pre>
       </div></div
     >
   </section>

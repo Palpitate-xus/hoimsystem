@@ -1,6 +1,5 @@
 <template>
   <section aria-label="合成课程与独立审核治理">
-    <p>请登记合成教学材料，并由审核人核对内容、答案和参考资料。</p>
     <p v-if="!v.allowed">当前身份或会话不可读取来源治理。</p>
     <template v-else>
       <p v-if="v.error" role="alert">{{ v.error }}</p>
@@ -9,11 +8,7 @@
       ><el-button :disabled="v.busy" @click="v.directory('submissions')"
         >读取全局提交技术目录</el-button
       ><el-button :disabled="v.busy" @click="v.beginCreate">登记明确合成课程</el-button>
-      <p v-if="v.list"
-        >第{{ v.list.page }}页，每页{{
-          v.list.size
-        }}项；这是有界候选目录，不推断完整总数，不恢复原件读取权。</p
-      >
+
       <table v-if="v.list"
         ><tbody
           ><tr
@@ -63,7 +58,6 @@
           >课程{{ v.detail.lesson_id }}；审核{{ v.detail.review_id || "尚未选择独立审核" }}；{{
             v.detail.status
           }}/版本{{ v.detail.revision }}。</p
-        ><p>技术摘要与实际审计由服务端当前核验；正文需要另行授权，不凭摘要恢复。</p
         ><el-button :disabled="v.busy || v.detail.status === 'revoked'" @click="v.expand"
           >显式核对完整课程和全部参考</el-button
         ><el-button
@@ -110,7 +104,6 @@
       <template v-if="v.form"
         ><el-form :disabled="v.busy" label-position="top">
           <template v-if="v.form.kind === 'create'">
-            <p>不填写真实患者资料。本表不自动识别、删除或匿名化敏感内容。</p>
             <el-form-item label="明确课程版本"
               ><el-input
                 v-model="v.form.body.version_label"
@@ -136,7 +129,7 @@
                 v-model="v.form.body.learning_objectives[i]"
                 :aria-label="'学习目标' + (i + 1)"
             /></el-form-item>
-            <p>请从已返回的教学参考中选择材料，创建时核对作者和引用关系。</p>
+
             <p v-if="!v.candidates.length">当前没有可选的明确手工培训参考，不能创建课程。</p>
             <el-button :disabled="v.form.body.questions.length >= 64" @click="v.addQuestion"
               >增加明确题目</el-button
@@ -200,9 +193,6 @@
             >
           </template>
           <template v-else-if="v.form.kind === 'review'">
-            <p
-              >课程UUID、版本和三件完整SHA固定于已核对原件；服务端必须确认当前账户与作者不同。不因超级管理员身份推断医学专业资质。</p
-            >
             <el-form-item label="独立核查决定"
               ><el-select
                 v-model="v.form.body.decision"

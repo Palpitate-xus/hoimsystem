@@ -1,7 +1,5 @@
 <template>
   <section aria-label="教学任务当前权限溯源"
-    ><p
-      >教学答案和原提交仅由当前本人来源权限提供；超级管理员技术身份不恢复其他学员或失效来源的正文。</p
     ><ClinicalTrainingFindings
       :metadata="bundle.metadata"
       :parts="bundle.parts"
@@ -13,11 +11,8 @@
           ><h4>{{ key }}</h4
           ><pre>{{ raw }}</pre></template
         ><pre>{{ bundle.parts.task.value.prompt_snapshot_json }}</pre
-        ><pre>{{ bundle.parts.task.value.execution_snapshot_json }}</pre
-        ><p
-          >来源私有绑定与终态头摘要为opaque服务器锚，浏览器仅核对实际分件及交叉一致性。</p
-        ></el-collapse-item
-      ></el-collapse
+        ><pre>{{ bundle.parts.task.value.execution_snapshot_json }}</pre>
+      </el-collapse-item></el-collapse
     ></section
   >
 </template>

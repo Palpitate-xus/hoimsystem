@@ -57,10 +57,7 @@
       "
       ><template v-if="evidence"
         ><h3>{{ evidence.title }}</h3
-        ><p>原文引用：</p><blockquote>{{ evidence.quote }}</blockquote
-        ><details
-          ><summary>引文定位详情</summary
-          ><p>Unicode码点区间[{{ evidence.start }},{{ evidence.end }})</p></details
+        ><blockquote>{{ evidence.quote }}</blockquote
         ><pre>{{ evidence.text }}</pre>
       </template></el-dialog
     ></section

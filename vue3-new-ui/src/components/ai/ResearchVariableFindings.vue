@@ -2,7 +2,7 @@
   <section class="research-variable-findings" aria-label="科研变量逐字草稿核对">
     <el-alert
       v-if="!sessionAllowed"
-      title="当前角色或登录状态不能核对科研变量原件；超级管理员同样需要项目和逐患者许可。"
+      title="当前账号无权读取该变量来源。"
       type="warning"
       :closable="false"
     />
@@ -14,14 +14,6 @@
       <p v-if="busy" role="status">正在核对来源和变量候选…</p>
       <el-alert v-if="error" :title="error" type="error" :closable="false" />
       <template v-if="proof">
-        <el-alert
-          title="候选待人工复核：请确认原文含义、缺失原因和研究适用性。"
-          type="warning"
-          :closable="false"
-        />
-        <p v-if="auditOnly" aria-label="科研变量冻结审计"
-          >明确冻结审计，只读；原签署不恢复当前执行或导出资格。</p
-        >
         <dl
           ><dt>任务状态</dt><dd aria-label="科研变量任务状态">{{ states[proof.run.status] }}</dd
           ><dt>本次明确来源</dt
@@ -78,13 +70,7 @@
                   : `人工声明单位：${variable(candidate.variable_key)?.declared_unit}；原文不换算。`
               }}</p
             >
-            <details
-              ><summary>引文位置</summary
-              ><p
-                >Unicode码点区间 [{{ candidate.start }},
-                {{ candidate.end }})，零起点、右端不包含。</p
-              ></details
-            >
+
             <pre :aria-label="`科研变量第${index + 1}条逐字引文`">{{ candidate.quote }}</pre>
           </article>
           <p v-for="note in noticeList(proof.parts.result.result.warnings)" :key="note">{{
@@ -92,12 +78,11 @@
           }}</p>
         </template>
         <p v-else>当前状态没有已接收的变量草稿；未构造空成功结果。</p>
-        <p>候选复核后仍需另行生成矩阵或导出。</p>
+
         <el-button @click="originalOpen = !originalOpen">{{
           originalOpen ? "收起本次完整原件" : "展开本次完整原件"
         }}</el-button>
         <section v-if="originalOpen" aria-label="科研变量已授权原件">
-          <p>仅展示本次已核对分件中的原量；原无时区钟点、NULL与0分别保留。</p>
           <ol
             ><li v-for="(row, index) in visibleRecords" :key="(recordPage - 1) * 20 + index"
               ><el-button link @click="selectOriginal((recordPage - 1) * 20 + index)"

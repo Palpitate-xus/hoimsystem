@@ -64,8 +64,7 @@
             :model-value="v.record_window?.date_to ?? ''"
             :aria-label="'原记录窗口末日 ' + (index + 1)"
             @update:model-value="windowField(index, 'date_to', $event)" /></el-form-item
-        ><p>原历史日期的时区未知，不转换为UTC或声称当时已知。</p></template
-      >
+      ></template>
       <p v-else-if="v.family === 'patient_demographics'">静态字段没有事件时钟，窗口明确为 null。</p>
       <el-form-item label="原声明单位"
         ><el-radio-group
@@ -97,7 +96,7 @@
       /></el-form-item>
       <el-button @click="remove(index)">删除变量 {{ index + 1 }}</el-button>
     </fieldset>
-    <p>变量键须按升序且不重复；全部原记录候选保留，不自动选择最新或有利记录。</p>
+
     <el-form-item label="完整字典登记依据"
       ><el-input
         :model-value="modelValue.basis_note ?? ''"

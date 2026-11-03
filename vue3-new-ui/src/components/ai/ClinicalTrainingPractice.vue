@@ -1,6 +1,5 @@
 <template>
   <section aria-label="受审合成本地练习"
-    ><p>练习使用已审核的合成材料；提交后显示答案和解析，不用于诊疗或能力认证。</p
     ><p v-if="!allowed" role="alert">当前身份或会话不可读取练习。</p
     ><template v-else
       ><p v-if="error" role="alert">{{ error }}</p
@@ -30,8 +29,6 @@
       <article v-if="lesson" aria-label="无答案完整公开题面"
         ><h3>{{ lesson.title }}</h3
         ><p>课程版本：{{ lesson.version_label }}</p
-        ><details
-          ><summary>课程核验标识</summary><p>完整公开SHA：{{ publicHash }}</p></details
         ><pre>{{ lesson.scenario_text }}</pre
         ><ul
           ><li v-for="objective in lesson.learning_objectives" :key="objective">{{
@@ -109,9 +106,6 @@
       "
       ><template v-if="reference"
         ><h3>{{ reference.title }} {{ reference.version }}</h3
-        ><details
-          ><summary>参考资料核验标识</summary
-          ><p>完整原UTF8 SHA：{{ reference.content_utf8_sha256 }}</p></details
         ><pre>{{ reference.content }}</pre>
       </template></el-dialog
     ></section

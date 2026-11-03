@@ -1,18 +1,18 @@
 <template>
   <section class="research-variable-assistant" data-testid="research-variable-assistant">
     <h3>科研变量提取</h3>
-    <el-alert :closable="false" type="info" title="请逐条核对提取结果，并补充列出的缺项。" />
+
     <el-alert
       v-if="!sessionAllowed"
       :closable="false"
       type="warning"
-      title="当前会话无明确科研变量角色；项目和全部患者研究、模型用途仍由服务器逐次核验。"
+      title="当前账号无权使用科研变量提取。"
     />
     <el-alert
       v-else-if="!scopeValid"
       :closable="false"
       type="error"
-      title="本功能仅接受明确变量批次和可选问题；不接受患者、诊次或其他输入。"
+      title="变量批次引用无效，请重新选择。"
     />
     <el-alert
       v-else-if="!modeReady"
@@ -84,12 +84,7 @@
           }}
           位患者的研究用途授权；尚未调用模型。</p
         >
-        <details
-          ><summary>输入容量与核验详情</summary
-          ><p
-            >问题最多2000个Unicode码点、8000字节；资料上限8MiB，入队时另行检查模型请求大小。</p
-          ></details
-        >
+
         <el-button data-testid="variable-evidence" @click="evidenceOpen = true"
           >查看资料原件</el-button
         >
@@ -116,7 +111,7 @@
           @click="cancel"
           >停止接收本次结果</el-button
         >
-        <p v-if="polling">正在等待本次任务；取消后仍可能产生已发出请求的用量。</p>
+        <p v-if="polling">任务处理中。</p>
         <research-variable-findings
           :run="bundle.run"
           :parts="bundle.parts"
@@ -153,7 +148,6 @@
         append-to-body
       >
         <template v-if="evidenceOpen && preview && available">
-          <p>不包含服务端HMAC密钥；技术身份只核服务器冻结锚与有序原字面值对应。</p>
           <pre
             data-testid="variable-private-evidence"
             v-text="JSON.stringify(preview.privateScope, null, 2)"

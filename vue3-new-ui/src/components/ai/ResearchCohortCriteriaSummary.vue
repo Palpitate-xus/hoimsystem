@@ -7,7 +7,6 @@
         :key="index"
         :node="child" /></template
     ><template v-else-if="node.op === 'not'"
-      ><p>以下条件取反；未知仍保留未知：</p
       ><ResearchCohortCriteriaSummary :node="node.child" /></template
     ><template v-else
       ><p
@@ -19,8 +18,8 @@
       ><p v-if="node.op === 'recorded_scalar_equal'">原记录整数等于 {{ node.expected }}。</p
       ><p v-else-if="node.op === 'recorded_date_compare'"
         >原日历日期{{ comparisons[node.comparison] }} {{ node.expected }}；原时区未知。</p
-      ><template v-else
-        ><p>原文包含以下完整字面量：</p><pre>{{ node.literal }}</pre>
+      ><template v-else>
+        <pre>{{ node.literal }}</pre>
       </template></template
     ></div
   >

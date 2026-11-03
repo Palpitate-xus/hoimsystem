@@ -1,10 +1,5 @@
 <template>
   <section aria-label="科研变量来源治理">
-    <el-alert
-      title="请核对项目、变量定义和患者批次，并配置研究及模型处理许可。"
-      type="info"
-      :closable="false"
-    />
     <p v-if="!v.authorized" role="status">当前会话、角色或模式不满足本项条件。</p>
     <template v-else>
       <template v-if="!auditOnly"
@@ -15,7 +10,6 @@
           placeholder="明确已授权的科研项目标识"
         /><el-button :disabled="v.busy || !v.scopeIdentifierValid" @click="v.chooseScopeIdentifier"
           >读取授权变量项目</el-button
-        ><p>须具备本项目访问权、变量抽取用途及全部声明患者的当前研究许可。</p
         ><el-button v-if="v.role !== 'pharmacist'" :disabled="v.busy" @click="v.refreshProjects(1)"
           >读取明确项目目录</el-button
         >
@@ -46,10 +40,8 @@
         <p v-if="v.project"
           >明确项目 {{ v.project.scope_id }}；用途已记录
           research_variable_extraction。登记条件不授予患者正文或出站模型读取权限。</p
-        ><p v-else>请先核对并明确选择项目；不会自动选择第一项。</p> </template
-      ><p v-else
-        >仅超级管理员技术元数据目录：不读取临床正文、不恢复当前项目或逐患者权限，不能执行模型。</p
-      >
+        > </template
+      ><p v-else>当前为技术记录目录。</p>
       <el-radio-group v-model="v.kind" aria-label="变量来源类型"
         ><el-radio label="dictionary">变量字典</el-radio
         ><el-radio label="batch">完整变量批次</el-radio></el-radio-group
@@ -73,8 +65,7 @@
           ></el-table-column
         ></el-table
       >
-      <p>请选择原件查看记录，核对字段值和时间。</p
-      ><el-button :disabled="v.busy || v.page <= 1" @click="v.refresh(v.page - 1)"
+      <el-button :disabled="v.busy || v.page <= 1" @click="v.refresh(v.page - 1)"
         >来源上一页</el-button
       ><span>来源第{{ v.page }}页，共{{ v.total }}件</span
       ><el-button :disabled="v.busy || v.page * 20 >= v.total" @click="v.refresh(v.page + 1)"
@@ -102,9 +93,7 @@
           >来源 {{ v.detail.metadata.record_id }}；{{ states[v.detail.metadata.status] }}；版本
           {{ v.detail.metadata.revision }}。</p
         >
-        <p v-if="v.detail.technicalOnly"
-          >只有已核验的技术元数据。完整原件、临床正文和当前执行资格均未恢复。</p
-        >
+        <p v-if="v.detail.technicalOnly">当前无权读取完整来源。</p>
         <template v-else
           ><p
             >两份完整分件、原件字面值、治理关系和末次元数据已核对；{{
@@ -114,8 +103,6 @@
             ><p
               >完整原记录 {{ v.detail.snapshot.snapshot.capture.records.length }} 条；原字段展示
               {{ v.detail.source.documents.length }} 项。</p
-            ><details
-              ><summary>身份映射核验详情</summary><p>映射校验由服务器完成。</p></details
             ></template
           >
           <p v-else
@@ -129,7 +116,6 @@
           }}</el-button
           ><template v-if="v.showOriginal"
             ><template v-if="v.detail.source"
-              ><p>原字段逐项显示；null与空串分别保留，数值原文和无时区钟点不重新解释。</p
               ><ol aria-label="变量来源原字面值"
                 ><li v-for="row in visibleLiterals" :key="row.field_token"
                   ><p>{{ row.variable_key }} · {{ row.value_kind }}</p
@@ -142,8 +128,7 @@
                 v-model:current-page="literalPage"
                 :page-size="20"
                 :total="v.detail.source.documents.length"
-                layout="prev,pager,next,total"
-              /><p>分页仅影响显示；完整性核对包含全部字段与原记录。</p></template
+                layout="prev,pager,next,total" /></template
             ><pre aria-label="完整变量来源原件">{{ JSON.stringify(v.detail, null, 2) }}</pre>
           </template>
           <el-button
@@ -222,14 +207,10 @@
             :disabled="v.writePending"
         /></template>
         <template v-else
-          ><p
-            >明确字典
-            {{ v.dictionary.metadata.dictionary_id }}；患者只来自当前已核项目范围，不自动全选。</p
           ><el-checkbox-group v-model="v.patientIds" aria-label="完整明确患者集合"
             ><el-checkbox v-for="id in v.project.original.payload.patient_ids" :key="id" :label="id"
               >项目患者 {{ id }}</el-checkbox
             ></el-checkbox-group
-          ><p>须按原项目升序明确选择；不自动排序或去重。</p
           ><el-button :disabled="v.busy" @click="v.readPreview">按当前授权预览完整批次</el-button
           ><p v-if="v.preview"
             >本次预览已核对全部

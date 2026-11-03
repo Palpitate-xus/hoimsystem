@@ -1,7 +1,6 @@
 <template>
   <section aria-label="病例去标识独立模式入口"
-    ><p v-if="!boundaryValid" role="alert"
-      >病例去标识只接受当前第75项、实际患者绑定和唯一Case引用；其它来源引用、就诊范围或协议模式已拒绝，不退回通用模型。</p
+    ><p v-if="!boundaryValid" role="alert">病例引用或去标识配置无效，请重新选择。</p
     ><DeidentificationSharedAssistant
       v-else
       :key="fingerprint"

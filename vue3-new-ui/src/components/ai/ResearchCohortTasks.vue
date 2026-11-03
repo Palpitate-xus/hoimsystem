@@ -1,6 +1,5 @@
 <template>
   <section aria-label="科研任务技术目录"
-    ><p>目录只提供任务技术状态；不授予临床分件、外部模型处理或导出权限。</p
     ><p v-if="!authorized" role="status">当前会话不能读取科研任务目录。</p
     ><template v-else
       ><el-button :disabled="busy" @click="load(1)">刷新科研任务技术目录</el-button

@@ -1,6 +1,5 @@
 <template>
   <section aria-label="病例去标识技术任务目录"
-    ><p>仅技术目录；当前用途撤回后不会读取临床Source、Task、Result或原始问题。</p
     ><template v-if="allowed"
       ><el-button :disabled="busy" @click="load(1)">刷新病例去标识任务目录</el-button
       ><el-table :data="rows" aria-label="病例去标识历史任务"

@@ -1,20 +1,13 @@
 <template>
   <section aria-label="脱敏来源与受控输出管理">
-    <el-alert
-      title="仅处理明确项目和单个患者选定的完整文字字段。候选、人工遮蔽和技术发布都不能保证匿名；Super角色也不代替当前项目和逐患者授权。"
-      type="info"
-      :closable="false"
-    />
-    <p v-if="!v.scopeValid" role="status"
-      >请先明确项目三锚和真实患者，再读取本领域资料；不会自动选择全院、首个项目或患者。</p
-    >
+    <p v-if="!v.scopeValid" role="status">请先选择项目和患者。</p>
     <p v-else-if="!v.authorized" role="status">当前会话或本用途读取条件不足，原文和引文未保留。</p>
     <template v-if="v.scopeValid">
       <p
         >用途：脱敏候选及输出复核（deidentification_review）。项目 {{ scope.scope_id }}；明确患者
         {{ patientId }}。</p
       >
-      <p v-if="auditOnly">技术冻结核对：不恢复当前研究用途、模型或导出资格。</p>
+
       <el-button :disabled="!v.authorized || v.busy || v.loading" @click="v.refresh"
         >刷新完整技术目录</el-button
       >
@@ -61,9 +54,6 @@
       @update:model-value="(value) => !value && v.close()"
     >
       <template v-if="v.createOpen">
-        <p
-          >只选择当前目录中的完整文字字段。NULL、空串及未知时间保留；父件或时间未闭合的字段不能登记。</p
-        >
         <fieldset :disabled="v.busy || v.loading"
           ><legend>完整字段目录</legend
           ><el-checkbox-group v-model="v.selected" aria-label="明确完整原文字段集合"
@@ -93,16 +83,8 @@
           ></fieldset
         >
         <div v-if="v.preview" aria-label="本次完整选定原文预览"
-          ><p
-            >完整候选集合 {{ v.preview.capture.member_manifest.length }} 根，选定
-            {{ v.preview.capture.selected_documents.length }} 个完整字段。非选原文仅保留 opaque
-            SHA，不宣称已重建全文。</p
-          ><div v-for="d in v.preview.capture.selected_documents" :key="d.document.source_id"
-            ><p
-              >{{ d.document.field }}，{{
-                d.document.text === null ? "未记录NULL" : d.document.codepoint_length + " CP"
-              }}</p
-            ><pre>{{ d.document.text }}</pre>
+          ><div v-for="d in v.preview.capture.selected_documents" :key="d.document.source_id">
+            <pre>{{ d.document.text }}</pre>
           </div></div
         >
         <el-form-item label="完整来源登记依据"
@@ -130,26 +112,15 @@
             v.currentRow.revision
           }}；{{ v.currentRow.eligible ? "当前条件已闭合" : "当前条件尚未闭合" }}。</p
         >
-        <p v-if="v.detail.source.snapshot !== null"
-          >可见完整原件、UTF8、CP、选定投影及输出已逐项核对；来源自身未披露的审核备注仅按服务器治理SHA锚保留，没有从摘要重建隐去原文。</p
-        >
-        <p v-if="v.detail.source.snapshot === null" role="status"
-          >仅技术元数据和opaque SHA；当前项目及逐患者用途不允许读取正文，没有冻结正文旁路。</p
-        >
+        <p v-if="v.detail.source.snapshot !== null">来源已核对。</p>
+        <p v-if="v.detail.source.snapshot === null" role="status">当前无权读取来源正文。</p>
         <template v-else>
           <el-button @click="v.showOriginal = !v.showOriginal">{{
             v.showOriginal ? "收起完整原件与输出" : "显式展开完整原件与输出"
           }}</el-button>
           <div v-if="v.showOriginal" aria-label="完整原件与选定输出">
-            <div v-for="d in v.detail.source.public_source.documents" :key="d.source_id"
-              ><p
-                >原文字段 {{ d.field }} ·
-                {{
-                  d.text === null
-                    ? "未记录NULL"
-                    : d.codepoint_length + " CP／" + d.utf8_bytes + " UTF8字节"
-                }}</p
-              ><pre>{{ d.text }}</pre>
+            <div v-for="d in v.detail.source.public_source.documents" :key="d.source_id">
+              <pre>{{ d.text }}</pre>
             </div>
             <details
               ><summary>院内完整来源及授权捕获原件</summary

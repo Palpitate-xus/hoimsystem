@@ -1,11 +1,7 @@
 <template>
   <section aria-label="科研队列明确来源与治理">
-    <el-alert title="请按项目核对患者授权和筛选条件。" type="info" :closable="false" />
     <p v-if="!v.authorized" role="status">当前会话、角色或读取模式不满足本项条件。</p>
     <template v-else>
-      <p v-if="v.project"
-        >当前明确项目：{{ v.project.scope_id }}。目录定位不授予患者读取或模型调用权限。</p
-      >
       <el-tabs v-model="v.tab"
         ><el-tab-pane label="明确项目" name="projects" /><el-tab-pane
           label="项目成员权限"
@@ -75,9 +71,7 @@
         ><p
           >病例来源 {{ v.detail.case_id }}；状态 {{ states[v.detail.status] }}；版本
           {{ v.detail.revision }}。</p
-        ><p v-if="v.detailAudit"
-          >本次为技术审计读取，不恢复模型执行资格；临床正文仍需当前项目和逐患者授权。</p
-        >
+        ><p v-if="v.detailAudit">当前为只读审计。</p>
         <template v-if="v.detail.snapshot"
           ><p
             >完整来源与本地三值结果已核对；{{
@@ -92,13 +86,12 @@
               label="原记录条件"
               ><template #default="{ row }">{{ truth[row.truth] }}</template></el-table-column
             ></el-table
-          ><p>结果按本次所选记录和筛选条件整理。</p
           ><el-button @click="v.showOriginal = !v.showOriginal">{{
             v.showOriginal ? "收起完整原始记录" : "显式展开完整原始记录"
           }}</el-button
           ><ResearchCohortOriginals v-if="v.showOriginal" :capture="v.detail.snapshot.capture" /><p
             v-if="v.detail.public_source?.external_model_use !== 'recorded_permitted'"
-            >本项目尚未记录明确外部模型处理许可；本地条件核对不授予外部模型调用权限。</p
+            >本项目尚未取得外部模型处理许可。</p
           ><el-button v-if="v.canSelect" :disabled="v.busy" @click="v.selectSource"
             >明确选用当前完整病例来源</el-button
           ></template
@@ -106,7 +99,6 @@
         <p v-else role="status">仅有技术元数据；未读取或核对完整临床正文，不能选作模型来源。</p>
         <fieldset v-if="v.canReview || v.canRevoke" :disabled="v.writePending"
           ><legend>本次技术治理</legend
-          ><p v-if="!v.detail.snapshot">当前只核对状态、版本和本次依据回执，不恢复患者正文。</p
           ><el-select
             v-if="v.canReview"
             v-model="v.decision"
@@ -139,8 +131,6 @@
       @update:model-value="(value) => !value && v.closePrivate()"
     >
       <template v-if="v.captureOpen"
-        ><p
-          >只使用本项目已明确声明和逐患者授权的记录集合；最多64个条件节点、8层。缺记录、未知日期和矛盾父关联保持未知。</p
         ><fieldset :disabled="v.writePending"
           ><legend>本次明确条件</legend
           ><ResearchCohortCriteriaNode v-model="v.criteria" /><el-button

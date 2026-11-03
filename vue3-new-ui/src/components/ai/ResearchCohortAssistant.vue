@@ -1,10 +1,5 @@
 <template>
   <section aria-label="有限科研队列待核问题任务">
-    <el-alert
-      title="按所选患者和纳排条件核对记录，分别显示匹配、不匹配和未知。AI 提出待核问题，入组与导出需另行审核。"
-      type="info"
-      :closable="false"
-    />
     <p v-if="!authorized" role="status">当前会话、角色或科研来源引用不能使用本任务。</p>
     <template v-else>
       <ResearchCohortSourceInput
@@ -54,10 +49,7 @@
                 ? "已尝试"
                 : "未尝试"
           }}。</p
-        ><p v-if="v.run.cancellation_pending"
-          >停止请求已记录，原在途调用的实际回执尚未确定；未把未知用量填为零。</p
-        ><p v-if="!v.run.clinical_parts_available"
-          >当前只能查看任务状态；无权读取的原文和结果不会恢复显示。</p
+        ><p v-if="v.run.cancellation_pending">已请求停止，模型用量待确认。</p
         ><el-button v-if="v.run.clinical_parts_available" :disabled="v.busy" @click="openParts"
           >查看本次结果</el-button
         ><el-button
@@ -77,10 +69,8 @@
       width="90%"
       :close-on-click-modal="false"
       @update:model-value="(value) => !value && closePreview()"
-      ><template v-if="v.preview"
-        ><p
-          >这是当前授权公开来源和本次原问题；完整固定System、实际Task版本及请求预算仍在服务端外发前核对。</p
-        ><pre aria-label="本次公开科研来源">{{ JSON.stringify(v.preview, null, 2) }}</pre>
+      ><template v-if="v.preview">
+        <pre aria-label="本次公开科研来源">{{ JSON.stringify(v.preview, null, 2) }}</pre>
       </template></el-dialog
     >
     <el-dialog

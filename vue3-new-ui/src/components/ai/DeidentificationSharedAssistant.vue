@@ -1,6 +1,5 @@
 <template>
   <section aria-label="共享病例去标识助手">
-    <p>选择项目与患者的已授权资料，再检查待去标识的原文。模型只提出候选，修改和导出需人工复核。</p>
     <p v-if="!sessionAllowed" role="status">当前会话或角色不可使用病例去标识助手。</p>
     <p v-else-if="!configValid" role="alert"
       >当前能力配置、模式或角色不允许新任务；不会退回通用模型。</p
@@ -29,14 +28,7 @@
       />
       <small aria-label="补充问题长度">{{ Array.from(question).length }}/2000</small
       ><p v-if="questionMode === 'absent'">尚未填写补充问题。</p
-      ><p v-else-if="questionMode === 'null'">传入的问题为空值；填写后将按原文提交。</p
-      ><details
-        ><summary>输入与保存详情</summary
-        ><p
-          >问题 {{ Array.from(question).length }}/2000
-          个Unicode码点；不删除空白、BOM或改写换行。未提供、NULL与空文本分别保留。</p
-        ></details
-      >
+      ><p v-else-if="questionMode === 'null'">传入的问题为空值；填写后将按原文提交。</p>
       <el-button :disabled="!canSubmit || busy" @click="preview">预览本次资料</el-button
       ><el-button :disabled="!canSubmit || busy" @click="generate">查找去标识候选</el-button
       ><el-button @click="clearAll">清除本次问题、选择与任务</el-button>
@@ -73,11 +65,8 @@
         }
       "
     >
-      <p v-if="previewBusy">正在核对当前原件与唯一公开投影…</p
-      ><template v-if="previewValue"
-        ><p
-          >下面只展示模型所见的完整所选来源和原问题；不发送私有Case、项目授权全文或未选文书。所选正文仍是临床信息，不称匿名。</p
-        ><pre aria-label="病例去标识模型完整公开来源">{{
+      <template v-if="previewValue">
+        <pre aria-label="病例去标识模型完整公开来源">{{
           JSON.stringify(previewValue.source, null, 2)
         }}</pre
         ><pre aria-label="病例去标识模型原问题">{{ previewValue.question }}</pre>

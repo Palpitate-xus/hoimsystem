@@ -5,9 +5,7 @@
     :initial-references="references"
     :initial-objective="initialInput.objective ?? ''"
     :active="active"
-  /><p v-else role="status"
-    >当前功能配置或引用不属于明确本人练习的教学反馈范围；不能回退到通用模型输入或读取患者资料。</p
-  >
+  /><p v-else role="status">当前练习或教学配置不可用。</p>
 </template>
 <script setup>
 import { computed } from "vue";

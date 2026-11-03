@@ -1,6 +1,5 @@
 <template>
-  <section aria-label="明确单件导出依据表单"
-    ><p>登记独立导出依据、明确收件范围和有效期；不会取得额外研究读取或外部模型权限。</p>
+  <section aria-label="明确单件导出依据表单">
     <fieldset :disabled="busy">
       <el-form-item label="原记录导出依据状态"
         ><el-select
@@ -19,7 +18,6 @@
       <el-checkbox v-model="authorityKnown" aria-label="提供完整导出依据原文"
         >明确提供完整导出依据原文</el-checkbox
       ><template v-if="authorityKnown"
-        ><p>可明确输入本次文字声明；完整原UTF8文件请直接选取，保留BOM及CRLF字节。</p
         ><el-input
           v-if="rawAuthority === null"
           v-model="f.original_authority_text"

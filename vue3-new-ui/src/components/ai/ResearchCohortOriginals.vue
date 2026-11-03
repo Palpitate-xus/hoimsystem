@@ -1,12 +1,11 @@
 <template>
-  <section v-if="capture" aria-label="完整获授权研究原始记录"
-    ><p>项目声明目的：</p><pre>{{ capture.scope_original.payload.purpose }}</pre
+  <section v-if="capture" aria-label="完整获授权研究原始记录">
+    <pre>{{ capture.scope_original.payload.purpose }}</pre
     ><p
       >原项目完整患者集合：{{ capture.scope_original.payload.patient_ids.join("、") }}；记录窗口
       {{ capture.scope_original.payload.record_window.date_from }} 至
       {{ capture.scope_original.payload.record_window.date_to }}。</p
-    ><p>授权登记依据：</p><pre>{{ capture.scope_original.payload.authorization_basis }}</pre
-    ><p>外部模型处理依据：</p
+    ><pre>{{ capture.scope_original.payload.authorization_basis }}</pre
     ><pre>{{ capture.scope_original.payload.external_model_use_basis }}</pre
     ><article v-for="record in capture.records" :key="record.family + ':' + record.record_id"
       ><p

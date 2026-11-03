@@ -1,8 +1,5 @@
 <template>
   <section aria-label="科研任务独立分件审计">
-    <p
-      >科研审计不授予临床正文权限；当前项目及逐患者授权撤回后，超级管理员也只能查看技术状态、实际付费用量和不透明哈希。</p
-    >
     <template v-if="allowed && bundle">
       <p v-if="bundle.incomplete" aria-label="科研持久件缺失技术目录"
         >原目录技术记录：{{ bundle.metadata.status }}；原能力标记
@@ -28,9 +25,7 @@
           }}。</p
         ></template
       >
-      <p v-if="!bundle.parts" aria-label="科研安全技术审计范围"
-        >当前仅技术metadata与不透明SHA；原哈希是服务端锚，浏览器未重建隐去正文。未读取临床原文、模型待核问题、Task或RAW3。</p
-      >
+      <p v-if="!bundle.parts" aria-label="科研安全技术审计范围">当前仅可查看任务状态。</p>
       <pre v-if="!bundle.parts && !bundle.incomplete" aria-label="科研不透明服务端锚">{{
         opaqueAnchors
       }}</pre>

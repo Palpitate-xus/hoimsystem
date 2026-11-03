@@ -1,8 +1,6 @@
 <template>
   <section aria-label="科研队列完整来源明确选择"
-    ><el-alert title="请选择当前项目中已授权、已发布的病例来源。" type="info" :closable="false" /><p
-      v-if="!v.referencesValid"
-      role="alert"
+    ><p v-if="!v.referencesValid" role="alert"
       >科研来源引用不合法；不会转为其他输入模式或接受其他病例别名。</p
     ><p v-else-if="!v.authorized" role="status">当前会话或角色不能选择本项来源。</p
     ><template v-else
@@ -14,9 +12,8 @@
       ><p v-if="v.selected" role="status"
         >已明确选择项目 {{ v.selected.anchors.scope_id }} 的完整病例来源
         {{ v.selected.anchors.case_id }}；已清除完整原文和私人授权依据。</p
-      ><p v-else>尚未建立当前完整来源选择；不会自动选择第一项。</p
       ><p v-if="v.selected && v.selected.externalModelUse !== 'recorded_permitted'" role="status"
-        >本项目尚未记录明确外部模型处理许可；已核对的本地条件结果不授予模型调用权限。</p
+        >本项目尚未取得外部模型处理许可。</p
       ><div v-if="v.open" aria-label="本次科研病例来源目录"
         ><el-button @click="v.closeSources">关闭本次科研来源目录</el-button
         ><ResearchCohortSources

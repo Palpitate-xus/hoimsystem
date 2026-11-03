@@ -1,6 +1,5 @@
 <template>
   <section aria-label="病例去标识项目与患者来源入口">
-    <p>只读取明确项目中的单个实际患者；项目技术候选不授予研究、外发或导出权限。</p>
     <p v-if="!allowed" role="status">当前会话不能选择病例去标识来源。</p>
     <p v-else-if="!validProps" role="alert">患者、项目或资料引用无效，请从业务入口重新选择。</p>
     <template v-else>
@@ -28,9 +27,7 @@
           >下一页项目</el-button
         ></template
       >
-      <p v-if="selectedScope" aria-label="明确项目技术三锚"
-        >已选择项目 {{ selectedScope.scope_id }}；使用资料时会重新核对授权。</p
-      >
+
       <p v-if="patientId !== null" aria-label="业务绑定真实患者"
         >已绑定业务患者 {{ patientId }}，不可切换为其他患者。</p
       >
@@ -49,17 +46,12 @@
             :value="id"
             :label="'项目声明患者 ' + id"
         /></el-select>
-        <p>按所选项目的患者范围核验用途和模型处理许可。</p>
       </template>
-      <p v-else-if="selectedPatient === null" role="status"
-        >缺少实际授权患者入口。请从真实患者业务行进入，或显式读取已有Case；不提供全院患者目录。</p
-      >
+      <p v-else-if="selectedPatient === null" role="status">请先选择患者或已有病例。</p>
       <el-button v-if="pending" :disabled="busy" @click="readInitial"
         >按当前用途重读明确Case引用</el-button
       >
-      <p v-if="chosen" aria-label="当前已核对去标识Case"
-        >已核对当前普通来源 {{ chosen }}。本地选择不授予模型外发、人工复核或导出资格。</p
-      >
+
       <el-button @click="clearSelection">清除病例去标识选择</el-button>
       <DeidentificationInput
         v-if="selectedScope && positive(selectedPatient) && chosen === null"

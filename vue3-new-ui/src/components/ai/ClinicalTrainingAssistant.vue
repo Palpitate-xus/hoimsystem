@@ -1,10 +1,7 @@
 <template>
   <section aria-label="合成教学练习与AI反馈">
     <h3>合成教学练习</h3>
-    <p
-      >选择课程、完成练习，提交后查看解析；需要进一步理解时，可选择目标获取 AI
-      讲解。请勿填写真实患者资料。</p
-    >
+
     <p v-if="!authorized" role="alert">当前会话或明确提交引用无效。</p>
     <template v-else>
       <ClinicalTrainingPractice
@@ -95,8 +92,6 @@
             :disabled="v.busy"
             @click="cancel"
             >停止本次任务</el-button
-          ><p v-if="v.run.binding === null"
-            >当前只能查看任务状态；无权读取的练习或反馈不会恢复显示。</p
           ></template
         >
         <template v-if="failure"

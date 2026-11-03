@@ -1,6 +1,5 @@
 <template>
   <section aria-label="共享病例去标识任务完整分件">
-    <p>请核对标识候选，确认修改后再导出。</p>
     <p v-if="!allowed" role="status">当前会话不可读取，旧原文、问题和候选已清除。</p>
     <template v-else>
       <el-button :disabled="busy || !validId" @click="load">查看本次结果</el-button
@@ -23,8 +22,6 @@
           }}。</p
         >
         <template v-if="!bundle?.parts"
-          ><p aria-label="共享去标识仅技术范围"
-            >当前只能查看任务状态和已记录用量；无权读取的来源与结果不会恢复显示。</p
           ><details
             ><summary>任务核验标识</summary
             ><pre aria-label="共享去标识不透明锚">{{
@@ -40,12 +37,6 @@
         >
       </template>
       <template v-if="bundle?.parts">
-        <details
-          ><summary>来源与任务核验详情</summary
-          ><p aria-label="共享去标识完整核验范围"
-            >已核对所选来源、原文、模型输入和任务版本。</p
-          ></details
-        >
         <p
           >所选 {{ source.documents.length }} 个文字字段。{{
             auditOnly ? "超级管理员本次临床审计也经过当前项目与逐患者用途校验。" : ""
@@ -97,9 +88,6 @@
               >{{ d.field }}：{{
                 d.text === null ? "NULL（未记录）" : d.text === "" ? "已记录空串" : "已记录文字"
               }}</p
-            ><details
-              ><summary>原文字段核验详情</summary
-              ><p>{{ d.codepoint_length }} 个码点 / {{ d.utf8_bytes }} UTF8字节</p></details
             ><pre v-if="d.text !== null" aria-label="共享去标识完整原文字段">{{ d.text }}</pre>
           </article></div
         >

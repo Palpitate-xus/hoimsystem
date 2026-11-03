@@ -1,12 +1,6 @@
 <template>
   <section aria-label="受控脱敏候选助手" class="deidentification-assistant">
-    <p
-      >用途 deidentification_review。临床正文出站须另有 external_model
-      明确许可；即使超级管理员也不能绕过项目与逐患者授权。</p
-    >
-    <p v-if="!v.mode" role="alert"
-      >本入口只允许 deidentification_evidence 独立模式；不回退到通用任务。</p
-    >
+    <p v-if="!v.mode" role="alert">去标识配置不可用，请联系管理员。</p>
     <p v-else-if="!v.initialValid" role="alert">来源输入含空字段、外来引用或不一致范围，已拒绝。</p>
     <p v-else-if="!v.scopeRequest" role="status">请先选择项目和患者。</p>
     <p v-else-if="!v.userAllowed" role="status">当前会话角色不可读取此用途，旧资料已清除。</p>
@@ -26,9 +20,7 @@
           }
         "
       />
-      <p v-if="v.selection" aria-label="助手当前脱敏来源"
-        >已单独重读并绑定 {{ v.selection.case_id }}；来源选择不自动提交模型。</p
-      >
+
       <el-input
         v-model="v.question"
         type="textarea"
@@ -49,7 +41,7 @@
           >明确提交部分脱敏候选任务</el-button
         ></div
       >
-      <p v-if="v.busy" role="status">正在按当前范围核对；不会自动重试模型调用。</p>
+
       <p v-if="v.error" role="alert">{{ v.error }}</p>
       <el-input
         :model-value="v.runId"
@@ -104,7 +96,6 @@
       "
     >
       <template v-if="v.previewData"
-        ><p>完整所选字段和用途已核对；未发送模型，不会自动遮蔽或创建复核。</p
         ><el-button @click="v.previewTextOpen = !v.previewTextOpen">{{
           v.previewTextOpen ? "收起本次模型所见完整字段" : "显式展开本次模型所见完整字段"
         }}</el-button
@@ -112,7 +103,6 @@
           JSON.stringify(v.previewData.data.source.documents, null, 2)
         }}</pre>
       </template>
-      <p v-else>正在核对本次完整来源；关闭后迟到预览不会恢复。</p>
     </el-dialog>
   </section>
 </template>

@@ -2,11 +2,6 @@
   <section aria-label="科研队列原记录结果与待核问题">
     <p v-if="!ready" role="status">正在核对本次队列资料与结果。</p>
     <template v-else>
-      <p>以下匹配结果基于本次记录与条件；研究入组仍需另行审核。</p
-      ><details
-        ><summary>来源与任务核验详情</summary
-        ><p>已核对本次来源、研究范围、原文及Prompt版本。</p></details
-      >
       <p
         >明确患者集合 {{ data.source.counts.declared_patients }}；原记录条件匹配
         {{ data.source.counts.recorded_true }}；原记录条件不匹配
@@ -53,9 +48,8 @@
       ><template v-if="rawOpen">
         <pre aria-label="科研任务原始输入TEXT">{{ data.task.input_json }}</pre
         ><pre aria-label="科研任务原始证据TEXT">{{ data.task.evidence_json }}</pre
-        ><pre aria-label="科研任务原始元数据TEXT">{{ data.task.context_metadata_json }}</pre
-        ><p>原SHA按各字符串UTF8逐字核对，未将重新序列化的对象称为原TEXT。</p></template
-      >
+        ><pre aria-label="科研任务原始元数据TEXT">{{ data.task.context_metadata_json }}</pre>
+      </template>
     </template>
     <p v-if="error" role="alert">{{ error }}</p>
     <el-dialog
@@ -64,7 +58,6 @@
       :close-on-click-modal="false"
       @update:model-value="(value) => !value && closeEvidence()"
       ><template v-if="evidence"
-        ><p>引用位置按本次模型输入的Unicode码点计算。</p
         ><blockquote>{{ evidence.quote }}</blockquote
         ><pre>{{ evidence.target.text }}</pre
         ><p

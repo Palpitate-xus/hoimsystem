@@ -190,6 +190,12 @@ module.exports = {
     new VueLoaderPlugin(),
     Components({
       dts: false,
+      // These editors are imported by their feature panels, rather than registered globally.
+      globsExclude: [
+        "src/components/AIBedSources/SourceForm.vue",
+        "src/components/AIRosterSources/SourceForm.vue",
+        "src/components/InpatientSupportSourcePanel/SourceForm.vue",
+      ],
       resolvers: [ElementPlusResolver({ importStyle: mode === "production" ? false : "css" })],
     }),
     new DefinePlugin({

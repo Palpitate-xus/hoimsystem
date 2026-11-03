@@ -601,7 +601,7 @@ test("legacy workbench URLs retain explicit feature, patient and encounter bindi
   await expect(assistant).toHaveCount(1);
   await expect(assistant.getByRole("combobox", { name: "患者", exact: true })).toBeDisabled();
   await expect(assistant.getByRole("combobox", { name: "本次就诊", exact: true })).toBeDisabled();
-  await expect(page.locator(".side-container .el-menu")).not.toContainText("AI 业务助手");
+  await expect(page.locator(".side-container .el-menu").first()).not.toContainText("AI 业务助手");
   await generate(assistant).click();
   await expect.poll(() => submissions(state).length).toBe(1);
   expect(submissions(state)[0].body).toMatchObject({

@@ -154,7 +154,7 @@ test('390px 弹窗下拉保留可选项、选择和键盘关闭，页面不横�
 
 test('390px 开立医嘱的六项分类完整可点击，切换后准确选中且取消不提交', async ({ page }, info) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  const state = await setupEmptyPage(page, server, backend, 'doctor');
+  const state = await setupEmptyPage(page, server, backend, 'admin');
   const patient = { admission_id: 'isolated-mobile-order-admission', patient_id: 901, doctor_id: 73, patient_name: '隔离医嘱布局患者', bed_no: 'A01', admission_no: 'LAYOUT-MOBILE-001', admission_diagnosis: '仅布局回归' };
   await page.route('**/api/admission/getInpatientList*', route => route.fulfill({ json: { code: 200, data: [patient] } }));
   await page.goto(server.origin + '/#/inpatient/inpatientOrder');
@@ -247,7 +247,8 @@ test('横向布局和标签栏切换保留当前业务页，设置控件可继�
   await expect(page.locator('#tabs-container')).toBeVisible();
   await page.getByRole('button', { name: '主题配置', exact: true }).click();
   const drawer = page.getByRole('dialog', { name: '主题配置', exact: true });
-  await drawer.getByRole('switch', { name: '多标签页', exact: true }).click();
+  await drawer.getByRole('switch', { name: '多标签页', exact: true }).focus();
+  await page.keyboard.press('Space');
   await expect(page.locator('#tabs-container')).toHaveCount(0);
   await drawer.getByRole('button', { name: '保存设置', exact: true }).click();
   await page.getByRole('button', { name: '主题配置', exact: true }).click();
@@ -258,7 +259,8 @@ test('横向布局和标签栏切换保留当前业务页，设置控件可继�
   await expect(page.locator('.page-toolbar').getByRole('button', { name: '新增医生', exact: true })).toBeVisible();
   await expect(page.locator('#tabs-container')).toHaveCount(0);
   await page.getByRole('button', { name: '主题配置', exact: true }).click();
-  await drawer.getByRole('switch', { name: '多标签页', exact: true }).click();
+  await drawer.getByRole('switch', { name: '多标签页', exact: true }).focus();
+  await page.keyboard.press('Space');
   await expect(page.locator('#tabs-container')).toBeVisible();
   await drawer.getByRole('button', { name: '保存设置', exact: true }).click();
   expectHealthyState(state);

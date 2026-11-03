@@ -10,6 +10,8 @@ The sidebar keeps Home first and orders workflow groups by role, with system set
 
 Medical business icons live in `src/components/medicalIcons.js` on a shared 24px grid with rounded 1.75px strokes. They are explicitly registered in `src/utils/icons.js` and shared by routes, workflow groups, tabs and dashboard entries. See the [medical icon verification](../doc/validation/2026-10-29-medical-icons.md).
 
+The HOIM medical mark in the header and the browser favicon share `public/medical-cross.svg`. The header mark follows the blue, green and purple themes and remains visible in the collapsed sidebar.
+
 Pages share design tokens, control sizes and responsive layouts for filters, actions, forms, dialogs and empty lists. Reuse classes such as `page-toolbar` and `form-grid`; see the [UI and code conventions](../doc/ui-design.md).
 
 Results from 314 browser cases, source checks and the local preview are recorded in the [UI and source verification](../doc/validation/2026-11-03-ui-refinement.md).
@@ -29,7 +31,7 @@ See [package.json](package.json) for dependency ranges and commands, and [packag
 ```text
 vue3-new-ui/
 ├── src/
-│   ├── views/          # Business pages, AI workbench and management center
+│   ├── views/          # Business pages, AI task page and management center
 │   ├── components/     # Business components, shared assistant and domain AI panels
 │   ├── api/            # API clients and source/result contracts
 │   ├── router/         # Routes and role metadata
@@ -79,20 +81,27 @@ VUE_APP_MOCK_ENABLE=true npm run serve:rspack
 
 [rspack.js](rspack.js) and the development middleware read this flag; its default is `false`. The default startup command connects to FastAPI through the proxy.
 
-## AI workbench and business entry points
+## AI workflow actions and floating assistant
+
+Open AI tasks through existing workflow actions or the assistant at the bottom right. Its non-modal window keeps the business page interactive and supports minimizing and expanding.
 
 | Entry | Usage |
 | --- | --- |
-| `/#/ai/workbench` | AI business assistant: select an authorized capability and patient or business scope, review the inputs, submit a task, and inspect results, evidence and review feedback |
-| `/#/ai/manage` | AI management center: the `super_admin` role manages features, models, Prompts, knowledge, sources and access, and inspects tasks, usage and audit records |
 | Business record rows | Actions such as “检查病历” (review record), “核查处方” (review prescription), “核查用药” (review medication) and “术前评估” (preoperative assessment) carry the current record, patient and encounter scope |
+| Bottom-right AI assistant | Select an authorized capability, review the patient or business scope, enter a question, and inspect results and evidence within the current page |
 | Operational and source pages | Bed, inventory, operational reporting, drug label and research pages provide the relevant source selection, review and analysis entry points |
+| System management → AI management center (`/#/ai/manage`) | The `super_admin` role manages features, models, Prompts, knowledge, sources and access, and inspects tasks, usage and audit records |
+| `/#/ai/workbench` | Access the task page directly |
+
+On inpatient orders, inpatient records, the nursing station, inpatient charges and discharge pages, the assistant starts with the patient and admission explicitly selected by the user. It leaves them empty until a patient is selected. Row actions retain their exact record and source bindings.
+
+Minimizing preserves the current input. Closing the assistant, changing the page or patient, or changing the signed-in identity or authorization destroys the current context. Review generated content, then edit, sign and submit it through the original business page.
 
 The [80-capability catalog](../doc/ai-capabilities.md) covers text summaries and clinical references, document drafts, medication checks, patient communication, speech, imaging, ECG, risk rules, operational forecasting, research and training. Available tasks follow role permissions, feature configuration and the intended use of the selected sources. Results present evidence, missing information and items for human review.
 
 ### Super administrator management
 
-The management center contains 41 entries in four groups, with a searchable “查找管理入口” directory:
+The sidebar exposes AI management only under System management for the super administrator. The management center contains 41 entries in four groups, with a searchable “查找管理入口” directory:
 
 | Group | Contents |
 | --- | --- |

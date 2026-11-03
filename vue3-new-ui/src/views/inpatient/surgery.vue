@@ -45,11 +45,7 @@
           <el-button type="primary" size="small" @click="loadApplications">查询</el-button>
         </div>
       </template>
-      <p v-if="canOptimizeSurgery"
-        >已明确勾选
-        {{ surgeryCohort.length }}
-        件原申请；一次完整场景最多256件。勾选只声明病例队列，实际照护、科室与来源由服务器重新核对。</p
-      >
+      <el-tag v-if="canOptimizeSurgery">已选择 {{ surgeryCohort.length }} 件</el-tag>
       <el-table
         :data="applications"
         row-key="application_id"
@@ -131,12 +127,7 @@
       destroy-on-close
       @closed="!surgeryOriginalOpen && (surgeryOriginalId = null)"
     >
-      <p
-        >原申请
-        {{
-          surgeryOriginalId
-        }}。原需求、观测与阶段估计分别登记；专业签署使用当前账号实际医师别名，超级管理员的技术审核不代替专业签署。</p
-      >
+      <el-tag>{{ surgeryOriginalId }}</el-tag>
       <ai-surgery-sources
         v-if="surgeryOriginalOpen && surgeryOriginalId && canRecordSurgeryOriginal"
         :application-id="surgeryOriginalId"
@@ -150,10 +141,7 @@
       destroy-on-close
       @closed="!surgeryBusyOpen && (surgeryBusyId = null)"
     >
-      <p
-        >原排台 {{ surgeryBusyId }}。明确选择实际资源映射并登记 UTC
-        区间；旧日期与房间文字不自动转换成占用或资格。</p
-      >
+      <el-tag>{{ surgeryBusyId }}</el-tag>
       <ai-surgery-sources
         v-if="surgeryBusyOpen && surgeryBusyId && canRecordSurgeryBusy"
         :legacy-schedule-id="surgeryBusyId"

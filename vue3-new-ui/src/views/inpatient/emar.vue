@@ -51,11 +51,6 @@
       width="560px"
       :close-on-click-modal="false"
     >
-      <el-alert
-        title="请先扫描患者腕带/就诊卡，再逐一扫描本次医嘱中的药品条码。"
-        type="warning"
-        :closable="false"
-      />
       <el-form class="dialog-form" label-width="120px" style="margin-top: 18px">
         <el-form-item label="患者">
           <strong>{{ selected?.patient_name }}</strong>

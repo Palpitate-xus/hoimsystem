@@ -153,8 +153,7 @@
               ><div v-if="row.calculation_version !== 'manual_components_v2'"
                 >原记录说明（未核实）：{{ row.interpretation ?? "未记录" }}</div
               ><template v-else
-                ><div>{{ row.score_definition ?? "版本未记录" }}</div
-                ><div>{{ row.scope_note ?? "仅汇总人工分项，须结合原始资料核实。" }}</div></template
+                ><div>{{ row.score_definition ?? "版本未记录" }}</div></template
               ></template
             ></el-table-column
           >
@@ -426,11 +425,7 @@
       title="批次流转"
       width="400px"
     >
-      <el-alert
-        :closable="false"
-        :title="`当前状态：${pivasCurrent.status_text}；配置与核对须双人`"
-        type="info"
-      />
+      <el-tag type="info">{{ pivasCurrent.status_text }}</el-tag>
       <el-form class="dialog-form" label-width="100px" style="margin-top: 12px">
         <el-form-item label="目标状态">
           <el-select v-model="pivasTransitionStatus">
@@ -490,12 +485,7 @@
             ><el-radio value="pacu">PACU</el-radio></el-radio-group
           ></el-form-item
         >
-        <p class="sofa-hint"
-          >{{
-            scoreDefinitions[scoreForm.score_type]
-          }}。所有分项须人工明确录入；未测、无法评估或缺项时不能计算。汇总不判断死亡风险、器官功能或
-          PACU 转出条件。</p
-        >
+
         <el-form-item
           v-for="field in currentScoreFields"
           :key="`${scoreForm.score_type}:${field.key}`"
@@ -530,9 +520,6 @@
             aria-label="评分评估时点"
             placeholder="如 2026-10-20T08:30:00+08:00，可留空"
         /></el-form-item>
-        <p class="sofa-hint"
-          >留空时点仅保存登记时间。住院 ID 留空时不提供固定本次住院的 AI 入口。</p
-        >
       </el-form>
       <template #footer
         ><el-button @click="scoreDialogVisible = false">取消</el-button
@@ -704,13 +691,6 @@ export default {
       scoreSubmitting: false,
       scoreEpoch: 0,
       scoreLoadSequence: 0,
-      scoreDefinitions: {
-        gcs: "GCS 人工分项",
-        apache2: "APACHE II 人工分项（APS已由人员汇总）",
-        sofa: "SOFA 原1996版人工分项",
-        aldrete: "Aldrete 原1970肤色版",
-        steward: "Steward 原1975版人工分项",
-      },
       pathwayLoading: false,
       pathwayData: [],
       pathwayQuery: { status: null },

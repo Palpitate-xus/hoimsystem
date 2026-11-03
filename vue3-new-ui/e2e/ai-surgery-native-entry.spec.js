@@ -50,7 +50,7 @@ async function setup(page, role = 'super_admin', { nativeBusiness = false, prote
   });
   return state;
 }
-async function choose(page, label, option, container = page) { const input = container.getByRole('combobox', { name: label, exact: true }); await input.click(); await input.press('ArrowDown'); await page.locator('[id="' + await input.getAttribute('aria-controls') + '"]').getByRole('option', { name: option, exact: true }).click(); }
+async function choose(page, label, option, container = page) { const input = container.getByRole('combobox', { name: label, exact: true }); await input.locator('xpath=ancestor::div[contains(@class, "el-select__wrapper")][1]').click(); await input.press('ArrowDown'); await page.locator('[id="' + await input.getAttribute('aria-controls') + '"]').getByRole('option', { name: option, exact: true }).click(); }
 function bootstrapChecked(state) { expect(state.bootstrap).toEqual([{ method: 'POST', path: '/api/userInfo', body: { accesstoken: 'synthetic-surgery-production-entry' } }]); expect(state.errors).toEqual([]); }
 
 test('生产手术申请实际checkbox队列进入本地完整场景，原申请不混成患者外部优化输入', async ({ page }) => {

@@ -22,8 +22,9 @@ async function toolbarGeometry(page) {
         // Measure the complete control once, not its internal input or icon.
         return !node.parentElement.closest(selector)?.closest('.page-toolbar');
       }).map(node => {
-        const rect = node.getBoundingClientRect();
-        const style = getComputedStyle(node.matches('.el-input') ? node.querySelector('.el-input__wrapper') || node : node.matches('.el-select') ? node.querySelector('.el-select__wrapper') || node : node);
+        const surface = node.matches('.el-input') ? node.querySelector('.el-input__wrapper') || node : node.matches('.el-select') ? node.querySelector('.el-select__wrapper') || node : node;
+        const rect = surface.getBoundingClientRect();
+        const style = getComputedStyle(surface);
         return { kind: node.matches('.el-button') ? 'button' : node.matches('.el-select') ? 'select' : node.matches('.el-range-editor') ? 'date-range' : node.matches('.el-input-number') ? 'number' : 'input', label: node.textContent.trim().slice(0, 35) || node.querySelector('input')?.placeholder || '', left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom, height: rect.height, center: rect.top + rect.height / 2, radius: style.borderRadius, font_size: style.fontSize, class: node.className };
       });
       const rows = [];

@@ -43,7 +43,8 @@ for (const width of [1440, 390]) {
       expect(before.x + before.width).toBeLessThanOrEqual(width);
       const controls = await panel.locator('.auth-form > .el-form-item .el-input,.auth-form > .el-form-item .el-select,.auth-submit').evaluateAll(nodes => nodes.filter(node => !node.parentElement.closest('.el-input,.el-select')).map(node => {
         const rect = node.getBoundingClientRect();
-        return { x: rect.x, right: rect.right, height: rect.height };
+        const wrapper = node.querySelector('.el-input__wrapper,.el-select__wrapper');
+        return { x: rect.x, right: rect.right, height: rect.height, wrapper_height: wrapper?.getBoundingClientRect().height ?? rect.height };
       }));
       expect(controls.length).toBeGreaterThanOrEqual(scenario.path === '/login' ? 3 : 8);
       expect(Math.max(...controls.map(control => control.x)) - Math.min(...controls.map(control => control.x)), JSON.stringify(controls)).toBeLessThanOrEqual(2);
@@ -51,6 +52,8 @@ for (const width of [1440, 390]) {
       for (const control of controls) {
         expect(control.x).toBeGreaterThanOrEqual(0);
         expect(control.right).toBeLessThanOrEqual(width);
+        expect(control.height, '输入/选择/日期和提交按钮外层均为40px').toBeCloseTo(40, 1);
+        expect(control.wrapper_height, '控件实际绘制wrapper含边框和padding后仍为40px').toBeCloseTo(40, 1);
       }
 
       await panel.getByLabel('用户名', { exact: true }).fill('isolated-auth-layout');

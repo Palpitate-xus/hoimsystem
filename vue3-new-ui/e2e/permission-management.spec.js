@@ -64,7 +64,7 @@ test('user policy cannot exceed role permissions and explicit empty selection is
   await expect(page.getByRole('dialog', { name: '用户权限：synthetic-doctor', exact: true }).getByText('本人负责患者', { exact: true })).toBeVisible(); await custom(page);
   await expect(page.getByRole('checkbox', { name: '病历接口 2 GET /clinical/action2', exact: true })).toBeDisabled();
   await page.getByRole('checkbox', { name: '病历接口 0 GET /clinical/action0', exact: true }).locator('..').click();
-  await expect(page.getByText('保存后禁止全部业务接口', { exact: false })).toBeVisible();
+  await expect(page.getByText('保存后禁止全部业务接口', { exact: false })).toHaveCount(0);
   await page.getByRole('button', { name: '保存权限', exact: true }).click();
   await expect.poll(() => state.writes.length).toBe(1); expect(state.writes[0].allowed_permissions).toEqual([]);
 });

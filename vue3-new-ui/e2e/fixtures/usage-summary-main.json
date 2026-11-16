@@ -1,11 +1,11 @@
 {
   "schema_version": "global_ai_usage_actual_packets_v1",
   "scope": "Seven exact positive actual Main/JWT usage HTTP responses and original role-denial status controls from whole16-case API/current-read suite; one separate actual78 local worker/service aggregate, explicitly not HTTP. Synthetic controlled data only. No result/Source content certification.",
-  "backend_capture_head": "3cce378dd66f2449705bb7dfef565af3c2853a75",
-  "backend_source_freeze_sha256": "5604e3b236686cc59eb2c836689b1a2da10d26c5fc94f86882a02a8d2522dcc3",
-  "capture_sha256": "46a5d150d3b9625e350398d57c3c1dd10b54925dcf58a12557c978e9b7cd82be",
+  "backend_capture_head": "937a2e162b038e087dfad82bbd8eedf63f961a0b",
+  "backend_source_freeze_sha256": "c96d2dc267bab1632b07948ab5983c715f7928138cf52c470be1ef4c40b6f277",
+  "capture_sha256": "3cf9e7c5b642eed3d9ee6ce4f62d5e55876b0df5e8fe99bfef925f7ae61492a5",
   "backend_bindings": {
-    "fastapi_be/app/routers/ai_admin.py": "433e7c154688037a8fb61d2a51692cfec979953775b76b800005c52a2f866c77",
+    "fastapi_be/app/routers/ai_admin.py": "f485369ac0f0be022150f40e3663524b73261debbb5efb5b8c6f1c6739d565fb",
     "fastapi_be/app/ai/admin_read_snapshot.py": "6b46463d6ccfa2cea4c635bdf05cfe39289f02c03a65b9e35c1310e533a34e62",
     "fastapi_be/app/ai/admin_usage_receipts.py": "fe0e13b0510ca2e307d1d5214d7c62465601992dc783c0065fb3baed0fc021d7",
     "fastapi_be/app/ai/admin_usage_summary.py": "a5447fd08ec8eefb62b316db24fb9ec6f090dc5f918c7ad2d400e0163abae503",
@@ -461,7 +461,7 @@
             "local_calculation_attempted_count": 1,
             "local_calculation_unattempted_count": 0,
             "local_calculation_unknown_count": 0,
-            "local_calculation_ms_known_sum": 6,
+            "local_calculation_ms_known_sum": 7,
             "local_calculation_ms_known_count": 1
           }
         ]

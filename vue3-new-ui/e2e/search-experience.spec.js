@@ -546,8 +546,10 @@ test("model service search combines visible status and type, matches IDs and tre
     .click();
   const dialog = page.getByRole("dialog", { name: "完整目录能力1：功能配置", exact: true });
   const model = dialog.getByRole("combobox", { name: "搜索可选模型服务", exact: true });
-  await model.click();
-  await expect(page.getByRole("option")).toHaveCount(3);
+  await model.focus();
+  await model.pressSequentially("Ω");
+  await expect(page.getByText("未找到匹配模型服务", { exact: true })).toBeVisible();
+  await model.press("Escape");
   await model.fill("不存在的可选模型服务");
   await expect(page.getByText("未找到匹配模型服务", { exact: true })).toBeVisible();
   await model.press("Escape");
@@ -567,7 +569,13 @@ test("filtering historical Prompt versions does not replace the current draft un
   const text = dialog.getByRole("textbox", { name: "任务 Prompt", exact: true });
   await text.fill("PRIVATE_UNSAVED_PROMPT");
   const select = dialog.getByRole("combobox", { name: "搜索Prompt版本", exact: true });
+  await select.focus();
+  await select.pressSequentially("Ω");
+  await expect(page.getByText("未找到匹配版本", { exact: true })).toBeVisible();
+  await expect(text).toHaveValue("PRIVATE_UNSAVED_PROMPT");
+  await select.press("Escape");
   await select.fill("复核 范围");
+  await expect(page.getByRole("option")).toHaveCount(1);
   await expect(
     page.getByRole("option", { name: "v7 · 增加复核资料范围", exact: true })
   ).toBeVisible();
@@ -578,6 +586,7 @@ test("filtering historical Prompt versions does not replace the current draft un
   await select.press("Escape");
   await expect(text).toHaveValue("PRIVATE_UNSAVED_PROMPT");
   await select.fill("V7");
+  await expect(page.getByRole("option")).toHaveCount(1);
   await page.getByRole("option", { name: "v7 · 增加复核资料范围", exact: true }).click();
   await expect(text).toHaveValue("历史版本七的原任务正文");
   await dialog.locator(".el-dialog__headerbtn").click();

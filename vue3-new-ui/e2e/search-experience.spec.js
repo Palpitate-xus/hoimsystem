@@ -703,3 +703,124 @@ for (const path of ["/inpatient/inpatientOrder", "/inpatient/emr"])
       state.calls.filter((call) => call.path === "/api/admission/getInpatientList")
     ).toHaveLength(1);
   });
+
+const doctorDirectory = Array.from({ length: 33 }, (_, index) => ({
+  id: index + 1,
+  name: index === 30 ? "主列表医生31" : index === 24 ? "远端主任医生25" : `医生目录${index + 1}`,
+  sex: "男",
+  permission: "doctor",
+  department_id: 1,
+  department: "原科室",
+}));
+const departmentDirectory = Array.from({ length: 33 }, (_, index) => ({
+  id: index + 1,
+  name: index === 30 ? "主列表科室31" : index === 24 ? "远端科室25" : `科室目录${index + 1}`,
+  phone: "",
+  location: "",
+  campus_id: 1,
+  campus_name: "原院区",
+  director: "",
+  director_id: null,
+}));
+async function directoryResponse(call) {
+  if (call.method !== "GET") return;
+  if (call.path === "/api/campusManagement/getList")
+    return { code: 200, data: [{ id: 1, name: "原院区" }] };
+  const source =
+    call.path === "/api/doctorManagement/getList"
+      ? doctorDirectory
+      : call.path === "/api/departmentManagement/getList"
+        ? departmentDirectory
+        : null;
+  if (!source) return;
+  const keyword = String(call.query.keyword || "")
+    .normalize("NFKC")
+    .toLowerCase()
+    .trim();
+  const filtered = source.filter((item) => item.name.toLowerCase().includes(keyword));
+  const size = Number(call.query.page_size || 20),
+    start = (Number(call.query.page || 1) - 1) * size;
+  return { code: 200, data: filtered.slice(start, start + size), total: filtered.length };
+}
+for (const directory of [
+  {
+    path: "/admin/doctorManagement",
+    main: "/api/doctorManagement/getList",
+    source: "/api/departmentManagement/getList",
+    search: "搜索医生",
+    match: "主列表医生31",
+    next: "医生目录11",
+    dialog: "新增医生",
+    selector: "搜索医生科室",
+    remote: "远端科室25",
+  },
+  {
+    path: "/admin/departmentManagement",
+    main: "/api/departmentManagement/getList",
+    source: "/api/doctorManagement/getList",
+    search: "搜索科室",
+    match: "主列表科室31",
+    next: "科室目录11",
+    dialog: "新增科室",
+    selector: "搜索主任医生",
+    remote: "远端主任医生25",
+  },
+])
+  test(`${directory.path} searches every server page and its remote relation uses an independent directory query`, async ({
+    page,
+  }) => {
+    const state = await boot(page, {
+      path: directory.path,
+      role: "super_admin",
+      respond: directoryResponse,
+    });
+    const main = page.locator(".app-main-height");
+    await main.locator(".el-pagination .btn-next").click();
+    await expect(
+      main
+        .getByRole("row")
+        .filter({ has: page.getByRole("cell", { name: directory.next, exact: true }) })
+    ).toBeVisible();
+    const search = main.getByRole("textbox", { name: directory.search, exact: true });
+    await search.fill(directory.match);
+    await search.press("Enter");
+    await expect(main.locator(".el-table__body tbody tr")).toHaveCount(1);
+    await expect(main.getByRole("cell", { name: directory.match, exact: true })).toBeVisible();
+    const mainCalls = state.calls.filter((call) => call.path === directory.main);
+    expect(mainCalls.at(-1).query).toMatchObject({
+      keyword: directory.match,
+      page: "1",
+      page_size: "10",
+    });
+    await main.getByRole("button", { name: directory.dialog, exact: true }).click();
+    const dialog = page.getByRole("dialog", { name: directory.dialog, exact: true });
+    const select = dialog.getByRole("combobox", { name: directory.selector, exact: true });
+    await select.press("ArrowDown");
+    await expect
+      .poll(() =>
+        state.calls.some(
+          (call) =>
+            call.path === directory.source && call.query.page_size === "20" && !call.query.keyword
+        )
+      )
+      .toBe(true);
+    await select.fill(directory.remote);
+    const option = page.getByRole("option", { name: `${directory.remote} · #25`, exact: true });
+    await expect(option).toBeVisible();
+    await option.click();
+    await expect(dialog.locator(".el-select").filter({ has: select })).toContainText(
+      directory.remote
+    );
+    expect(state.calls.filter((call) => call.path === directory.source).at(-1).query).toMatchObject(
+      { keyword: directory.remote, page: "1", page_size: "20" }
+    );
+    expect(
+      state.calls
+        .filter((call) => call.path === directory.source)
+        .some((call) => call.query.keyword === directory.match)
+    ).toBe(false);
+    expect(state.calls.filter((call) => call.path === directory.main)).toHaveLength(
+      mainCalls.length
+    );
+    await dialog.getByRole("button", { name: "取消", exact: true }).click();
+  });

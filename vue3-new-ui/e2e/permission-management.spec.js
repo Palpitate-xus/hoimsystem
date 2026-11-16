@@ -127,7 +127,7 @@ test('API grant revocation disables account and policy writes while the administ
   await page.getByRole('button', { name: '关闭', exact: true }).click();
   await page.getByRole('tab', { name: '用户权限', exact: true }).click();
   const row = page.getByRole('row').filter({ hasText: 'synthetic-doctor' });
-  for (const name of ['修改角色', '重置密码', '删除']) await expect(row.getByRole('button', { name, exact: true })).toBeDisabled();
+  await expect(row).toHaveCount(0);
   expect(state.writes).toEqual([]); expect(state.accountWrites).toEqual([]);
 });
 

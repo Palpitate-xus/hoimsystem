@@ -1,0 +1,252 @@
+"""Mounted directory searches filter the full authorized query before pagination."""
+
+import pytest
+
+from app.access_models import AccessPolicy
+from app.models import Department, Doctor, User
+
+
+ENDPOINTS = {
+    "users": "/api/user/getList",
+    "doctors": "/api/doctorManagement/getList",
+    "departments": "/api/departmentManagement/getList",
+}
+
+
+@pytest.fixture
+def search_directory(db_session, seed_data):
+    users, doctors, departments = [], [], []
+    literal_rows = {}
+    for index in range(24):
+        user = User(
+            user_id=510000 + index,
+            username=f"srchdoc{index:02d}",
+            password=seed_data["doctor_user"].password,
+            user_role="doctor",
+        )
+        department = Department(
+            name=f"Search科室{index:02d}",
+            phone=f"0100000{index:04d}",
+            location=f"Test楼{index:02d}",
+        )
+        db_session.add_all([user, department])
+        db_session.flush()
+        doctor = Doctor(
+            name=f"Search医生{index:02d}",
+            sex=1,
+            department_id=department.department_id,
+            title="主任医师" if index == 23 else "医师",
+            education="博士",
+            phone=f"1390000{index:04d}",
+            permission="doctor",
+            user_id=user.user_id,
+        )
+        db_session.add(doctor)
+        db_session.flush()
+        if index:
+            department.director = doctor.doctor_id
+        users.append(user)
+        doctors.append(doctor)
+        departments.append(department)
+
+    for index in range(3):
+        user = User(
+            username=f"srchnurse{index}",
+            password=seed_data["nurse_user"].password,
+            user_role="nurse",
+        )
+        db_session.add(user)
+        users.append(user)
+
+    for character in ("%", "_", "\\"):
+        user = User(
+            username=f"lit{character}user",
+            password=seed_data["doctor_user"].password,
+            user_role="doctor",
+        )
+        department = Department(name=f"Literal{character}科室", location="特殊字符楼")
+        db_session.add_all([user, department])
+        db_session.flush()
+        doctor = Doctor(
+            name=f"Literal{character}医生",
+            department_id=department.department_id,
+            permission="doctor",
+            user_id=user.user_id,
+        )
+        db_session.add(doctor)
+        db_session.flush()
+        users.append(user)
+        doctors.append(doctor)
+        departments.append(department)
+        literal_rows[character] = {
+            "users": user.user_id,
+            "doctors": doctor.doctor_id,
+            "departments": department.department_id,
+        }
+
+    db_session.commit()
+    user_ids = [user.user_id for user in users]
+    doctor_ids = [doctor.doctor_id for doctor in doctors]
+    department_ids = [department.department_id for department in departments]
+    yield {
+        "seed": seed_data,
+        "users": users,
+        "doctors": doctors,
+        "departments": departments,
+        "literal": literal_rows,
+    }
+    db_session.rollback()
+    db_session.query(Doctor).filter(Doctor.doctor_id.in_(doctor_ids)).delete(synchronize_session=False)
+    db_session.query(Department).filter(Department.department_id.in_(department_ids)).delete(synchronize_session=False)
+    db_session.query(User).filter(User.user_id.in_(user_ids)).delete(synchronize_session=False)
+    db_session.commit()
+
+
+def admin_headers(directory, auth_headers):
+    return auth_headers(directory["seed"]["admin_user"].username)
+
+
+async def directory_reply(client, kind, headers, **params):
+    response = await client.get(ENDPOINTS[kind], headers=headers, params=params)
+    assert response.status_code == 200, response.text
+    body = response.json()
+    assert body["code"] == 200
+    return body
+
+
+@pytest.mark.asyncio
+async def test_user_search_filters_before_paging_and_finds_tail(async_client, search_directory, auth_headers):
+    headers = admin_headers(search_directory, auth_headers)
+    first = await directory_reply(async_client, "users", headers, keyword="srchdoc", page=1, page_size=20)
+    assert first["total"] == 24
+    assert [row["user_id"] for row in first["data"]] == [row.user_id for row in search_directory["users"][:20]]
+    tail = await directory_reply(async_client, "users", headers, keyword="srchdoc23", page=1, page_size=20)
+    assert tail["total"] == 1
+    assert tail["data"] == [{"user_id": 510023, "username": "srchdoc23", "user_role": "doctor"}]
+    second = await directory_reply(async_client, "users", headers, keyword="srchdoc", page=2, page_size=20)
+    assert second["total"] == 24
+    assert [row["user_id"] for row in second["data"]] == [510020, 510021, 510022, 510023]
+    assert all(set(row) == {"user_id", "username", "user_role"} for row in first["data"])
+
+
+@pytest.mark.asyncio
+async def test_user_id_is_exact_role_filter_composes_and_nfkc_words_are_anded(async_client, search_directory, auth_headers):
+    headers = admin_headers(search_directory, auth_headers)
+    exact = await directory_reply(async_client, "users", headers, keyword="５１００２３", role="doctor", page=1, page_size=20)
+    assert exact["total"] == 1
+    assert exact["data"][0]["user_id"] == 510023
+    partial = await directory_reply(async_client, "users", headers, keyword="5100", page=1, page_size=20)
+    assert partial["total"] == 0
+    words = await directory_reply(async_client, "users", headers, keyword="ＳＲＣＨＤＯＣ 23", page=1, page_size=20)
+    assert [row["user_id"] for row in words["data"]] == [510023]
+    denied_role = await directory_reply(async_client, "users", headers, keyword="srchdoc23", role="nurse", page=1, page_size=20)
+    assert denied_role["total"] == 0
+    nurses = await directory_reply(async_client, "users", headers, keyword="srch", role="nurse", page=2, page_size=2)
+    assert nurses["total"] == 3
+    assert [row["username"] for row in nurses["data"]] == ["srchnurse2"]
+
+
+@pytest.mark.asyncio
+async def test_doctor_search_joins_department_and_filters_before_count_and_page(async_client, search_directory, auth_headers):
+    headers = admin_headers(search_directory, auth_headers)
+    tail = await directory_reply(async_client, "doctors", headers, keyword="Search科室23", page=1, page_size=20)
+    assert tail["total"] == 1
+    row = tail["data"][0]
+    assert row["id"] == search_directory["doctors"][23].doctor_id
+    assert type(row["department"]) is int
+    assert row["department"] == search_directory["departments"][23].department_id
+    assert row["department_name"] == "Search科室23"
+    words = await directory_reply(async_client, "doctors", headers, keyword="ｓｅａｒｃｈ科室23 主任医师", page=1, page_size=20)
+    assert words["data"] == tail["data"]
+    page = await directory_reply(async_client, "doctors", headers, keyword="Search医生", page=3, page_size=10)
+    assert page["total"] == 24
+    assert [item["id"] for item in page["data"]] == [item.doctor_id for item in search_directory["doctors"][20:24]]
+
+
+@pytest.mark.asyncio
+async def test_department_search_joins_director_and_keeps_typed_identity(async_client, search_directory, auth_headers):
+    headers = admin_headers(search_directory, auth_headers)
+    tail = await directory_reply(async_client, "departments", headers, keyword="Search医生23", page=1, page_size=20)
+    assert tail["total"] == 1
+    row = tail["data"][0]
+    assert row["id"] == search_directory["departments"][23].department_id
+    assert row["director"] == "Search医生23"
+    assert type(row["director_id"]) is int
+    assert row["director_id"] == search_directory["doctors"][23].doctor_id
+    words = await directory_reply(async_client, "departments", headers, keyword="ｓｅａｒｃｈ医生23 test楼23", page=1, page_size=20)
+    assert words["data"] == tail["data"]
+    page = await directory_reply(async_client, "departments", headers, keyword="Search科室", page=3, page_size=10)
+    assert page["total"] == 24
+    assert [item["id"] for item in page["data"]] == [item.department_id for item in search_directory["departments"][20:24]]
+    no_director = await directory_reply(async_client, "departments", headers, keyword="Search科室00", page=1, page_size=20)
+    assert no_director["data"][0]["director_id"] is None
+    assert no_director["data"][0]["director"] == ""
+
+
+@pytest.mark.asyncio
+async def test_sql_pattern_characters_are_literal_across_all_directories(async_client, search_directory, auth_headers):
+    headers = admin_headers(search_directory, auth_headers)
+    for character, identities in search_directory["literal"].items():
+        for kind, expected_id in identities.items():
+            reply = await directory_reply(async_client, kind, headers, keyword=character, page=1, page_size=100)
+            key = "user_id" if kind == "users" else "id"
+            assert reply["total"] == 1, (kind, character, reply)
+            assert [row[key] for row in reply["data"]] == [expected_id]
+
+
+@pytest.mark.asyncio
+async def test_blank_search_matches_unfiltered_pages_and_empty_pages_keep_total(async_client, search_directory, auth_headers):
+    headers = admin_headers(search_directory, auth_headers)
+    for kind in ENDPOINTS:
+        omitted = await directory_reply(async_client, kind, headers, page=2, page_size=5)
+        blank = await directory_reply(async_client, kind, headers, keyword="　 \t ", page=2, page_size=5)
+        assert blank == omitted
+        assert omitted["total"] > 20
+        beyond = await directory_reply(async_client, kind, headers, keyword="", page=100, page_size=20)
+        assert beyond["total"] == omitted["total"]
+        assert beyond["data"] == []
+
+
+@pytest.mark.asyncio
+async def test_search_length_accepts_128_and_rejects_129_on_every_endpoint(async_client, search_directory, auth_headers):
+    headers = admin_headers(search_directory, auth_headers)
+    for kind, endpoint in ENDPOINTS.items():
+        accepted = await directory_reply(async_client, kind, headers, keyword="x" * 128, page=1, page_size=20)
+        assert accepted["total"] == 0
+        assert accepted["data"] == []
+        rejected = await async_client.get(endpoint, headers=headers, params={"keyword": "x" * 129})
+        assert rejected.status_code == 422
+
+
+@pytest.mark.asyncio
+async def test_unauthenticated_and_nonadmin_user_search_do_not_leak_matches(async_client, search_directory, auth_headers):
+    for endpoint in ENDPOINTS.values():
+        response = await async_client.get(endpoint, params={"keyword": "Search"})
+        assert response.status_code == 401
+        assert "Search医生" not in response.text
+        assert "srchdoc" not in response.text
+    response = await async_client.get(
+        ENDPOINTS["users"],
+        headers=auth_headers(search_directory["seed"]["patient_user"].username),
+        params={"keyword": "srchdoc23"},
+    )
+    assert response.status_code == 403
+    assert "srchdoc23" not in response.text
+
+
+@pytest.mark.asyncio
+async def test_current_permission_revocation_blocks_all_three_searches(async_client, search_directory, auth_headers, db_session):
+    actor = search_directory["seed"]["admin_user"]
+    headers = admin_headers(search_directory, auth_headers)
+    policy = AccessPolicy(kind="user", subject_key=str(actor.user_id), allowed_json="[]", version=1)
+    db_session.add(policy)
+    db_session.commit()
+    try:
+        for endpoint in ENDPOINTS.values():
+            response = await async_client.get(endpoint, headers=headers, params={"keyword": "Search"})
+            assert response.status_code == 403
+            assert "Search医生" not in response.text
+            assert "srchdoc" not in response.text
+    finally:
+        db_session.query(AccessPolicy).filter(AccessPolicy.kind == "user", AccessPolicy.subject_key == str(actor.user_id)).delete(synchronize_session=False)
+        db_session.commit()

@@ -401,7 +401,9 @@ for (const width of [1440, 390])
     await selectPatient(page, root);
     await question(root).fill("PRIVATE_SEARCH_DRAFT_A");
     await page.waitForLoadState("networkidle");
-    const before = state.calls.length;
+    // The application may reconnect its event stream independently of search.
+    // Compare the exact AI requests so a new clinical read or submission fails.
+    const before = state.calls.filter((call) => call.path.startsWith("/api/ai/"));
     const { search, popup } = await featureSearch(page, root);
     const rect = await popup.boundingBox();
     expect(rect.x).toBeGreaterThanOrEqual(0);
@@ -424,7 +426,7 @@ for (const width of [1440, 390])
     await expect(popup).toBeHidden();
     await expect(root).toBeVisible();
     await expect(question(root)).toHaveValue("PRIVATE_SEARCH_DRAFT_A");
-    expect(state.calls).toHaveLength(before);
+    expect(state.calls.filter((call) => call.path.startsWith("/api/ai/"))).toEqual(before);
     const preview = root.getByRole("button", { name: "查看本次资料", exact: true });
     await preview.click();
     await expect
@@ -603,7 +605,9 @@ test("permission search reaches another module and preserves checked permissions
   await expect(second).toBeChecked();
   await dialog.locator(".el-pagination .btn-next").click();
   await expect(
-    group.getByRole("checkbox", { name: "接口原名称40 GET /search/action40", exact: true })
+    group
+      .getByRole("checkbox", { name: "接口原名称40 GET /search/action40", exact: true })
+      .locator("xpath=ancestor::label[1]")
   ).toBeVisible();
   const search = dialog.getByRole("textbox", { name: "搜索接口权限", exact: true });
   await search.fill("GET action94");
@@ -611,7 +615,7 @@ test("permission search reaches another module and preserves checked permissions
     name: "接口原名称94 GET /search/action94",
     exact: true,
   });
-  await expect(distant).toBeVisible();
+  await expect(distant.locator("xpath=ancestor::label[1]")).toBeVisible();
   await expect(group.getByRole("checkbox")).toHaveCount(1);
   await distant.locator("xpath=ancestor::label[1]").click();
   await search.fill("");
@@ -825,9 +829,7 @@ for (const directory of [
     const option = page.getByRole("option", { name: `${directory.remote} · #25`, exact: true });
     await expect(option).toBeVisible();
     await option.click();
-    await expect(dialog.locator(".el-select").filter({ has: select })).toContainText(
-      directory.remote
-    );
+    await expect(dialog.getByText(`${directory.remote} · #25`, { exact: true })).toBeVisible();
     expect(state.calls.filter((call) => call.path === directory.source).at(-1).query).toMatchObject(
       { keyword: directory.remote, page: "1", page_size: "20" }
     );

@@ -1,0 +1,705 @@
+const { test, expect } = require("@playwright/test");
+const { startCodingProductionServer } = require("./fixtures/coding-production-entry.cjs");
+
+let server;
+const baseFeature = {
+  engine: "llm",
+  scope: "patient",
+  enabled: true,
+  category: "records",
+  allowed_roles: ["doctor", "super_admin"],
+  default_roles: ["doctor", "super_admin"],
+  inputs: ["明确资料"],
+  deliverables: ["待核实事项"],
+  source_reference_keys: ["record_id", "admission_id"],
+  validation_status: "validated",
+  revision: 1,
+};
+const aiFeatures = [
+  { ...baseFeature, key: "patient_summary", number: 1, name: "患者全景摘要", category: "cdss" },
+  { ...baseFeature, key: "record_quality", number: 24, name: "病历质量核查" },
+  { ...baseFeature, key: "outpatient_note", number: 22, name: "门诊病历草稿" },
+  {
+    ...baseFeature,
+    key: "medication_reconciliation",
+    number: 14,
+    name: "用药清单核对",
+    category: "pharmacy",
+  },
+];
+const patients = [
+  { patient_id: 101, label: "当前搜索患者甲" },
+  { patient_id: 102, label: "当前搜索患者乙" },
+];
+const inpatients = patients.map((patient, index) => ({
+  patient_id: patient.patient_id,
+  patient_name: patient.label,
+  admission_id: `search-admission-${index + 1}`,
+  admission_no: `IP-2026-${index ? "B102" : "A101"}`,
+  bed_no: index ? "S-42" : "N-07",
+  doctor_id: 73,
+  admission_diagnosis: index ? "原诊断乙" : "原诊断甲",
+}));
+const roleLabels = {
+  super_admin: "超级管理员",
+  admin: "管理员",
+  doctor: "医生",
+  nurse: "护士",
+  patient: "患者",
+};
+const roles = Object.entries(roleLabels).map(([key, label]) => ({
+  key,
+  label,
+  manageable: !["super_admin", "admin"].includes(key),
+  scope_options: [{ value: "existing", label: "现有业务范围" }],
+}));
+const permissions = Array.from({ length: 95 }, (_, index) => ({
+  code: `search:${index}`,
+  label: `接口原名称${index}`,
+  module: index < 80 ? "clinical" : "billing",
+  module_label: index < 80 ? "临床病历" : "收费财务",
+  method: index % 2 ? "POST" : "GET",
+  path: `/search/action${index}`,
+  default_roles: ["doctor"],
+  action: index % 2 ? "write" : "read",
+}));
+const users = Array.from({ length: 63 }, (_, index) => ({
+  user_id: index + 1,
+  username: `search-user-${String(index + 1).padStart(3, "0")}`,
+  user_role: index % 2 ? "doctor" : "nurse",
+}));
+const adminFeatures = Array.from({ length: 37 }, (_, index) => ({
+  ...baseFeature,
+  key: `search_feature_${index + 1}`,
+  number: index + 1,
+  name: `完整目录能力${index + 1}`,
+  category: index % 2 ? "pharmacy" : "records",
+  priority: "P0",
+  enabled: false,
+  daily_limit: 100,
+  prompt_version: 0,
+  provider_id: null,
+  active_prompt_id: null,
+  setup_check: { ready: false, issues: [] },
+}));
+const providers = [
+  {
+    provider_id: 7,
+    revision: 1,
+    name: "门诊文本模型",
+    kind: "chat",
+    model: "search-model-a",
+    enabled: true,
+    has_api_key: true,
+  },
+  {
+    provider_id: 73,
+    revision: 1,
+    name: "院内待启用服务",
+    kind: "responses",
+    model: "search-model-b",
+    enabled: false,
+    has_api_key: false,
+  },
+  {
+    provider_id: 91,
+    revision: 1,
+    name: "原适配器服务",
+    kind: "specialist",
+    model: "search.*literal",
+    enabled: true,
+    has_api_key: false,
+  },
+].map((item) => ({
+  ...item,
+  api_base: "http://synthetic.invalid/v1",
+  allows_patient_data: false,
+  timeout_seconds: 30,
+  max_output_tokens: 1000,
+  max_attempts: 3,
+  temperature: 0,
+  supported_features: [],
+}));
+
+test.beforeAll(async () => {
+  server = await startCodingProductionServer();
+});
+test.afterAll(async ({}, info) => {
+  try {
+    expect(server.unhandled).toEqual([]);
+  } finally {
+    await server.close();
+    await info.attach("search-production-cleanup", {
+      body: JSON.stringify({
+        static_closed: !server.listening,
+        unhandled: server.unhandled,
+        dist_manifest: server.manifest,
+      }),
+      contentType: "application/json",
+    });
+  }
+});
+test.afterEach(async ({ page }, info) => {
+  const state = page.__searchState;
+  if (!state) return;
+  for (const release of Object.values(state.releases)) release();
+  await info.attach("search-request-evidence", {
+    body: JSON.stringify({
+      calls: state.calls,
+      errors: state.errors,
+      console_errors: state.console_errors,
+      asset_failures: state.asset_failures,
+      external: state.external,
+      unexpected: state.unexpected,
+      writes: state.writes,
+    }),
+    contentType: "application/json",
+  });
+  if (info.status !== info.expectedStatus)
+    await info.attach("search-failure", {
+      body: await page.screenshot({ fullPage: true }),
+      contentType: "image/png",
+    });
+  for (const field of [
+    "errors",
+    "console_errors",
+    "asset_failures",
+    "external",
+    "unexpected",
+    "writes",
+  ])
+    expect(state[field], field).toEqual([]);
+});
+
+// Serve the unchanged production assets and explicit synthetic GET packets.
+// The sole additional POST is a patient-context preview, never a task or write.
+async function boot(
+  page,
+  { path = "/doctor/medicalRecord", role = "doctor", width = 1440, authorization, respond } = {}
+) {
+  const state = {
+    calls: [],
+    errors: [],
+    console_errors: [],
+    asset_failures: [],
+    external: [],
+    unexpected: [],
+    writes: [],
+    releases: {},
+    completed: [],
+  };
+  page.__searchState = state;
+  page.on("pageerror", (error) => state.errors.push(error.message));
+  page.on("console", (message) => {
+    if (
+      message.type() === "error" &&
+      !/ResizeObserver loop (?:limit exceeded|completed with undelivered notifications)/i.test(
+        message.text()
+      )
+    )
+      state.console_errors.push(message.text());
+  });
+  page.on("response", (response) => {
+    const url = new URL(response.url());
+    if (
+      url.origin === server.origin &&
+      !url.pathname.startsWith("/api/") &&
+      response.status() >= 400
+    )
+      state.asset_failures.push({ path: url.pathname, status: response.status() });
+  });
+  await page.setViewportSize({ width, height: width < 768 ? 844 : 1000 });
+  await page.addInitScript(() => {
+    localStorage.clear();
+    sessionStorage.clear();
+    localStorage.setItem("hoim-token", "synthetic-search-session");
+  });
+  await page.context().route("**/*", (route) => {
+    if (new URL(route.request().url()).origin === server.origin) return route.continue();
+    state.external.push(route.request().url());
+    return route.abort("blockedbyclient");
+  });
+  await page.route("**/api/**", async (route) => {
+    const request = route.request(),
+      url = new URL(request.url()),
+      call = {
+        method: request.method(),
+        path: url.pathname,
+        query: Object.fromEntries(url.searchParams),
+        body: request.postData() ? request.postDataJSON() : undefined,
+      };
+    state.calls.push(call);
+    const { method, path, query } = call;
+    let data, total;
+    const explicit = await respond?.(call, state);
+    if (explicit !== undefined) return route.fulfill({ json: explicit });
+    if (method === "POST" && path === "/api/userInfo")
+      data = {
+        username: "搜索回归账号",
+        permissions: role === "super_admin" ? ["super_admin", "admin"] : [role],
+        avatar: "",
+        ...(authorization ? { authorization } : {}),
+      };
+    else if (method === "GET" && path === "/api/events/stream")
+      return route.fulfill({ status: 204, body: "" });
+    else if (method === "GET" && path === "/api/medicalRecord/getList")
+      data = [
+        {
+          uuid: "search-record-a",
+          registration_uuid: "search-visit-a",
+          patient_id: 101,
+          patient_name: patients[0].label,
+          symptom: "原病历搜索回归",
+          result: "原记录",
+          status: 0,
+        },
+      ];
+    else if (method === "GET" && path === "/api/patientManagement/getList")
+      data = patients.map((item) => ({ id: item.patient_id, name: item.label }));
+    else if (method === "GET" && path === "/api/ai/features") data = aiFeatures;
+    else if (method === "GET" && path === "/api/ai/patients") data = patients;
+    else if (method === "GET" && path === "/api/ai/encounters")
+      data = inpatients
+        .filter((item) => String(item.patient_id) === query.patient_id)
+        .map((item) => ({
+          encounter_ref: pathForVisit(query.patient_id, authorization),
+          label: `原就诊 · ${item.patient_name}`,
+          kind: authorization ? "inpatient" : "outpatient",
+        }));
+    else if (method === "POST" && path === "/api/ai/context")
+      data = {
+        context: {
+          scope: "patient",
+          patient_id: call.body.patient_id,
+          selected_sources: call.body.source_refs,
+          missing_data: [],
+        },
+        evidence: [],
+      };
+    else if (method === "GET" && path === "/api/admission/getInpatientList") data = inpatients;
+    else if (
+      method === "GET" &&
+      [
+        "/api/inpatientOrder/getList",
+        "/api/structuredMedicalRecord/getList",
+        "/api/progressNote/getList",
+        "/api/wardRound/getList",
+      ].includes(path)
+    )
+      data = [];
+    else if (method === "GET" && path === "/api/ai/admin/features") data = adminFeatures;
+    else if (method === "GET" && path === "/api/ai/admin/providers") data = providers;
+    else if (
+      method === "GET" &&
+      ["/api/ai/admin/knowledge", "/api/ai/admin/grants", "/api/ai/admin/audit"].includes(path)
+    ) {
+      data = [];
+      total = 0;
+    } else if (method === "GET" && path === "/api/ai/admin/prompts/search_feature_1")
+      data = {
+        system_prompt: "固定原系统契约",
+        versions: [
+          { prompt_id: null, version: 0, change_note: "默认版本", task_prompt: "原始默认任务正文" },
+          {
+            prompt_id: "search-prompt-7",
+            version: 7,
+            change_note: "增加复核资料范围",
+            task_prompt: "历史版本七的原任务正文",
+          },
+        ],
+      };
+    else if (method === "GET" && path === "/api/access/catalog")
+      data = {
+        roles,
+        permissions,
+        actor: { user_id: 999, role },
+        catalog_revision: "search-catalog-v1",
+      };
+    else if (method === "GET" && path === "/api/user/getList") {
+      const filtered = users.filter(
+        (item) =>
+          (!query.role || item.user_role === query.role) &&
+          (!query.keyword || `${item.user_id} ${item.username}`.includes(query.keyword))
+      );
+      const size = Number(query.page_size || 20),
+        start = (Number(query.page || 1) - 1) * size;
+      data = filtered.slice(start, start + size);
+      total = filtered.length;
+    } else if (method === "GET" && /^\/api\/access\/policies\/(role\/doctor|user\/2)$/.test(path)) {
+      const kind = path.includes("/user/") ? "user" : "role";
+      data = {
+        kind,
+        key: kind === "user" ? "2" : "doctor",
+        role: "doctor",
+        label: kind === "user" ? users[1].username : "医生",
+        version: 1,
+        allowed_permissions: ["search:0"],
+        available_permissions:
+          kind === "user" ? ["search:0"] : permissions.map((item) => item.code),
+        effective_permissions: ["search:0"],
+        data_scope: "existing",
+        disabled: false,
+        editable: true,
+      };
+    } else {
+      state.unexpected.push(call);
+      if (method !== "GET") state.writes.push(call);
+      return route.fulfill({
+        status: 599,
+        json: { detail: "No explicit search regression endpoint" },
+      });
+    }
+    await route.fulfill({
+      json: {
+        code: 200,
+        msg: "Synthetic search regression",
+        data,
+        ...(total === undefined ? {} : { total }),
+      },
+    });
+  });
+  await page.goto(server.origin + "/#" + path);
+  await page.waitForLoadState("networkidle");
+  await expect(page.locator(".app-main-container > .app-main-height")).toHaveCount(1);
+  return state;
+}
+function pathForVisit(id, inpatient) {
+  return inpatient
+    ? inpatients.find((item) => String(item.patient_id) === String(id)).admission_id
+    : "search-visit-a";
+}
+const panel = (page) => page.locator(".ai-floating-panel");
+const question = (root) => root.getByRole("textbox", { name: "补充资料或问题", exact: true });
+async function openAssistant(page) {
+  await page.getByRole("button", { name: "打开AI助手", exact: true }).click();
+  await expect(question(panel(page))).toBeVisible();
+  return panel(page);
+}
+async function selectPatient(page, root) {
+  const control = root.getByRole("combobox", { name: "患者", exact: true });
+  await control.press("ArrowDown");
+  await page.getByRole("option", { name: patients[0].label, exact: true }).click();
+  await expect(root.getByRole("combobox", { name: "本次就诊", exact: true })).toBeVisible();
+}
+async function featureSearch(page, root) {
+  await root.getByRole("combobox", { name: "AI 功能", exact: true }).press("ArrowDown");
+  const search = page.getByRole("textbox", { name: "搜索AI功能", exact: true });
+  await expect(search).toBeVisible();
+  await expect(search).toBeFocused();
+  return { search, popup: page.locator(".el-select__popper:visible").filter({ has: search }) };
+}
+async function expectMatches(popup, names) {
+  await expect(popup.getByRole("option")).toHaveText(names);
+}
+
+for (const width of [1440, 390])
+  test(`${width}px visible AI feature search matches names, numbers, normalized keys and business aliases without changing the current scope`, async ({
+    page,
+  }, info) => {
+    const state = await boot(page, { width });
+    const root = await openAssistant(page);
+    await selectPatient(page, root);
+    await question(root).fill("PRIVATE_SEARCH_DRAFT_A");
+    await page.waitForLoadState("networkidle");
+    const before = state.calls.length;
+    const { search, popup } = await featureSearch(page, root);
+    const rect = await popup.boundingBox();
+    expect(rect.x).toBeGreaterThanOrEqual(0);
+    expect(rect.x + rect.width).toBeLessThanOrEqual(width + 1);
+    for (const [query, label] of [
+      ["病历质量", "24 · 病历质量核查"],
+      ["01", "1 · 患者全景摘要"],
+      ["　ＲＥＣＯＲＤ_ＱＵＡＬＩＴＹ　", "24 · 病历质量核查"],
+      ["病历 复核", "24 · 病历质量核查"],
+      ["病历质控", "24 · 病历质量核查"],
+    ]) {
+      await search.fill(query);
+      await expectMatches(popup, [label]);
+      await expect(question(root)).toHaveValue("PRIVATE_SEARCH_DRAFT_A");
+    }
+    await search.fill(".*literal");
+    await expect(popup).toContainText("未找到匹配的AI功能");
+    await expect(popup.getByRole("option")).toHaveCount(0);
+    await search.press("Escape");
+    await expect(popup).toBeHidden();
+    await expect(root).toBeVisible();
+    await expect(question(root)).toHaveValue("PRIVATE_SEARCH_DRAFT_A");
+    expect(state.calls).toHaveLength(before);
+    const preview = root.getByRole("button", { name: "查看本次资料", exact: true });
+    await preview.click();
+    await expect
+      .poll(() => state.calls.filter((call) => call.path === "/api/ai/context").length)
+      .toBe(1);
+    expect(state.calls.find((call) => call.path === "/api/ai/context").body).toMatchObject({
+      feature_key: "record_quality",
+      patient_id: 101,
+    });
+    await info.attach("ai-feature-search", {
+      body: await page.screenshot({ fullPage: true }),
+      contentType: "image/png",
+    });
+  });
+
+test("search cannot add a task excluded by the business entry and does not clear its record binding", async ({
+  page,
+}) => {
+  const state = await boot(page);
+  await page
+    .getByRole("row")
+    .filter({ hasText: patients[0].label })
+    .getByRole("button", { name: "检查病历", exact: true })
+    .click();
+  const root = panel(page);
+  await expect(question(root)).toBeVisible();
+  await question(root).fill("PRIVATE_BOUND_SEARCH_DRAFT");
+  const { search, popup } = await featureSearch(page, root);
+  await search.fill("medication_reconciliation");
+  await expect(popup.getByRole("option")).toHaveCount(0);
+  await expect(popup).toContainText("未找到匹配的AI功能");
+  await search.fill("");
+  await expect(popup.getByRole("option")).toHaveCount(3);
+  await search.press("Escape");
+  await expect(root.getByRole("combobox", { name: "患者", exact: true })).toBeDisabled();
+  await expect(question(root)).toHaveValue("PRIVATE_BOUND_SEARCH_DRAFT");
+  await root.getByRole("button", { name: "查看本次资料", exact: true }).click();
+  await expect.poll(() => state.calls.some((call) => call.path === "/api/ai/context")).toBe(true);
+  expect(state.calls.find((call) => call.path === "/api/ai/context").body).toEqual({
+    feature_key: "record_quality",
+    patient_id: 101,
+    encounter_ref: "search-visit-a",
+    source_refs: { record_id: "search-record-a" },
+  });
+});
+
+test("feature search preserves favorites and grouping, and reopening starts with the complete authorized choices", async ({
+  page,
+}) => {
+  const state = await boot(page);
+  const root = await openAssistant(page);
+  await root.getByRole("button", { name: "收藏任务", exact: true }).click();
+  const favorites = root.getByRole("region", { name: "常用 AI 任务", exact: true });
+  await expect(favorites.getByRole("button", { name: "病历质量核查", exact: true })).toBeVisible();
+  const { search, popup } = await featureSearch(page, root);
+  await search.fill("用药");
+  await expectMatches(popup, ["14 · 用药清单核对"]);
+  await expect(favorites.getByRole("button", { name: "病历质量核查", exact: true })).toBeVisible();
+  await search.press("Escape");
+  const reopened = await featureSearch(page, root);
+  await expect(reopened.search).toHaveValue("");
+  await expect(reopened.popup.getByRole("option")).toHaveCount(4);
+  for (const title of ["临床辅助", "病历与文书", "用药与药房"])
+    await expect(reopened.popup.getByText(title, { exact: true })).toBeVisible();
+  expect(state.calls.every((call) => call.method === "GET" || call.path === "/api/userInfo")).toBe(
+    true
+  );
+});
+
+test("AI capability search covers the complete paginated directory and resets the page before showing matches", async ({
+  page,
+}) => {
+  const state = await boot(page, { role: "super_admin", path: "/ai/manage" });
+  const pane = page.locator('.el-tab-pane[aria-labelledby="tab-features"]');
+  await expect(pane.getByRole("row").filter({ hasText: "完整目录能力1" }).first()).toBeVisible();
+  await pane.locator(".el-pagination .btn-next").click();
+  await expect(pane.getByRole("row").filter({ hasText: "完整目录能力16" })).toBeVisible();
+  const search = page.getByRole("textbox", { name: "搜索AI能力", exact: true });
+  await search.fill("　ＳＥＡＲＣＨ_ＦＥＡＴＵＲＥ_３７　");
+  await expect(pane.locator(".el-table__body tbody tr")).toHaveCount(1);
+  await expect(pane.getByRole("row").filter({ hasText: "完整目录能力37" })).toBeVisible();
+  await search.fill("药房 完整目录能力36");
+  await expect(pane.locator(".el-table__body tbody tr")).toHaveCount(1);
+  await expect(pane).toContainText("完整目录能力36");
+  await search.fill("");
+  await expect(pane.locator(".el-pagination .number.is-active")).toHaveText("1");
+  await expect(pane).toContainText("完整目录能力1");
+  expect(state.calls.filter((call) => call.path === "/api/ai/admin/features")).toHaveLength(1);
+});
+
+test("model service search combines visible status and type, matches IDs and treats punctuation literally", async ({
+  page,
+}) => {
+  const state = await boot(page, { role: "super_admin", path: "/ai/manage" });
+  await page.getByRole("button", { name: "模型配置", exact: true }).click();
+  const pane = page.locator('.el-tab-pane[aria-labelledby="tab-providers"]');
+  const search = page.getByRole("textbox", { name: "搜索模型服务", exact: true });
+  for (const query of ["Responses 关闭", "　ＳＥＡＲＣＨ-ＭＯＤＥＬ-Ｂ　", "73"]) {
+    await search.fill(query);
+    await expect(pane.locator(".el-table__body tbody tr")).toHaveCount(1);
+    await expect(pane).toContainText("院内待启用服务");
+  }
+  await search.fill(".*");
+  await expect(pane.locator(".el-table__body tbody tr")).toHaveCount(1);
+  await expect(pane).toContainText("原适配器服务");
+  await search.fill("不存在的服务");
+  await expect(pane).toContainText("未找到匹配模型服务");
+  await search.fill("");
+  await expect(pane.locator(".el-table__body tbody tr")).toHaveCount(3);
+  expect(state.calls.filter((call) => call.path === "/api/ai/admin/providers")).toHaveLength(1);
+});
+
+test("filtering historical Prompt versions does not replace the current draft until an option is chosen", async ({
+  page,
+}) => {
+  await boot(page, { role: "super_admin", path: "/ai/manage" });
+  await page
+    .getByRole("row")
+    .filter({ has: page.getByRole("cell", { name: "完整目录能力1", exact: true }) })
+    .getByRole("button", { name: "Prompt", exact: true })
+    .click();
+  const dialog = page.getByRole("dialog", { name: "完整目录能力1：Prompt 版本", exact: true });
+  const text = dialog.getByRole("textbox", { name: "任务 Prompt", exact: true });
+  await text.fill("PRIVATE_UNSAVED_PROMPT");
+  const select = dialog.getByRole("combobox", { name: "搜索Prompt版本", exact: true });
+  await select.fill("复核 范围");
+  await expect(
+    page.getByRole("option", { name: "v7 · 增加复核资料范围", exact: true })
+  ).toBeVisible();
+  await expect(text).toHaveValue("PRIVATE_UNSAVED_PROMPT");
+  await select.press("Escape");
+  await expect(text).toHaveValue("PRIVATE_UNSAVED_PROMPT");
+  await select.fill("V7");
+  await page.getByRole("option", { name: "v7 · 增加复核资料范围", exact: true }).click();
+  await expect(text).toHaveValue("历史版本七的原任务正文");
+  await dialog.locator(".el-dialog__headerbtn").click();
+});
+
+async function policyEditor(page, kind = "role") {
+  if (kind === "role") {
+    await page.getByRole("tab", { name: "角色权限", exact: true }).click();
+    await page
+      .getByRole("row")
+      .filter({ hasText: "doctor" })
+      .getByRole("button", { name: "配置权限", exact: true })
+      .click();
+  } else
+    await page
+      .getByRole("row")
+      .filter({ hasText: users[1].username })
+      .getByRole("button", { name: "用户权限", exact: true })
+      .click();
+  const dialog = page.getByRole("dialog", {
+    name: kind === "role" ? "角色权限：医生" : `用户权限：${users[1].username}`,
+    exact: true,
+  });
+  await expect(dialog.getByRole("group", { name: "接口权限", exact: true })).toBeVisible();
+  return dialog;
+}
+test("permission search reaches another module and preserves checked permissions across filtering and pagination", async ({
+  page,
+}) => {
+  const state = await boot(page, { role: "super_admin", path: "/system/permission" });
+  const dialog = await policyEditor(page);
+  const group = dialog.getByRole("group", { name: "接口权限", exact: true });
+  const first = group.getByRole("checkbox", {
+    name: "接口原名称0 GET /search/action0",
+    exact: true,
+  });
+  await expect(first).toBeChecked();
+  const second = group.getByRole("checkbox", {
+    name: "接口原名称1 POST /search/action1",
+    exact: true,
+  });
+  await second.locator("xpath=ancestor::label[1]").click();
+  await expect(second).toBeChecked();
+  await dialog.locator(".el-pagination .btn-next").click();
+  await expect(
+    group.getByRole("checkbox", { name: "接口原名称40 GET /search/action40", exact: true })
+  ).toBeVisible();
+  const search = dialog.getByRole("textbox", { name: "搜索接口权限", exact: true });
+  await search.fill("GET action94");
+  const distant = group.getByRole("checkbox", {
+    name: "接口原名称94 GET /search/action94",
+    exact: true,
+  });
+  await expect(distant).toBeVisible();
+  await expect(group.getByRole("checkbox")).toHaveCount(1);
+  await distant.locator("xpath=ancestor::label[1]").click();
+  await search.fill("");
+  await expect(first).toBeChecked();
+  await expect(second).toBeChecked();
+  await search.fill("action94");
+  await expect(distant).toBeChecked();
+  await dialog.getByRole("button", { name: "关闭", exact: true }).click();
+  expect(state.calls.filter((call) => call.path.startsWith("/api/access/policies/"))).toHaveLength(
+    1
+  );
+});
+test("searching a user policy never enables a permission outside the role grant", async ({
+  page,
+}) => {
+  await boot(page, { role: "super_admin", path: "/system/permission" });
+  const dialog = await policyEditor(page, "user");
+  await dialog.getByRole("textbox", { name: "搜索接口权限", exact: true }).fill("action94");
+  await expect(
+    dialog.getByRole("checkbox", { name: "接口原名称94 GET /search/action94", exact: true })
+  ).toBeDisabled();
+  await dialog.getByRole("button", { name: "关闭", exact: true }).click();
+});
+
+test("permission user search queries every server page and clear restores the first page", async ({
+  page,
+}) => {
+  const state = await boot(page, { role: "super_admin", path: "/system/permission" });
+  const pane = page.locator('.el-tab-pane[aria-labelledby="tab-users"]');
+  await expect(pane).toContainText("search-user-001");
+  await pane.locator(".el-pagination .btn-next").click();
+  await expect(pane).toContainText("search-user-021");
+  const search = page.getByRole("textbox", { name: "搜索权限用户", exact: true });
+  await search.fill("search-user-063");
+  await search.press("Enter");
+  await expect(pane.locator(".el-table__body tbody tr")).toHaveCount(1);
+  await expect(pane).toContainText("search-user-063");
+  expect(
+    state.calls.filter((call) => call.path === "/api/user/getList").at(-1).query
+  ).toMatchObject({ keyword: "search-user-063", page: "1", page_size: "20" });
+  await search.hover();
+  await search
+    .locator('xpath=ancestor::div[contains(@class,"el-input")][1]')
+    .locator(".el-input__clear")
+    .click();
+  await expect(pane).toContainText("search-user-001");
+  await expect(pane.locator(".el-pagination .number.is-active")).toHaveText("1");
+});
+
+const inpatientAuthorization = {
+  version: "search-workflow-v1",
+  permission_codes: [
+    "GET /api/admission/getInpatientList",
+    "GET /api/ai/features",
+    "POST /api/ai/runs",
+    "POST /api/ai/context",
+  ],
+  denied_route_names: [],
+  data_scope: "existing",
+};
+for (const path of ["/inpatient/inpatientOrder", "/inpatient/emr"])
+  test(`${path} searches bed and admission numbers without replacing the current patient or AI draft`, async ({
+    page,
+  }) => {
+    const state = await boot(page, { path, authorization: inpatientAuthorization });
+    const sidebar = page.locator(".workspace-sidebar");
+    await sidebar.getByRole("row").filter({ hasText: patients[0].label }).click();
+    await expect(page.locator(".workspace-main")).toContainText(patients[0].label);
+    const root = await openAssistant(page);
+    await question(root).fill("PRIVATE_CURRENT_PATIENT_A");
+    await root.getByRole("button", { name: "最小化AI助手", exact: true }).click();
+    const search = sidebar.getByRole("textbox", { name: "搜索在院患者", exact: true });
+    for (const query of ["s-42", "　ＩＰ-２０２６-Ｂ１０２　"]) {
+      await search.fill(query);
+      await expect(sidebar.getByRole("row").filter({ hasText: patients[1].label })).toBeVisible();
+      await expect(sidebar.getByRole("row").filter({ hasText: patients[0].label })).toHaveCount(0);
+      await expect(page.locator(".workspace-main")).toContainText(patients[0].label);
+    }
+    await search.fill("");
+    await page.getByRole("button", { name: "恢复AI助手", exact: true }).click();
+    await expect(question(root)).toHaveValue("PRIVATE_CURRENT_PATIENT_A");
+    await root.getByRole("button", { name: "查看本次资料", exact: true }).click();
+    await expect.poll(() => state.calls.some((call) => call.path === "/api/ai/context")).toBe(true);
+    expect(state.calls.find((call) => call.path === "/api/ai/context").body).toMatchObject({
+      patient_id: 101,
+      encounter_ref: inpatients[0].admission_id,
+    });
+    expect(
+      state.calls.filter((call) => call.path === "/api/admission/getInpatientList")
+    ).toHaveLength(1);
+  });

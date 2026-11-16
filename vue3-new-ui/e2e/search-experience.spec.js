@@ -824,3 +824,132 @@ for (const directory of [
     );
     await dialog.getByRole("button", { name: "取消", exact: true }).click();
   });
+
+const knowledgeDirectory = Array.from({ length: 43 }, (_, index) => ({
+  document_id: `search-knowledge-${index + 1}`,
+  title: `完整知识版本${index + 1}`,
+  version: `v${index + 1}`,
+  source_uri: `https://synthetic.invalid/source-${index + 1}`,
+  category: "records",
+  status: "draft",
+  department_id: null,
+  feature_keys: ["record_quality"],
+  source_kind: null,
+}));
+const grantDirectory = Array.from({ length: 43 }, (_, index) => ({
+  grant_id: index + 1,
+  user_id: 1001 + index,
+  patient_id: 2001 + index,
+  category: "records",
+  reason: `原授权用途${index + 1}`,
+  expires_at: "2030-01-01T00:00:00",
+  revoked: 0,
+}));
+async function metadataResponse(call) {
+  if (call.method !== "GET") return;
+  const source =
+    call.path === "/api/ai/admin/knowledge"
+      ? knowledgeDirectory
+      : call.path === "/api/ai/admin/grants"
+        ? grantDirectory
+        : null;
+  if (!source) return;
+  const words = String(call.query.keyword || "")
+    .normalize("NFKC")
+    .toLowerCase()
+    .trim()
+    .split(/\s+/u)
+    .filter(Boolean);
+  const filtered = source.filter((item) => {
+    const fields = call.path.endsWith("/knowledge")
+      ? [
+          item.document_id,
+          item.title,
+          item.version,
+          item.source_uri,
+          item.category,
+          item.status,
+          item.department_id,
+        ]
+      : [item.grant_id, item.user_id, item.patient_id, item.category, item.reason];
+    const metadata = fields
+      .filter((value) => value != null)
+      .join(" ")
+      .toLowerCase();
+    return words.every((word) => metadata.includes(word));
+  });
+  const size = Number(call.query.page_size || 20),
+    start = (Number(call.query.page || 1) - 1) * size;
+  return { code: 200, data: filtered.slice(start, start + size), total: filtered.length };
+}
+for (const directory of [
+  {
+    pane: "knowledge",
+    label: "知识审核",
+    aria: "搜索知识版本",
+    endpoint: "/api/ai/admin/knowledge",
+    first: "完整知识版本1",
+    second: "完整知识版本21",
+    query: "v43 source-43",
+    result: "完整知识版本43",
+    empty: "未找到匹配知识版本",
+  },
+  {
+    pane: "grants",
+    label: "患者访问授权",
+    aria: "搜索患者授权",
+    endpoint: "/api/ai/admin/grants",
+    first: "原授权用途1",
+    second: "原授权用途21",
+    query: "2043 原授权",
+    result: "原授权用途43",
+    empty: "未找到匹配授权",
+  },
+])
+  test(`AI ${directory.pane} searches all server pages using metadata without loading clinical bodies`, async ({
+    page,
+  }) => {
+    const state = await boot(page, {
+      role: "super_admin",
+      path: "/ai/manage",
+      respond: metadataResponse,
+    });
+    const entry = page.getByRole("combobox", { name: "查找管理入口", exact: true });
+    await entry.fill(directory.label);
+    await page.getByRole("option", { name: directory.label, exact: true }).click();
+    const pane = page.locator(`.el-tab-pane[aria-labelledby="tab-${directory.pane}"]`);
+    await expect(pane.getByRole("cell", { name: directory.first, exact: true })).toBeVisible();
+    await pane.locator(".el-pagination .btn-next").click();
+    await expect(pane.getByRole("cell", { name: directory.second, exact: true })).toBeVisible();
+    const search = pane.getByRole("textbox", { name: directory.aria, exact: true });
+    await search.fill(directory.query);
+    await search.press("Enter");
+    await expect(pane.locator(".el-table__body tbody tr")).toHaveCount(1);
+    await expect(pane.getByRole("cell", { name: directory.result, exact: true })).toBeVisible();
+    expect(
+      state.calls.filter((call) => call.path === directory.endpoint).at(-1).query
+    ).toMatchObject({ keyword: directory.query, page: "1", page_size: "20" });
+    await search.fill("PRIVATE_CLINICAL_BODY_NOT_METADATA");
+    await search.press("Enter");
+    await expect(pane).toContainText(directory.empty);
+    await expect(
+      pane.getByRole("cell", { name: "PRIVATE_CLINICAL_BODY_NOT_METADATA", exact: true })
+    ).toHaveCount(0);
+    await search.hover();
+    await search
+      .locator('xpath=ancestor::div[contains(@class,"el-input")][1]')
+      .locator(".el-input__clear")
+      .click();
+    await expect(pane.getByRole("cell", { name: directory.first, exact: true })).toBeVisible();
+    await expect(pane.locator(".el-pagination .number.is-active")).toHaveText("1");
+    expect(state.calls.some((call) => call.path.startsWith("/api/ai/admin/knowledge/"))).toBe(
+      false
+    );
+    expect(
+      state.calls.some((call) =>
+        ["/api/ai/patients", "/api/patientManagement/getList", "/api/ai/context"].includes(
+          call.path
+        )
+      )
+    ).toBe(false);
+  });

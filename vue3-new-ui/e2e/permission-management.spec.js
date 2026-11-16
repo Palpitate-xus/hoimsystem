@@ -66,6 +66,10 @@ test('user policy cannot exceed role permissions and explicit empty selection is
   await page.getByRole('checkbox', { name: '病历接口 0 GET /clinical/action0', exact: true }).locator('..').click();
   await expect(page.getByText('保存后禁止全部业务接口', { exact: false })).toHaveCount(0);
   await page.getByRole('button', { name: '保存权限', exact: true }).click();
+  const confirmation = page.getByRole('dialog', { name: '清空权限', exact: true });
+  await expect(confirmation.getByText('将清空“synthetic-doctor”的业务权限，确认保存？', { exact: true })).toBeVisible();
+  expect(state.writes).toEqual([]);
+  await confirmation.getByRole('button', { name: 'OK', exact: true }).click();
   await expect.poll(() => state.writes.length).toBe(1); expect(state.writes[0].allowed_permissions).toEqual([]);
 });
 test('conflicting save keeps the draft and requires an explicit reload', async ({ page }) => {

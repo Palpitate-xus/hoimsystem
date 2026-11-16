@@ -16,12 +16,14 @@
               placeholder="搜索用户名或用户ID"
               clearable
               maxlength="128"
+              :disabled="!canReadUsers"
               class="page-search-input"
               @keyup.enter="searchUsers"
               @clear="searchUsers"
             />
             <el-select
               v-model="roleFilter"
+              :disabled="!canReadUsers"
               aria-label="筛选角色"
               placeholder="全部角色"
               clearable
@@ -34,13 +36,19 @@
                 :value="role.key"
               />
             </el-select>
-            <el-button type="primary" @click="searchUsers">搜索</el-button>
-            <el-button @click="fetchUsers">刷新用户</el-button>
+            <el-button type="primary" :disabled="!canReadUsers" @click="searchUsers"
+              >搜索</el-button
+            >
+            <el-button :disabled="!canReadUsers" @click="fetchUsers">刷新用户</el-button>
           </div>
           <el-table
             :data="users"
             v-loading="usersLoading"
-            :empty-text="userQuery || roleFilter ? '未找到匹配用户' : '暂无用户'"
+            :empty-text="
+              !canReadUsers
+                ? '未授权查询用户'
+                : usersError || (userQuery || roleFilter ? '未找到匹配用户' : '暂无用户')
+            "
           >
             <el-table-column prop="user_id" label="用户 ID" width="90" />
             <el-table-column prop="username" label="用户名" min-width="130" />
@@ -345,6 +353,7 @@ const store = useStore(),
   userPage = ref(1),
   userTotal = ref(0),
   usersLoading = ref(false),
+  usersError = ref(""),
   roleFilter = ref(""),
   audit = ref([]),
   auditPage = ref(1),
@@ -460,6 +469,7 @@ async function fetchUsers() {
   const serial = generation,
     request = ++userRequest;
   usersLoading.value = true;
+  usersError.value = "";
   try {
     const res = await getUserList({
       page: userPage.value,
@@ -477,7 +487,11 @@ async function fetchUsers() {
       userTotal.value = res.total ?? users.value.length;
     }
   } catch (error) {
-    if (serial === generation && request === userRequest) notify(error, "用户查询失败");
+    if (serial === generation && request === userRequest && canReadUsers.value) {
+      users.value = [];
+      userTotal.value = 0;
+      usersError.value = "用户查询失败，请重新搜索";
+    }
   } finally {
     if (serial === generation && request === userRequest) usersLoading.value = false;
   }
@@ -496,6 +510,7 @@ watch(
     users.value = [];
     userTotal.value = 0;
     usersLoading.value = false;
+    usersError.value = "";
   },
   { flush: "sync" }
 );
@@ -678,6 +693,7 @@ watch(
     userPage.value = 1;
     userTotal.value = 0;
     usersLoading.value = false;
+    usersError.value = "";
     audit.value = [];
     auditTotal.value = 0;
     if (!authorized.value) return;

@@ -6,16 +6,24 @@
           <el-input
             v-model="searchQuery"
             placeholder="搜索医生"
+            aria-label="搜索医生"
+            maxlength="128"
             clearable
             class="page-search-input"
+            @keyup.enter="searchDoctors"
+            @clear="searchDoctors"
           ></el-input>
-          <el-button type="primary" @click="fetchList">搜索</el-button>
+          <el-button type="primary" @click="searchDoctors">搜索</el-button>
         </div>
         <div class="page-actions">
           <el-button type="primary" @click="handleAdd">新增医生</el-button>
         </div>
       </div>
-      <el-table :data="paginatedList" v-loading="loading" empty-text="暂无记录">
+      <el-table
+        :data="list"
+        v-loading="loading"
+        :empty-text="appliedSearch ? '未找到匹配医生' : '暂无记录'"
+      >
         <el-table-column prop="name" label="姓名" sortable />
         <el-table-column
           prop="sex"
@@ -35,12 +43,14 @@
         </el-table-column>
       </el-table>
       <el-pagination
-        v-model:current-page="currentPage"
-        v-model:page-size="pageSize"
+        :current-page="currentPage"
+        :page-size="pageSize"
         :page-sizes="[10, 20, 50, 100]"
         layout="total, sizes, prev, pager, next, jumper"
         :total="total"
         class="pagination-wrapper"
+        @current-change="changePage"
+        @size-change="changePageSize"
       />
     </el-card>
 
@@ -76,8 +86,21 @@
             placeholder="请选择科室"
             class="form-full-width"
             filterable
+            remote
+            clearable
+            :remote-method="searchDepartments"
+            :loading="departmentLoading"
+            aria-label="搜索医生科室"
+            no-data-text="未找到匹配科室"
+            @change="rememberDepartment"
+            @visible-change="(visible) => visible && searchDepartments()"
           >
-            <el-option v-for="d in departmentOptions" :key="d.id" :label="d.name" :value="d.id" />
+            <el-option
+              v-for="d in selectableDepartments"
+              :key="d.id"
+              :label="d.name + ' · #' + d.id"
+              :value="d.id"
+            />
           </el-select>
         </el-form-item>
         <el-form-item label="权限">
@@ -108,44 +131,93 @@ import {
 
 const list = ref([]);
 const searchQuery = ref("");
+const appliedSearch = ref("");
 const departmentOptions = ref([]);
+const selectedDepartment = ref(null);
+const departmentLoading = ref(false);
+const selectableDepartments = computed(() =>
+  selectedDepartment.value &&
+  !departmentOptions.value.some((item) => item.id === selectedDepartment.value.id)
+    ? [selectedDepartment.value, ...departmentOptions.value]
+    : departmentOptions.value
+);
 const currentPage = ref(1);
 const pageSize = ref(10);
 const total = ref(0);
-const paginatedList = computed(() => {
-  const start = (currentPage.value - 1) * pageSize.value;
-  return list.value.slice(start, start + pageSize.value);
-});
 
 const loading = ref(false);
 const dialogVisible = ref(false);
 const isEdit = ref(false);
 const form = ref({});
 
+let listRequest = 0,
+  departmentRequest = 0;
 const fetchList = async () => {
+  const request = ++listRequest;
   loading.value = true;
-  const res = await getDoctorList(searchQuery.value);
-  list.value = res.data || [];
-  total.value = list.value.length;
-  loading.value = false;
+  try {
+    const res = await getDoctorList(appliedSearch.value, {
+      page: currentPage.value,
+      page_size: pageSize.value,
+    });
+    if (request !== listRequest) return;
+    list.value = res.data || [];
+    total.value = res.total ?? list.value.length;
+  } finally {
+    if (request === listRequest) loading.value = false;
+  }
 };
 
-const loadDepartments = async () => {
-  const res = await getDepartmentList(searchQuery.value);
-  departmentOptions.value = res.data || [];
+function searchDoctors() {
+  appliedSearch.value = searchQuery.value;
+  currentPage.value = 1;
+  return fetchList();
+}
+function changePage(value) {
+  if (value === currentPage.value) return;
+  currentPage.value = value;
+  return fetchList();
+}
+function changePageSize(value) {
+  if (value === pageSize.value) return;
+  pageSize.value = value;
+  currentPage.value = 1;
+  return fetchList();
+}
+const searchDepartments = async (keyword = "") => {
+  const request = ++departmentRequest;
+  departmentLoading.value = true;
+  try {
+    const res = await getDepartmentList(keyword, undefined, { page: 1, page_size: 20 });
+    if (request === departmentRequest) departmentOptions.value = res.data || [];
+  } finally {
+    if (request === departmentRequest) departmentLoading.value = false;
+  }
 };
+function rememberDepartment(id) {
+  selectedDepartment.value = selectableDepartments.value.find((item) => item.id === id) || null;
+}
 
 const handleAdd = () => {
   isEdit.value = false;
   form.value = { sex: "男", permission: "doctor", department: null };
-  loadDepartments();
+  selectedDepartment.value = null;
+  searchDepartments();
   dialogVisible.value = true;
 };
 
 const handleEdit = (row) => {
   isEdit.value = true;
-  form.value = { ...row, sex: row.sex === 0 ? "女" : "男", doctor_id: row.id };
-  loadDepartments();
+  form.value = {
+    ...row,
+    sex: row.sex === 0 ? "女" : "男",
+    doctor_id: row.id,
+    department: row.department ?? null,
+  };
+  selectedDepartment.value = form.value.department
+    ? { id: form.value.department, name: row.department_name || `#${form.value.department}` }
+    : null;
+  searchDepartments();
   dialogVisible.value = true;
 };
 

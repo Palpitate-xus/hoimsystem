@@ -8,7 +8,7 @@
             placeholder="全部院区"
             clearable
             class="page-search-input"
-            @change="fetchList"
+            @change="searchDepartments"
           >
             <el-option
               v-for="campus in campusOptions"
@@ -20,16 +20,24 @@
           <el-input
             v-model="searchQuery"
             placeholder="搜索科室"
+            aria-label="搜索科室"
+            maxlength="128"
             clearable
             class="page-search-input"
+            @keyup.enter="searchDepartments"
+            @clear="searchDepartments"
           ></el-input>
-          <el-button type="primary" @click="fetchList">搜索</el-button>
+          <el-button type="primary" @click="searchDepartments">搜索</el-button>
         </div>
         <div class="page-actions">
           <el-button type="primary" @click="handleAdd">新增科室</el-button>
         </div>
       </div>
-      <el-table :data="paginatedList" v-loading="loading" empty-text="暂无记录">
+      <el-table
+        :data="list"
+        v-loading="loading"
+        :empty-text="appliedSearch ? '未找到匹配科室' : '暂无记录'"
+      >
         <el-table-column prop="name" label="科室名称" sortable />
         <el-table-column prop="phone" label="电话" sortable />
         <el-table-column prop="location" label="位置" />
@@ -43,12 +51,14 @@
         </el-table-column>
       </el-table>
       <el-pagination
-        v-model:current-page="currentPage"
-        v-model:page-size="pageSize"
+        :current-page="currentPage"
+        :page-size="pageSize"
         :page-sizes="[10, 20, 50, 100]"
         layout="total, sizes, prev, pager, next, jumper"
         :total="total"
         class="pagination-wrapper"
+        @current-change="changePage"
+        @size-change="changePageSize"
       />
     </el-card>
 
@@ -85,8 +95,20 @@
             clearable
             class="form-full-width"
             filterable
+            remote
+            :remote-method="searchDoctors"
+            :loading="doctorLoading"
+            aria-label="搜索主任医生"
+            no-data-text="未找到匹配医生"
+            @change="rememberDoctor"
+            @visible-change="(visible) => visible && searchDoctors()"
           >
-            <el-option v-for="d in doctorOptions" :key="d.id" :label="d.name" :value="d.id" />
+            <el-option
+              v-for="d in selectableDoctors"
+              :key="d.id"
+              :label="d.name + ' · #' + d.id"
+              :value="d.id"
+            />
           </el-select>
         </el-form-item>
       </el-form>
@@ -112,34 +134,73 @@ import {
 
 const list = ref([]);
 const searchQuery = ref("");
+const appliedSearch = ref("");
 const currentPage = ref(1);
 const pageSize = ref(10);
 const total = ref(0);
 const selectedCampus = ref(null);
 const campusOptions = ref([]);
-const paginatedList = computed(() => {
-  const start = (currentPage.value - 1) * pageSize.value;
-  return list.value.slice(start, start + pageSize.value);
-});
 
 const loading = ref(false);
 const dialogVisible = ref(false);
 const isEdit = ref(false);
 const form = ref({});
 const doctorOptions = ref([]);
+const selectedDoctor = ref(null);
+const doctorLoading = ref(false);
+const selectableDoctors = computed(() =>
+  selectedDoctor.value && !doctorOptions.value.some((item) => item.id === selectedDoctor.value.id)
+    ? [selectedDoctor.value, ...doctorOptions.value]
+    : doctorOptions.value
+);
+let listRequest = 0,
+  doctorRequest = 0;
 
-const loadDoctors = async () => {
-  const res = await getDoctorList(searchQuery.value);
-  doctorOptions.value = res.data || [];
+const searchDoctors = async (keyword = "") => {
+  const request = ++doctorRequest;
+  doctorLoading.value = true;
+  try {
+    const res = await getDoctorList(keyword, { page: 1, page_size: 20 });
+    if (request === doctorRequest) doctorOptions.value = res.data || [];
+  } finally {
+    if (request === doctorRequest) doctorLoading.value = false;
+  }
 };
+function rememberDoctor(id) {
+  selectedDoctor.value = selectableDoctors.value.find((item) => item.id === id) || null;
+}
 
 const fetchList = async () => {
+  const request = ++listRequest;
   loading.value = true;
-  const res = await getDepartmentList(searchQuery.value, selectedCampus.value);
-  list.value = res.data || [];
-  total.value = list.value.length;
-  loading.value = false;
+  try {
+    const res = await getDepartmentList(appliedSearch.value, selectedCampus.value, {
+      page: currentPage.value,
+      page_size: pageSize.value,
+    });
+    if (request !== listRequest) return;
+    list.value = res.data || [];
+    total.value = res.total ?? list.value.length;
+  } finally {
+    if (request === listRequest) loading.value = false;
+  }
 };
+function searchDepartments() {
+  appliedSearch.value = searchQuery.value;
+  currentPage.value = 1;
+  return fetchList();
+}
+function changePage(value) {
+  if (value === currentPage.value) return;
+  currentPage.value = value;
+  return fetchList();
+}
+function changePageSize(value) {
+  if (value === pageSize.value) return;
+  pageSize.value = value;
+  currentPage.value = 1;
+  return fetchList();
+}
 
 const loadCampuses = async () => {
   const res = await getCampusList();
@@ -149,14 +210,18 @@ const loadCampuses = async () => {
 const handleAdd = () => {
   isEdit.value = false;
   form.value = {};
-  loadDoctors();
+  selectedDoctor.value = null;
+  searchDoctors();
   dialogVisible.value = true;
 };
 
 const handleEdit = (row) => {
   isEdit.value = true;
-  form.value = { ...row, department_id: row.id };
-  loadDoctors();
+  form.value = { ...row, director: row.director_id ?? null, department_id: row.id };
+  selectedDoctor.value = form.value.director
+    ? { id: form.value.director, name: row.director || `#${form.value.director}` }
+    : null;
+  searchDoctors();
   dialogVisible.value = true;
 };
 

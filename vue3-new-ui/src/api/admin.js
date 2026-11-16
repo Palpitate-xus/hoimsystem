@@ -1,8 +1,12 @@
 import request from "@/utils/request";
 import { encryptPassword } from "@/api/user";
 
-export function getDoctorList(keyword = "") {
-  return request({ url: "doctorManagement/getList", method: "get", params: { keyword } });
+export function getDoctorList(keyword = "", pagination = {}) {
+  return request({
+    url: "doctorManagement/getList",
+    method: "get",
+    params: { keyword, ...pagination },
+  });
 }
 
 export async function registerDoctor(data) {
@@ -26,11 +30,11 @@ export function updatePatient(data) {
   return request({ url: "patientManagement/update", method: "post", data });
 }
 
-export function getDepartmentList(keyword = "", campus_id = undefined) {
+export function getDepartmentList(keyword = "", campus_id = undefined, pagination = {}) {
   return request({
     url: "departmentManagement/getList",
     method: "get",
-    params: { keyword, campus_id },
+    params: { keyword, campus_id, ...pagination },
   });
 }
 

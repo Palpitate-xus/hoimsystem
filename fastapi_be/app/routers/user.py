@@ -2,9 +2,9 @@ import datetime
 from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 
 import jwt
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from fastapi.responses import JSONResponse
-from sqlalchemy import func
+from sqlalchemy import func, or_
 from sqlalchemy.orm import Session
 
 from app import database
@@ -25,6 +25,7 @@ from app.dependencies import (
 from app.models import Patient, PrepaidTransaction, User
 from app.pagination import paginate
 from app.schemas import LoginRequest, RegisterRequest, UserInfoRequest
+from app.search import literal_text_match, search_words
 from app.security import decrypt_transport_password, hash_password, is_bcrypt_hash, public_key_base64, verify_password
 
 router = APIRouter()
@@ -215,6 +216,7 @@ def get_user_list(
     role: str | None = None,
     page: int | None = None,
     page_size: int | None = None,
+    keyword: str = Query("", max_length=128),
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
@@ -224,6 +226,11 @@ def get_user_list(
     query = db.query(User)
     if role:
         query = query.filter(User.user_role == role)
+    for word in search_words(keyword):
+        conditions = [literal_text_match(User.username, word)]
+        if word.isascii() and word.isdecimal() and 0 < int(word) < 2**31:
+            conditions.append(User.user_id == int(word))
+        query = query.filter(or_(*conditions))
     users, total = paginate(query.order_by(User.user_id), page, page_size)
     data = []
     for item in users:

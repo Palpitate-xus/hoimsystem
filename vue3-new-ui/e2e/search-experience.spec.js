@@ -546,6 +546,8 @@ test("model service search combines visible status and type, matches IDs and tre
     .click();
   const dialog = page.getByRole("dialog", { name: "完整目录能力1：功能配置", exact: true });
   const model = dialog.getByRole("combobox", { name: "搜索可选模型服务", exact: true });
+  await model.click();
+  await expect(page.getByRole("option")).toHaveCount(3);
   await model.fill("不存在的可选模型服务");
   await expect(page.getByText("未找到匹配模型服务", { exact: true })).toBeVisible();
   await model.press("Escape");

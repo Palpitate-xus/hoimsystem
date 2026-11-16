@@ -8,7 +8,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from fastapi.routing import APIRoute
-from sqlalchemy import func
+from sqlalchemy import String, cast, func
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, defer
 
@@ -45,6 +45,7 @@ from app.database import get_db
 from app.dependencies import require_roles
 from app.models import ClinicalPathway, Department, Patient, User
 from app.routers.inpatient_support import QueryPositiveInteger
+from app.search import filter_text_search
 from app.sql_counts import locked_row_count
 
 
@@ -1574,10 +1575,28 @@ def activate_prompt(key: str, req: PromptActivate, db: Session = Depends(get_db)
 
 
 @router.get("/ai/admin/knowledge")
-def list_knowledge(db: Session = Depends(get_db), user: User = Depends(require_roles("super_admin")), limit: int = Query(100, ge=1, le=300)) -> dict:
+def list_knowledge(
+    db: Session = Depends(get_db),
+    user: User = Depends(require_roles("super_admin")),
+    limit: Annotated[int, Query(ge=1, le=300)] = 100,
+    keyword: Annotated[str, Query(max_length=128)] = "",
+    page: Annotated[int | None, Query(ge=1)] = None,
+    page_size: Annotated[int | None, Query(ge=1, le=100)] = None,
+) -> dict:
     """List version metadata; full text is retrieved only when explicitly inspected."""
     _current_super_admin(db, user)
-    items = db.query(AIKnowledgeDocument).order_by(AIKnowledgeDocument.create_time.desc()).limit(limit).all()
+    query = filter_text_search(
+        db.query(AIKnowledgeDocument),
+        keyword,
+        [AIKnowledgeDocument.document_id, AIKnowledgeDocument.title, AIKnowledgeDocument.version, AIKnowledgeDocument.source_uri, AIKnowledgeDocument.category, AIKnowledgeDocument.status, cast(AIKnowledgeDocument.department_id, String)],
+    )
+    total = query.with_entities(func.count(AIKnowledgeDocument.document_id)).scalar()
+    query = query.options(defer(AIKnowledgeDocument.content)).order_by(AIKnowledgeDocument.create_time.desc(), AIKnowledgeDocument.document_id.desc())
+    if page is not None or page_size is not None:
+        query = query.offset(((page or 1) - 1) * (page_size or 20)).limit(page_size or 20)
+    else:
+        query = query.limit(limit)
+    items = query.all()
     names = ("document_id", "title", "version", "source_uri", "category", "status", "content_hash", "department_id", "effective_from", "effective_to", "reviewed_by", "reviewed_at", "create_time")
     data = [
         {
@@ -1590,7 +1609,7 @@ def list_knowledge(db: Session = Depends(get_db), user: User = Depends(require_r
         }
         for item in items
     ]
-    return {"code": 200, "msg": "success", "data": data}
+    return {"code": 200, "msg": "success", "data": data, "total": total}
 
 
 @router.get("/ai/admin/knowledge/{document_id}")
@@ -1745,12 +1764,30 @@ def import_pathway_knowledge(pathway_id: int, req: PathwayKnowledgeImport, db: S
 
 
 @router.get("/ai/admin/grants")
-def list_grants(db: Session = Depends(get_db), user: User = Depends(require_roles("super_admin")), limit: int = Query(100, ge=1, le=300)) -> dict:
+def list_grants(
+    db: Session = Depends(get_db),
+    user: User = Depends(require_roles("super_admin")),
+    limit: Annotated[int, Query(ge=1, le=300)] = 100,
+    keyword: Annotated[str, Query(max_length=128)] = "",
+    page: Annotated[int | None, Query(ge=1)] = None,
+    page_size: Annotated[int | None, Query(ge=1, le=100)] = None,
+) -> dict:
     """Inspect explicit care access without returning patient direct identifiers."""
     _current_super_admin(db, user)
-    items = db.query(AIPatientGrant).order_by(AIPatientGrant.create_time.desc()).limit(limit).all()
+    query = filter_text_search(
+        db.query(AIPatientGrant),
+        keyword,
+        [cast(AIPatientGrant.grant_id, String), cast(AIPatientGrant.user_id, String), cast(AIPatientGrant.patient_id, String), AIPatientGrant.category, AIPatientGrant.reason],
+    )
+    total = query.with_entities(func.count(AIPatientGrant.grant_id)).scalar()
+    query = query.order_by(AIPatientGrant.create_time.desc(), AIPatientGrant.grant_id.desc())
+    if page is not None or page_size is not None:
+        query = query.offset(((page or 1) - 1) * (page_size or 20)).limit(page_size or 20)
+    else:
+        query = query.limit(limit)
+    items = query.all()
     names = ("grant_id", "user_id", "patient_id", "category", "reason", "expires_at", "revoked", "created_by")
-    return {"code": 200, "msg": "success", "data": [{name: getattr(item, name) for name in names} for item in items]}
+    return {"code": 200, "msg": "success", "data": [{name: getattr(item, name) for name in names} for item in items], "total": total}
 
 
 @router.post("/ai/admin/grants")

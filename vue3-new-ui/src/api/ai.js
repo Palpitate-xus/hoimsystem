@@ -148,7 +148,8 @@ export const createAIPrompt = (key, data) =>
   request({ url: `${admin}/prompts/${key}`, method: "post", data });
 export const activateAIPrompt = (key, data) =>
   request({ url: `${admin}/prompts/${key}/activate`, method: "post", data });
-export const getAIKnowledge = () => request({ url: `${admin}/knowledge`, method: "get" });
+export const getAIKnowledge = (params) =>
+  request({ url: `${admin}/knowledge`, method: "get", ...(params ? { params } : {}) });
 export const getAIKnowledgeDetail = (id) =>
   request({ url: `${admin}/knowledge/${id}`, method: "get" });
 export const createAIKnowledge = (data) =>
@@ -159,7 +160,8 @@ export const getAIPathwaySources = (params) =>
   request({ url: `${admin}/pathway-sources`, method: "get", params });
 export const importAIPathway = (id, data) =>
   request({ url: `${admin}/pathway-sources/${id}/import`, method: "post", data });
-export const getAIPatientGrants = () => request({ url: `${admin}/grants`, method: "get" });
+export const getAIPatientGrants = (params) =>
+  request({ url: `${admin}/grants`, method: "get", ...(params ? { params } : {}) });
 export const createAIPatientGrant = (data) =>
   request({ url: `${admin}/grants`, method: "post", data });
 export const revokeAIPatientGrant = (id) =>

@@ -342,12 +342,30 @@
         </el-tab-pane>
 
         <el-tab-pane label="知识审核" name="knowledge">
-          <div class="page-toolbar"
-            ><el-button type="primary" @click="openKnowledge">新增知识版本</el-button
-            ><el-button @click="openPathwayImport">从临床路径导入</el-button
-            ><span>新文档先保存草稿，审核发布后才参与检索。</span></div
+          <div class="page-toolbar">
+            <div class="page-filter-row">
+              <el-input
+                v-model="knowledgeSearch"
+                placeholder="搜索标题、版本或来源"
+                aria-label="搜索知识版本"
+                maxlength="128"
+                clearable
+                class="page-search-input"
+                @keyup.enter="searchKnowledge"
+                @clear="searchKnowledge"
+              />
+              <el-button type="primary" @click="searchKnowledge">搜索</el-button>
+            </div>
+            <div class="page-actions">
+              <el-button type="primary" @click="openKnowledge">新增知识版本</el-button>
+              <el-button @click="openPathwayImport">从临床路径导入</el-button>
+            </div>
+          </div>
+          <el-table
+            :data="knowledge"
+            v-loading="knowledgeLoading"
+            :empty-text="appliedKnowledgeSearch ? '未找到匹配知识版本' : '尚未录入知识'"
           >
-          <el-table :data="knowledge" empty-text="尚未录入知识">
             <el-table-column prop="title" label="标题" min-width="180" /><el-table-column
               prop="version"
               label="版本"
@@ -376,6 +394,14 @@
               ></el-table-column
             >
           </el-table>
+          <el-pagination
+            :current-page="knowledgePage"
+            :page-size="20"
+            :total="knowledgeTotal"
+            layout="total, prev, pager, next"
+            class="pagination-wrapper"
+            @current-change="changeKnowledgePage"
+          />
         </el-tab-pane>
 
         <el-tab-pane label="挂号预测来源" name="forecast_sources" lazy
@@ -571,10 +597,29 @@
         /></el-tab-pane>
 
         <el-tab-pane label="患者访问授权" name="grants">
-          <div class="page-toolbar"
-            ><el-button type="primary" @click="openGrant">新增限时授权</el-button></div
+          <div class="page-toolbar">
+            <div class="page-filter-row">
+              <el-input
+                v-model="grantSearch"
+                placeholder="搜索用户ID、患者ID或用途"
+                aria-label="搜索患者授权"
+                maxlength="128"
+                clearable
+                class="page-search-input"
+                @keyup.enter="searchGrants"
+                @clear="searchGrants"
+              />
+              <el-button type="primary" @click="searchGrants">搜索</el-button>
+            </div>
+            <div class="page-actions">
+              <el-button type="primary" @click="openGrant">新增限时授权</el-button>
+            </div>
+          </div>
+          <el-table
+            :data="grants"
+            v-loading="grantLoading"
+            :empty-text="appliedGrantSearch ? '未找到匹配授权' : '暂无显式授权'"
           >
-          <el-table :data="grants" empty-text="暂无显式授权">
             <el-table-column prop="user_id" label="用户ID" width="90" /><el-table-column
               prop="patient_id"
               label="患者ID"
@@ -606,6 +651,14 @@
               ></el-table-column
             >
           </el-table>
+          <el-pagination
+            :current-page="grantPage"
+            :page-size="20"
+            :total="grantTotal"
+            layout="total, prev, pager, next"
+            class="pagination-wrapper"
+            @current-change="changeGrantPage"
+          />
         </el-tab-pane>
 
         <el-tab-pane label="配置审计" name="audit">
@@ -1641,6 +1694,18 @@ const search = ref(""),
   category = ref(""),
   setupFilter = ref("all"),
   page = ref(1);
+const knowledgeSearch = ref(""),
+  appliedKnowledgeSearch = ref(""),
+  knowledgePage = ref(1),
+  knowledgeTotal = ref(0),
+  knowledgeLoading = ref(false);
+const grantSearch = ref(""),
+  appliedGrantSearch = ref(""),
+  grantPage = ref(1),
+  grantTotal = ref(0),
+  grantLoading = ref(false);
+let knowledgeRequest = 0,
+  grantRequest = 0;
 const summary = computed(() => [
   { label: "规划能力", value: features.value.length },
   { label: "已启用", value: features.value.filter((item) => item.enabled).length },
@@ -2290,17 +2355,73 @@ async function refresh() {
     const results = await Promise.all([
       getAIAdminFeatures(),
       getAIProviders(),
-      getAIKnowledge(),
-      getAIPatientGrants(),
       getAIAudit(),
+      loadKnowledge(),
+      loadGrants(),
     ]);
-    [features.value, providers.value, knowledge.value, grants.value, auditEvents.value] =
-      results.map((item) => item.data || []);
+    [features.value, providers.value, auditEvents.value] = results
+      .slice(0, 3)
+      .map((item) => item.data || []);
     if (selectedFeature.value)
       selectedFeature.value = features.value.find((item) => item.key === selectedFeature.value.key);
   } finally {
     loading.value = false;
   }
+}
+
+async function loadKnowledge() {
+  const request = ++knowledgeRequest,
+    identity = deidentificationSourceIdentity.value;
+  knowledgeLoading.value = true;
+  try {
+    const response = await getAIKnowledge({
+      keyword: appliedKnowledgeSearch.value,
+      page: knowledgePage.value,
+      page_size: 20,
+    });
+    if (request !== knowledgeRequest || identity !== deidentificationSourceIdentity.value) return;
+    knowledge.value = response.data || [];
+    knowledgeTotal.value = response.total ?? knowledge.value.length;
+  } finally {
+    if (request === knowledgeRequest) knowledgeLoading.value = false;
+  }
+}
+function searchKnowledge() {
+  appliedKnowledgeSearch.value = knowledgeSearch.value;
+  knowledgePage.value = 1;
+  return loadKnowledge();
+}
+function changeKnowledgePage(value) {
+  if (value === knowledgePage.value) return;
+  knowledgePage.value = value;
+  return loadKnowledge();
+}
+async function loadGrants() {
+  const request = ++grantRequest,
+    identity = deidentificationSourceIdentity.value;
+  grantLoading.value = true;
+  try {
+    const response = await getAIPatientGrants({
+      keyword: appliedGrantSearch.value,
+      page: grantPage.value,
+      page_size: 20,
+    });
+    if (request !== grantRequest || identity !== deidentificationSourceIdentity.value) return;
+    grants.value = response.data || [];
+    grantTotal.value = response.total ?? grants.value.length;
+  } finally {
+    if (request === grantRequest) grantLoading.value = false;
+  }
+}
+function searchGrants() {
+  appliedGrantSearch.value = grantSearch.value;
+  grantPage.value = 1;
+  return loadGrants();
+}
+function changeGrantPage(value) {
+  if (value === grantPage.value) return;
+  grantPage.value = value;
+  return loadGrants();
 }
 
 function editFeature(row) {

@@ -639,7 +639,14 @@ test("searching a user policy never enables a permission outside the role grant"
 test("permission user search queries every server page and clear restores the first page", async ({
   page,
 }) => {
-  const state = await boot(page, { role: "super_admin", path: "/system/permission" });
+  const state = await boot(page, {
+    role: "super_admin",
+    path: "/system/permission",
+    respond(call, state) {
+      if (call.method === "GET" && call.path === "/api/user/getList" && state.failUsers)
+        return { code: 500, msg: "合成用户查询失败", data: [], total: 0 };
+    },
+  });
   const pane = page.locator('.el-tab-pane[aria-labelledby="tab-users"]');
   await expect(pane).toContainText("search-user-001");
   await pane.locator(".el-pagination .btn-next").click();
@@ -659,6 +666,16 @@ test("permission user search queries every server page and clear restores the fi
     .click();
   await expect(pane).toContainText("search-user-001");
   await expect(pane.locator(".el-pagination .number.is-active")).toHaveText("1");
+  state.failUsers = true;
+  await search.fill("search-user-063");
+  await search.press("Enter");
+  await expect(pane).toContainText("用户查询失败，请重新搜索");
+  await expect(pane.locator(".el-table__body tbody tr")).toHaveCount(0);
+  await expect(pane.getByRole("cell", { name: "search-user-001", exact: true })).toHaveCount(0);
+  state.failUsers = false;
+  await search.press("Enter");
+  await expect(pane.getByRole("cell", { name: "search-user-063", exact: true })).toBeVisible();
+  await expect(pane.getByText("用户查询失败，请重新搜索", { exact: true })).toBeHidden();
 });
 
 const inpatientAuthorization = {

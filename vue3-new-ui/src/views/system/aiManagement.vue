@@ -716,7 +716,7 @@
               clearable
               filterable
               :filter-method="filterProviderOptions"
-              @visible-change="providerOptionSearch = ''"
+              @visible-change="providerPickerVisibilityChanged"
               aria-label="搜索可选模型服务"
               placeholder="选择已配置的服务"
               no-match-text="未找到匹配模型服务"
@@ -1213,7 +1213,7 @@
             v-model="promptSelection"
             filterable
             :filter-method="filterPromptVersions"
-            @visible-change="promptSearch = ''"
+            @visible-change="promptPickerVisibilityChanged"
             @change="selectPrompt"
             aria-label="搜索Prompt版本"
             placeholder="搜索版本号或修改说明"
@@ -1765,6 +1765,9 @@ const filteredProviderOptions = computed(() =>
 );
 function filterProviderOptions(query) {
   providerOptionSearch.value = query;
+}
+function providerPickerVisibilityChanged(visible) {
+  if (!visible) providerOptionSearch.value = "";
 }
 const featureName = (key) => features.value.find((item) => item.key === key)?.name || key;
 const selectedFeature = ref(null),
@@ -2357,6 +2360,9 @@ const filteredPromptVersions = computed(() =>
 );
 function filterPromptVersions(query) {
   promptSearch.value = query;
+}
+function promptPickerVisibilityChanged(visible) {
+  if (!visible) promptSearch.value = "";
 }
 const knowledgeDialog = ref(false),
   knowledgeForm = ref({}),

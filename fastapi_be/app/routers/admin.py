@@ -1,6 +1,6 @@
 import datetime
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session, joinedload
 
 from app.account_authority import lock_account_management
@@ -23,6 +23,7 @@ from app.schemas import (
     NoticeUpdateRequest,
     PatientUpdateRequest,
 )
+from app.search import filter_text_search
 
 router = APIRouter()
 
@@ -96,13 +97,11 @@ def delete_campus(req: CampusDeleteRequest, current_user: User = Depends(require
 
 
 @router.get("/doctorManagement/getList")
-def get_doctor_list(keyword: str | None = None, page: int | None = None, page_size: int | None = None, current_user: User = Depends(get_current_user),
+def get_doctor_list(keyword: str | None = Query(None, max_length=128), page: int | None = None, page_size: int | None = None, current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)):
-    query = db.query(Doctor)
-    if keyword:
-        kw = f"%{keyword}%"
-        query = query.filter(Doctor.name.like(kw) | Doctor.title.like(kw) | Doctor.education.like(kw))
-    doctors, total = paginate(query, page, page_size)
+    query = db.query(Doctor).outerjoin(Department, Doctor.department_id == Department.department_id).options(joinedload(Doctor.department))
+    query = filter_text_search(query, keyword, [Doctor.name, Doctor.title, Doctor.education, Doctor.phone, Doctor.permission, Department.name])
+    doctors, total = paginate(query.order_by(Doctor.doctor_id), page, page_size)
     data = []
     for item in doctors:
         data.append(
@@ -114,11 +113,10 @@ def get_doctor_list(keyword: str | None = None, page: int | None = None, page_si
                 "phone": item.phone,
                 "permission": item.permission,
                 "title": item.title,
+                "department": item.department_id,
+                "department_name": item.department.name if item.department else "",
             }
         )
-    if keyword:
-        kw = keyword.lower()
-        data = [item for item in data if any(kw in str(val).lower() for val in item.values())]
     result = {"code": 200, "msg": "success", "data": data}
     if page and page_size:
         result["total"] = total
@@ -222,12 +220,13 @@ def update_patient(req: PatientUpdateRequest, current_user: User = Depends(requi
 
 
 @router.get("/departmentManagement/getList")
-def get_department_list(keyword: str | None = None, campus_id: int | None = None, page: int | None = None, page_size: int | None = None, current_user: User = Depends(get_current_user),
+def get_department_list(keyword: str | None = Query(None, max_length=128), campus_id: int | None = None, page: int | None = None, page_size: int | None = None, current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)):
-    query = db.query(Department).options(joinedload(Department.campus))
+    query = db.query(Department).outerjoin(HospitalCampus, Department.campus_id == HospitalCampus.campus_id).outerjoin(Doctor, Department.director == Doctor.doctor_id).options(joinedload(Department.campus))
     if campus_id is not None:
         query = query.filter(Department.campus_id == campus_id)
-    departments, total = paginate(query, page, page_size)
+    query = filter_text_search(query, keyword, [Department.name, Department.phone, Department.location, HospitalCampus.name, Doctor.name])
+    departments, total = paginate(query.order_by(Department.department_id), page, page_size)
     director_ids = {item.director for item in departments if item.director is not None}
     directors = dict(db.query(Doctor.doctor_id, Doctor.name).filter(Doctor.doctor_id.in_(director_ids)).all()) if director_ids else {}
     data = []
@@ -239,13 +238,11 @@ def get_department_list(keyword: str | None = None, campus_id: int | None = None
                 "phone": item.phone,
                 "location": item.location,
                 "director": directors.get(item.director) or "",
+                "director_id": item.director,
                 "campus_id": item.campus_id,
                 "campus_name": item.campus.name if item.campus else "",
             }
         )
-    if keyword:
-        kw = keyword.lower()
-        data = [item for item in data if any(kw in str(val).lower() for val in item.values())]
     result = {"code": 200, "msg": "success", "data": data}
     if page and page_size:
         result["total"] = total

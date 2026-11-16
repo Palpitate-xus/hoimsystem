@@ -4,19 +4,32 @@
       <el-form-item label="AI 功能">
         <div class="feature-picker">
           <el-select
+            ref="featurePicker"
             v-model="featureKey"
-            filterable
-            placeholder="选择本次需要的辅助功能"
+            placeholder="选择或搜索辅助功能"
             style="width: 100%"
+            @visible-change="featurePickerVisibilityChanged"
           >
+            <template #header>
+              <el-input
+                ref="featureSearchInput"
+                v-model="featureSearch"
+                aria-label="搜索AI功能"
+                placeholder="搜索名称、编号或业务关键词"
+                :prefix-icon="Search"
+                clearable
+                @keydown="featureSearchKeydown"
+              />
+            </template>
             <el-option-group v-for="group in featureGroups" :key="group.key" :label="group.label">
               <el-option
                 v-for="item in group.items"
                 :key="item.key"
-                :label="item.number + ' · ' + item.name"
+                :label="featureLabel(item)"
                 :value="item.key"
               />
             </el-option-group>
+            <template #empty>未找到匹配的AI功能</template>
           </el-select>
           <el-button
             link
@@ -1372,11 +1385,14 @@
 <script setup>
 import { aiError, aiRequestKey } from "@/utils/aiError.cjs";
 import { noticeText, noticeList } from "@/utils/noticeText.cjs";
+import { featureLabel, groupFeaturesForSearch } from "@/utils/aiFeatureSearch.cjs";
+import { Search } from "@element-plus/icons-vue";
 import ResearchCohortPanel from "@/components/ai/ResearchCohortPanel.vue";
 import DeidentificationPanel from "@/components/ai/DeidentificationPanel.vue";
 import {
   computed,
   defineAsyncComponent,
+  nextTick,
   onActivated,
   onBeforeUnmount,
   onDeactivated,
@@ -1593,6 +1609,9 @@ const loading = ref(false),
   patientLoading = ref(false),
   features = ref([]),
   featureKey = ref("");
+const featureSearch = ref("");
+const featurePicker = ref(null);
+const featureSearchInput = ref(null);
 const favoriteKey = computed(() =>
   favoriteStorageKey(store.getters["user/username"], store.getters["user/permissions"])
 );
@@ -1601,25 +1620,22 @@ const favoriteFeatures = computed(() =>
   favoriteKey.value ? features.value.filter((item) => favoriteKeys.value.includes(item.key)) : []
 );
 const isFavorite = computed(() => favoriteKeys.value.includes(featureKey.value));
-const featureGroups = computed(() => {
-  const labels = {
-    cdss: "临床辅助",
-    pharmacy: "用药与药房",
-    records: "病历与文书",
-    diagnostics: "检查与检验",
-    inpatient: "住院与护理",
-    patient: "患者服务",
-    operations: "运营管理",
-    knowledge: "知识与科研",
-  };
-  const groups = new Map();
-  for (const item of features.value) {
-    const key = item.category || "other";
-    if (!groups.has(key)) groups.set(key, { key, label: labels[key] || "其他任务", items: [] });
-    groups.get(key).items.push(item);
+const featureGroups = computed(() => groupFeaturesForSearch(features.value, featureSearch.value));
+function featurePickerVisibilityChanged(visible) {
+  if (visible) nextTick(() => featureSearchInput.value?.focus());
+  else featureSearch.value = "";
+}
+function featureSearchKeydown(event) {
+  event.stopPropagation();
+  if (event.key === "Escape") {
+    event.preventDefault();
+    featurePicker.value?.blur();
+    nextTick(() => featurePicker.value?.focus());
+  } else if (event.key === "ArrowDown") {
+    event.preventDefault();
+    featurePicker.value?.focus();
   }
-  return [...groups.values()];
-});
+}
 function favoriteStore() {
   try {
     return window.localStorage;

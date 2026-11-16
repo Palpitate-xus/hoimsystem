@@ -364,7 +364,9 @@
           <el-table
             :data="knowledge"
             v-loading="knowledgeLoading"
-            :empty-text="appliedKnowledgeSearch ? '未找到匹配知识版本' : '尚未录入知识'"
+            :empty-text="
+              knowledgeError || (appliedKnowledgeSearch ? '未找到匹配知识版本' : '尚未录入知识')
+            "
           >
             <el-table-column prop="title" label="标题" min-width="180" /><el-table-column
               prop="version"
@@ -618,7 +620,7 @@
           <el-table
             :data="grants"
             v-loading="grantLoading"
-            :empty-text="appliedGrantSearch ? '未找到匹配授权' : '暂无显式授权'"
+            :empty-text="grantError || (appliedGrantSearch ? '未找到匹配授权' : '暂无显式授权')"
           >
             <el-table-column prop="user_id" label="用户ID" width="90" /><el-table-column
               prop="patient_id"
@@ -1698,11 +1700,13 @@ const knowledgeSearch = ref(""),
   appliedKnowledgeSearch = ref(""),
   knowledgePage = ref(1),
   knowledgeTotal = ref(0),
+  knowledgeError = ref(""),
   knowledgeLoading = ref(false);
 const grantSearch = ref(""),
   appliedGrantSearch = ref(""),
   grantPage = ref(1),
   grantTotal = ref(0),
+  grantError = ref(""),
   grantLoading = ref(false);
 let knowledgeRequest = 0,
   grantRequest = 0;
@@ -1788,6 +1792,35 @@ const deidentificationSourceIdentity = computed(() =>
     store.state.user.username,
     store.state.user.permissions,
   ])
+);
+const directoryIdentity = computed(() =>
+  JSON.stringify([
+    store.state.user.accessToken,
+    store.state.user.username,
+    store.state.user.permissions,
+    store.state.user.authorization,
+  ])
+);
+const canReadDirectory = (endpoint) =>
+  canCheckForecast.value &&
+  (!store.state.user.authorization ||
+    store.state.user.authorization.permission_codes?.includes(`GET /api/ai/admin/${endpoint}`) ===
+      true);
+watch(
+  directoryIdentity,
+  () => {
+    knowledgeRequest += 1;
+    grantRequest += 1;
+    knowledge.value = [];
+    grants.value = [];
+    knowledgeTotal.value = 0;
+    grantTotal.value = 0;
+    knowledgeLoading.value = false;
+    grantLoading.value = false;
+    knowledgeError.value = canReadDirectory("knowledge") ? "" : "无知识目录访问权限";
+    grantError.value = canReadDirectory("grants") ? "" : "无患者授权目录访问权限";
+  },
+  { flush: "sync" }
 );
 const researchSourcesAuditOnly = ref(false),
   variableSourcesTechnicalOnly = ref(false);
@@ -2371,7 +2404,15 @@ async function refresh() {
 
 async function loadKnowledge() {
   const request = ++knowledgeRequest,
-    identity = deidentificationSourceIdentity.value;
+    identity = directoryIdentity.value;
+  knowledgeError.value = "";
+  if (!canReadDirectory("knowledge")) {
+    knowledgeLoading.value = false;
+    knowledge.value = [];
+    knowledgeTotal.value = 0;
+    knowledgeError.value = "无知识目录访问权限";
+    return;
+  }
   knowledgeLoading.value = true;
   try {
     const response = await getAIKnowledge({
@@ -2379,9 +2420,15 @@ async function loadKnowledge() {
       page: knowledgePage.value,
       page_size: 20,
     });
-    if (request !== knowledgeRequest || identity !== deidentificationSourceIdentity.value) return;
+    if (request !== knowledgeRequest || identity !== directoryIdentity.value) return;
     knowledge.value = response.data || [];
     knowledgeTotal.value = response.total ?? knowledge.value.length;
+  } catch {
+    if (request === knowledgeRequest && identity === directoryIdentity.value) {
+      knowledge.value = [];
+      knowledgeTotal.value = 0;
+      knowledgeError.value = "查询失败，请重新搜索";
+    }
   } finally {
     if (request === knowledgeRequest) knowledgeLoading.value = false;
   }
@@ -2398,7 +2445,15 @@ function changeKnowledgePage(value) {
 }
 async function loadGrants() {
   const request = ++grantRequest,
-    identity = deidentificationSourceIdentity.value;
+    identity = directoryIdentity.value;
+  grantError.value = "";
+  if (!canReadDirectory("grants")) {
+    grantLoading.value = false;
+    grants.value = [];
+    grantTotal.value = 0;
+    grantError.value = "无患者授权目录访问权限";
+    return;
+  }
   grantLoading.value = true;
   try {
     const response = await getAIPatientGrants({
@@ -2406,9 +2461,15 @@ async function loadGrants() {
       page: grantPage.value,
       page_size: 20,
     });
-    if (request !== grantRequest || identity !== deidentificationSourceIdentity.value) return;
+    if (request !== grantRequest || identity !== directoryIdentity.value) return;
     grants.value = response.data || [];
     grantTotal.value = response.total ?? grants.value.length;
+  } catch {
+    if (request === grantRequest && identity === directoryIdentity.value) {
+      grants.value = [];
+      grantTotal.value = 0;
+      grantError.value = "查询失败，请重新搜索";
+    }
   } finally {
     if (request === grantRequest) grantLoading.value = false;
   }

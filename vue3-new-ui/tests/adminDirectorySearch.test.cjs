@@ -47,7 +47,7 @@ function setup(page, request) {
   return new Function(
     ...Object.keys(scope),
     body +
-      "\nreturn {list,searchQuery,currentPage,total,form,fetchList,searchDoctors,searchDepartments,changePage,handleEdit,submit};"
+      "\nreturn {list,searchQuery,currentPage,total,form,fetchList,searchDoctors,searchDepartments,changePage,handleEdit,submit,listError,remoteError:typeof doctorError === 'undefined' ? departmentError:doctorError,remoteOptions:typeof doctorOptions === 'undefined' ? departmentOptions:doctorOptions};"
   )(...Object.values(scope));
 }
 
@@ -126,5 +126,40 @@ for (const scenario of [
     await previous;
     assert.equal(state.list.value[0].id, 99);
     assert.equal(state.total.value, 1);
+  });
+  test(`${scenario.page}: current failures clear stale results and old failures cannot clear newer results`, async () => {
+    let rejectOld;
+    const state = setup(scenario.page, (config) => {
+      if (config.params?.keyword === "旧查询")
+        return new Promise((_, reject) => {
+          rejectOld = reject;
+        });
+      if (config.params?.keyword === "失败") return Promise.reject(new Error("network failure"));
+      return Promise.resolve({ data: [{ id: 99, name: "当前结果" }], total: 1 });
+    });
+    await state.fetchList();
+    state.searchQuery.value = "失败";
+    await assert.doesNotReject(state[scenario.search]());
+    assert.deepEqual(state.list.value, []);
+    assert.equal(state.total.value, 0);
+    assert.match(state.listError.value, /失败/);
+    state.searchQuery.value = "旧查询";
+    const old = state[scenario.search]();
+    state.searchQuery.value = "当前查询";
+    await state[scenario.search]();
+    rejectOld(new Error("late network failure"));
+    await assert.doesNotReject(old);
+    assert.equal(state.list.value[0].id, 99);
+    assert.equal(state.listError.value, "");
+    await state[scenario.remote]("当前查询");
+    await assert.doesNotReject(state[scenario.remote]("失败"));
+    assert.deepEqual(state.remoteOptions.value, []);
+    assert.match(state.remoteError.value, /失败/);
+    const oldRemote = state[scenario.remote]("旧查询");
+    await state[scenario.remote]("当前查询");
+    rejectOld(new Error("late remote failure"));
+    await assert.doesNotReject(oldRemote);
+    assert.equal(state.remoteOptions.value[0].id, 99);
+    assert.equal(state.remoteError.value, "");
   });
 }

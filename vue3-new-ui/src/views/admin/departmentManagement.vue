@@ -36,7 +36,7 @@
       <el-table
         :data="list"
         v-loading="loading"
-        :empty-text="appliedSearch ? '未找到匹配科室' : '暂无记录'"
+        :empty-text="listError || (appliedSearch ? '未找到匹配科室' : '暂无记录')"
       >
         <el-table-column prop="name" label="科室名称" sortable />
         <el-table-column prop="phone" label="电话" sortable />
@@ -99,7 +99,7 @@
             :remote-method="searchDoctors"
             :loading="doctorLoading"
             aria-label="搜索主任医生"
-            no-data-text="未找到匹配医生"
+            :no-data-text="doctorError || '未找到匹配医生'"
             @change="rememberDoctor"
             @visible-change="(visible) => visible && searchDoctors()"
           >
@@ -142,16 +142,21 @@ const selectedCampus = ref(null);
 const campusOptions = ref([]);
 
 const loading = ref(false);
+const listError = ref("");
 const dialogVisible = ref(false);
 const isEdit = ref(false);
 const form = ref({});
 const doctorOptions = ref([]);
 const selectedDoctor = ref(null);
 const doctorLoading = ref(false);
+const doctorError = ref("");
 const selectableDoctors = computed(() =>
-  selectedDoctor.value && !doctorOptions.value.some((item) => item.id === selectedDoctor.value.id)
-    ? [selectedDoctor.value, ...doctorOptions.value]
-    : doctorOptions.value
+  doctorError.value
+    ? []
+    : selectedDoctor.value &&
+        !doctorOptions.value.some((item) => item.id === selectedDoctor.value.id)
+      ? [selectedDoctor.value, ...doctorOptions.value]
+      : doctorOptions.value
 );
 let listRequest = 0,
   doctorRequest = 0;
@@ -159,9 +164,15 @@ let listRequest = 0,
 const searchDoctors = async (keyword = "") => {
   const request = ++doctorRequest;
   doctorLoading.value = true;
+  doctorError.value = "";
   try {
     const res = await getDoctorList(keyword, { page: 1, page_size: 20 });
     if (request === doctorRequest) doctorOptions.value = res.data || [];
+  } catch {
+    if (request === doctorRequest) {
+      doctorOptions.value = [];
+      doctorError.value = "查询失败，请重新输入搜索";
+    }
   } finally {
     if (request === doctorRequest) doctorLoading.value = false;
   }
@@ -173,6 +184,7 @@ function rememberDoctor(id) {
 const fetchList = async () => {
   const request = ++listRequest;
   loading.value = true;
+  listError.value = "";
   try {
     const res = await getDepartmentList(appliedSearch.value, selectedCampus.value, {
       page: currentPage.value,
@@ -181,6 +193,12 @@ const fetchList = async () => {
     if (request !== listRequest) return;
     list.value = res.data || [];
     total.value = res.total ?? list.value.length;
+  } catch {
+    if (request === listRequest) {
+      list.value = [];
+      total.value = 0;
+      listError.value = "查询失败，请重新搜索";
+    }
   } finally {
     if (request === listRequest) loading.value = false;
   }

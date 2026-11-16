@@ -22,7 +22,7 @@
       <el-table
         :data="list"
         v-loading="loading"
-        :empty-text="appliedSearch ? '未找到匹配医生' : '暂无记录'"
+        :empty-text="listError || (appliedSearch ? '未找到匹配医生' : '暂无记录')"
       >
         <el-table-column prop="name" label="姓名" sortable />
         <el-table-column
@@ -91,7 +91,7 @@
             :remote-method="searchDepartments"
             :loading="departmentLoading"
             aria-label="搜索医生科室"
-            no-data-text="未找到匹配科室"
+            :no-data-text="departmentError || '未找到匹配科室'"
             @change="rememberDepartment"
             @visible-change="(visible) => visible && searchDepartments()"
           >
@@ -135,17 +135,21 @@ const appliedSearch = ref("");
 const departmentOptions = ref([]);
 const selectedDepartment = ref(null);
 const departmentLoading = ref(false);
+const departmentError = ref("");
 const selectableDepartments = computed(() =>
-  selectedDepartment.value &&
-  !departmentOptions.value.some((item) => item.id === selectedDepartment.value.id)
-    ? [selectedDepartment.value, ...departmentOptions.value]
-    : departmentOptions.value
+  departmentError.value
+    ? []
+    : selectedDepartment.value &&
+        !departmentOptions.value.some((item) => item.id === selectedDepartment.value.id)
+      ? [selectedDepartment.value, ...departmentOptions.value]
+      : departmentOptions.value
 );
 const currentPage = ref(1);
 const pageSize = ref(10);
 const total = ref(0);
 
 const loading = ref(false);
+const listError = ref("");
 const dialogVisible = ref(false);
 const isEdit = ref(false);
 const form = ref({});
@@ -155,6 +159,7 @@ let listRequest = 0,
 const fetchList = async () => {
   const request = ++listRequest;
   loading.value = true;
+  listError.value = "";
   try {
     const res = await getDoctorList(appliedSearch.value, {
       page: currentPage.value,
@@ -163,6 +168,12 @@ const fetchList = async () => {
     if (request !== listRequest) return;
     list.value = res.data || [];
     total.value = res.total ?? list.value.length;
+  } catch {
+    if (request === listRequest) {
+      list.value = [];
+      total.value = 0;
+      listError.value = "查询失败，请重新搜索";
+    }
   } finally {
     if (request === listRequest) loading.value = false;
   }
@@ -187,9 +198,15 @@ function changePageSize(value) {
 const searchDepartments = async (keyword = "") => {
   const request = ++departmentRequest;
   departmentLoading.value = true;
+  departmentError.value = "";
   try {
     const res = await getDepartmentList(keyword, undefined, { page: 1, page_size: 20 });
     if (request === departmentRequest) departmentOptions.value = res.data || [];
+  } catch {
+    if (request === departmentRequest) {
+      departmentOptions.value = [];
+      departmentError.value = "查询失败，请重新输入搜索";
+    }
   } finally {
     if (request === departmentRequest) departmentLoading.value = false;
   }

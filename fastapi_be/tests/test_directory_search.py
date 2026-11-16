@@ -5,7 +5,6 @@ import pytest
 from app.access_models import AccessPolicy
 from app.models import Department, Doctor, User
 
-
 ENDPOINTS = {
     "users": "/api/user/getList",
     "doctors": "/api/doctorManagement/getList",

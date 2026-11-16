@@ -55,6 +55,7 @@
             <el-input
               v-model="search"
               placeholder="搜索名称或功能编号"
+              aria-label="搜索AI能力"
               clearable
               class="page-search-input"
             />
@@ -73,7 +74,12 @@
             /></el-select>
             <el-button @click="refresh">刷新</el-button>
           </div>
-          <el-table :data="pagedFeatures" empty-text="暂无能力配置">
+          <el-table
+            :data="pagedFeatures"
+            :empty-text="
+              search || category || setupFilter !== 'all' ? '未找到匹配能力' : '暂无能力配置'
+            "
+          >
             <el-table-column prop="number" label="编号" width="65" />
             <el-table-column prop="name" label="功能" min-width="190" />
             <el-table-column label="分类" width="115"
@@ -160,10 +166,24 @@
             :active="tab === 'technical_tasks'"
         /></el-tab-pane>
         <el-tab-pane label="模型服务" name="providers">
-          <div class="page-toolbar"
-            ><el-button type="primary" @click="editProvider()">新增模型服务</el-button></div
+          <div class="page-toolbar">
+            <div class="page-filter-row">
+              <el-input
+                v-model="providerSearch"
+                placeholder="搜索服务名称、模型或类型"
+                aria-label="搜索模型服务"
+                clearable
+                class="page-search-input"
+              />
+            </div>
+            <div class="page-actions">
+              <el-button type="primary" @click="editProvider()">新增模型服务</el-button>
+            </div>
+          </div>
+          <el-table
+            :data="filteredProviders"
+            :empty-text="providerSearch.trim() ? '未找到匹配模型服务' : '尚未配置模型服务'"
           >
-          <el-table :data="providers" empty-text="尚未配置模型服务">
             <el-table-column prop="name" label="名称" /><el-table-column
               prop="model"
               label="模型标识"
@@ -636,11 +656,19 @@
         >
         <el-form-item label="模型服务">
           <div class="page-actions feature-provider-field">
-            <el-select v-model="featureForm.provider_id" clearable placeholder="选择已配置的服务"
+            <el-select
+              v-model="featureForm.provider_id"
+              clearable
+              filterable
+              :filter-method="filterProviderOptions"
+              @visible-change="providerOptionSearch = ''"
+              aria-label="搜索可选模型服务"
+              placeholder="选择已配置的服务"
+              no-match-text="未找到匹配模型服务"
               ><el-option
-                v-for="item in providers"
+                v-for="item in filteredProviderOptions"
                 :key="item.provider_id"
-                :label="item.name"
+                :label="item.name + ' · ' + item.model"
                 :value="item.provider_id"
             /></el-select>
             <el-button v-if="canCheckForecast" link type="primary" @click="editProvider()"
@@ -1125,9 +1153,17 @@
     >
       <el-form class="dialog-form" label-width="110px">
         <el-form-item label="历史版本"
-          ><el-select v-model="promptSelection" @change="selectPrompt"
+          ><el-select
+            v-model="promptSelection"
+            filterable
+            :filter-method="filterPromptVersions"
+            @visible-change="promptSearch = ''"
+            @change="selectPrompt"
+            aria-label="搜索Prompt版本"
+            placeholder="搜索版本号或修改说明"
+            no-match-text="未找到匹配版本"
             ><el-option
-              v-for="item in promptVersions"
+              v-for="item in filteredPromptVersions"
               :key="item.prompt_id || 'baseline'"
               :label="'v' + item.version + ' · ' + item.change_note"
               :value="item.prompt_id || 'baseline'" /></el-select
@@ -1395,6 +1431,7 @@ import {
 import { ElMessage } from "element-plus";
 import store from "@/store";
 import { AI_MANAGEMENT_GROUPS, AI_MANAGEMENT_ENTRIES } from "@/utils/aiManagementNavigation";
+import { matchesSearch } from "@/utils/search.cjs";
 import {
   createProviderForm,
   providerAttemptLimit,
@@ -1599,6 +1636,8 @@ const features = ref([]),
   grants = ref([]),
   auditEvents = ref([]);
 const search = ref(""),
+  providerSearch = ref(""),
+  providerOptionSearch = ref(""),
   category = ref(""),
   setupFilter = ref("all"),
   page = ref(1);
@@ -1617,7 +1656,14 @@ const filteredFeatures = computed(() =>
       (!category.value || item.category === category.value) &&
       (setupFilter.value === "all" ||
         (setupFilter.value === "ready" ? item.setup_check?.ready : !item.setup_check?.ready)) &&
-      `${item.number} ${item.name} ${item.key}`.toLowerCase().includes(search.value.toLowerCase())
+      matchesSearch(search.value, [
+        item.number,
+        item.name,
+        item.key,
+        item.category,
+        categories[item.category],
+        item.engine,
+      ])
   )
 );
 const pagedFeatures = computed(() =>
@@ -1626,6 +1672,29 @@ const pagedFeatures = computed(() =>
 watch([search, category, setupFilter], () => {
   page.value = 1;
 });
+const providerSearchFields = (item) => [
+  item.provider_id,
+  item.name,
+  item.model,
+  item.kind,
+  item.kind === "specialist"
+    ? "专用适配器"
+    : item.kind === "responses"
+      ? "Responses API"
+      : "Chat Completions",
+  item.enabled ? "已启用" : "关闭",
+];
+const filteredProviders = computed(() =>
+  providers.value.filter((item) => matchesSearch(providerSearch.value, providerSearchFields(item)))
+);
+const filteredProviderOptions = computed(() =>
+  providers.value.filter((item) =>
+    matchesSearch(providerOptionSearch.value, providerSearchFields(item))
+  )
+);
+function filterProviderOptions(query) {
+  providerOptionSearch.value = query;
+}
 const featureName = (key) => features.value.find((item) => item.key === key)?.name || key;
 const selectedFeature = ref(null),
   featureForm = ref({}),
@@ -2175,11 +2244,20 @@ onDeactivated(clearImageCheck);
 onBeforeUnmount(clearImageCheck);
 const promptDialog = ref(false),
   promptVersions = ref([]),
+  promptSearch = ref(""),
   promptSelection = ref("baseline"),
   taskPrompt = ref(""),
   systemPrompt = ref(""),
   promptChange = ref(""),
   activateNewPrompt = ref(false);
+const filteredPromptVersions = computed(() =>
+  promptVersions.value.filter((item) =>
+    matchesSearch(promptSearch.value, [item.version, `v${item.version}`, item.change_note])
+  )
+);
+function filterPromptVersions(query) {
+  promptSearch.value = query;
+}
 const knowledgeDialog = ref(false),
   knowledgeForm = ref({}),
   reviewDialog = ref(false),

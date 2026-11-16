@@ -537,6 +537,19 @@ test("model service search combines visible status and type, matches IDs and tre
   await search.fill("");
   await expect(pane.locator(".el-table__body tbody tr")).toHaveCount(3);
   expect(state.calls.filter((call) => call.path === "/api/ai/admin/providers")).toHaveLength(1);
+  await page.getByRole("combobox", { name: "查找管理入口", exact: true }).fill("能力与启用");
+  await page.getByRole("option", { name: "能力与启用", exact: true }).click();
+  await page
+    .getByRole("row")
+    .filter({ has: page.getByRole("cell", { name: "完整目录能力1", exact: true }) })
+    .getByRole("button", { name: "配置", exact: true })
+    .click();
+  const dialog = page.getByRole("dialog", { name: "完整目录能力1：功能配置", exact: true });
+  const model = dialog.getByRole("combobox", { name: "搜索可选模型服务", exact: true });
+  await model.fill("不存在的可选模型服务");
+  await expect(page.getByText("未找到匹配模型服务", { exact: true })).toBeVisible();
+  await model.press("Escape");
+  await dialog.getByRole("button", { name: "取消", exact: true }).click();
 });
 
 test("filtering historical Prompt versions does not replace the current draft until an option is chosen", async ({
@@ -556,6 +569,9 @@ test("filtering historical Prompt versions does not replace the current draft un
   await expect(
     page.getByRole("option", { name: "v7 · 增加复核资料范围", exact: true })
   ).toBeVisible();
+  await expect(text).toHaveValue("PRIVATE_UNSAVED_PROMPT");
+  await select.fill("不存在的历史版本");
+  await expect(page.getByText("未找到匹配版本", { exact: true })).toBeVisible();
   await expect(text).toHaveValue("PRIVATE_UNSAVED_PROMPT");
   await select.press("Escape");
   await expect(text).toHaveValue("PRIVATE_UNSAVED_PROMPT");

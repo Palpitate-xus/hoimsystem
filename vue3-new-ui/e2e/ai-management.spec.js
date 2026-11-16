@@ -104,7 +104,7 @@ test("超级管理员逐项查看未就绪原因而无需发起模型请求", as
   await page.getByPlaceholder("搜索名称或功能编号").fill("治疗路径推荐");
   await page.getByRole("button", { name: "治疗路径推荐配置检查", exact: true }).click();
   await expect(page.getByText("尚未选择模型服务", { exact: true })).toBeVisible();
-  await expect(page.getByText("实际执行仍按患者、科室、问题和资料范围重新核验。", { exact: true })).toBeVisible();
+  await expect(page.getByText("实际执行仍按患者、科室、问题和资料范围重新核验。", { exact: true })).toHaveCount(0);
   expect(calls.every(call => call.method === "GET")).toBe(true);
 });
 
@@ -186,7 +186,7 @@ test('从功能配置保存新模型后保留原绑定与草稿，选择新服�
   expect(calls.filter(call => call.method === 'GET' && call.path === '/api/ai/admin/providers').length).toBeGreaterThanOrEqual(2);
   expect(calls.some(call => call.method === 'PUT' && call.path.includes('/features/'))).toBe(false);
   await dialog.locator('.feature-provider-field').getByRole('combobox').locator('xpath=ancestor::div[contains(@class,"el-select__wrapper")][1]').click();
-  await page.getByRole('option', { name: '新建后可明确选择的模型', exact: true }).click();
+  await page.getByRole('option', { name: '新建后可明确选择的模型 · synthetic-nested-only', exact: true }).click();
   await expect(dialog.locator('.feature-provider-field .el-select')).toContainText('新建后可明确选择的模型');
   expect(calls.some(call => call.method === 'PUT' && call.path.includes('/features/'))).toBe(false);
   await dialog.getByRole('button', { name: '保存配置', exact: true }).click();
@@ -211,9 +211,9 @@ test("新增文本服务默认最多尝试3次且不延长超时", async ({ page
   await dialog.locator('.el-form-item').filter({ hasText: 'API 基础地址' }).getByRole('textbox').fill('http://synthetic.invalid/v1');
   await dialog.locator('.el-form-item').filter({ hasText: '模型标识' }).getByRole('textbox').fill('synthetic-ui-only');
   await expect(field.locator('.el-select__selected-item.el-select__placeholder')).toContainText('3');
-  await expect(field).toContainText('1表示关闭自动重试');
-  await expect(field).toContainText('429/502/503/504');
-  await expect(field).toContainText('总耗时不超过配置的超时秒数');
+  await expect(field).not.toContainText('1表示关闭自动重试');
+  await expect(field).not.toContainText('429/502/503/504');
+  await expect(field).not.toContainText('总耗时不超过配置的超时秒数');
   await dialog.getByRole('button', { name: "保存服务", exact: true }).click();
   await expect(dialog).not.toBeVisible();
   const submitted = calls.find(call => call.method === 'POST' && call.path === '/api/ai/admin/providers').body;
@@ -256,7 +256,8 @@ test("专用适配器显示并提交单次调用，不能编辑为自动重试",
   await row.getByRole('button', { name: '编辑', exact: true }).click();
   const dialog = page.getByRole('dialog', { name: '编辑模型服务', exact: true }), field = attemptField(dialog);
   await expect(field.getByRole('combobox')).toBeDisabled();
-  await expect(field).toContainText('专用模型仅单次调用。');
+  await expect(field).not.toContainText('专用模型仅单次调用。');
+  await expect(field.locator('.el-select__selected-item.el-select__placeholder')).toContainText('1（关闭自动重试）');
   await dialog.getByRole('button', { name: '保存服务', exact: true }).click();
   await expect(dialog).not.toBeVisible();
   expect(calls.find(call => call.method === 'PUT').body).toMatchObject({ kind: 'specialist', max_attempts: 1, expected_revision: 4 });

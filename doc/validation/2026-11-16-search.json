@@ -1,0 +1,217 @@
+{
+  "date": "2026-11-16",
+  "change": "流程内 AI 功能搜索、AI 配置和业务目录搜索、分页及异步状态隔离",
+  "artifact": {
+    "index_sha256": "5440a9cf86db4fa19439cc999d05145cbf526560f55e6bd9183bc5e95f221cad",
+    "deployed_index_sha256": "5440a9cf86db4fa19439cc999d05145cbf526560f55e6bd9183bc5e95f221cad",
+    "asset_files": 402,
+    "preview_url": "http://172.20.137.133:51891",
+    "bind": "0.0.0.0:51891",
+    "api_bind": "0.0.0.0:51800",
+    "backend_sources": {
+      "app/search.py": "d9ea6f45c562e8468e040563e7132d2ea3b1afbbb9382ca120fadea209923e3e",
+      "app/routers/user.py": "3c4581185ca4f2ed6ceb71bef3e05925722a37ccb96afec98b677be776338f8b",
+      "app/routers/admin.py": "ad48d9d62b69e1ae4c757aeb805aa9c3214c0300ae25e05d99f4a3566e6ceb5f",
+      "app/routers/ai_admin.py": "f485369ac0f0be022150f40e3663524b73261debbb5efb5b8c6f1c6739d565fb"
+    },
+    "product_commit": "7f061960",
+    "final_browser_test_commit": "79858b03"
+  },
+  "search_scope": {
+    "assistant": [
+      "名称",
+      "编号",
+      "英文标识",
+      "分类",
+      "输入输出",
+      "常用业务简称"
+    ],
+    "ai_management": [
+      "能力",
+      "模型服务",
+      "模型选择器",
+      "Prompt 版本",
+      "知识版本元数据",
+      "患者授权元数据"
+    ],
+    "permissions": [
+      "用户名及编号",
+      "角色",
+      "接口名称、方法、路径、权限码、模块"
+    ],
+    "staff": [
+      "医生",
+      "科室",
+      "远程关联目录"
+    ],
+    "inpatient_pages": [
+      "inpatientOrder",
+      "emr",
+      "nursingStation",
+      "inpatientCharge",
+      "discharge"
+    ],
+    "inpatient_fields": [
+      "patient_name",
+      "bed_no",
+      "room_no",
+      "admission_no",
+      "admission_id",
+      "admission_diagnosis",
+      "department_name",
+      "doctor_name"
+    ],
+    "server_pagination": [
+      "permission_users",
+      "doctors",
+      "departments",
+      "knowledge",
+      "grants"
+    ],
+    "preserved_state": [
+      "患者及原住院",
+      "选中功能",
+      "选中模型",
+      "未保存 Prompt 草稿"
+    ],
+    "matching": "本地 NFKC、大小写及空白规范化，字面量多词 AND；服务端规范化查询词并转义 LIKE 通配符"
+  },
+  "validation": {
+    "node_unit_tests": {
+      "passed": 420,
+      "failed": 0,
+      "skipped": 0
+    },
+    "browser_tests": {
+      "unique_cases": 75,
+      "passed": 75,
+      "failed": 0,
+      "skipped": 0,
+      "flaky": 0,
+      "retries": 0,
+      "by_file": {
+        "search-experience.spec.js": 16,
+        "ai-assistant-shell.spec.js": 25,
+        "ai-management-navigation.spec.js": 7,
+        "ai-management.spec.js": 13,
+        "permission-management.spec.js": 13,
+        "navigation-workflow.spec.js": 1
+      },
+      "production_build_cases": 55,
+      "source_component_harness_cases": 20,
+      "canonical_index_sha256": "5440a9cf86db4fa19439cc999d05145cbf526560f55e6bd9183bc5e95f221cad",
+      "new_search_observed_requests": 151,
+      "new_search_safety_counts": {
+        "errors": 0,
+        "console_errors": 0,
+        "asset_failures": 0,
+        "external": 0,
+        "unexpected": 0,
+        "writes": 0
+      },
+      "context_previews": 5
+    },
+    "backend_groups": [
+      {
+        "scope": "用户、医生、科室及目录搜索 ASGI",
+        "passed": 51,
+        "new_tests": 9,
+        "failed": 0
+      },
+      {
+        "scope": "AI 知识与授权元数据搜索 ASGI",
+        "passed": 4,
+        "failed": 0
+      },
+      {
+        "scope": "原知识证据兼容回归",
+        "passed": 33,
+        "failed": 0
+      }
+    ],
+    "main_jwt_fixture_recapture": {
+      "actual_backend_tests_passed": 21,
+      "isolated_processes": 3,
+      "node_checks_included_in_420": 11,
+      "changed_router_functions": [
+        "list_knowledge",
+        "list_grants"
+      ],
+      "unchanged_router_functions": 37,
+      "dotenv_open_attempts": 0,
+      "shared_transport_pem_attempts": 0,
+      "socket_attempts": 0,
+      "manual_packet_or_hash_edits": false
+    },
+    "live_preview": {
+      "passed": true,
+      "roles": 11,
+      "viewports": [
+        1440,
+        390
+      ],
+      "role_viewport_checks": 22,
+      "auth_layouts": 4,
+      "search_workflows": 12,
+      "search_read_gets": 25,
+      "model_first_character_preserved": true,
+      "prompt_first_character_preserved": true,
+      "business_writes": 0,
+      "ai_tasks_created": 0,
+      "page_errors": 0,
+      "api_or_asset_failures": 0,
+      "index_sha256": "5440a9cf86db4fa19439cc999d05145cbf526560f55e6bd9183bc5e95f221cad"
+    },
+    "source_checks": {
+      "format_checked_files": 629,
+      "format_changed_files": 0,
+      "static_style_sources": 622,
+      "style_modules": 83,
+      "python_ruff": "passed"
+    }
+  },
+  "bundle_bytes": {
+    "largest_javascript": 664608,
+    "total_javascript": 5964645,
+    "total_assets": 6784064,
+    "limits": {
+      "largest_javascript": 700000,
+      "total_javascript": 6000000,
+      "total_assets": 7000000
+    }
+  },
+  "resolved_findings": [
+    "模型和 Prompt 首次打开不再清空已输入筛选词",
+    "自定义选择器显示准确空结果文案",
+    "目录分页前完成查询",
+    "失败清理旧结果，旧请求及撤权后响应失效"
+  ],
+  "diagnostics": {
+    "prior_runs_preserved": true,
+    "diagnostic_and_duplicate_runs_excluded": true,
+    "permission_test": "确认前零更新、核对目标用户，点击实际清空权限确认后验证原空列表 PUT；原禁用和授权边界断言保留",
+    "fixture_refresh": "使用现有 Main/JWT 采集器实际重新执行与生成"
+  },
+  "raw_evidence_root": ".local-preview/search-20261116",
+  "reports": [
+    "build-source.json",
+    "unit-keyboard-final.log",
+    "backend-directory-summary.json",
+    "admin-fixture-refresh-summary.json",
+    "browser-summary.json",
+    "browser-final-cases.json",
+    "final-new-search-report.json",
+    "final-regression-report.json",
+    "final-menu-report.json",
+    "diagnostic-history.md",
+    "live/summary.json"
+  ],
+  "additional_logs": [
+    ".local-preview/ai-admin-directory-search-20261116.log",
+    ".local-preview/ai-admin-knowledge-search-compat-20261116.log"
+  ],
+  "screenshots": [
+    "doc_assets/ui-ai-search.png",
+    "doc_assets/ui-ai-search-mobile.png"
+  ]
+}

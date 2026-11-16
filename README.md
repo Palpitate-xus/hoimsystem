@@ -201,6 +201,8 @@ LLM 任务按认证、限流、服务故障和响应格式等原因显示处理�
 
 功能选择框展开后可按名称、编号、英文标识或常用业务简称搜索，例如 `AKI`、`ECG`、`审方`；多个词可组合查找。管理中心提供能力、模型、Prompt 版本、知识和患者授权搜索。权限用户、医生及科室目录使用服务端搜索和分页；病区列表可按姓名、床号、住院号等字段查找。
 
+搜索、分页、权限与患者上下文的执行结果见[搜索验证](doc/validation/2026-11-16-search.md)。
+
 <img src="doc_assets/ui-ai-search.png" width="720" alt="在病历助手中搜索 AI 功能">
 
 | 入口 | 用途 |
@@ -539,6 +541,7 @@ python seed_default_accounts.py
 | [权限管理](doc/permission-management.md) | 岗位与用户策略、接口与字段权限、数据范围、停用、审计和会话升级 |
 | [AI 使用指南](doc/ai-guide.md) | 流程内助手、超管配置、来源准备与功能启用 |
 | [流程内助手验证](doc/validation/2026-11-03-floating-assistant.md) | 医疗品牌、悬浮助手、患者隔离、角色权限与生产回归 |
+| [搜索验证](doc/validation/2026-11-16-search.md) | AI 功能与配置搜索、业务目录分页、患者选择保持和真实预览 |
 | [模型报错与恢复](doc/ai-error-handling.md) | 错误分类、重试边界、查询恢复和故障排查 |
 | [AI 能力清单](doc/ai-capabilities.md) | 全部 80 项功能、输入、产出及默认角色 |
 | [默认 Prompt](doc/ai-prompts.json) | 任务文本、目录版本及固定系统契约 |

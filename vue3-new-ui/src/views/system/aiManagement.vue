@@ -720,6 +720,7 @@
               aria-label="搜索可选模型服务"
               placeholder="选择已配置的服务"
               no-match-text="未找到匹配模型服务"
+              no-data-text="未找到匹配模型服务"
               ><el-option
                 v-for="item in filteredProviderOptions"
                 :key="item.provider_id"
@@ -1217,6 +1218,7 @@
             aria-label="搜索Prompt版本"
             placeholder="搜索版本号或修改说明"
             no-match-text="未找到匹配版本"
+            no-data-text="未找到匹配版本"
             ><el-option
               v-for="item in filteredPromptVersions"
               :key="item.prompt_id || 'baseline'"

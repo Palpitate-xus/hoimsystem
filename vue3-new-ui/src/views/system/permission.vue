@@ -10,12 +10,22 @@
       <el-tabs v-model="tab" @tab-change="changeTab">
         <el-tab-pane label="用户权限" name="users">
           <div class="page-toolbar">
+            <el-input
+              v-model="userSearch"
+              aria-label="搜索权限用户"
+              placeholder="搜索用户名或用户ID"
+              clearable
+              maxlength="128"
+              class="page-search-input"
+              @keyup.enter="searchUsers"
+              @clear="searchUsers"
+            />
             <el-select
               v-model="roleFilter"
               aria-label="筛选角色"
               placeholder="全部角色"
               clearable
-              @change="fetchUsers"
+              @change="searchUsers"
             >
               <el-option
                 v-for="role in roles"
@@ -24,9 +34,14 @@
                 :value="role.key"
               />
             </el-select>
+            <el-button type="primary" @click="searchUsers">搜索</el-button>
             <el-button @click="fetchUsers">刷新用户</el-button>
           </div>
-          <el-table :data="users" empty-text="暂无用户">
+          <el-table
+            :data="users"
+            v-loading="usersLoading"
+            :empty-text="userQuery || roleFilter ? '未找到匹配用户' : '暂无用户'"
+          >
             <el-table-column prop="user_id" label="用户 ID" width="90" />
             <el-table-column prop="username" label="用户名" min-width="130" />
             <el-table-column label="角色" min-width="120"
@@ -64,6 +79,13 @@
               </template></el-table-column
             >
           </el-table>
+          <el-pagination
+            class="pagination-wrapper"
+            v-model:current-page="userPage"
+            :page-size="20"
+            :total="userTotal"
+            layout="total, prev, pager, next"
+          />
         </el-tab-pane>
         <el-tab-pane label="角色权限" name="roles">
           <el-table :data="roles" empty-text="暂无角色">
@@ -231,8 +253,14 @@
             /></el-form-item>
           </el-form>
           <div class="permission-controls">
-            <el-select v-model="module" aria-label="权限模块" @change="permissionPage = 1"
-              ><el-option
+            <el-select
+              v-model="module"
+              filterable
+              clearable
+              placeholder="全部模块"
+              aria-label="权限模块"
+              @change="permissionPage = 1"
+              ><el-option label="全部模块" value="" /><el-option
                 v-for="item in modules"
                 :key="item.key"
                 :label="item.label"
@@ -304,6 +332,7 @@ import {
 } from "@/api/user";
 import { getAccessCatalog, getAccessPolicy, saveAccessPolicy, getAccessAudit } from "@/api/access";
 import { accessAudit, strategy as auditStrategy } from "@/utils/accessAudit.cjs";
+import { matchesSearch, normalizeSearchText } from "@/utils/search.cjs";
 const store = useStore(),
   tab = ref("users"),
   loading = ref(false),
@@ -311,6 +340,11 @@ const store = useStore(),
   roles = ref([]),
   permissions = ref([]),
   users = ref([]),
+  userSearch = ref(""),
+  userQuery = ref(""),
+  userPage = ref(1),
+  userTotal = ref(0),
+  usersLoading = ref(false),
   roleFilter = ref(""),
   audit = ref([]),
   auditPage = ref(1),
@@ -375,6 +409,7 @@ const canCall = (code) =>
   !store.getters["user/authorization"] ||
   store.getters["user/authorization"].permission_codes.includes(code);
 const canReadAudit = computed(() => authorized.value && canCall("GET /api/access/audit"));
+const canReadUsers = computed(() => authorized.value && canCall("GET /api/user/getList"));
 const accountPaths = { role: "updateRole", password: "resetPassword", delete: "delete" };
 const accountAllowed = (row, operation) =>
   authorized.value &&
@@ -395,12 +430,16 @@ const scopeOptions = computed(
 const scopeLabel = (value) =>
   scopeOptions.value.find((item) => item.value === value)?.label || value;
 const filteredPermissions = computed(() => {
-  const keyword = search.value.trim().toLowerCase();
   return permissions.value.filter(
     (item) =>
       (!module.value || item.module === module.value) &&
-      (!keyword ||
-        `${item.label} ${item.method} ${item.path} ${item.code}`.toLowerCase().includes(keyword))
+      matchesSearch(search.value, [
+        item.label,
+        item.method,
+        item.path,
+        item.code,
+        item.module_label,
+      ])
   );
 });
 const pagedPermissions = computed(() =>
@@ -417,16 +456,49 @@ function notify(error, fallback) {
     ElMessage.error(error?.response?.data?.detail || error?.msg || fallback);
 }
 async function fetchUsers() {
+  if (!canReadUsers.value || !actor.value) return;
   const serial = generation,
     request = ++userRequest;
+  usersLoading.value = true;
   try {
-    const res = await getUserList(roleFilter.value ? { role: roleFilter.value } : {});
-    if (serial === generation && request === userRequest && authorized.value)
+    const res = await getUserList({
+      page: userPage.value,
+      page_size: 20,
+      ...(roleFilter.value ? { role: roleFilter.value } : {}),
+      ...(userQuery.value ? { keyword: userQuery.value } : {}),
+    });
+    if (
+      serial === generation &&
+      request === userRequest &&
+      authorized.value &&
+      canCall("GET /api/user/getList")
+    ) {
       users.value = res.data || [];
+      userTotal.value = res.total ?? users.value.length;
+    }
   } catch (error) {
-    if (serial === generation) notify(error, "用户查询失败");
+    if (serial === generation && request === userRequest) notify(error, "用户查询失败");
+  } finally {
+    if (serial === generation && request === userRequest) usersLoading.value = false;
   }
 }
+function searchUsers() {
+  userQuery.value = normalizeSearchText(userSearch.value);
+  if (userPage.value === 1) fetchUsers();
+  else userPage.value = 1;
+}
+watch(userPage, fetchUsers);
+watch(
+  canReadUsers,
+  (value) => {
+    if (value) return;
+    userRequest++;
+    users.value = [];
+    userTotal.value = 0;
+    usersLoading.value = false;
+  },
+  { flush: "sync" }
+);
 async function fetchAudit() {
   if (!canReadAudit.value) return;
   const serial = generation,
@@ -517,7 +589,7 @@ async function openPolicy(kind, key) {
     selected.value = [...(data.allowed_permissions ?? data.effective_permissions)];
     scope.value = data.data_scope;
     disabled.value = data.disabled;
-    module.value = modules.value[0]?.key || "";
+    module.value = "";
   } catch (error) {
     if (serial === generation && request === policyRequest) notify(error, "权限查询失败");
   } finally {
@@ -601,6 +673,11 @@ watch(
     roles.value = [];
     permissions.value = [];
     users.value = [];
+    userSearch.value = "";
+    userQuery.value = "";
+    userPage.value = 1;
+    userTotal.value = 0;
+    usersLoading.value = false;
     audit.value = [];
     auditTotal.value = 0;
     if (!authorized.value) return;

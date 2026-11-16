@@ -8,7 +8,8 @@
             <el-input
               v-if="canReadInpatients"
               v-model="patientKeyword"
-              placeholder="搜索患者"
+              placeholder="姓名、床号或住院号"
+              aria-label="搜索在院患者"
               clearable
               size="small"
             />
@@ -19,7 +20,7 @@
             size="small"
             highlight-current-row
             @current-change="onPatientSelect"
-            empty-text="暂无在院患者"
+            :empty-text="patientKeyword.trim() ? '没有匹配的在院患者' : '暂无在院患者'"
           >
             <el-table-column prop="bed_no" label="床号" width="60" />
             <el-table-column prop="patient_name" label="姓名" width="80" />
@@ -325,6 +326,7 @@ import { ElMessage, ElMessageBox } from "element-plus";
 import DiagnosisReview from "@/components/DiagnosisReview/index.vue";
 import AiAction from "@/components/AIAction/index.vue";
 import { getInpatientList } from "@/api/admission";
+import { filterInpatients } from "@/utils/inpatientSearch.cjs";
 import { useAiWorkflowContext } from "@/composables/useAiAssistant";
 import {
   getStructuredRecordList,
@@ -395,11 +397,7 @@ const progressForm = ref({ note_date: "" });
 const roundDialogVisible = ref(false);
 const roundForm = ref({ round_type: 2 });
 
-const filteredInpatients = computed(() => {
-  if (!patientKeyword.value) return inpatients.value;
-  const kw = patientKeyword.value.toLowerCase();
-  return inpatients.value.filter((p) => p.patient_name.toLowerCase().includes(kw));
-});
+const filteredInpatients = computed(() => filterInpatients(inpatients.value, patientKeyword.value));
 
 const loadInpatients = async () => {
   if (!canReadInpatients.value) return;

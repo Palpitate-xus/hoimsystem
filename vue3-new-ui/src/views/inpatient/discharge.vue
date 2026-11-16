@@ -9,7 +9,12 @@
             </div>
           </template>
           <div class="page-filter-row"
-            ><el-input v-model="patientKeyword" placeholder="搜索" clearable size="small"
+            ><el-input
+              v-model="patientKeyword"
+              placeholder="姓名、床号或住院号"
+              aria-label="搜索在院患者"
+              clearable
+              size="small"
           /></div>
           <el-table
             :data="filteredInpatients"
@@ -17,7 +22,7 @@
             size="small"
             highlight-current-row
             @current-change="onPatientSelect"
-            empty-text="暂无在院患者"
+            :empty-text="patientKeyword.trim() ? '没有匹配的在院患者' : '暂无在院患者'"
           >
             <el-table-column prop="bed_no" label="床号" width="60" />
             <el-table-column prop="patient_name" label="姓名" width="80" />
@@ -104,6 +109,7 @@
 import { ref, computed, onMounted } from "vue";
 import { ElMessage, ElMessageBox } from "element-plus";
 import { getInpatientList } from "@/api/admission";
+import { filterInpatients } from "@/utils/inpatientSearch.cjs";
 import { useAiWorkflowContext } from "@/composables/useAiAssistant";
 import { getDailyBill } from "@/api/inpatientCharge";
 import { doDischarge as apiDoDischarge } from "@/api/discharge";
@@ -132,11 +138,7 @@ const dischargeDialogVisible = ref(false);
 const dischargeForm = ref({ discharge_status: 0 });
 const loading = ref(false);
 
-const filteredInpatients = computed(() => {
-  if (!patientKeyword.value) return inpatients.value;
-  const kw = patientKeyword.value.toLowerCase();
-  return inpatients.value.filter((p) => p.patient_name.toLowerCase().includes(kw));
-});
+const filteredInpatients = computed(() => filterInpatients(inpatients.value, patientKeyword.value));
 
 const loadInpatients = async () => {
   loading.value = true;

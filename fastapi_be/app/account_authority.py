@@ -21,20 +21,9 @@ def lock_account_management(db, actor, target_user_id, *, operation, new_role=No
         raise HTTPException(422, "用户编号必须为正整数")
     state = inspect(actor, raiseerr=False)
     actor_id = state.identity[0] if state is not None and state.identity is not None else getattr(actor, "user_id", None)
-    authenticated = tuple(
-        (name, state.dict[name])
-        for name in ("username", "user_role", "token_invalid_before")
-        if state is not None and name in state.dict
-    )
+    authenticated = tuple((name, state.dict[name]) for name in ("username", "user_role", "token_invalid_before") if state is not None and name in state.dict)
     with db.no_autoflush:
-        rows = (
-            db.query(User)
-            .filter(User.user_id.in_({actor_id, target_user_id}))
-            .order_by(User.user_id)
-            .populate_existing()
-            .with_for_update()
-            .all()
-        )
+        rows = db.query(User).filter(User.user_id.in_({actor_id, target_user_id})).order_by(User.user_id).populate_existing().with_for_update().all()
     accounts = {row.user_id: row for row in rows}
     current_actor = accounts.get(actor_id)
     if current_actor is None or current_actor.user_role not in PROTECTED_ROLES:
@@ -46,8 +35,6 @@ def lock_account_management(db, actor, target_user_id, *, operation, new_role=No
         return current_actor, None
     if target.user_id == current_actor.user_id and operation in {"role", "delete"}:
         raise HTTPException(400, "不能修改当前账号角色或删除当前账号")
-    if current_actor.user_role != "super_admin" and (
-        target.user_role in PROTECTED_ROLES or (operation == "role" and new_role in PROTECTED_ROLES)
-    ):
+    if current_actor.user_role != "super_admin" and (target.user_role in PROTECTED_ROLES or (operation == "role" and new_role in PROTECTED_ROLES)):
         raise HTTPException(403, "只有超级管理员可以管理管理员账号")
     return current_actor, target

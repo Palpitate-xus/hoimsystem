@@ -98,7 +98,9 @@ def _create_charge_run(db, user, req):
     clock = sources.utcnow()
     start = datetime.datetime.combine(clock.date(), datetime.time.min)
     # COUNT must be a current locking read, including after an older RR snapshot.
-    used = locked_row_count(db.query(AIRun).filter(AIRun.feature_key == FEATURE_KEY, AIRun.requested_by == actor.user_id, AIRun.create_time >= start).with_for_update(read=True), AIRun.run_id, aggregate=True)
+    used = locked_row_count(
+        db.query(AIRun).filter(AIRun.feature_key == FEATURE_KEY, AIRun.requested_by == actor.user_id, AIRun.create_time >= start).with_for_update(read=True), AIRun.run_id, aggregate=True
+    )
     if used >= config.daily_limit:
         raise HTTPException(429, "该功能今日调用额度已用完")
     metadata = {

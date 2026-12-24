@@ -54,7 +54,17 @@ def create_triage(req: EmergencyTriageCreateRequest, current_user: User = Depend
     if not db.query(Patient).filter(Patient.patient_id == req.patient_id).first():
         return {"code": 500, "msg": "患者不存在"}
     now = datetime.datetime.now()
-    item = EmergencyTriage(patient_id=req.patient_id, triage_level=req.triage_level, chief_complaint=req.chief_complaint.strip(), vital_signs=req.vital_signs.strip(), green_channel=req.green_channel, status=0, nurse_id=current_user.user_id, create_time=now, update_time=now)
+    item = EmergencyTriage(
+        patient_id=req.patient_id,
+        triage_level=req.triage_level,
+        chief_complaint=req.chief_complaint.strip(),
+        vital_signs=req.vital_signs.strip(),
+        green_channel=req.green_channel,
+        status=0,
+        nurse_id=current_user.user_id,
+        create_time=now,
+        update_time=now,
+    )
     db.add(item)
     db.commit()
     return {"code": 200, "msg": "success", "data": _serialize(item)}
@@ -93,7 +103,9 @@ def create_rescue_event(req: EmergencyRescueEventCreateRequest, current_user: Us
         event_time = datetime.datetime.strptime(req.event_time, "%Y-%m-%d %H:%M:%S") if req.event_time else datetime.datetime.now()
     except ValueError:
         return {"code": 500, "msg": "时间格式必须为 YYYY-MM-DD HH:MM:SS"}
-    item = EmergencyRescueEvent(triage_id=req.triage_id, event_type=req.event_type.strip(), description=req.description.strip(), medication=req.medication.strip(), event_time=event_time, operator_id=current_user.user_id)
+    item = EmergencyRescueEvent(
+        triage_id=req.triage_id, event_type=req.event_type.strip(), description=req.description.strip(), medication=req.medication.strip(), event_time=event_time, operator_id=current_user.user_id
+    )
     db.add(item)
     if triage.status == 0:
         triage.status = 1
@@ -109,7 +121,18 @@ def list_rescue_events(triage_id: str | None = None, current_user: User = Depend
         query = query.filter(EmergencyRescueEvent.triage_id == triage_id)
     data = []
     for item in query.all():
-        data.append({"event_id": item.event_id, "triage_id": item.triage_id, "patient_name": item.triage.patient.name if item.triage and item.triage.patient else "", "event_type": item.event_type, "description": item.description, "medication": item.medication or "", "event_time": item.event_time, "operator_name": item.operator.username if item.operator else ""})
+        data.append(
+            {
+                "event_id": item.event_id,
+                "triage_id": item.triage_id,
+                "patient_name": item.triage.patient.name if item.triage and item.triage.patient else "",
+                "event_type": item.event_type,
+                "description": item.description,
+                "medication": item.medication or "",
+                "event_time": item.event_time,
+                "operator_name": item.operator.username if item.operator else "",
+            }
+        )
     return {"code": 200, "msg": "success", "data": data}
 
 
@@ -142,7 +165,17 @@ def create_observation(req: EmergencyObservationCreateRequest, current_user: Use
     if active:
         return {"code": 500, "msg": "该患者已有进行中的留观记录"}
     now = datetime.datetime.now()
-    item = EmergencyObservation(triage_id=req.triage_id, start_time=now, condition=req.condition.strip(), medical_advice=req.medical_advice.strip(), fee_amount=req.fee_amount, fee_status=0, status=1, operator_id=current_user.user_id, update_time=now)
+    item = EmergencyObservation(
+        triage_id=req.triage_id,
+        start_time=now,
+        condition=req.condition.strip(),
+        medical_advice=req.medical_advice.strip(),
+        fee_amount=req.fee_amount,
+        fee_status=0,
+        status=1,
+        operator_id=current_user.user_id,
+        update_time=now,
+    )
     db.add(item)
     if triage.status == 0:
         triage.status = 1
@@ -267,21 +300,27 @@ def close_green_channel(req: EmergencyGreenChannelActionRequest, current_user: U
     from app.models import Charge
 
     now = datetime.datetime.now()
-    pending = db.query(EmergencyObservation).filter(
-        EmergencyObservation.triage_id == item.triage_id,
-        EmergencyObservation.fee_status == 0,
-    ).all()
+    pending = (
+        db.query(EmergencyObservation)
+        .filter(
+            EmergencyObservation.triage_id == item.triage_id,
+            EmergencyObservation.fee_status == 0,
+        )
+        .all()
+    )
     settled = 0
     for obs in pending:
         if (obs.fee_amount or 0) <= 0:
             continue
-        db.add(Charge(
-            charge_time=now,
-            time=now,
-            charge_type="emergency_observation",
-            amount=Decimal(str(obs.fee_amount)),
-            status=1,  # 绿色通道先救治后收费：关闭时即视为应收已确认
-        ))
+        db.add(
+            Charge(
+                charge_time=now,
+                time=now,
+                charge_type="emergency_observation",
+                amount=Decimal(str(obs.fee_amount)),
+                status=1,  # 绿色通道先救治后收费：关闭时即视为应收已确认
+            )
+        )
         obs.fee_status = 1
         settled += 1
     db.commit()
@@ -291,7 +330,23 @@ def close_green_channel(req: EmergencyGreenChannelActionRequest, current_user: U
 
 
 def _serialize_emergency_record(item: EmergencyMedicalRecord):
-    return {"record_id": item.record_id, "triage_id": item.triage_id, "patient_id": item.patient_id, "patient_name": item.patient.name if item.patient else "", "doctor_name": item.doctor.name if item.doctor else "", "chief_complaint": item.chief_complaint, "present_illness": item.present_illness or "", "physical_exam": item.physical_exam or "", "diagnosis": item.diagnosis or "", "treatment_plan": item.treatment_plan or "", "status": item.status, "status_text": "已签名" if item.status else "草稿", "create_time": item.create_time, "update_time": item.update_time, "sign_time": item.sign_time}
+    return {
+        "record_id": item.record_id,
+        "triage_id": item.triage_id,
+        "patient_id": item.patient_id,
+        "patient_name": item.patient.name if item.patient else "",
+        "doctor_name": item.doctor.name if item.doctor else "",
+        "chief_complaint": item.chief_complaint,
+        "present_illness": item.present_illness or "",
+        "physical_exam": item.physical_exam or "",
+        "diagnosis": item.diagnosis or "",
+        "treatment_plan": item.treatment_plan or "",
+        "status": item.status,
+        "status_text": "已签名" if item.status else "草稿",
+        "create_time": item.create_time,
+        "update_time": item.update_time,
+        "sign_time": item.sign_time,
+    }
 
 
 @router.post("/emergency/medicalRecord/create")
@@ -305,7 +360,19 @@ def create_emergency_record(req: EmergencyMedicalRecordCreateRequest, current_us
     if triage.status not in (0, 1):
         return {"code": 500, "msg": "有效分诊记录不存在"}
     doctor = db.query(Doctor).filter(Doctor.user_id == current_user.user_id).first()
-    item = EmergencyMedicalRecord(triage_id=req.triage_id, patient_id=triage.patient_id, doctor_id=doctor.doctor_id if doctor else None, chief_complaint=req.chief_complaint.strip(), present_illness=req.present_illness.strip(), physical_exam=req.physical_exam.strip(), diagnosis=req.diagnosis.strip(), treatment_plan=req.treatment_plan.strip(), status=0, create_time=datetime.datetime.now(), update_time=datetime.datetime.now())
+    item = EmergencyMedicalRecord(
+        triage_id=req.triage_id,
+        patient_id=triage.patient_id,
+        doctor_id=doctor.doctor_id if doctor else None,
+        chief_complaint=req.chief_complaint.strip(),
+        present_illness=req.present_illness.strip(),
+        physical_exam=req.physical_exam.strip(),
+        diagnosis=req.diagnosis.strip(),
+        treatment_plan=req.treatment_plan.strip(),
+        status=0,
+        create_time=datetime.datetime.now(),
+        update_time=datetime.datetime.now(),
+    )
     db.add(item)
     db.commit()
     return {"code": 200, "msg": "success", "data": _serialize_emergency_record(item)}

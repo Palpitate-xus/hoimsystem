@@ -346,11 +346,7 @@ def usage_receipt(db, run):
             if getattr(run, name) != (value if value is not None else 0):
                 raise ValueError("Legacy counters differ from the actual nullable reported counts")
         reference = DocumentChangeResultReference.model_validate(storage._json(run.result_json)) if run.status == "succeeded" else None
-        if (
-            receipt.result_hash != (reference.content_hash if reference is not None else None)
-            or run.status == "succeeded"
-            and receipt.usage.model_call_attempted is not True
-        ):
+        if receipt.result_hash != (reference.content_hash if reference is not None else None) or run.status == "succeeded" and receipt.usage.model_call_attempted is not True:
             raise ValueError("The accepted proof or actual attempted-call receipt differs")
         return receipt.usage
     except (ValueError, TypeError, KeyError, UnicodeError) as exc:

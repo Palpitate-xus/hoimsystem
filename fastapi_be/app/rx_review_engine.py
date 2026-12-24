@@ -8,6 +8,7 @@
 - duplicate     重复用药（同成分 drug_a 关键词的两药同开）
 - allergy_key   过敏拦截补充关键词（与 patient.allergy_history 匹配）
 """
+
 import datetime
 import json
 from decimal import Decimal, InvalidOperation
@@ -30,20 +31,9 @@ def build_patient_context(db: Session, patient) -> dict:
         today = datetime.date.today()
         age = today.year - patient.birthday.year - ((today.month, today.day) < (patient.birthday.month, patient.birthday.day))
     profile = patient.clinical_profile if patient else None
-    latest_vital = (
-        db.query(VitalSign)
-        .filter(VitalSign.patient_id == patient.patient_id)
-        .order_by(VitalSign.check_time.desc())
-        .first()
-        if patient
-        else None
-    )
+    latest_vital = db.query(VitalSign).filter(VitalSign.patient_id == patient.patient_id).order_by(VitalSign.check_time.desc()).first() if patient else None
     record_diagnoses = (
-        db.query(MedicalRecord.result)
-        .filter(MedicalRecord.patient_id == patient.patient_id, MedicalRecord.result.isnot(None))
-        .order_by(MedicalRecord.consultation_time.desc())
-        .limit(20)
-        .all()
+        db.query(MedicalRecord.result).filter(MedicalRecord.patient_id == patient.patient_id, MedicalRecord.result.isnot(None)).order_by(MedicalRecord.consultation_time.desc()).limit(20).all()
         if patient
         else []
     )
@@ -110,7 +100,17 @@ def _dose_evaluation(rule: PrescriptionReviewRule, items: list[dict]) -> dict | 
     matches = [item for item in items if _match_drug(item.get("name", ""), rule.drug_a)]
     if not matches:
         return None
-    result = {"rule_id": rule.rule_id, "dose_unit": rule.dose_unit, "source": rule.source, "version": rule.version, "hit": False, "issues": [], "calculations": [], "unit_conversion_performed": False, "scope": "per_prescription_line"}
+    result = {
+        "rule_id": rule.rule_id,
+        "dose_unit": rule.dose_unit,
+        "source": rule.source,
+        "version": rule.version,
+        "hit": False,
+        "issues": [],
+        "calculations": [],
+        "unit_conversion_performed": False,
+        "scope": "per_prescription_line",
+    }
     bounds = {name: getattr(rule, name) for name in ("min_dose", "max_dose", "max_daily_dose")}
     result["limits"] = {name: str(value) if value is not None else None for name, value in bounds.items()}
     if not rule.dose_unit:
@@ -203,21 +203,20 @@ def check_prescription(
                 condition = json.loads(rule.condition_json or "{}")
             except (TypeError, ValueError):
                 condition = {}
-            hit = (
-                any(_match_drug(it.get("name", ""), rule.drug_a) for it in items)
-                and _context_matches(condition, patient_context)
-            )
+            hit = any(_match_drug(it.get("name", ""), rule.drug_a) for it in items) and _context_matches(condition, patient_context)
 
         if hit:
-            findings.append({
-                "severity": rule.severity,
-                "rule_id": rule.rule_id,
-                "type": rule.rule_type,
-                "message": rule.message + ("；需复核：" + "；".join(dose_evaluation["issues"]) if dose_evaluation and dose_evaluation["issues"] else ""),
-                "source": rule.source,
-                "version": rule.version,
-                "evaluation_status": dose_evaluation["evaluation_status"] if dose_evaluation else "hit",
-            })
+            findings.append(
+                {
+                    "severity": rule.severity,
+                    "rule_id": rule.rule_id,
+                    "type": rule.rule_type,
+                    "message": rule.message + ("；需复核：" + "；".join(dose_evaluation["issues"]) if dose_evaluation and dose_evaluation["issues"] else ""),
+                    "source": rule.source,
+                    "version": rule.version,
+                    "evaluation_status": dose_evaluation["evaluation_status"] if dose_evaluation else "hit",
+                }
+            )
 
     # severity 排序：禁止(3) 在前
     findings.sort(key=lambda f: -f["severity"])
@@ -238,7 +237,17 @@ def review_saved_prescription(db: Session, prescription: Prescription, evaluatio
         if not line.pharmaceutical:
             raise ValueError("处方药品资料不完整")
         if line.number and line.number > 0:
-            items.append({"name": line.pharmaceutical.name, "number": line.number, "dosage": line.dosage, "dose_unit": line.dose_unit, "frequency": line.frequency, "route": line.route, "duration_days": line.duration_days})
+            items.append(
+                {
+                    "name": line.pharmaceutical.name,
+                    "number": line.number,
+                    "dosage": line.dosage,
+                    "dose_unit": line.dose_unit,
+                    "frequency": line.frequency,
+                    "route": line.route,
+                    "duration_days": line.duration_days,
+                }
+            )
     structured_allergens = [item[0] for item in db.query(PatientAllergy.allergen).filter_by(patient_id=patient.patient_id, status=1).all()]
     allergies = ";".join([patient.allergy_history or "", *structured_allergens])
     return check_prescription(db, items, allergies, build_patient_context(db, patient), evaluation_log=evaluation_log)

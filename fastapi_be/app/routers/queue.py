@@ -13,8 +13,7 @@ router = APIRouter()
 
 
 @router.post("/queue/emergency")
-def mark_emergency(req: QueueSkipRequest, current_user: User = Depends(require_roles(*CLINICAL_ROLES)),
-    db: Session = Depends(get_db)):
+def mark_emergency(req: QueueSkipRequest, current_user: User = Depends(require_roles(*CLINICAL_ROLES)), db: Session = Depends(get_db)):
     """护士将队列记录标记为急诊优先"""
     queue_item = db.query(Queue).filter(Queue.queue_id == req.queue_id).first()
     if not queue_item:
@@ -28,8 +27,7 @@ def mark_emergency(req: QueueSkipRequest, current_user: User = Depends(require_r
 
 
 @router.post("/queue/reorder")
-def reorder_queue(req: dict, current_user: User = Depends(require_roles(*CLINICAL_ROLES)),
-    db: Session = Depends(get_db)):
+def reorder_queue(req: dict, current_user: User = Depends(require_roles(*CLINICAL_ROLES)), db: Session = Depends(get_db)):
     """护士调整队列顺序（将指定记录移到最前面）"""
     queue_id = req.get("queue_id")
     queue_item = db.query(Queue).filter(Queue.queue_id == queue_id).first()
@@ -47,8 +45,7 @@ def reorder_queue(req: dict, current_user: User = Depends(require_roles(*CLINICA
 
 
 @router.get("/queue/getList")
-def get_queue_list(keyword: str | None = None, current_user: User = Depends(get_current_user),
-    db: Session = Depends(get_db)):
+def get_queue_list(keyword: str | None = None, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     query = db.query(Queue)
     if current_user.user_role == ROLE_PATIENT:
         patient_ids = [item.patient_id for item in db.query(Patient).filter(Patient.identity == current_user.username).all()]
@@ -86,7 +83,17 @@ def get_queue_progress(current_user: User = Depends(require_roles(ROLE_PATIENT))
     data = []
     for item in current_items:
         ahead = db.query(Queue).filter(Queue.doctor_id == item.doctor_id, Queue.status == 0, Queue.queue_number < item.queue_number).count()
-        data.append({"queue_id": item.queue_id, "queue_number": item.queue_number, "doctor_name": item.doctor.name if item.doctor else "", "status": item.status, "status_text": {0: "候诊中", 1: "已叫号"}.get(item.status, ""), "ahead_count": ahead, "estimated_wait_minutes": ahead * 10})
+        data.append(
+            {
+                "queue_id": item.queue_id,
+                "queue_number": item.queue_number,
+                "doctor_name": item.doctor.name if item.doctor else "",
+                "status": item.status,
+                "status_text": {0: "候诊中", 1: "已叫号"}.get(item.status, ""),
+                "ahead_count": ahead,
+                "estimated_wait_minutes": ahead * 10,
+            }
+        )
     return {"code": 200, "msg": "success", "data": data}
 
 
@@ -125,8 +132,7 @@ def call_next(
 
 
 @router.post("/queue/pass")
-def pass_queue(req: QueuePassRequest, current_user: User = Depends(require_roles(*CLINICAL_ROLES)),
-    db: Session = Depends(get_db)):
+def pass_queue(req: QueuePassRequest, current_user: User = Depends(require_roles(*CLINICAL_ROLES)), db: Session = Depends(get_db)):
     queue_item = db.query(Queue).filter(Queue.queue_id == req.queue_id).first()
     if not queue_item:
         return {"code": 500, "msg": "队列记录不存在"}
@@ -139,8 +145,7 @@ def pass_queue(req: QueuePassRequest, current_user: User = Depends(require_roles
 
 
 @router.post("/queue/skip")
-def skip_queue(req: QueueSkipRequest, current_user: User = Depends(require_roles(*CLINICAL_ROLES)),
-    db: Session = Depends(get_db)):
+def skip_queue(req: QueueSkipRequest, current_user: User = Depends(require_roles(*CLINICAL_ROLES)), db: Session = Depends(get_db)):
     queue_item = db.query(Queue).filter(Queue.queue_id == req.queue_id).first()
     if not queue_item:
         return {"code": 500, "msg": "队列记录不存在"}
@@ -167,8 +172,7 @@ def create_patrol_record(req: dict, current_user=Depends(get_current_user), db: 
 
 
 @router.get("/patrol/getList")
-def get_patrol_list(keyword: str | None = None, current_user: User = Depends(require_roles(*NURSING_ROLES, *CLINICAL_ROLES)),
-    db: Session = Depends(get_db)):
+def get_patrol_list(keyword: str | None = None, current_user: User = Depends(require_roles(*NURSING_ROLES, *CLINICAL_ROLES)), db: Session = Depends(get_db)):
     records = db.query(PatrolRecord).order_by(PatrolRecord.create_time.desc()).all()
     data = []
     for item in records:

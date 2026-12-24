@@ -30,6 +30,7 @@
     }
  -> binary file (attachment download)
 """
+
 import csv
 import datetime
 import hashlib
@@ -73,15 +74,17 @@ def _export_patients(db, from_date, to_date, anonymize):
     q = db.query(Patient)
     rows = []
     for p in q.all():
-        rows.append({
-            "patient_id": p.patient_id,
-            "name": _hash_pii(p.name) if anonymize else p.name,
-            "sex": "男" if p.sex == 1 else "女",
-            "birthday": str(p.birthday) if p.birthday else "",
-            "identity": _hash_pii(p.identity) if anonymize else p.identity,
-            "phone": _hash_pii(p.phone) if anonymize else p.phone,
-            "allergy_history": p.allergy_history or "",
-        })
+        rows.append(
+            {
+                "patient_id": p.patient_id,
+                "name": _hash_pii(p.name) if anonymize else p.name,
+                "sex": "男" if p.sex == 1 else "女",
+                "birthday": str(p.birthday) if p.birthday else "",
+                "identity": _hash_pii(p.identity) if anonymize else p.identity,
+                "phone": _hash_pii(p.phone) if anonymize else p.phone,
+                "allergy_history": p.allergy_history or "",
+            }
+        )
     return ["patient_id", "name", "sex", "birthday", "identity", "phone", "allergy_history"], rows
 
 
@@ -93,14 +96,16 @@ def _export_medical_records(db, from_date, to_date, anonymize):
         q = q.filter(MedicalRecord.consultation_time <= to_date)
     rows = []
     for r in q.all():
-        rows.append({
-            "record_id": r.medical_record_id,
-            "doctor_id": r.doctor_id,
-            "patient_id": r.patient_id,
-            "consultation_time": str(r.consultation_time) if r.consultation_time else "",
-            "symptom": (r.symptom or "")[:500],
-            "result": (r.result or "")[:500],
-        })
+        rows.append(
+            {
+                "record_id": r.medical_record_id,
+                "doctor_id": r.doctor_id,
+                "patient_id": r.patient_id,
+                "consultation_time": str(r.consultation_time) if r.consultation_time else "",
+                "symptom": (r.symptom or "")[:500],
+                "result": (r.result or "")[:500],
+            }
+        )
     return ["record_id", "doctor_id", "patient_id", "consultation_time", "symptom", "result"], rows
 
 
@@ -127,19 +132,20 @@ def _export_prescriptions(db, from_date, to_date, anonymize):
         pps = pp_map.get(str(pre.prescription_id), [])
         for pp in pps:
             pha = pha_map.get(pp.pharmaceutical_id)
-            rows.append({
-                "prescription_id": str(pre.prescription_id),
-                "patient_id": pre.patient_id,
-                "doctor_id": pre.doctor_id,
-                "pharmaceutical_id": pp.pharmaceutical_id,
-                "drug_name": pha.name if pha else "",
-                "antibiotic_level": pha.antibiotic_level if pha else 0,
-                "number": pp.number,
-                "prescription_status": pre.status,
-                "create_time": str(pre.create_time) if pre.create_time else "",
-            })
-    return ["prescription_id", "patient_id", "doctor_id", "pharmaceutical_id",
-            "drug_name", "antibiotic_level", "number", "prescription_status", "create_time"], rows
+            rows.append(
+                {
+                    "prescription_id": str(pre.prescription_id),
+                    "patient_id": pre.patient_id,
+                    "doctor_id": pre.doctor_id,
+                    "pharmaceutical_id": pp.pharmaceutical_id,
+                    "drug_name": pha.name if pha else "",
+                    "antibiotic_level": pha.antibiotic_level if pha else 0,
+                    "number": pp.number,
+                    "prescription_status": pre.status,
+                    "create_time": str(pre.create_time) if pre.create_time else "",
+                }
+            )
+    return ["prescription_id", "patient_id", "doctor_id", "pharmaceutical_id", "drug_name", "antibiotic_level", "number", "prescription_status", "create_time"], rows
 
 
 def _export_charges(db, from_date, to_date, anonymize):
@@ -150,13 +156,15 @@ def _export_charges(db, from_date, to_date, anonymize):
         q = q.filter(Charge.charge_time <= to_date)
     rows = []
     for c in q.all():
-        rows.append({
-            "charge_id": str(c.charge_id),
-            "prescription_id": str(c.prescription_id) if c.prescription_id else "",
-            "amount": float(c.amount) if c.amount else 0,
-            "status": c.status,
-            "charge_time": str(c.charge_time) if c.charge_time else "",
-        })
+        rows.append(
+            {
+                "charge_id": str(c.charge_id),
+                "prescription_id": str(c.prescription_id) if c.prescription_id else "",
+                "amount": float(c.amount) if c.amount else 0,
+                "status": c.status,
+                "charge_time": str(c.charge_time) if c.charge_time else "",
+            }
+        )
     return ["charge_id", "prescription_id", "amount", "status", "charge_time"], rows
 
 
@@ -168,17 +176,18 @@ def _export_lab_results(db, from_date, to_date, anonymize):
         q = q.filter(LabResult.report_time <= to_date)
     rows = []
     for r in q.all():
-        rows.append({
-            "result_id": r.lab_result_id,
-            "check_name": r.lab_order.check_type if r.lab_order else "",
-            "patient_id": r.lab_order.patient_id if r.lab_order else "",
-            "result": (r.result or "")[:200],
-            "abnormal_flag": r.abnormal_flag,
-            "audit_status": r.audit_status,
-            "report_time": str(r.report_time) if r.report_time else "",
-        })
-    return ["result_id", "check_name", "patient_id", "result", "abnormal_flag",
-            "audit_status", "report_time"], rows
+        rows.append(
+            {
+                "result_id": r.lab_result_id,
+                "check_name": r.lab_order.check_type if r.lab_order else "",
+                "patient_id": r.lab_order.patient_id if r.lab_order else "",
+                "result": (r.result or "")[:200],
+                "abnormal_flag": r.abnormal_flag,
+                "audit_status": r.audit_status,
+                "report_time": str(r.report_time) if r.report_time else "",
+            }
+        )
+    return ["result_id", "check_name", "patient_id", "result", "abnormal_flag", "audit_status", "report_time"], rows
 
 
 def _export_surgeries(db, from_date, to_date, anonymize):
@@ -189,17 +198,18 @@ def _export_surgeries(db, from_date, to_date, anonymize):
         q = q.filter(SurgeryApplication.create_time <= to_date)
     rows = []
     for s in q.all():
-        rows.append({
-            "application_id": s.application_id,
-            "patient_id": s.patient_id,
-            "doctor_id": s.doctor_id,
-            "surgery_name": s.surgery_name,
-            "anesthesia_type": s.anesthesia_type,
-            "status": s.status,
-            "create_time": str(s.create_time) if s.create_time else "",
-        })
-    return ["application_id", "patient_id", "doctor_id", "surgery_name",
-            "anesthesia_type", "status", "create_time"], rows
+        rows.append(
+            {
+                "application_id": s.application_id,
+                "patient_id": s.patient_id,
+                "doctor_id": s.doctor_id,
+                "surgery_name": s.surgery_name,
+                "anesthesia_type": s.anesthesia_type,
+                "status": s.status,
+                "create_time": str(s.create_time) if s.create_time else "",
+            }
+        )
+    return ["application_id", "patient_id", "doctor_id", "surgery_name", "anesthesia_type", "status", "create_time"], rows
 
 
 def _export_exams(db, from_date, to_date, anonymize):
@@ -212,18 +222,19 @@ def _export_exams(db, from_date, to_date, anonymize):
     for r in q.all():
         results = db.query(ExamResult).filter(ExamResult.record_id == r.record_id).all()
         for res in results:
-            rows.append({
-                "record_id": r.record_id,
-                "patient_id": r.patient_id,
-                "item_name": res.item_name,
-                "result_value": res.result_value,
-                "unit": res.unit or "",
-                "reference_range": res.reference_range or "",
-                "abnormal_flag": res.abnormal_flag,
-                "create_time": str(r.create_time) if r.create_time else "",
-            })
-    return ["record_id", "patient_id", "item_name", "result_value", "unit",
-            "reference_range", "abnormal_flag", "create_time"], rows
+            rows.append(
+                {
+                    "record_id": r.record_id,
+                    "patient_id": r.patient_id,
+                    "item_name": res.item_name,
+                    "result_value": res.result_value,
+                    "unit": res.unit or "",
+                    "reference_range": res.reference_range or "",
+                    "abnormal_flag": res.abnormal_flag,
+                    "create_time": str(r.create_time) if r.create_time else "",
+                }
+            )
+    return ["record_id", "patient_id", "item_name", "result_value", "unit", "reference_range", "abnormal_flag", "create_time"], rows
 
 
 _EXPORTERS = {
@@ -251,21 +262,25 @@ _audit_log = []  # 兼容旧引用；真实审计已持久化到 ResearchExportA
 
 def _audit(user_id, table, row_count, anonymize, db=None):
     entry = {
-        "user_id": user_id, "table": table,
-        "row_count": row_count, "anonymize": anonymize,
+        "user_id": user_id,
+        "table": table,
+        "row_count": row_count,
+        "anonymize": anonymize,
         "time": datetime.datetime.now(),
     }
     _audit_log.append(entry)
     if db is not None:
         from app.models import ResearchExportAudit
 
-        db.add(ResearchExportAudit(
-            user_id=user_id,
-            table_name=table,
-            row_count=row_count,
-            anonymize=1 if anonymize else 0,
-            create_time=entry["time"],
-        ))
+        db.add(
+            ResearchExportAudit(
+                user_id=user_id,
+                table_name=table,
+                row_count=row_count,
+                anonymize=1 if anonymize else 0,
+                create_time=entry["time"],
+            )
+        )
         db.commit()
 
 
@@ -280,11 +295,7 @@ def _check_rate_limit(current_user, db):
     from app.models import ResearchExportAudit
 
     since = datetime.datetime.now() - timedelta(days=_RESEARCH_WINDOW_DAYS)
-    count = (
-        db.query(ResearchExportAudit)
-        .filter(ResearchExportAudit.user_id == current_user.user_id, ResearchExportAudit.create_time >= since)
-        .count()
-    )
+    count = db.query(ResearchExportAudit).filter(ResearchExportAudit.user_id == current_user.user_id, ResearchExportAudit.create_time >= since).count()
     if count >= _RESEARCH_EXPORT_LIMIT:
         raise HTTPException(status_code=429, detail=f"近 {_RESEARCH_WINDOW_DAYS} 天导出已达 {_RESEARCH_EXPORT_LIMIT} 次上限，请联系管理员")
 
@@ -309,11 +320,9 @@ def _write_csv(fieldnames, rows):
 def list_tables(current_user: User = Depends(require_roles(*_RESEARCH_ROLES))):
     """列出当前用户可导出的科研表清单。"""
     return {
-        "code": 200, "msg": "success",
-        "data": [
-            {"table": k, "label": v["label"], "filename": v["filename"]}
-            for k, v in EXPORT_METADATA.items()
-        ],
+        "code": 200,
+        "msg": "success",
+        "data": [{"table": k, "label": v["label"], "filename": v["filename"]} for k, v in EXPORT_METADATA.items()],
     }
 
 
@@ -343,6 +352,7 @@ def export_research_data(
         raise
     except Exception:
         import traceback
+
         traceback.print_exc()
         raise HTTPException(status_code=500, detail="查询失败，请稍后重试")
     _audit(current_user.user_id, table, len(rows), anonymize, db=db)
@@ -366,6 +376,7 @@ def export_package(
 ):
     """导出综合数据包(多表 ZIP)。仅管理员可导出未脱敏数据。"""
     import zipfile
+
     tables = req.get("tables", list(_EXPORTERS.keys()))
     from_date = req.get("from")
     to_date = req.get("to")
@@ -403,7 +414,8 @@ def research_audit_log(current_user: User = Depends(require_roles(*ADMIN_ROLES))
 
     rows = db.query(ResearchExportAudit).order_by(ResearchExportAudit.create_time.desc()).limit(500).all()
     return {
-        "code": 200, "msg": "success",
+        "code": 200,
+        "msg": "success",
         "data": [
             {
                 "user_id": x.user_id,

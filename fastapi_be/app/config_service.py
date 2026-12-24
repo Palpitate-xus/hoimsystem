@@ -4,6 +4,7 @@
 未配置时使用代码默认值，保证开箱即用。所有 key 自动初始化到 Config 表，
 管理员通过 /api/config/getList + /api/config/update 维护。
 """
+
 from sqlalchemy.orm import Session
 
 from app.models import Config
@@ -36,7 +37,7 @@ def get_config_value(db: Session, key: str, fallback: str | None = None) -> str 
     if key in DEFAULTS and fallback is None:
         fallback = DEFAULTS[key][0]
     row = db.query(Config).filter(Config.config_key == key).first()
-    return (row.config_value if row and row.config_value not in (None, "") else fallback)
+    return row.config_value if row and row.config_value not in (None, "") else fallback
 
 
 def get_config_float(db: Session, key: str, fallback: float) -> float:

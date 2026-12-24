@@ -19,6 +19,7 @@ router = APIRouter(tags=["AI手术受控来源与全局物理身份"], default_r
 
 def _source_request_schema(schema):
     """Keep nested oneOf rules without invalid inline discriminator mappings."""
+
     def visit(node):
         if isinstance(node, dict):
             discriminator = node.get("discriminator")

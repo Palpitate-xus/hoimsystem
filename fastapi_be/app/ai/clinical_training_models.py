@@ -71,7 +71,10 @@ class AITrainingLesson(Base):
         CheckConstraint(func.length(cast(private_json, LargeBinary)) == private_bytes, name="ck_training_private_exact_size"),
         CheckConstraint(func.length(cast(public_json, LargeBinary)) == public_bytes, name="ck_training_public_exact_size"),
         CheckConstraint(func.length(cast(references_json, LargeBinary)) == references_bytes, name="ck_training_references_exact_size"),
-        CheckConstraint("(status='active' AND revision=1 AND revoked_by IS NULL AND revoked_at IS NULL AND revoke_reason='' AND revocation_event_id IS NULL) OR (status='revoked' AND revision=2 AND revoked_by IS NOT NULL AND revoked_at IS NOT NULL AND revoke_reason<>'' AND revocation_event_id IS NOT NULL AND revoked_at>=created_at)", name="ck_training_lesson_state"),
+        CheckConstraint(
+            "(status='active' AND revision=1 AND revoked_by IS NULL AND revoked_at IS NULL AND revoke_reason='' AND revocation_event_id IS NULL) OR (status='revoked' AND revision=2 AND revoked_by IS NOT NULL AND revoked_at IS NOT NULL AND revoke_reason<>'' AND revocation_event_id IS NOT NULL AND revoked_at>=created_at)",
+            name="ck_training_lesson_state",
+        ),
         CheckConstraint("revocation_event_id IS NULL OR revocation_event_id<>creation_event_id", name="ck_training_lesson_distinct_events"),
         Index("idx_training_lesson_directory", "status", "created_at", "lesson_id"),
     )
@@ -104,14 +107,23 @@ class AITrainingReview(Base):
     revocation_event_id = Column(Integer, ForeignKey("hoimsystem_ai_audit_event.event_id"), nullable=True, unique=True)
     __table_args__ = (
         UniqueConstraint("review_id", "lesson_id", "review_hash", "lesson_private_hash", "lesson_public_hash", "lesson_references_hash", name="uq_training_review_exact_source"),
-        ForeignKeyConstraint(["lesson_id", "lesson_private_hash", "lesson_public_hash", "lesson_references_hash"], ["hoimsystem_ai_training_lesson.lesson_id", "hoimsystem_ai_training_lesson.private_hash", "hoimsystem_ai_training_lesson.public_hash", "hoimsystem_ai_training_lesson.references_hash"], name="fk_training_review_exact_lesson"),
+        ForeignKeyConstraint(
+            ["lesson_id", "lesson_private_hash", "lesson_public_hash", "lesson_references_hash"],
+            ["hoimsystem_ai_training_lesson.lesson_id", "hoimsystem_ai_training_lesson.private_hash", "hoimsystem_ai_training_lesson.public_hash", "hoimsystem_ai_training_lesson.references_hash"],
+            name="fk_training_review_exact_lesson",
+        ),
         CheckConstraint("reviewer_role='super_admin' AND length(review_hash)=64", name="ck_training_review_origin"),
         CheckConstraint("review_decision IN ('published','rejected') AND (status=review_decision OR status='revoked')", name="ck_training_review_decision"),
-        CheckConstraint("synthetic_material_checked IN (0,1) AND answer_key_checked IN (0,1) AND reference_applicability_checked IN (0,1) AND model_processing_allowed IN (0,1)", name="ck_training_review_flags"),
+        CheckConstraint(
+            "synthetic_material_checked IN (0,1) AND answer_key_checked IN (0,1) AND reference_applicability_checked IN (0,1) AND model_processing_allowed IN (0,1)", name="ck_training_review_flags"
+        ),
         CheckConstraint("status<>'published' OR (synthetic_material_checked=1 AND answer_key_checked=1 AND reference_applicability_checked=1)", name="ck_training_review_publication"),
         CheckConstraint("status<>'rejected' OR model_processing_allowed=0", name="ck_training_rejected_no_model"),
         byte_bounds(review_json, 65535, "ck_training_review_bytes"),
-        CheckConstraint("(status IN ('published','rejected') AND revision=1 AND revoked_by IS NULL AND revoked_at IS NULL AND revoke_reason='' AND revocation_event_id IS NULL) OR (status='revoked' AND revision=2 AND revoked_by IS NOT NULL AND revoked_at IS NOT NULL AND revoke_reason<>'' AND revocation_event_id IS NOT NULL AND revoked_at>=reviewed_at)", name="ck_training_review_state"),
+        CheckConstraint(
+            "(status IN ('published','rejected') AND revision=1 AND revoked_by IS NULL AND revoked_at IS NULL AND revoke_reason='' AND revocation_event_id IS NULL) OR (status='revoked' AND revision=2 AND revoked_by IS NOT NULL AND revoked_at IS NOT NULL AND revoke_reason<>'' AND revocation_event_id IS NOT NULL AND revoked_at>=reviewed_at)",
+            name="ck_training_review_state",
+        ),
         CheckConstraint("revocation_event_id IS NULL OR revocation_event_id<>creation_event_id", name="ck_training_review_distinct_events"),
         Index("idx_training_review_directory", "status", "reviewed_at", "review_id"),
     )

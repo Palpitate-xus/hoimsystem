@@ -13,7 +13,20 @@ from app.ai.clinical_training_registry_contract import TrainingLessonReview, Tra
 from app.ai.clinical_training_write_guard import current_rows, lock_training_write
 
 FLAGS = ("synthetic_material_checked", "answer_key_checked", "reference_applicability_checked", "model_processing_allowed")
-ORIGIN_COLUMNS = ("review_id", "lesson_id", "lesson_private_hash", "lesson_public_hash", "lesson_references_hash", "review_hash", "reviewed_by", "reviewer_role", "reviewer_epoch", "reviewed_at", "review_decision", *FLAGS)
+ORIGIN_COLUMNS = (
+    "review_id",
+    "lesson_id",
+    "lesson_private_hash",
+    "lesson_public_hash",
+    "lesson_references_hash",
+    "review_hash",
+    "reviewed_by",
+    "reviewer_role",
+    "reviewer_epoch",
+    "reviewed_at",
+    "review_decision",
+    *FLAGS,
+)
 
 
 def review_header(db, review_id, *, require_current=True, require_published=False, execution=False):
@@ -35,13 +48,25 @@ def review_header(db, review_id, *, require_current=True, require_published=Fals
             if h["revision"] != 1 or any(h[key] is not None for key in ("revoked_by", "revoked_at", "revocation_event_id")) or h["revoke_reason"] != "":
                 raise ValueError("Unrevoked review carries revocation")
         elif h["status"] == "revoked":
-            if h["revision"] != 2 or h["revoked_at"] is None or h["revoked_at"] < h["reviewed_at"] or type(h["revoked_by"]) is not int or not h["revoke_reason"] or h["revocation_event_id"] == h["creation_event_id"]:
+            if (
+                h["revision"] != 2
+                or h["revoked_at"] is None
+                or h["revoked_at"] < h["reviewed_at"]
+                or type(h["revoked_by"]) is not int
+                or not h["revoke_reason"]
+                or h["revocation_event_id"] == h["creation_event_id"]
+            ):
                 raise ValueError("Review revocation differs")
             r.verify_event(db, h["revocation_event_id"], h["revoked_by"], "training_review_revoke", review_id, r.revoke_detail(h, "review_id", "review_hash"), h["revoked_at"])
         else:
             raise ValueError("Unknown review state")
         lesson = r.lesson_header(db, h["lesson_id"], require_active=require_current, require_author=require_current)
-        if any(h["lesson_" + key + "_hash"] != lesson[key + "_hash"] for key in ("private", "public", "references")) or h["reviewed_by"] == lesson["created_by"] or h["reviewed_at"] < lesson["created_at"] or h["creation_event_id"] == lesson["creation_event_id"]:
+        if (
+            any(h["lesson_" + key + "_hash"] != lesson[key + "_hash"] for key in ("private", "public", "references"))
+            or h["reviewed_by"] == lesson["created_by"]
+            or h["reviewed_at"] < lesson["created_at"]
+            or h["creation_event_id"] == lesson["creation_event_id"]
+        ):
             raise ValueError("Review is not independent or does not bind the actual lesson")
     except (ValueError, TypeError, KeyError, UnicodeError, ValidationError) as exc:
         raise HTTPException(409, "培训独立审核技术头、原课程或具体审计绑定损坏") from exc
@@ -70,7 +95,13 @@ def _read_current(db, header, lesson, actor_id):
             raise ValueError("The complete review packet differs")
         review = TrainingReviewedLesson.model_validate(c.parse_packet(row.review_json), strict=True)
         proposal = review.proposal
-        if c.whole(review) != row.review_json or review.review_id != header["review_id"] or review.lesson_id != header["lesson_id"] or review.reviewed_by != header["reviewed_by"] or review.reviewed_at != refs.utc_text(header["reviewed_at"]):
+        if (
+            c.whole(review) != row.review_json
+            or review.review_id != header["review_id"]
+            or review.lesson_id != header["lesson_id"]
+            or review.reviewed_by != header["reviewed_by"]
+            or review.reviewed_at != refs.utc_text(header["reviewed_at"])
+        ):
             raise ValueError("Server review identity differs")
         if proposal.expected_lesson_revision != 1 or any(getattr(proposal, "expected_" + key + "_sha256") != header["lesson_" + key + "_hash"] for key in ("private", "public", "references")):
             raise ValueError("Review proposal does not bind the complete source")
@@ -94,12 +125,32 @@ def review_lesson(db, user, lesson_id, value):
         clock = r.utcnow()
         if clock < lesson["created_at"]:
             raise HTTPException(409, "复核时刻早于实际登记，未改写时钟")
-        packet = TrainingReviewedLesson(schema_version="clinical_training_independent_review_v1", review_id=str(uuid.uuid4()), lesson_id=lesson["lesson_id"], reviewed_by=actor.user_id, reviewed_at=refs.utc_text(clock), proposal=request)
+        packet = TrainingReviewedLesson(
+            schema_version="clinical_training_independent_review_v1",
+            review_id=str(uuid.uuid4()),
+            lesson_id=lesson["lesson_id"],
+            reviewed_by=actor.user_id,
+            reviewed_at=refs.utc_text(clock),
+            proposal=request,
+        )
         raw = c.whole(packet)
         if len(raw.encode()) > 65535:
             raise HTTPException(422, "完整培训复核超过实际TEXT容量")
         decision = "published" if request.decision == "publish" else "rejected"
-        h = dict(review_id=packet.review_id, lesson_id=lesson["lesson_id"], lesson_private_hash=lesson["private_hash"], lesson_public_hash=lesson["public_hash"], lesson_references_hash=lesson["references_hash"], review_hash=r.raw_sha(raw), reviewed_by=actor.user_id, reviewer_role=actor.user_role, reviewer_epoch=actor.token_invalid_before, reviewed_at=clock, review_decision=decision, **{key: int(getattr(request, key)) for key in FLAGS})
+        h = dict(
+            review_id=packet.review_id,
+            lesson_id=lesson["lesson_id"],
+            lesson_private_hash=lesson["private_hash"],
+            lesson_public_hash=lesson["public_hash"],
+            lesson_references_hash=lesson["references_hash"],
+            review_hash=r.raw_sha(raw),
+            reviewed_by=actor.user_id,
+            reviewer_role=actor.user_role,
+            reviewer_epoch=actor.token_invalid_before,
+            reviewed_at=clock,
+            review_decision=decision,
+            **{key: int(getattr(request, key)) for key in FLAGS},
+        )
         event_id = r.audit_event(db, actor.user_id, "training_lesson_review", packet.review_id, r.detail(h, ORIGIN_COLUMNS), clock)
         db.add(AITrainingReview(**h, review_json=raw, creation_event_id=event_id, status=decision, revision=1, revoke_reason=""))
         db.flush()
@@ -133,7 +184,11 @@ def revoke_review(db, user, review_id, value):
         values = dict(status="revoked", revision=2, revoked_by=actor.user_id, revoked_at=clock, revoke_reason=request.reason)
         event_id = r.audit_event(db, actor.user_id, "training_review_revoke", h["review_id"], r.revoke_detail({**h, **values}, "review_id", "review_hash"), clock)
         with db.no_autoflush:
-            count = db.query(AITrainingReview).filter_by(review_id=h["review_id"], status=h["status"], revision=request.revision).update({**values, "revocation_event_id": event_id}, synchronize_session=False)
+            count = (
+                db.query(AITrainingReview)
+                .filter_by(review_id=h["review_id"], status=h["status"], revision=request.revision)
+                .update({**values, "revocation_event_id": event_id}, synchronize_session=False)
+            )
         if count != 1:
             raise HTTPException(409, "课程复核当前版本已经变化")
         db.flush()

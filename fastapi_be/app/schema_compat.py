@@ -26,16 +26,10 @@ def ensure_operation_log_schema(engine: Engine) -> None:
         return
 
     existing_columns = {column["name"] for column in inspector.get_columns(table_name)}
-    missing_columns = {
-        name: column_type
-        for name, column_type in OPERATION_LOG_COLUMNS.items()
-        if name not in existing_columns
-    }
+    missing_columns = {name: column_type for name, column_type in OPERATION_LOG_COLUMNS.items() if name not in existing_columns}
     if not missing_columns:
         return
 
     with engine.begin() as connection:
         for name, column_type in missing_columns.items():
-            connection.execute(
-                text(f'ALTER TABLE "{table_name}" ADD COLUMN "{name}" {column_type}')
-            )
+            connection.execute(text(f'ALTER TABLE "{table_name}" ADD COLUMN "{name}" {column_type}'))

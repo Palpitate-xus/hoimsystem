@@ -24,7 +24,11 @@ def _view(model, **value):
 
 
 def _binding(header):
-    return _view(OperationsViewBinding, operations_case_id=header["case_id"], **{key: header[key] for key in ("objective", "source_projection_hash", "source_binding_hash", "prompt_snapshot_hash", "execution_snapshot_hash", "instructions_digest")})
+    return _view(
+        OperationsViewBinding,
+        operations_case_id=header["case_id"],
+        **{key: header[key] for key in ("objective", "source_projection_hash", "source_binding_hash", "prompt_snapshot_hash", "execution_snapshot_hash", "instructions_digest")},
+    )
 
 
 def _metadata(header, *, attempt=None, binding=None, state="requires_current_read", receipt=None):
@@ -116,12 +120,26 @@ def read_part(db, user, identifier, part):
             if actual.claim is not None or receipt is not None or any(value != original[key] for key, value in storage.encoded_header(header).items()):
                 raise HTTPException(409, "排队运维任务与原实际创建状态不一致")
         elif header["status"] == "running":
-            if actual.claim is None or receipt is not None or any(header[key] is not None for key in ("finish_time", "latency_ms", "error_code", "error_message")) or header["input_tokens"] != 0 or header["output_tokens"] != 0:
+            if (
+                actual.claim is None
+                or receipt is not None
+                or any(header[key] is not None for key in ("finish_time", "latency_ms", "error_code", "error_message"))
+                or header["input_tokens"] != 0
+                or header["output_tokens"] != 0
+            ):
                 raise HTTPException(409, "在途运维任务的原claim或未结束状态损坏")
         elif receipt is None:
             # Actual in-flight cancellation can await its original delivery's
             # paid receipt. Null is no accepted draft, never a zero-use claim.
-            if header["status"] != "cancelled" or actual.dispatch is None or header["error_code"] != "TASK_CANCELLED" or header["finish_time"] is None or header["latency_ms"] is not None or header["input_tokens"] != 0 or header["output_tokens"] != 0:
+            if (
+                header["status"] != "cancelled"
+                or actual.dispatch is None
+                or header["error_code"] != "TASK_CANCELLED"
+                or header["finish_time"] is None
+                or header["latency_ms"] is not None
+                or header["input_tokens"] != 0
+                or header["output_tokens"] != 0
+            ):
                 raise HTTPException(409, "运维终态缺少实际用量回执或原在途取消阶段")
         return None
     header = attempts.phase_header(db, identifier)

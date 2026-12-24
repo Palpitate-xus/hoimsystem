@@ -15,12 +15,7 @@ REVIEW_ROLES = {*ADMIN_ROLES, ROLE_DIRECTOR}
 
 @router.get("/antibiotic/grade/list")
 def get_antibiotic_grade_list(current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
-    items = (
-        db.query(Pharmaceutical)
-        .filter(Pharmaceutical.antibiotic_level > 0)
-        .order_by(Pharmaceutical.antibiotic_level.desc(), Pharmaceutical.name)
-        .all()
-    )
+    items = db.query(Pharmaceutical).filter(Pharmaceutical.antibiotic_level > 0).order_by(Pharmaceutical.antibiotic_level.desc(), Pharmaceutical.name).all()
     data = [
         {
             "pharmaceutical_id": item.pharmaceutical_id,
@@ -57,13 +52,18 @@ def create_antibiotic_approval(req: dict, current_user: User = Depends(require_r
     reason = (req.get("reason") or "").strip()
     if not reason:
         return {"code": 400, "msg": "审批理由不能为空"}
-    existing = db.query(AntibioticApproval).filter(
-        AntibioticApproval.pharmaceutical_id == drug.pharmaceutical_id,
-        AntibioticApproval.patient_id == patient_id,
-        AntibioticApproval.applicant_id == current_user.user_id,
-        AntibioticApproval.prescription_id.is_(None),
-        AntibioticApproval.status.in_((0, 1)),
-    ).order_by(AntibioticApproval.create_time.desc()).first()
+    existing = (
+        db.query(AntibioticApproval)
+        .filter(
+            AntibioticApproval.pharmaceutical_id == drug.pharmaceutical_id,
+            AntibioticApproval.patient_id == patient_id,
+            AntibioticApproval.applicant_id == current_user.user_id,
+            AntibioticApproval.prescription_id.is_(None),
+            AntibioticApproval.status.in_((0, 1)),
+        )
+        .order_by(AntibioticApproval.create_time.desc())
+        .first()
+    )
     if existing:
         return {"code": 200, "msg": "审批申请已存在", "data": {"approval_id": existing.approval_id, "idempotent": True}}
     approval = AntibioticApproval(

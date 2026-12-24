@@ -1,4 +1,5 @@
 """系统元信息：版本（公开）。"""
+
 from fastapi import APIRouter
 
 from app.config import settings

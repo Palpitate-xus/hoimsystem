@@ -45,7 +45,13 @@ class KnowledgeMetadata(c.StrictModel):
         if len(self.feature_keys_json.encode()) > 65535:
             raise ValueError("Entire stored feature selection must fit its actual TEXT")
         features = c.parse_packet(self.feature_keys_json)
-        if type(features) is not list or not 1 <= len(features) <= 80 or any(type(item) is not str or not item for item in features) or len(set(features)) != len(features) or "clinical_training" not in features:
+        if (
+            type(features) is not list
+            or not 1 <= len(features) <= 80
+            or any(type(item) is not str or not item for item in features)
+            or len(set(features)) != len(features)
+            or "clinical_training" not in features
+        ):
             raise ValueError("The exact stored feature array must explicitly include training")
         if self.source_uri.lower().startswith(("hoim://clinical-pathway/", "hoim://document-evidence/")):
             raise ValueError("This finite manual reference contract does not replace native source authorization")
@@ -87,7 +93,13 @@ class TrainingReferenceSnapshot(c.StrictModel):
             raise ValueError("References must be one explicit sorted unique selection, without implicit loss")
         for reference in self.references:
             metadata = reference.metadata
-            if metadata.reviewed_at > self.captured_at or metadata.effective_from is not None and metadata.effective_from > self.captured_at or metadata.effective_to is not None and metadata.effective_to <= self.captured_at:
+            if (
+                metadata.reviewed_at > self.captured_at
+                or metadata.effective_from is not None
+                and metadata.effective_from > self.captured_at
+                or metadata.effective_to is not None
+                and metadata.effective_to <= self.captured_at
+            ):
                 raise ValueError("Every captured reference must be effective at the stated capture clock")
         c.whole(self)
         return self
@@ -99,7 +111,10 @@ def model_projection(value):
     result = {
         "schema_version": "clinical_training_model_references_v1",
         "lesson_id": snapshot.lesson_id,
-        "references": [dict(document_id=item.metadata.document_id, title=item.metadata.title, version=item.metadata.version, content=item.content, content_utf8_sha256=item.content_utf8_sha256) for item in snapshot.references],
+        "references": [
+            dict(document_id=item.metadata.document_id, title=item.metadata.title, version=item.metadata.version, content=item.content, content_utf8_sha256=item.content_utf8_sha256)
+            for item in snapshot.references
+        ],
     }
     c.whole(result)
     return result

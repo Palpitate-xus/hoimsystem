@@ -96,10 +96,7 @@ def _outpatient(db, viewer, today, days, metrics, todos):
     sources = []
     if viewer.role in PATIENT_LIST_ROLES and viewer.can("registrationManagement/getList"):
         sources.append((Registration, "registrations", "挂号", viewer.care_filters(Registration, family=True)))
-    appointment_access = (
-        viewer.role in PATIENT_LIST_ROLES and viewer.can("appointmentManagement/getList")
-        or viewer.role in {"cashier", "registrar"} and viewer.can("windowRegistration/appointments")
-    )
+    appointment_access = viewer.role in PATIENT_LIST_ROLES and viewer.can("appointmentManagement/getList") or viewer.role in {"cashier", "registrar"} and viewer.can("windowRegistration/appointments")
     if appointment_access:
         sources.append((Appointment, "appointments", "预约", viewer.care_filters(Appointment, family=True)))
     series = []
@@ -116,9 +113,17 @@ def _outpatient(db, viewer, today, days, metrics, todos):
         series.append({"key": key, "name": label, "data": [counts.get(date, 0) for date in dates]})
         department_counts.append((key, db.query(model.department_id.label("department_id"), func.count().label("value")).filter(*filters).group_by(model.department_id).subquery()))
         if model is Appointment:
-            pending = db.query(func.count()).select_from(Appointment).filter(
-                *scope, Appointment.time == today, Appointment.status == 0, Appointment.confirmed == 0,
-            ).scalar()
+            pending = (
+                db.query(func.count())
+                .select_from(Appointment)
+                .filter(
+                    *scope,
+                    Appointment.time == today,
+                    Appointment.status == 0,
+                    Appointment.confirmed == 0,
+                )
+                .scalar()
+            )
             todos.append(_todo("appointments", "今日待确认预约", pending, "单"))
 
     departments = []
@@ -143,14 +148,20 @@ def _prescriptions(db, viewer, metrics, todos):
     if not pharmacy and not own:
         return
     filters = () if pharmacy else viewer.care_filters(Prescription)
-    pending, dispensing = db.query(
-        func.coalesce(func.sum(case((Prescription.status == 0, 1), else_=0)), 0),
-        func.coalesce(func.sum(case((Prescription.status == 1, 1), else_=0)), 0),
-    ).filter(*filters, Prescription.status.in_((0, 1))).one()
-    metrics.extend((
-        _metric("pending_prescriptions", "待审核处方", pending, "张"),
-        _metric("pending_dispensing", "已审核待发药", dispensing, "张"),
-    ))
+    pending, dispensing = (
+        db.query(
+            func.coalesce(func.sum(case((Prescription.status == 0, 1), else_=0)), 0),
+            func.coalesce(func.sum(case((Prescription.status == 1, 1), else_=0)), 0),
+        )
+        .filter(*filters, Prescription.status.in_((0, 1)))
+        .one()
+    )
+    metrics.extend(
+        (
+            _metric("pending_prescriptions", "待审核处方", pending, "张"),
+            _metric("pending_dispensing", "已审核待发药", dispensing, "张"),
+        )
+    )
     todos.extend((_todo("prescription_review", "待审核处方", pending, "张"), _todo("dispensing", "已审核待发药", dispensing, "张")))
 
 
@@ -194,11 +205,16 @@ def _inpatient(db, viewer, metrics):
         metrics.append(_metric("inpatients", "当前在院患者", count, "人"))
     if not viewer.can("bed/getList"):
         return None
-    total, occupied, available = db.query(
-        func.count(Bed.bed_id),
-        func.coalesce(func.sum(case((Bed.status == 1, 1), else_=0)), 0),
-        func.coalesce(func.sum(case((Bed.status == 0, 1), else_=0)), 0),
-    ).join(Ward, Bed.ward_id == Ward.ward_id).filter(Ward.status == 0).one()
+    total, occupied, available = (
+        db.query(
+            func.count(Bed.bed_id),
+            func.coalesce(func.sum(case((Bed.status == 1, 1), else_=0)), 0),
+            func.coalesce(func.sum(case((Bed.status == 0, 1), else_=0)), 0),
+        )
+        .join(Ward, Bed.ward_id == Ward.ward_id)
+        .filter(Ward.status == 0)
+        .one()
+    )
     rate = round(occupied * 100 / total, 1) if total else 0.0
     metrics.append(_metric("bed_occupancy", "床位占用比例", rate, "%"))
     return {"total": total, "occupied": occupied, "available": available, "unavailable": total - occupied - available, "occupancy_rate": rate}
@@ -220,9 +236,16 @@ def _worklists(db, viewer, today, metrics, todos):
         todos.append(_todo("triage", "待就诊分诊记录", pending, "条"))
     if viewer.role in ADMIN | CLINICIANS | {"nurse", "patient"} and viewer.can("queue/getList"):
         start = dt.datetime.combine(today, dt.time.min)
-        pending = db.query(func.count(Queue.queue_id)).filter(
-            *viewer.care_filters(Queue), Queue.status.in_((0, 1)), Queue.create_time >= start, Queue.create_time < start + dt.timedelta(days=1),
-        ).scalar()
+        pending = (
+            db.query(func.count(Queue.queue_id))
+            .filter(
+                *viewer.care_filters(Queue),
+                Queue.status.in_((0, 1)),
+                Queue.create_time >= start,
+                Queue.create_time < start + dt.timedelta(days=1),
+            )
+            .scalar()
+        )
         todos.append(_todo("queue", "今日候诊队列", pending, "条"))
 
 
@@ -238,7 +261,12 @@ def _notices(db, viewer, now):
             audience = or_(audience, Notice.towho.like("%" + labels[viewer.role] + "%"))
         filters.append(audience)
     total = db.query(func.count(Notice.notice_id)).filter(*filters).scalar()
-    rows = db.query(Notice.notice_id, Notice.title, Notice.content, Notice.sendtime, Notice.isemergency).filter(*filters).order_by(Notice.isemergency.desc(), Notice.sendtime.desc(), Notice.notice_id).limit(5)
+    rows = (
+        db.query(Notice.notice_id, Notice.title, Notice.content, Notice.sendtime, Notice.isemergency)
+        .filter(*filters)
+        .order_by(Notice.isemergency.desc(), Notice.sendtime.desc(), Notice.notice_id)
+        .limit(5)
+    )
     return {"total": total, "items": [{"id": row[0], "title": row[1], "content": row[2], "sendtime": row[3], "isemergency": row[4]} for row in rows]}
 
 
@@ -253,7 +281,15 @@ def build_dashboard(db, user, days=7):
     beds = _inpatient(db, viewer, metrics)
     _worklists(db, viewer, today, metrics, todos)
     return {
-        "generated_at": now.isoformat(timespec="seconds"), "today": today.isoformat(), "days": days,
-        "scope": viewer.scope(), "metrics": metrics, "trend": trend, "departments": departments,
-        "payments": payments, "beds": beds, "todos": todos, "notices": _notices(db, viewer, now),
+        "generated_at": now.isoformat(timespec="seconds"),
+        "today": today.isoformat(),
+        "days": days,
+        "scope": viewer.scope(),
+        "metrics": metrics,
+        "trend": trend,
+        "departments": departments,
+        "payments": payments,
+        "beds": beds,
+        "todos": todos,
+        "notices": _notices(db, viewer, now),
     }

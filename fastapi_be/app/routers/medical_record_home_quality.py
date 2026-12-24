@@ -41,7 +41,15 @@ def check_quality(req: MedicalRecordHomeQualityCheckRequest, current_user: User 
     home = db.query(MedicalRecordHome).filter(MedicalRecordHome.home_id == req.home_id).first()
     if not home:
         return {"code": 500, "msg": "病案首页不存在"}
-    item = MedicalRecordHomeQuality(home_id=req.home_id, check_item=req.check_item.strip(), check_result=req.check_result, issue=req.issue.strip(), score=req.score, checker_id=current_user.user_id, check_time=datetime.datetime.now())
+    item = MedicalRecordHomeQuality(
+        home_id=req.home_id,
+        check_item=req.check_item.strip(),
+        check_result=req.check_result,
+        issue=req.issue.strip(),
+        score=req.score,
+        checker_id=current_user.user_id,
+        check_time=datetime.datetime.now(),
+    )
     db.add(item)
     db.commit()
     return {"code": 200, "msg": "success", "data": _serialize(item)}

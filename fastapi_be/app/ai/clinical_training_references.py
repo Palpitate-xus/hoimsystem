@@ -48,11 +48,20 @@ def _capture_current(db, actor_id, lesson_id, identifiers, *, now=None, expected
         clock = utc_text(now if now is not None else dt.datetime.now(dt.UTC).replace(tzinfo=None))
         # CAST counts NUL and supplementary UTF8 bytes without returning content.
         with db.no_autoflush:
-            rows = db.query(*(getattr(AIKnowledgeDocument, key) for key in METADATA_COLUMNS), UTF8Bytes(AIKnowledgeDocument.content).label("content_size")).filter(AIKnowledgeDocument.document_id.in_(identifiers)).order_by(AIKnowledgeDocument.document_id).populate_existing().with_for_update(read=True, nowait=True).all()
+            rows = (
+                db.query(*(getattr(AIKnowledgeDocument, key) for key in METADATA_COLUMNS), UTF8Bytes(AIKnowledgeDocument.content).label("content_size"))
+                .filter(AIKnowledgeDocument.document_id.in_(identifiers))
+                .order_by(AIKnowledgeDocument.document_id)
+                .populate_existing()
+                .with_for_update(read=True, nowait=True)
+                .all()
+            )
             if [row.document_id for row in rows] != identifiers:
                 raise HTTPException(404, "明确选择的培训参考版本不存在")
             # The immutable FK remains authoritative after URI/kind are erased.
-            native = db.query(AIDocumentKnowledgePublication.publication_id).filter(AIDocumentKnowledgePublication.knowledge_document_id.in_(identifiers)).with_for_update(read=True, nowait=True).first()
+            native = (
+                db.query(AIDocumentKnowledgePublication.publication_id).filter(AIDocumentKnowledgePublication.knowledge_document_id.in_(identifiers)).with_for_update(read=True, nowait=True).first()
+            )
             if native is not None:
                 raise HTTPException(403, "当前课程仅支持独立手工全局培训参考，原文关联须使用其专属授权流程")
         metadata = []
@@ -69,7 +78,14 @@ def _capture_current(db, actor_id, lesson_id, identifiers, *, now=None, expected
             metadata.append(item)
         actor_ids = sorted({key for item in metadata for key in (item.created_by, item.reviewed_by)})
         with db.no_autoflush:
-            actors = db.query(User.user_id, User.user_role, User.token_invalid_before).filter(User.user_id.in_(actor_ids)).order_by(User.user_id).populate_existing().with_for_update(read=True, nowait=True).all()
+            actors = (
+                db.query(User.user_id, User.user_role, User.token_invalid_before)
+                .filter(User.user_id.in_(actor_ids))
+                .order_by(User.user_id)
+                .populate_existing()
+                .with_for_update(read=True, nowait=True)
+                .all()
+            )
         if [row.user_id for row in actors] != actor_ids or any(row.user_role != "super_admin" for row in actors):
             raise HTTPException(403, "培训参考的作者或审核人当前不具备治理角色")
         actor_values = {row.user_id: actor_packet(row) for row in actors}
@@ -85,10 +101,34 @@ def _capture_current(db, actor_id, lesson_id, identifiers, *, now=None, expected
         # Every member has passed current metadata/actor checks before the first
         # actual content column is returned. No identity-map body is trusted.
         with db.no_autoflush:
-            bodies = db.query(AIKnowledgeDocument.document_id, AIKnowledgeDocument.content).filter(AIKnowledgeDocument.document_id.in_(identifiers)).order_by(AIKnowledgeDocument.document_id).populate_existing().with_for_update(read=True, nowait=True).all()
+            bodies = (
+                db.query(AIKnowledgeDocument.document_id, AIKnowledgeDocument.content)
+                .filter(AIKnowledgeDocument.document_id.in_(identifiers))
+                .order_by(AIKnowledgeDocument.document_id)
+                .populate_existing()
+                .with_for_update(read=True, nowait=True)
+                .all()
+            )
         if [row.document_id for row in bodies] != identifiers:
             raise ValueError("A locked selected reference disappeared")
-        snapshot = rc.TrainingReferenceSnapshot(schema_version="clinical_training_reference_snapshot_v1", lesson_id=lesson_id, captured_by=actor_id, captured_at=clock, selection_basis="exact_union_of_all_private_question_reference_ids", publication_claim="stored_manual_training_publication_and_current_actors_not_independent_content_truth", references=[rc.TrainingReference(metadata=item, author=rc.ReferenceActor.model_validate(actor_values[item.created_by], strict=True), reviewer=rc.ReferenceActor.model_validate(actor_values[item.reviewed_by], strict=True), content=row.content, content_utf8_sha256=hashlib.sha256(row.content.encode("utf-8", errors="strict")).hexdigest()) for item, row in zip(metadata, bodies, strict=True)])
+        snapshot = rc.TrainingReferenceSnapshot(
+            schema_version="clinical_training_reference_snapshot_v1",
+            lesson_id=lesson_id,
+            captured_by=actor_id,
+            captured_at=clock,
+            selection_basis="exact_union_of_all_private_question_reference_ids",
+            publication_claim="stored_manual_training_publication_and_current_actors_not_independent_content_truth",
+            references=[
+                rc.TrainingReference(
+                    metadata=item,
+                    author=rc.ReferenceActor.model_validate(actor_values[item.created_by], strict=True),
+                    reviewer=rc.ReferenceActor.model_validate(actor_values[item.reviewed_by], strict=True),
+                    content=row.content,
+                    content_utf8_sha256=hashlib.sha256(row.content.encode("utf-8", errors="strict")).hexdigest(),
+                )
+                for item, row in zip(metadata, bodies, strict=True)
+            ],
+        )
         c.whole(snapshot)
         return snapshot
     except HTTPException:

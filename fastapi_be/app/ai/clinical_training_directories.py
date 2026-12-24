@@ -17,7 +17,13 @@ def list_records(db, user, kind, *, page=1, size=20):
     if type(page) is not int or not 1 <= page <= 100000 or type(size) is not int or not 1 <= size <= 50 or kind not in {"lessons", "reviews", "submissions", "published", "own_submissions"}:
         raise HTTPException(422, "培训目录仅接受明确类型和有界单值分页")
     actor = learner.current_learner(db, user) if kind in {"published", "own_submissions"} else lock_training_write(db, user, governance=True)
-    model, key, clock = {"lessons": (AITrainingLesson, "lesson_id", "created_at"), "reviews": (AITrainingReview, "review_id", "reviewed_at"), "published": (AITrainingReview, "review_id", "reviewed_at"), "submissions": (AITrainingSubmission, "submission_id", "submitted_at"), "own_submissions": (AITrainingSubmission, "submission_id", "submitted_at")}[kind]
+    model, key, clock = {
+        "lessons": (AITrainingLesson, "lesson_id", "created_at"),
+        "reviews": (AITrainingReview, "review_id", "reviewed_at"),
+        "published": (AITrainingReview, "review_id", "reviewed_at"),
+        "submissions": (AITrainingSubmission, "submission_id", "submitted_at"),
+        "own_submissions": (AITrainingSubmission, "submission_id", "submitted_at"),
+    }[kind]
     query = db.query(getattr(model, key))
     if kind == "published":
         query = query.filter(AITrainingReview.status == "published")
@@ -42,7 +48,16 @@ def list_records(db, user, kind, *, page=1, size=20):
                 if exc.status_code not in {403, 404, 409}:
                     raise
                 continue
-            items.append(dict(review_id=header["review_id"], lesson_id=lesson["lesson_id"], title=lesson["title"], version_label=lesson["version_label"], public_source_sha256=lesson["public_hash"], model_processing_allowed=bool(header["model_processing_allowed"])))
+            items.append(
+                dict(
+                    review_id=header["review_id"],
+                    lesson_id=lesson["lesson_id"],
+                    title=lesson["title"],
+                    version_label=lesson["version_label"],
+                    public_source_sha256=lesson["public_hash"],
+                    model_processing_allowed=bool(header["model_processing_allowed"]),
+                )
+            )
     result = dict(items=items, page=page, size=size, has_more=len(rows) > size, next_page=page + 1 if len(rows) > size else None, pagination_basis="current_opaque_candidates_not_inferred_total")
     if len(c.whole(result).encode()) > 1048576:
         raise HTTPException(422, "完整培训目录超过1MiB，请缩小本次分页")

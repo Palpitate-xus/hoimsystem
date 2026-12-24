@@ -12,7 +12,20 @@ router = APIRouter()
 
 
 def _serialize(item: ChargeItem):
-    return {"id": item.item_id, "item_id": item.item_id, "code": item.code, "name": item.name, "category": item.category, "price": item.price, "status": item.status, "status_text": "启用" if item.status else "停用", "note": item.note or "", "creator_name": item.creator.username if item.creator else "", "create_time": item.create_time, "update_time": item.update_time}
+    return {
+        "id": item.item_id,
+        "item_id": item.item_id,
+        "code": item.code,
+        "name": item.name,
+        "category": item.category,
+        "price": item.price,
+        "status": item.status,
+        "status_text": "启用" if item.status else "停用",
+        "note": item.note or "",
+        "creator_name": item.creator.username if item.creator else "",
+        "create_time": item.create_time,
+        "update_time": item.update_time,
+    }
 
 
 @router.get("/chargeItem/list")
@@ -26,7 +39,9 @@ def create_charge_item(req: ChargeItemCreateRequest, current_user: User = Depend
     if db.query(ChargeItem).filter(ChargeItem.code == req.code.strip()).first():
         return {"code": 500, "msg": "收费项目编码已存在"}
     now = datetime.datetime.now()
-    item = ChargeItem(code=req.code.strip(), name=req.name.strip(), category=req.category.strip(), price=req.price, note=req.note.strip(), status=1, creator_id=current_user.user_id, create_time=now, update_time=now)
+    item = ChargeItem(
+        code=req.code.strip(), name=req.name.strip(), category=req.category.strip(), price=req.price, note=req.note.strip(), status=1, creator_id=current_user.user_id, create_time=now, update_time=now
+    )
     db.add(item)
     db.commit()
     return {"code": 200, "msg": "success", "data": _serialize(item)}

@@ -1,4 +1,5 @@
 """院感扩展：MDRO 隔离 / 手卫生观察 / 传染病报告卡。"""
+
 import datetime
 
 from fastapi import APIRouter, Depends
@@ -28,15 +29,45 @@ REPORT_ROLES = ADMIN_ROLES | CLINICAL_ROLES | LAB_ROLES
 DISEASE_CLASS = {
     "甲类": ["霍乱", "鼠疫"],
     "乙类": [
-        "传染性非典型肺炎", "艾滋病", "病毒性肝炎", "脊髓灰质炎", "人感染高致病性禽流感",
-        "麻疹", "流行性出血热", "狂犬病", "流行性乙型脑炎", "登革热", "炭疽",
-        "细菌性和阿米巴性痢疾", "肺结核", "伤寒和副伤寒", "流行性脑脊髓膜炎", "百日咳",
-        "白喉", "新生儿破伤风", "猩红热", "布鲁氏菌病", "淋病", "梅毒", "钩端螺旋体病",
-        "血吸虫病", "疟疾", "人感染H7N9禽流感", "新型冠状病毒感染",
+        "传染性非典型肺炎",
+        "艾滋病",
+        "病毒性肝炎",
+        "脊髓灰质炎",
+        "人感染高致病性禽流感",
+        "麻疹",
+        "流行性出血热",
+        "狂犬病",
+        "流行性乙型脑炎",
+        "登革热",
+        "炭疽",
+        "细菌性和阿米巴性痢疾",
+        "肺结核",
+        "伤寒和副伤寒",
+        "流行性脑脊髓膜炎",
+        "百日咳",
+        "白喉",
+        "新生儿破伤风",
+        "猩红热",
+        "布鲁氏菌病",
+        "淋病",
+        "梅毒",
+        "钩端螺旋体病",
+        "血吸虫病",
+        "疟疾",
+        "人感染H7N9禽流感",
+        "新型冠状病毒感染",
     ],
     "丙类": [
-        "流行性感冒", "流行性腮腺炎", "风疹", "急性出血性结膜炎", "麻风病",
-        "流行性和地方性斑疹伤寒", "黑热病", "包虫病", "丝虫病", "手足口病",
+        "流行性感冒",
+        "流行性腮腺炎",
+        "风疹",
+        "急性出血性结膜炎",
+        "麻风病",
+        "流行性和地方性斑疹伤寒",
+        "黑热病",
+        "包虫病",
+        "丝虫病",
+        "手足口病",
         "除霍乱、细菌性和阿米巴性痢疾、伤寒和副伤寒以外的感染性腹泻病",
     ],
 }
@@ -50,6 +81,7 @@ def _infer_class(name: str) -> str | None:
 
 
 # ---------------- MDRO ----------------
+
 
 def _mdro_ser(m: MdroIsolation) -> dict:
     return {
@@ -93,11 +125,15 @@ def create_mdro(req: dict, current_user: User = Depends(require_roles(*INFECTION
     except (TypeError, ValueError):
         return {"code": 400, "msg": "隔离开始日期格式必须为 YYYY-MM-DD"}
     # 同患者同菌种已有隔离中记录 → 拒绝重复
-    dup = db.query(MdroIsolation).filter(
-        MdroIsolation.patient_id == patient.patient_id,
-        MdroIsolation.pathogen == pathogen,
-        MdroIsolation.status == 1,
-    ).first()
+    dup = (
+        db.query(MdroIsolation)
+        .filter(
+            MdroIsolation.patient_id == patient.patient_id,
+            MdroIsolation.pathogen == pathogen,
+            MdroIsolation.status == 1,
+        )
+        .first()
+    )
     if dup:
         return {"code": 500, "msg": "该患者此菌种已在隔离中，不能重复登记"}
     item = MdroIsolation(
@@ -137,6 +173,7 @@ def release_mdro(req: dict, current_user: User = Depends(require_roles(*INFECTIO
 
 # ---------------- 手卫生 ----------------
 
+
 @router.get("/handHygiene/getList")
 def list_hand_hygiene(
     department: str | None = None,
@@ -159,16 +196,19 @@ def list_hand_hygiene(
         except ValueError:
             pass
     rows = query.order_by(HandHygieneObservation.observe_date.desc()).limit(2000).all()
-    data = [{
-        "observation_id": o.observation_id,
-        "observe_date": o.observe_date.isoformat() if o.observe_date else "",
-        "department": o.department,
-        "moment": o.moment or "",
-        "opportunities": o.opportunities,
-        "actions": o.actions,
-        "compliance": round(o.actions / o.opportunities * 100, 1) if o.opportunities else None,
-        "remark": o.remark or "",
-    } for o in rows]
+    data = [
+        {
+            "observation_id": o.observation_id,
+            "observe_date": o.observe_date.isoformat() if o.observe_date else "",
+            "department": o.department,
+            "moment": o.moment or "",
+            "opportunities": o.opportunities,
+            "actions": o.actions,
+            "compliance": round(o.actions / o.opportunities * 100, 1) if o.opportunities else None,
+            "remark": o.remark or "",
+        }
+        for o in rows
+    ]
     return {"code": 200, "msg": "success", "data": data}
 
 

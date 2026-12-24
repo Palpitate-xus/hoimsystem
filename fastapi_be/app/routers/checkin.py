@@ -66,14 +66,16 @@ def get_appointments_for_checkin(identity: str, phone: str = "", db: Session = D
     data = []
     for appt in appointments:
         doc = appt.doctor
-        data.append({
-            "uuid": appt.registration_uuid,
-            "doctor_name": doc.name if doc else "",
-            "department_name": doc.department.name if doc and doc.department else "",
-            "time": str(appt.time) if appt.time else "",
-            "appointment_time": str(appt.appointment_time) if appt.appointment_time else "",
-            "specialist": "专家号" if appt.specialist == 1 else "普通号",
-        })
+        data.append(
+            {
+                "uuid": appt.registration_uuid,
+                "doctor_name": doc.name if doc else "",
+                "department_name": doc.department.name if doc and doc.department else "",
+                "time": str(appt.time) if appt.time else "",
+                "appointment_time": str(appt.appointment_time) if appt.appointment_time else "",
+                "specialist": "专家号" if appt.specialist == 1 else "普通号",
+            }
+        )
     return {"code": 200, "msg": "success", "data": data}
 
 
@@ -100,11 +102,7 @@ def check_in(req: CheckInRequest, db: Session = Depends(get_db)):
         record_breach(db, appointment, "超时未报到")
 
     # 预约状态 0→1 用条件 UPDATE 原子迁移：并发双报到只有一个成功
-    updated = (
-        db.query(Appointment)
-        .filter(Appointment.registration_uuid == appointment.registration_uuid, Appointment.status == 0)
-        .update({Appointment.status: 1}, synchronize_session=False)
-    )
+    updated = db.query(Appointment).filter(Appointment.registration_uuid == appointment.registration_uuid, Appointment.status == 0).update({Appointment.status: 1}, synchronize_session=False)
     if updated != 1:
         db.rollback()
         return {"code": 500, "msg": "该预约已报到，不能重复报到"}
@@ -112,12 +110,7 @@ def check_in(req: CheckInRequest, db: Session = Depends(get_db)):
     # 当日队列号：按当日最大号+1 分配，冲突时重试（跨日从 1 重新编号）
     now = datetime.datetime.now()
     for _ in range(5):
-        max_queue = (
-            db.query(Queue)
-            .filter(Queue.create_time >= datetime.datetime.combine(datetime.date.today(), datetime.time.min))
-            .order_by(Queue.queue_number.desc())
-            .first()
-        )
+        max_queue = db.query(Queue).filter(Queue.create_time >= datetime.datetime.combine(datetime.date.today(), datetime.time.min)).order_by(Queue.queue_number.desc()).first()
         queue_number = (max_queue.queue_number + 1) if max_queue else 1
         dup = (
             db.query(Queue)

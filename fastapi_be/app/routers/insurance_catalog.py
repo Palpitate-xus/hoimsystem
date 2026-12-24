@@ -1,4 +1,5 @@
 """医保目录对照 API：本院项目 ↔ 医保目录映射维护。"""
+
 import datetime
 import io
 
@@ -44,11 +45,7 @@ def list_mappings(local_item_type: str | None = None, keyword: str | None = None
         query = query.filter(InsuranceCatalogMapping.local_item_type == local_item_type)
     if keyword:
         kw = f"%{keyword}%"
-        query = query.filter(
-            InsuranceCatalogMapping.local_item_name.like(kw)
-            | InsuranceCatalogMapping.insurance_code.like(kw)
-            | InsuranceCatalogMapping.insurance_name.like(kw)
-        )
+        query = query.filter(InsuranceCatalogMapping.local_item_name.like(kw) | InsuranceCatalogMapping.insurance_code.like(kw) | InsuranceCatalogMapping.insurance_name.like(kw))
     rows = query.order_by(InsuranceCatalogMapping.mapping_id.desc()).limit(2000).all()
     return {"code": 200, "msg": "success", "data": [_serialize(m) for m in rows]}
 
@@ -143,10 +140,14 @@ def import_mappings(req: dict, current_user: User = Depends(require_roles(*INSUR
             errors.append(f"第{i}行：本院项目名称或医保编码为空")
             continue
         type_code = next(k for k, v in ITEM_TYPE_TEXT.items() if v == item_type)
-        exists = db.query(InsuranceCatalogMapping).filter(
-            InsuranceCatalogMapping.local_item_type == type_code,
-            InsuranceCatalogMapping.local_item_name == name,
-        ).first()
+        exists = (
+            db.query(InsuranceCatalogMapping)
+            .filter(
+                InsuranceCatalogMapping.local_item_type == type_code,
+                InsuranceCatalogMapping.local_item_name == name,
+            )
+            .first()
+        )
         if exists:
             skipped += 1
             continue
@@ -154,16 +155,18 @@ def import_mappings(req: dict, current_user: User = Depends(require_roles(*INSUR
             ratio = float(row.get("自付比例") or 0)
         except (TypeError, ValueError):
             ratio = 0.0
-        db.add(InsuranceCatalogMapping(
-            local_item_type=type_code,
-            local_item_name=name,
-            insurance_code=code,
-            insurance_name=ins_name,
-            insurance_category=(row.get("类别") or "").strip() or None,
-            self_pay_ratio=ratio,
-            status=1,
-            create_time=datetime.datetime.now(),
-        ))
+        db.add(
+            InsuranceCatalogMapping(
+                local_item_type=type_code,
+                local_item_name=name,
+                insurance_code=code,
+                insurance_name=ins_name,
+                insurance_category=(row.get("类别") or "").strip() or None,
+                self_pay_ratio=ratio,
+                status=1,
+                create_time=datetime.datetime.now(),
+            )
+        )
         imported += 1
     db.commit()
     return {"code": 200, "msg": "success", "data": {"imported": imported, "skipped": skipped, "errors": errors[:20]}}

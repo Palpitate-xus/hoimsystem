@@ -1,4 +1,5 @@
 """科室绩效核算：工作量×系数 - 成本分摊（用户手工录入明细）。"""
+
 import datetime
 import json
 
@@ -89,10 +90,14 @@ def create_performance(req: dict, current_user: User = Depends(require_roles(*PE
     period = (req.get("period") or "").strip()
     if not period:
         return {"code": 400, "msg": "统计期不能为空（如 2026-08）"}
-    dup = db.query(DepartmentPerformance).filter(
-        DepartmentPerformance.period == period,
-        DepartmentPerformance.department_id == dept.department_id,
-    ).first()
+    dup = (
+        db.query(DepartmentPerformance)
+        .filter(
+            DepartmentPerformance.period == period,
+            DepartmentPerformance.department_id == dept.department_id,
+        )
+        .first()
+    )
     if dup:
         return {"code": 500, "msg": "该科室此统计期已有核算记录"}
     workload = _parse_items(req.get("workload_items"))

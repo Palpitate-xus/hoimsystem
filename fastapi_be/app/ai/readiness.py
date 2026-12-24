@@ -100,11 +100,7 @@ def setup_reports(db, configs: dict, *, user=None) -> dict:
             issues.append(
                 {
                     "code": "TRAINING_VALIDATION_REQUIRED" if spec.number == 80 else "OPTIMIZATION_VALIDATION_REQUIRED" if optimization else "PREDICTION_VALIDATION_REQUIRED",
-                    "message": "请完成教学反馈的适用范围验证。"
-                    if spec.number == 80
-                    else "请完成运营优化的目标与适用范围验证。"
-                    if optimization
-                    else "请完成运营预测的目标与适用范围验证。",
+                    "message": "请完成教学反馈的适用范围验证。" if spec.number == 80 else "请完成运营优化的目标与适用范围验证。" if optimization else "请完成运营预测的目标与适用范围验证。",
                 }
             )
         if config and config.validation_status == "suspended":

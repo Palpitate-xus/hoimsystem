@@ -128,7 +128,9 @@ def create_satisfaction_run(db, user, req):
         bundle = satisfaction_context(db, actor, req.input)
         clock = utcnow()
         start = datetime.datetime.combine(clock.date(), datetime.time.min)
-        used = locked_row_count(db.query(AIRun).filter(AIRun.feature_key == FEATURE_KEY, AIRun.requested_by == actor.user_id, AIRun.create_time >= start).with_for_update(read=True), AIRun.run_id, aggregate=True)
+        used = locked_row_count(
+            db.query(AIRun).filter(AIRun.feature_key == FEATURE_KEY, AIRun.requested_by == actor.user_id, AIRun.create_time >= start).with_for_update(read=True), AIRun.run_id, aggregate=True
+        )
         if type(config.daily_limit) is not int or config.daily_limit < 1:
             raise HTTPException(409, "评价功能当前每日额度配置无效")
         if used >= config.daily_limit:

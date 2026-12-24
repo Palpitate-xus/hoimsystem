@@ -1,4 +1,5 @@
 """审方规则引擎 API：规则 CRUD + 开方前预检。"""
+
 import datetime
 import json
 import math
@@ -16,8 +17,17 @@ router = APIRouter()
 
 RULE_TYPES = {"interaction", "contraindication", "dose", "duplicate", "allergy_key", "context"}
 CONDITION_KEYS = {
-    "min_age", "max_age", "min_weight", "max_weight", "min_egfr", "max_egfr",
-    "pregnant", "sex", "hepatic_min", "diagnosis_keywords", "labs",
+    "min_age",
+    "max_age",
+    "min_weight",
+    "max_weight",
+    "min_egfr",
+    "max_egfr",
+    "pregnant",
+    "sex",
+    "hepatic_min",
+    "diagnosis_keywords",
+    "labs",
 }
 
 
@@ -68,7 +78,9 @@ def _serialize(r: PrescriptionReviewRule) -> dict:
     return {
         "rule_id": r.rule_id,
         "rule_type": r.rule_type,
-        "rule_type_text": {"interaction": "配伍禁忌", "contraindication": "禁忌", "dose": "剂量范围", "duplicate": "重复用药", "allergy_key": "过敏关键词", "context": "患者条件"}.get(r.rule_type, r.rule_type),
+        "rule_type_text": {"interaction": "配伍禁忌", "contraindication": "禁忌", "dose": "剂量范围", "duplicate": "重复用药", "allergy_key": "过敏关键词", "context": "患者条件"}.get(
+            r.rule_type, r.rule_type
+        ),
         "drug_a": r.drug_a or "",
         "drug_b": r.drug_b or "",
         "min_dose": float(r.min_dose) if r.min_dose is not None else None,

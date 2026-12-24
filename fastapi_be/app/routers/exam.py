@@ -246,11 +246,7 @@ def get_exam_appointment_list(
 ):
     query = db.query(ExamAppointment)
     if current_user.user_role == ROLE_PATIENT:
-        query = query.filter(
-            ExamAppointment.patient_id.in_(
-                db.query(Patient.patient_id).filter(Patient.identity == current_user.username)
-            )
-        )
+        query = query.filter(ExamAppointment.patient_id.in_(db.query(Patient.patient_id).filter(Patient.identity == current_user.username)))
     if status is not None:
         query = query.filter(ExamAppointment.status == status)
     appointments = query.order_by(ExamAppointment.create_time.desc()).all()
@@ -322,10 +318,15 @@ def update_exam_appointment_status(
     if not appointment:
         return {"code": 500, "msg": "体检预约不存在"}
     if current_user.user_role == ROLE_PATIENT:
-        is_owner = db.query(Patient).filter(
-            Patient.identity == current_user.username,
-            Patient.patient_id == appointment.patient_id,
-        ).first() is not None
+        is_owner = (
+            db.query(Patient)
+            .filter(
+                Patient.identity == current_user.username,
+                Patient.patient_id == appointment.patient_id,
+            )
+            .first()
+            is not None
+        )
         if not is_owner or req.get("status") != 4:
             return {"code": 403, "msg": "无权更新该体检预约"}
     status = req.get("status")
@@ -356,11 +357,7 @@ def get_exam_record_list(
 ):
     query = db.query(ExamRecord).order_by(ExamRecord.create_time.desc())
     if current_user.user_role == ROLE_PATIENT:
-        query = query.filter(
-            ExamRecord.patient_id.in_(
-                db.query(Patient.patient_id).filter(Patient.identity == current_user.username)
-            )
-        )
+        query = query.filter(ExamRecord.patient_id.in_(db.query(Patient.patient_id).filter(Patient.identity == current_user.username)))
     records = query.all()
     data = []
     status_map = {0: "待录入", 1: "录入中", 2: "待总检", 3: "已完成"}
@@ -396,9 +393,7 @@ def create_exam_record(
     current_user: User = Depends(require_roles(*CLINICAL_ROLES)),
     db: Session = Depends(get_db),
 ):
-    appointment = db.query(ExamAppointment).filter(
-        ExamAppointment.appointment_id == req.get("appointment_id")
-    ).first()
+    appointment = db.query(ExamAppointment).filter(ExamAppointment.appointment_id == req.get("appointment_id")).first()
     if not appointment:
         return {"code": 500, "msg": "体检预约不存在"}
     if appointment.status not in (1, 2):
@@ -470,9 +465,7 @@ def complete_exam_record(
         record.status = 3
         record.report_time = datetime.datetime.now()
         db.add(record)
-        appointment = db.query(ExamAppointment).filter(
-            ExamAppointment.appointment_id == record.appointment_id
-        ).first()
+        appointment = db.query(ExamAppointment).filter(ExamAppointment.appointment_id == record.appointment_id).first()
         if appointment and appointment.status != 3:
             appointment.status = 3
             db.add(appointment)
@@ -499,12 +492,7 @@ def get_exam_result_list(
         own_ids = [pid for (pid,) in db.query(Patient.patient_id).filter(Patient.identity == current_user.username)]
         if not record or record.patient_id not in own_ids:
             raise HTTPException(status_code=403, detail="无权查看他人体检结果")
-    results = (
-        db.query(ExamResult)
-        .filter(ExamResult.record_id == record_id)
-        .order_by(ExamResult.create_time.desc())
-        .all()
-    )
+    results = db.query(ExamResult).filter(ExamResult.record_id == record_id).order_by(ExamResult.create_time.desc()).all()
     data = []
     for item in results:
         data.append(
@@ -587,12 +575,7 @@ def get_exam_report_detail(
         if record.patient_id not in own_ids:
             raise HTTPException(status_code=403, detail="无权查看他人体检报告")
 
-    results = (
-        db.query(ExamResult)
-        .filter(ExamResult.record_id == record_id)
-        .order_by(ExamResult.create_time.desc())
-        .all()
-    )
+    results = db.query(ExamResult).filter(ExamResult.record_id == record_id).order_by(ExamResult.create_time.desc()).all()
 
     result_list = []
     for item in results:

@@ -13,7 +13,20 @@ MANAGE_ROLES = {*ADMIN_ROLES, ROLE_DIRECTOR}
 
 
 def _equipment_data(item: Equipment):
-    return {"equipment_id": item.equipment_id, "asset_no": item.asset_no, "name": item.name, "category": item.category or "", "model": item.model or "", "manufacturer": item.manufacturer or "", "location": item.location or "", "status": item.status, "status_text": {0: "在用", 1: "维修", 2: "报废"}.get(item.status, ""), "inventory_status": item.inventory_status, "inventory_status_text": {0: "未盘点", 1: "已盘点", 2: "异常"}.get(item.inventory_status, ""), "last_inventory_time": item.last_inventory_time.strftime("%Y-%m-%d %H:%M:%S") if item.last_inventory_time else ""}
+    return {
+        "equipment_id": item.equipment_id,
+        "asset_no": item.asset_no,
+        "name": item.name,
+        "category": item.category or "",
+        "model": item.model or "",
+        "manufacturer": item.manufacturer or "",
+        "location": item.location or "",
+        "status": item.status,
+        "status_text": {0: "在用", 1: "维修", 2: "报废"}.get(item.status, ""),
+        "inventory_status": item.inventory_status,
+        "inventory_status_text": {0: "未盘点", 1: "已盘点", 2: "异常"}.get(item.inventory_status, ""),
+        "last_inventory_time": item.last_inventory_time.strftime("%Y-%m-%d %H:%M:%S") if item.last_inventory_time else "",
+    }
 
 
 @router.get("/equipment/list")
@@ -27,9 +40,23 @@ def create_equipment(req: dict, current_user: User = Depends(require_roles(*MANA
         return {"code": 400, "msg": "资产编号和设备名称不能为空"}
     if db.query(Equipment).filter(Equipment.asset_no == req["asset_no"]).first():
         return {"code": 409, "msg": "资产编号已存在"}
+
     def parse_date(value):
         return datetime.datetime.strptime(value, "%Y-%m-%d").date() if value else None
-    item = Equipment(asset_no=req["asset_no"], name=req["name"], category=req.get("category"), model=req.get("model"), manufacturer=req.get("manufacturer"), department_id=req.get("department_id"), location=req.get("location"), purchase_date=parse_date(req.get("purchase_date")), expiry_date=parse_date(req.get("expiry_date")), responsible_id=req.get("responsible_id"), create_time=datetime.datetime.now())
+
+    item = Equipment(
+        asset_no=req["asset_no"],
+        name=req["name"],
+        category=req.get("category"),
+        model=req.get("model"),
+        manufacturer=req.get("manufacturer"),
+        department_id=req.get("department_id"),
+        location=req.get("location"),
+        purchase_date=parse_date(req.get("purchase_date")),
+        expiry_date=parse_date(req.get("expiry_date")),
+        responsible_id=req.get("responsible_id"),
+        create_time=datetime.datetime.now(),
+    )
     db.add(item)
     db.commit()
     return {"code": 200, "msg": "success", "data": {"equipment_id": item.equipment_id}}
@@ -48,14 +75,38 @@ def update_equipment_status(req: dict, current_user: User = Depends(require_role
 @router.get("/equipment/maintenance/list")
 def list_maintenance(current_user: User = Depends(require_roles(*EQUIPMENT_ROLES)), db: Session = Depends(get_db)):
     items = db.query(EquipmentMaintenance).order_by(EquipmentMaintenance.report_time.desc()).all()
-    return {"code": 200, "msg": "success", "data": [{"maintenance_id": item.maintenance_id, "equipment_id": item.equipment_id, "equipment_name": item.equipment.name if item.equipment else "", "maintenance_type": item.maintenance_type, "description": item.description, "cost": item.cost, "status": item.status, "status_text": {0: "报修", 1: "处理中", 2: "完成"}.get(item.status, ""), "report_time": item.report_time.strftime("%Y-%m-%d %H:%M:%S")} for item in items]}
+    return {
+        "code": 200,
+        "msg": "success",
+        "data": [
+            {
+                "maintenance_id": item.maintenance_id,
+                "equipment_id": item.equipment_id,
+                "equipment_name": item.equipment.name if item.equipment else "",
+                "maintenance_type": item.maintenance_type,
+                "description": item.description,
+                "cost": item.cost,
+                "status": item.status,
+                "status_text": {0: "报修", 1: "处理中", 2: "完成"}.get(item.status, ""),
+                "report_time": item.report_time.strftime("%Y-%m-%d %H:%M:%S"),
+            }
+            for item in items
+        ],
+    }
 
 
 @router.post("/equipment/maintenance/create")
 def create_maintenance(req: dict, current_user: User = Depends(require_roles(*EQUIPMENT_ROLES)), db: Session = Depends(get_db)):
     if not db.query(Equipment).filter(Equipment.equipment_id == req.get("equipment_id")).first():
         return {"code": 404, "msg": "设备不存在"}
-    item = EquipmentMaintenance(equipment_id=req["equipment_id"], maintenance_type=req.get("maintenance_type", "维修"), description=req.get("description", "").strip(), cost=float(req.get("cost", 0)), operator_id=current_user.user_id, report_time=datetime.datetime.now())
+    item = EquipmentMaintenance(
+        equipment_id=req["equipment_id"],
+        maintenance_type=req.get("maintenance_type", "维修"),
+        description=req.get("description", "").strip(),
+        cost=float(req.get("cost", 0)),
+        operator_id=current_user.user_id,
+        report_time=datetime.datetime.now(),
+    )
     if not item.description:
         return {"code": 400, "msg": "维修描述不能为空"}
     db.add(item)
@@ -78,14 +129,31 @@ def update_maintenance_status(req: dict, current_user: User = Depends(require_ro
 @router.get("/equipment/inspection/list")
 def list_inspection(current_user: User = Depends(require_roles(*EQUIPMENT_ROLES)), db: Session = Depends(get_db)):
     items = db.query(EquipmentInspection).order_by(EquipmentInspection.inspection_time.desc()).all()
-    return {"code": 200, "msg": "success", "data": [{"inspection_id": item.inspection_id, "equipment_id": item.equipment_id, "equipment_name": item.equipment.name if item.equipment else "", "result": item.result, "pass_flag": item.pass_flag, "inspection_time": item.inspection_time.strftime("%Y-%m-%d %H:%M:%S"), "next_date": str(item.next_date) if item.next_date else ""} for item in items]}
+    return {
+        "code": 200,
+        "msg": "success",
+        "data": [
+            {
+                "inspection_id": item.inspection_id,
+                "equipment_id": item.equipment_id,
+                "equipment_name": item.equipment.name if item.equipment else "",
+                "result": item.result,
+                "pass_flag": item.pass_flag,
+                "inspection_time": item.inspection_time.strftime("%Y-%m-%d %H:%M:%S"),
+                "next_date": str(item.next_date) if item.next_date else "",
+            }
+            for item in items
+        ],
+    }
 
 
 @router.post("/equipment/inspection/create")
 def create_inspection(req: dict, current_user: User = Depends(require_roles(*EQUIPMENT_ROLES)), db: Session = Depends(get_db)):
     if not db.query(Equipment).filter(Equipment.equipment_id == req.get("equipment_id")).first():
         return {"code": 404, "msg": "设备不存在"}
-    item = EquipmentInspection(equipment_id=req["equipment_id"], result=req.get("result", "").strip(), pass_flag=int(req.get("pass_flag", 1)), inspector_id=current_user.user_id, inspection_time=datetime.datetime.now())
+    item = EquipmentInspection(
+        equipment_id=req["equipment_id"], result=req.get("result", "").strip(), pass_flag=int(req.get("pass_flag", 1)), inspector_id=current_user.user_id, inspection_time=datetime.datetime.now()
+    )
     if not item.result:
         return {"code": 400, "msg": "保养结果不能为空"}
     db.add(item)
@@ -99,14 +167,40 @@ def list_consumable_trace(consumable_id: int | None = None, current_user: User =
     if consumable_id:
         query = query.filter(ConsumableTrace.consumable_id == consumable_id)
     items = query.order_by(ConsumableTrace.action_time.desc()).all()
-    return {"code": 200, "msg": "success", "data": [{"trace_id": item.trace_id, "consumable_name": item.consumable.name if item.consumable else "", "batch_no": item.batch_no, "serial_no": item.serial_no or "", "action": item.action, "quantity": item.quantity, "patient_name": item.patient.name if item.patient else "", "action_time": item.action_time.strftime("%Y-%m-%d %H:%M:%S")} for item in items]}
+    return {
+        "code": 200,
+        "msg": "success",
+        "data": [
+            {
+                "trace_id": item.trace_id,
+                "consumable_name": item.consumable.name if item.consumable else "",
+                "batch_no": item.batch_no,
+                "serial_no": item.serial_no or "",
+                "action": item.action,
+                "quantity": item.quantity,
+                "patient_name": item.patient.name if item.patient else "",
+                "action_time": item.action_time.strftime("%Y-%m-%d %H:%M:%S"),
+            }
+            for item in items
+        ],
+    }
 
 
 @router.post("/equipment/trace/create")
 def create_consumable_trace(req: dict, current_user: User = Depends(require_roles(*EQUIPMENT_ROLES)), db: Session = Depends(get_db)):
     if not db.query(Consumable).filter(Consumable.consumable_id == req.get("consumable_id")).first():
         return {"code": 404, "msg": "耗材不存在"}
-    item = ConsumableTrace(consumable_id=req["consumable_id"], batch_no=req.get("batch_no", "").strip(), serial_no=req.get("serial_no"), action=req.get("action", "use"), quantity=int(req.get("quantity", 0)), patient_id=req.get("patient_id"), operator_id=current_user.user_id, action_time=datetime.datetime.now(), remark=req.get("remark"))
+    item = ConsumableTrace(
+        consumable_id=req["consumable_id"],
+        batch_no=req.get("batch_no", "").strip(),
+        serial_no=req.get("serial_no"),
+        action=req.get("action", "use"),
+        quantity=int(req.get("quantity", 0)),
+        patient_id=req.get("patient_id"),
+        operator_id=current_user.user_id,
+        action_time=datetime.datetime.now(),
+        remark=req.get("remark"),
+    )
     if not item.batch_no or item.quantity <= 0:
         return {"code": 400, "msg": "批次号和数量必须有效"}
     db.add(item)

@@ -41,10 +41,7 @@ def migrate(database_url: str | None = None) -> str:
 
         if "alembic_version" not in tables:
             if os.getenv("MIGRATION_ADOPT_EXISTING", "").lower() not in {"1", "true", "yes"}:
-                raise RuntimeError(
-                    "检测到未纳入 Alembic 管理的既有数据库；请先备份并完成结构核对，"
-                    "确认兼容后设置 MIGRATION_ADOPT_EXISTING=true 进行一次性接管"
-                )
+                raise RuntimeError("检测到未纳入 Alembic 管理的既有数据库；请先备份并完成结构核对，确认兼容后设置 MIGRATION_ADOPT_EXISTING=true 进行一次性接管")
             Base.metadata.create_all(bind=engine)
             command.stamp(alembic_config, "head")
             return "adopted"
@@ -60,11 +57,7 @@ def migrate(database_url: str | None = None) -> str:
         scripts = ScriptDirectory.from_config(alembic_config)
         try:
             valid = bool(versions) and all(
-                isinstance(version, str)
-                and bool(version)
-                and (revision := scripts.get_revision(version)) is not None
-                and revision.revision == version
-                for version in versions
+                isinstance(version, str) and bool(version) and (revision := scripts.get_revision(version)) is not None and revision.revision == version for version in versions
             )
         except CommandError:
             valid = False

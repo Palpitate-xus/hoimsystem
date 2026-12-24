@@ -14,7 +14,16 @@ LAB_MAINTAIN_ROLES = ADMIN_ROLES | {"lab_technician"}
 
 
 def _serialize(item: LabPackage):
-    return {"package_id": item.package_id, "code": item.code, "name": item.name, "category": item.category or "", "items": item.items or "", "price": item.price, "status": item.status, "status_text": "启用" if item.status else "停用"}
+    return {
+        "package_id": item.package_id,
+        "code": item.code,
+        "name": item.name,
+        "category": item.category or "",
+        "items": item.items or "",
+        "price": item.price,
+        "status": item.status,
+        "status_text": "启用" if item.status else "停用",
+    }
 
 
 @router.get("/labPackage/list")

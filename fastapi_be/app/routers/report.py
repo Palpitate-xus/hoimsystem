@@ -57,11 +57,7 @@ def report_outpatient_volume(req: dict, keyword: str | None = None, current_user
         # ISO week formatting differs across supported databases. Stream only
         # the timestamp scalar here, avoiding full ORM rows and relationships.
         groups = {}
-        timestamps = (
-            db.query(MedicalRecord.consultation_time)
-            .filter(*filters, MedicalRecord.consultation_time.isnot(None))
-            .yield_per(1000)
-        )
+        timestamps = db.query(MedicalRecord.consultation_time).filter(*filters, MedicalRecord.consultation_time.isnot(None)).yield_per(1000)
         for (consultation_time,) in timestamps:
             key = str(consultation_time.date().isocalendar()[1])
             groups[key] = groups.get(key, 0) + 1
@@ -104,14 +100,18 @@ def report_finance(req: dict, current_user: User = Depends(require_roles(*_REPOR
     end_date = req.get("end_date")
 
     filters = _date_range_filters(Charge.charge_time, start_date, end_date)
-    total_income, total_refund, prescription_income = db.query(
-        func.coalesce(func.sum(case((Charge.status == 1, Charge.amount), else_=0)), 0),
-        func.coalesce(func.sum(case((Charge.status == 2, Charge.amount), else_=0)), 0),
-        func.coalesce(
-            func.sum(case(((Charge.status == 1) & Charge.prescription_id.isnot(None), Charge.amount), else_=0)),
-            0,
-        ),
-    ).filter(*filters).one()
+    total_income, total_refund, prescription_income = (
+        db.query(
+            func.coalesce(func.sum(case((Charge.status == 1, Charge.amount), else_=0)), 0),
+            func.coalesce(func.sum(case((Charge.status == 2, Charge.amount), else_=0)), 0),
+            func.coalesce(
+                func.sum(case(((Charge.status == 1) & Charge.prescription_id.isnot(None), Charge.amount), else_=0)),
+                0,
+            ),
+        )
+        .filter(*filters)
+        .one()
+    )
     lab_income = 0
 
     return {
@@ -323,11 +323,7 @@ def report_department_stats(req: dict, keyword: str | None = None, current_user:
         "income": round(sum(item["income"] for item in data), 2),
         "review_count": sum(item["review_count"] for item in data),
     }
-    weighted_score_total = sum(
-        item["satisfaction_score"] * item["review_count"]
-        for item in data
-        if item["satisfaction_score"] is not None
-    )
+    weighted_score_total = sum(item["satisfaction_score"] * item["review_count"] for item in data if item["satisfaction_score"] is not None)
     if totals["review_count"]:
         totals["satisfaction_score"] = round(weighted_score_total / totals["review_count"], 2)
     else:

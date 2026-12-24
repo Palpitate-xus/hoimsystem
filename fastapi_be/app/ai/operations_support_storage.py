@@ -248,7 +248,11 @@ def _before_bodies(db, user, run_id, *, execution):
     if execution:
         current_config = configuration(db, actor, preview=bool(receipt["original_run_header"]["preview"]))
         _, _, current_prompt, current_execution = current_config
-        if (current_prompt["prompt_id"], current_prompt["prompt_version"], current_prompt["instructions_digest"]) != (h["prompt_id"], h["prompt_version"], h["instructions_digest"]) or not retry_snapshot_hash_matches(current_execution, h["execution_snapshot_hash"], c.content_hash):
+        if (current_prompt["prompt_id"], current_prompt["prompt_version"], current_prompt["instructions_digest"]) != (
+            h["prompt_id"],
+            h["prompt_version"],
+            h["instructions_digest"],
+        ) or not retry_snapshot_hash_matches(current_execution, h["execution_snapshot_hash"], c.content_hash):
             raise HTTPException(409, "运维当前配置、Provider或Prompt与原冻结锚不同；未读取来源或任务正文")
     else:
         row = current_rows(db.query(AIFeatureConfig.allowed_roles_json).filter_by(feature_key=FEATURE), shared=True).one_or_none()
@@ -414,6 +418,9 @@ def stage_run(db, user, value, *, preview=False):
     remember_staged_identity(db, artifact)
     # Current actual receipt/header/source/body/config proof after every SQL trigger.
     saved = load_artifact(db, context.actor, identifier, execution=True)
-    if encoded_header({column.name: getattr(saved[0], column.name) for column in AIRun.__table__.columns}) != original or locked_row_count(current_rows(count_query, shared=True), AIRun.run_id, aggregate=True) != used + 1:
+    if (
+        encoded_header({column.name: getattr(saved[0], column.name) for column in AIRun.__table__.columns}) != original
+        or locked_row_count(current_rows(count_query, shared=True), AIRun.run_id, aggregate=True) != used + 1
+    ):
         raise HTTPException(409, "运维任务真实Run、Artifact或同事务当前额度读回不一致")
     return identifier

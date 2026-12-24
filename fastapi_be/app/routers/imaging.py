@@ -46,7 +46,9 @@ def _order_data(item: ImagingOrder):
             "status": item.report.status,
             "status_text": {0: "草稿", 1: "待审核", 2: "已审核", 3: "已退回"}.get(item.report.status, ""),
             "review_note": item.report.review_note or "",
-        } if item.report else None,
+        }
+        if item.report
+        else None,
     }
 
 
@@ -132,9 +134,9 @@ def update_imaging_order_status(req: dict, current_user: User = Depends(require_
         return {"code": 400, "msg": "状态不合法"}
     # 状态机校验：已进入报告/审核流程（3/4）的单禁止用本接口改状态；5 取消后不可再改
     allowed = {
-        0: {1, 5},      # 待检查 → 检查中 / 取消
-        1: {2, 5},      # 检查中 → 退回 / 取消
-        2: {1},         # 退回 → 检查中
+        0: {1, 5},  # 待检查 → 检查中 / 取消
+        1: {2, 5},  # 检查中 → 退回 / 取消
+        2: {1},  # 退回 → 检查中
     }
     if status not in allowed.get(order.status, set()):
         return {"code": 400, "msg": f"状态迁移不合法：当前 {order.status} → 目标 {status}（报告流程状态请走报告接口）"}
@@ -225,10 +227,7 @@ def get_imaging_template_list(modality: str | None = None, current_user: User = 
     return {
         "code": 200,
         "msg": "success",
-        "data": [
-            {"template_id": item.template_id, "name": item.name, "modality": item.modality, "content": item.content}
-            for item in query.order_by(ImagingTemplate.template_id.desc()).all()
-        ],
+        "data": [{"template_id": item.template_id, "name": item.name, "modality": item.modality, "content": item.content} for item in query.order_by(ImagingTemplate.template_id.desc()).all()],
     }
 
 
@@ -238,8 +237,13 @@ def save_imaging_template(req: dict, current_user: User = Depends(require_roles(
     now = datetime.datetime.now()
     if not item:
         item = ImagingTemplate(
-            name=req.get("name", ""), modality=req.get("modality", "DR"), content=req.get("content", ""),
-            creator_id=current_user.user_id, status=1, create_time=now, update_time=now,
+            name=req.get("name", ""),
+            modality=req.get("modality", "DR"),
+            content=req.get("content", ""),
+            creator_id=current_user.user_id,
+            status=1,
+            create_time=now,
+            update_time=now,
         )
         db.add(item)
     else:

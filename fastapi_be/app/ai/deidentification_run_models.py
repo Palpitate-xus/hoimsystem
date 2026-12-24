@@ -106,8 +106,14 @@ class AIDeidentificationRunResult(Base):
     accepted_at = Column(utc6(), nullable=True)
     __table_args__ = (
         CheckConstraint("HEX(schema_version)=HEX('deidentification_run_result_v1')", name="ck_deid_run_result_schema"),
-        CheckConstraint("claim_event_id IS NULL OR (claim_event_id>0 AND (usage_event_id IS NULL OR claim_event_id<>usage_event_id) AND (accept_event_id IS NULL OR claim_event_id<>accept_event_id))", name="ck_deid_result_claim"),
-        CheckConstraint("dispatch_event_id IS NULL OR (dispatch_event_id>0 AND claim_event_id IS NOT NULL AND dispatch_event_id<>claim_event_id AND (usage_event_id IS NULL OR dispatch_event_id<>usage_event_id) AND (accept_event_id IS NULL OR dispatch_event_id<>accept_event_id))", name="ck_deid_result_dispatch"),
+        CheckConstraint(
+            "claim_event_id IS NULL OR (claim_event_id>0 AND (usage_event_id IS NULL OR claim_event_id<>usage_event_id) AND (accept_event_id IS NULL OR claim_event_id<>accept_event_id))",
+            name="ck_deid_result_claim",
+        ),
+        CheckConstraint(
+            "dispatch_event_id IS NULL OR (dispatch_event_id>0 AND claim_event_id IS NOT NULL AND dispatch_event_id<>claim_event_id AND (usage_event_id IS NULL OR dispatch_event_id<>usage_event_id) AND (accept_event_id IS NULL OR dispatch_event_id<>accept_event_id))",
+            name="ck_deid_result_dispatch",
+        ),
         UniqueConstraint("claim_event_id", name="uq_deid_claim_audit"),
         UniqueConstraint("dispatch_event_id", name="uq_deid_dispatch_audit"),
         CheckConstraint("(usage_event_id IS NULL OR usage_event_id>0) AND (accept_event_id IS NULL OR accept_event_id>0)", name="ck_deid_run_result_audit_ids"),

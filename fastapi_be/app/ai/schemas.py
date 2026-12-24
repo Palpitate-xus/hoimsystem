@@ -477,11 +477,7 @@ class LocalECGRuntime(StrictRequest):
         from app.ai.ecg_config import CPU_ENGINE_VERSIONS, HISTORICAL_CPU_ENGINE_VERSIONS
         from app.ai.ecg_model import LABELS, LEADS
 
-        if (
-            self.required_leads != LEADS
-            or self.labels != LABELS
-            or self.engine_versions not in (CPU_ENGINE_VERSIONS, HISTORICAL_CPU_ENGINE_VERSIONS)
-        ):
+        if self.required_leads != LEADS or self.labels != LABELS or self.engine_versions not in (CPU_ENGINE_VERSIONS, HISTORICAL_CPU_ENGINE_VERSIONS):
             raise ValueError("本地研究模型的原导联、标签或运行依赖不一致")
         return self
 

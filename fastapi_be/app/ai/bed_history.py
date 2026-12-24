@@ -94,7 +94,10 @@ def filter_history(db, user, query, *, department_id=None, ward_id=None, bed_ser
     binding = type_coerce(document, JSON)["payload"]["context"]["bed_binding"]
 
     def integer_member(key, value):
-        return (_JsonScalarKind(document, "$.payload.context.bed_binding." + key).in_(("integer", "INTEGER")), json_integer(binding[key].as_integer(), document, "$.payload.context.bed_binding." + key) == value)
+        return (
+            _JsonScalarKind(document, "$.payload.context.bed_binding." + key).in_(("integer", "INTEGER")),
+            json_integer(binding[key].as_integer(), document, "$.payload.context.bed_binding." + key) == value,
+        )
 
     if department_id is not None or ward_id is not None or bed_series_id is not None:
         # A metadata scope must consist of typed JSON identities. Booleans and

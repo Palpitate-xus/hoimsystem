@@ -22,6 +22,7 @@ RESULT_PATHS = ("$.rca_evidence_draft", "$.rca_evidence_binding")
 
 def marker_predicate(db):
     """The same body-free marker expression qualifies queue candidates."""
+
     def safe(column):
         return case((json_valid(column) == 1, column), else_="{}")
 

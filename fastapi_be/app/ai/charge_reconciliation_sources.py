@@ -190,10 +190,7 @@ def verify_capture(value):
         if any(
             (row["quantity"]["storage_witness"] is not None) != (witness_method is not None)
             or row["quantity"]["storage_witness"] is not None
-            and (
-                row["quantity"]["storage_witness"]["method"] != witness_method
-                or (row["quantity"]["state"] == "null") != (row["quantity"]["storage_witness"]["value_text"] is None)
-            )
+            and (row["quantity"]["storage_witness"]["method"] != witness_method or (row["quantity"]["state"] == "null") != (row["quantity"]["storage_witness"]["value_text"] is None))
             for row in value["charges"]
         ):
             return False

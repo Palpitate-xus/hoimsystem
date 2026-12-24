@@ -355,7 +355,9 @@ def list_runs(
         return {"code": 200, "msg": "success", "data": data}
     if feature_key == "operations_support" or operations_case_id is not None:
         scope = locals().copy()
-        if feature_key != "operations_support" or any(value is not None and value is not False for key, value in scope.items() if key not in {"feature_key", "operations_case_id", "limit", "db", "user"}):
+        if feature_key != "operations_support" or any(
+            value is not None and value is not False for key, value in scope.items() if key not in {"feature_key", "operations_case_id", "limit", "db", "user"}
+        ):
             raise HTTPException(422, "运维任务历史只接受本功能与明确运维Case，不接受其它范围")
         from app.ai.operations_support_task_directory import list_tasks
 

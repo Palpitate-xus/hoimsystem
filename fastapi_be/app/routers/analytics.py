@@ -23,10 +23,15 @@ def operational_trend(
     start = date_from or end - datetime.timedelta(days=29)
     if start > end or (end - start).days > 366:
         return {"code": 400, "msg": "统计区间必须为正序且不超过367天"}
-    rows = db.query(DailyOperationalMetric).filter(
-        DailyOperationalMetric.metric_date >= start,
-        DailyOperationalMetric.metric_date <= end,
-    ).order_by(DailyOperationalMetric.metric_date).all()
+    rows = (
+        db.query(DailyOperationalMetric)
+        .filter(
+            DailyOperationalMetric.metric_date >= start,
+            DailyOperationalMetric.metric_date <= end,
+        )
+        .order_by(DailyOperationalMetric.metric_date)
+        .all()
+    )
     return {"code": 200, "msg": "success", "data": [serialize_metric(row) for row in rows]}
 
 

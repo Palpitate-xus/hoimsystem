@@ -28,7 +28,13 @@ def _factory(value):
 def delivery_precheck(db, identifier, lease):
     """Trusted bodyless short transaction, closed before Source/Config locks."""
     actual = attempts.technical_header(db, identifier, exclusive=False)
-    if actual.claim is None or actual.claim.lease_token != lease or actual.dispatch is not None or actual.artifact["usage_event_id"] is not None or actual.header["status"] not in {"running", "cancelled"}:
+    if (
+        actual.claim is None
+        or actual.claim.lease_token != lease
+        or actual.dispatch is not None
+        or actual.artifact["usage_event_id"] is not None
+        or actual.header["status"] not in {"running", "cancelled"}
+    ):
         return None
     return actual.claim, actual.header["status"] == "cancelled"
 

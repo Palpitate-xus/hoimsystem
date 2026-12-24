@@ -77,7 +77,18 @@ def configuration(db, actor, *, preview, exclusive=False):
         raise HTTPException(409, "当前培训文本模型服务未正确启用")
     try:
         temperature = Decimal(str(provider.temperature))
-        if type(provider.model) is not str or not provider.model.strip() or type(provider.timeout_seconds) is not int or not 1 <= provider.timeout_seconds <= 300 or type(provider.max_output_tokens) is not int or not 1 <= provider.max_output_tokens <= 1000000 or not temperature.is_finite() or not Decimal("0") <= temperature <= Decimal("2") or type(settings.AI_MAX_OUTPUT_TOKENS) is not int or settings.AI_MAX_OUTPUT_TOKENS < 1:
+        if (
+            type(provider.model) is not str
+            or not provider.model.strip()
+            or type(provider.timeout_seconds) is not int
+            or not 1 <= provider.timeout_seconds <= 300
+            or type(provider.max_output_tokens) is not int
+            or not 1 <= provider.max_output_tokens <= 1000000
+            or not temperature.is_finite()
+            or not Decimal("0") <= temperature <= Decimal("2")
+            or type(settings.AI_MAX_OUTPUT_TOKENS) is not int
+            or settings.AI_MAX_OUTPUT_TOKENS < 1
+        ):
             raise ValueError("Actual complete model parameters are required")
         if validate_endpoint(provider.api_base) != provider.api_base or provider_feature_issues(FEATURE_BY_KEY[FEATURE], provider):
             raise ValueError("Provider scope or exact configured endpoint differs")
@@ -94,11 +105,39 @@ def configuration(db, actor, *, preview, exclusive=False):
         instructions = instructions_for(task)
     except (ValueError, TypeError, UnicodeError, ValidationError) as exc:
         raise HTTPException(409, "培训AI不可变Prompt实际归属、UUID或完整文本损坏") from exc
-    frozen_prompt = dict(schema_version="clinical_training_prompt_snapshot_v1", prompt_id=None if prompt is None else prompt.prompt_id, prompt_version=0 if prompt is None else prompt.version, origin="packaged_task" if prompt is None else "database_version", catalog_version=CATALOG_VERSION, native_task_version=PROMPT_VERSION, system_prompt=SYSTEM_PROMPT, task_prompt=task, instructions_digest=hashlib.sha256(instructions.encode()).hexdigest())
+    frozen_prompt = dict(
+        schema_version="clinical_training_prompt_snapshot_v1",
+        prompt_id=None if prompt is None else prompt.prompt_id,
+        prompt_version=0 if prompt is None else prompt.version,
+        origin="packaged_task" if prompt is None else "database_version",
+        catalog_version=CATALOG_VERSION,
+        native_task_version=PROMPT_VERSION,
+        system_prompt=SYSTEM_PROMPT,
+        task_prompt=task,
+        instructions_digest=hashlib.sha256(instructions.encode()).hexdigest(),
+    )
     provider_snapshot = {name: getattr(provider, name) for name in ("provider_id", "revision", "name", "kind", "api_base", "model", "timeout_seconds", "max_output_tokens", "validation_report")}
     provider_snapshot["max_attempts"] = configured_attempts(provider)
-    provider_snapshot.update(temperature_decimal=str(temperature), allows_patient_data=bool(provider.allows_patient_data), effective_output_limit=min(provider.max_output_tokens, settings.AI_MAX_OUTPUT_TOKENS))
-    execution = dict(schema_version="clinical_training_execution_snapshot_v1", feature_key=FEATURE, preview=preview, requester_epoch=dict(user_id=actor.user_id, user_role=actor.user_role, token_invalid_before=current_references.utc_text(actor.token_invalid_before) if actor.token_invalid_before is not None else None), configuration=dict(revision=config.revision, enabled=config.enabled, allowed_roles=sorted(roles), daily_limit=config.daily_limit, active_prompt_id=config.active_prompt_id), provider_snapshot=provider_snapshot, feature_validation=dict(status=config.validation_status, note=config.validation_note, validated_by=config.validated_by, validated_at=current_references.utc_text(config.validated_at) if config.validated_at is not None else None, current_validator=validator_state))
+    provider_snapshot.update(
+        temperature_decimal=str(temperature), allows_patient_data=bool(provider.allows_patient_data), effective_output_limit=min(provider.max_output_tokens, settings.AI_MAX_OUTPUT_TOKENS)
+    )
+    execution = dict(
+        schema_version="clinical_training_execution_snapshot_v1",
+        feature_key=FEATURE,
+        preview=preview,
+        requester_epoch=dict(
+            user_id=actor.user_id, user_role=actor.user_role, token_invalid_before=current_references.utc_text(actor.token_invalid_before) if actor.token_invalid_before is not None else None
+        ),
+        configuration=dict(revision=config.revision, enabled=config.enabled, allowed_roles=sorted(roles), daily_limit=config.daily_limit, active_prompt_id=config.active_prompt_id),
+        provider_snapshot=provider_snapshot,
+        feature_validation=dict(
+            status=config.validation_status,
+            note=config.validation_note,
+            validated_by=config.validated_by,
+            validated_at=current_references.utc_text(config.validated_at) if config.validated_at is not None else None,
+            current_validator=validator_state,
+        ),
+    )
     bounded_frame(frozen_prompt)
     bounded_frame(execution)
     return config, provider, frozen_prompt, execution
@@ -122,13 +161,41 @@ class TrainingContext:
 
 
 def source_binding(submitted, review, lesson, objective):
-    return dict(schema_version="clinical_training_source_binding_v1", submission_id=submitted["submission_id"], submission_creation_event_id=submitted["creation_event_id"], submitted_at=current_references.utc_text(submitted["submitted_at"]), requested_by=submitted["actor_id"], submission_actor_role=submitted["actor_role"], submission_actor_epoch=current_references.utc_text(submitted["actor_epoch"]) if submitted["actor_epoch"] is not None else None, submission_hash=submitted["submission_hash"], feedback_hash=submitted["feedback_hash"], review_id=review["review_id"], review_hash=review["review_hash"], review_creation_event_id=review["creation_event_id"], lesson_id=lesson["lesson_id"], lesson_private_hash=lesson["private_hash"], lesson_public_hash=lesson["public_hash"], lesson_references_hash=lesson["references_hash"], lesson_creation_event_id=lesson["creation_event_id"], reference_state_hash=lesson["reference_state_hash"], objective=objective)
+    return dict(
+        schema_version="clinical_training_source_binding_v1",
+        submission_id=submitted["submission_id"],
+        submission_creation_event_id=submitted["creation_event_id"],
+        submitted_at=current_references.utc_text(submitted["submitted_at"]),
+        requested_by=submitted["actor_id"],
+        submission_actor_role=submitted["actor_role"],
+        submission_actor_epoch=current_references.utc_text(submitted["actor_epoch"]) if submitted["actor_epoch"] is not None else None,
+        submission_hash=submitted["submission_hash"],
+        feedback_hash=submitted["feedback_hash"],
+        review_id=review["review_id"],
+        review_hash=review["review_hash"],
+        review_creation_event_id=review["creation_event_id"],
+        lesson_id=lesson["lesson_id"],
+        lesson_private_hash=lesson["private_hash"],
+        lesson_public_hash=lesson["public_hash"],
+        lesson_references_hash=lesson["references_hash"],
+        lesson_creation_event_id=lesson["creation_event_id"],
+        reference_state_hash=lesson["reference_state_hash"],
+        objective=objective,
+    )
 
 
 def read_source(db, actor, submitted):
     selected, feedback, private, public, frozen = practice._read_current(db, actor, submitted)
     try:
-        source = TrainingFeedbackSource(schema_version="clinical_training_feedback_source_v1", source_id=submitted["submission_id"], lesson=public, submission=selected, feedback=feedback, references=references.model_projection(frozen), intended_use="explain_actual_recorded_practice_not_patient_treatment_or_credentialing")
+        source = TrainingFeedbackSource(
+            schema_version="clinical_training_feedback_source_v1",
+            source_id=submitted["submission_id"],
+            lesson=public,
+            submission=selected,
+            feedback=feedback,
+            references=references.model_projection(frozen),
+            intended_use="explain_actual_recorded_practice_not_patient_treatment_or_credentialing",
+        )
         c.whole(source)
     except (ValueError, TypeError, UnicodeError, ValidationError) as exc:
         raise HTTPException(422, "完整课程、作答、反馈与参考合计超过AI请求范围；本地完整练习仍可用，未截断送模") from exc

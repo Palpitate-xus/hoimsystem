@@ -43,13 +43,7 @@ def get_log_list(req: LogListRequest, keyword: str | None = None, current_user: 
         query = query.filter(OperationLog.create_time <= req.end_time)
     if keyword:
         kw = f"%{keyword}%"
-        query = query.filter(
-            OperationLog.username.like(kw)
-            | OperationLog.action.like(kw)
-            | OperationLog.target.like(kw)
-            | OperationLog.path.like(kw)
-            | OperationLog.detail.like(kw)
-        )
+        query = query.filter(OperationLog.username.like(kw) | OperationLog.action.like(kw) | OperationLog.target.like(kw) | OperationLog.path.like(kw) | OperationLog.detail.like(kw))
 
     total = query.count()
     logs = query.order_by(OperationLog.create_time.desc()).offset((req.page - 1) * req.page_size).limit(req.page_size).all()
@@ -87,23 +81,12 @@ def get_log_stats(current_user: User = Depends(require_roles(*ADMIN_ROLES)), db:
         func.count(case((OperationLog.create_time >= since, 1))),
     ).one()
     # Top 5 操作最多的用户
-    top_users = (
-        db.query(OperationLog.username, func.count().label("cnt"))
-        .group_by(OperationLog.username)
-        .order_by(func.count().desc())
-        .limit(5)
-        .all()
-    )
+    top_users = db.query(OperationLog.username, func.count().label("cnt")).group_by(OperationLog.username).order_by(func.count().desc()).limit(5).all()
     # Top 5 操作类型
-    top_actions = (
-        db.query(OperationLog.action, func.count().label("cnt"))
-        .group_by(OperationLog.action)
-        .order_by(func.count().desc())
-        .limit(5)
-        .all()
-    )
+    top_actions = db.query(OperationLog.action, func.count().label("cnt")).group_by(OperationLog.action).order_by(func.count().desc()).limit(5).all()
     return {
-        "code": 200, "msg": "success",
+        "code": 200,
+        "msg": "success",
         "data": {
             "total": total,
             "failed": failed,

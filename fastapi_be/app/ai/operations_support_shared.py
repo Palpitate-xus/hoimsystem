@@ -95,7 +95,11 @@ def queue_candidate_condition(db):
     model = AIOperationsRunArtifact
     native = exists().where(model.run_id == AIRun.run_id).correlate(AIRun)
     known_actor = exists().where(User.user_id == AIRun.requested_by, User.user_role.in_(sorted(VALID_USER_ROLES))).correlate(AIRun)
-    unclaimed = exists().where(model.run_id == AIRun.run_id, model.requested_by == AIRun.requested_by, model.claim_event_id.is_(None), model.dispatch_event_id.is_(None), model.usage_event_id.is_(None)).correlate(AIRun)
+    unclaimed = (
+        exists()
+        .where(model.run_id == AIRun.run_id, model.requested_by == AIRun.requested_by, model.claim_event_id.is_(None), model.dispatch_event_id.is_(None), model.usage_event_id.is_(None))
+        .correlate(AIRun)
+    )
     clean_header = and_(
         AIRun.feature_key == FEATURE,
         AIRun.lease_token.is_(None),
@@ -130,7 +134,12 @@ def quarantine_orphan(db, identifier):
             db.rollback()
             return False
         when = registry.utcnow()
-        values = {"status": "failed", "error_code": "NATIVE_ARTIFACT_REQUIRED", "error_message": "原运维任务缺少完整持久分件；只保留技术状态，未读取正文或调用模型", "finish_time": when.replace(microsecond=0)}
+        values = {
+            "status": "failed",
+            "error_code": "NATIVE_ARTIFACT_REQUIRED",
+            "error_message": "原运维任务缺少完整持久分件；只保留技术状态，未读取正文或调用模型",
+            "finish_time": when.replace(microsecond=0),
+        }
         changed = db.execute(
             update(AIRun)
             .where(
@@ -150,7 +159,11 @@ def quarantine_orphan(db, identifier):
         event_id = registry.audit_event(db, actor.user_id, "operations.task.quarantine", identifier, detail, when)
         registry.verify_event(db, event_id, actor.user_id, "operations.task.quarantine", identifier, detail, when)
         current = current_actor(db, SimpleNamespace(user_id=owner), allowed_roles=VALID_USER_ROLES)
-        if (current.user_id, current.user_role, current.token_invalid_before) != actor_identity or storage.run_header(db, identifier) != {**before, **values} or locate_native_task(db, identifier) is not None:
+        if (
+            (current.user_id, current.user_role, current.token_invalid_before) != actor_identity
+            or storage.run_header(db, identifier) != {**before, **values}
+            or locate_native_task(db, identifier) is not None
+        ):
             raise HTTPException(409, "运维不完整任务隔离后实际账户、技术头或域锚改变")
         db.commit()
         return True

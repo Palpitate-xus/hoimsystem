@@ -11,8 +11,7 @@ router = APIRouter()
 
 
 @router.post("/referral/create")
-def create_referral(req: dict, current_user: User = Depends(require_roles(*CLINICAL_ROLES)),
-    db: Session = Depends(get_db)):
+def create_referral(req: dict, current_user: User = Depends(require_roles(*CLINICAL_ROLES)), db: Session = Depends(get_db)):
     r = Referral(
         patient_id=req.get("patient_id"),
         from_department_id=req.get("from_department_id"),
@@ -29,8 +28,7 @@ def create_referral(req: dict, current_user: User = Depends(require_roles(*CLINI
 
 
 @router.get("/referral/getList")
-def get_referral_list(current_user: User = Depends(require_roles(*CLINICAL_ROLES)),
-    db: Session = Depends(get_db)):
+def get_referral_list(current_user: User = Depends(require_roles(*CLINICAL_ROLES)), db: Session = Depends(get_db)):
     items = db.query(Referral).order_by(Referral.create_time.desc()).all()
     data = []
     for it in items:
@@ -54,8 +52,7 @@ def get_referral_list(current_user: User = Depends(require_roles(*CLINICAL_ROLES
 
 
 @router.post("/referral/updateStatus")
-def update_referral_status(req: dict, current_user: User = Depends(require_roles(*CLINICAL_ROLES)),
-    db: Session = Depends(get_db)):
+def update_referral_status(req: dict, current_user: User = Depends(require_roles(*CLINICAL_ROLES)), db: Session = Depends(get_db)):
     r = db.query(Referral).filter(Referral.referral_id == req.get("referral_id")).first()
     if not r:
         return {"code": 500, "msg": "记录不存在"}

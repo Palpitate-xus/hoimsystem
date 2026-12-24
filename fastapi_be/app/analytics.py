@@ -31,10 +31,14 @@ def _count_between(db, model, column, start, end, *filters) -> int:
 def aggregate_daily_metrics(db, metric_date: datetime.date | None = None) -> dict:
     metric_date = metric_date or datetime.date.today()
     start, end = _window(metric_date)
-    paid = db.query(
-        func.count(Payment.payment_id),
-        func.coalesce(func.sum(Payment.amount), 0),
-    ).filter(Payment.status == 1, Payment.paid_time >= start, Payment.paid_time < end).one()
+    paid = (
+        db.query(
+            func.count(Payment.payment_id),
+            func.coalesce(func.sum(Payment.amount), 0),
+        )
+        .filter(Payment.status == 1, Payment.paid_time >= start, Payment.paid_time < end)
+        .one()
+    )
     refunded = db.query(func.coalesce(func.sum(Payment.amount), 0)).filter(
         Payment.status == 3,
         Payment.refunded_time >= start,
@@ -42,28 +46,25 @@ def aggregate_daily_metrics(db, metric_date: datetime.date | None = None) -> dic
     ).scalar() or Decimal("0")
     if db.bind.dialect.name == "sqlite":
         # SQLite has no native interval average; calculate the bounded daily sample in Python.
-        queue_times = db.query(Queue.create_time, Queue.call_time).filter(
-            Queue.call_time >= start, Queue.call_time < end, Queue.create_time.isnot(None)
-        ).all()
-        wait_seconds = (
-            sum((called - created).total_seconds() for created, called in queue_times) / len(queue_times)
-            if queue_times
-            else None
-        )
+        queue_times = db.query(Queue.create_time, Queue.call_time).filter(Queue.call_time >= start, Queue.call_time < end, Queue.create_time.isnot(None)).all()
+        wait_seconds = sum((called - created).total_seconds() for created, called in queue_times) / len(queue_times) if queue_times else None
     else:
-        wait_seconds = db.query(
-            func.avg(func.extract("epoch", Queue.call_time - Queue.create_time))
-        ).filter(Queue.call_time >= start, Queue.call_time < end, Queue.create_time.isnot(None)).scalar()
+        wait_seconds = db.query(func.avg(func.extract("epoch", Queue.call_time - Queue.create_time))).filter(Queue.call_time >= start, Queue.call_time < end, Queue.create_time.isnot(None)).scalar()
 
     metric = db.get(DailyOperationalMetric, metric_date) or DailyOperationalMetric(metric_date=metric_date)
     metric.outpatient_visits = _count_between(db, Registration, Registration.time, start, end)
     metric.emergency_visits = _count_between(db, EmergencyTriage, EmergencyTriage.create_time, start, end)
     metric.admissions = _count_between(db, Admission, Admission.admission_time, start, end)
     metric.discharges = _count_between(db, Admission, Admission.discharge_time, start, end)
-    metric.active_inpatients = db.query(func.count(Admission.admission_id)).filter(
-        Admission.admission_time < end,
-        (Admission.discharge_time.is_(None)) | (Admission.discharge_time >= end),
-    ).scalar() or 0
+    metric.active_inpatients = (
+        db.query(func.count(Admission.admission_id))
+        .filter(
+            Admission.admission_time < end,
+            (Admission.discharge_time.is_(None)) | (Admission.discharge_time >= end),
+        )
+        .scalar()
+        or 0
+    )
     metric.prescriptions = _count_between(db, Prescription, Prescription.create_time, start, end)
     metric.lab_orders = _count_between(db, LabOrder, LabOrder.create_time, start, end)
     metric.imaging_orders = _count_between(db, ImagingOrder, ImagingOrder.create_time, start, end)

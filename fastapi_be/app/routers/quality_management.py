@@ -1,4 +1,5 @@
 """质量管理：不良事件 RCA 根因分析 + HQMS 指标上报。"""
+
 import datetime
 
 from fastapi import APIRouter, Depends
@@ -26,6 +27,7 @@ QM_ROLES = ADMIN_ROLES | CLINICAL_ROLES
 
 
 # ---------------- RCA ----------------
+
 
 def _rca_ser(r: AdverseEventRca) -> dict:
     return {
@@ -121,6 +123,7 @@ def advance_rca(req: dict, current_user: User = Depends(require_roles(*QM_ROLES)
 
 # ---------------- HQMS ----------------
 
+
 def _hqms_ser(h: HqmsIndicator) -> dict:
     return {
         "indicator_id": h.indicator_id,
@@ -157,11 +160,15 @@ def create_hqms(req: dict, current_user: User = Depends(require_roles(*QM_ROLES)
     if not period or not code or not name:
         return {"code": 400, "msg": "统计期、指标编码、指标名称不能为空"}
     department = (req.get("department") or "").strip() or None
-    dup = db.query(HqmsIndicator).filter(
-        HqmsIndicator.period == period,
-        HqmsIndicator.indicator_code == code,
-        HqmsIndicator.department == department,
-    ).first()
+    dup = (
+        db.query(HqmsIndicator)
+        .filter(
+            HqmsIndicator.period == period,
+            HqmsIndicator.indicator_code == code,
+            HqmsIndicator.department == department,
+        )
+        .first()
+    )
     if dup:
         return {"code": 500, "msg": "该统计期此指标已存在（同科室）"}
     value = None
@@ -210,11 +217,15 @@ def import_hqms(req: dict, current_user: User = Depends(require_roles(*QM_ROLES)
             errors.append(f"第{i}行：统计期/编码/名称缺失")
             continue
         dept = (row.get("科室") or "").strip() or None
-        dup = db.query(HqmsIndicator).filter(
-            HqmsIndicator.period == period,
-            HqmsIndicator.indicator_code == code,
-            HqmsIndicator.department == dept,
-        ).first()
+        dup = (
+            db.query(HqmsIndicator)
+            .filter(
+                HqmsIndicator.period == period,
+                HqmsIndicator.indicator_code == code,
+                HqmsIndicator.department == dept,
+            )
+            .first()
+        )
         if dup:
             continue
 
@@ -228,14 +239,22 @@ def import_hqms(req: dict, current_user: User = Depends(require_roles(*QM_ROLES)
         value = None
         if num is not None and den:
             value = num / den * 100 if (row.get("单位") or "").strip() == "%" else num / den
-        db.add(HqmsIndicator(
-            period=period, indicator_code=code, indicator_name=name,
-            indicator_value=value, numerator=num, denominator=den,
-            unit=(row.get("单位") or "").strip() or None, department=dept,
-            report_status=0, reporter_id=current_user.user_id,
-            remark=(row.get("备注") or "").strip() or None,
-            create_time=datetime.datetime.now(),
-        ))
+        db.add(
+            HqmsIndicator(
+                period=period,
+                indicator_code=code,
+                indicator_name=name,
+                indicator_value=value,
+                numerator=num,
+                denominator=den,
+                unit=(row.get("单位") or "").strip() or None,
+                department=dept,
+                report_status=0,
+                reporter_id=current_user.user_id,
+                remark=(row.get("备注") or "").strip() or None,
+                create_time=datetime.datetime.now(),
+            )
+        )
         imported += 1
     db.commit()
     return {"code": 200, "msg": "success", "data": {"imported": imported, "errors": errors[:20]}}

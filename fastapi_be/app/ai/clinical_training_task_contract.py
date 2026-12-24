@@ -68,7 +68,12 @@ class TrainingFeedbackSource(c.StrictModel):
     def complete_declared_consistency_not_authority(self):
         lesson, submitted, feedback = self.lesson, self.submission, self.feedback
         public_hash = c.content_hash(lesson)
-        if any(value != lesson.lesson_id for value in (submitted.lesson_id, feedback.lesson_id, self.references.lesson_id)) or submitted.public_source_sha256 != public_hash or feedback.public_source_sha256 != public_hash or feedback.submission_sha256 != c.content_hash(submitted):
+        if (
+            any(value != lesson.lesson_id for value in (submitted.lesson_id, feedback.lesson_id, self.references.lesson_id))
+            or submitted.public_source_sha256 != public_hash
+            or feedback.public_source_sha256 != public_hash
+            or feedback.submission_sha256 != c.content_hash(submitted)
+        ):
             raise ValueError("Every complete packet must bind the actual declared lesson/submission")
         questions = {item.question_id: item for item in lesson.questions}
         answers = {item.question_id: item for item in submitted.answers}
@@ -90,7 +95,10 @@ class TrainingFeedbackSource(c.StrictModel):
                 raise ValueError("Declared outcome or exact question reference selection differs")
             selected_references.update(item.reference_ids)
             outcomes.append(outcome)
-        if selected_references != reference_ids or any(getattr(feedback, field) != outcomes.count(outcome) for field, outcome in [("matching_count", "matches_reviewed_key"), ("differing_count", "differs_from_reviewed_key"), ("unanswered_count", "explicitly_unanswered")]):
+        if selected_references != reference_ids or any(
+            getattr(feedback, field) != outcomes.count(outcome)
+            for field, outcome in [("matching_count", "matches_reviewed_key"), ("differing_count", "differs_from_reviewed_key"), ("unanswered_count", "explicitly_unanswered")]
+        ):
             raise ValueError("No reference or exact deterministic outcome can be silently omitted")
         c.whole(self)
         return self
@@ -101,7 +109,12 @@ def validate_frozen_source(value, *, expected_source_hash, expected_feedback_has
     for digest in (expected_source_hash, expected_feedback_hash, expected_public_hash, expected_submission_hash):
         TypeAdapter(c.Digest).validate_python(digest, strict=True)
     source = TrainingFeedbackSource.model_validate(c.parse_packet(value), strict=True)
-    if (c.content_hash(source), c.content_hash(source.feedback), c.content_hash(source.lesson), c.content_hash(source.submission)) != (expected_source_hash, expected_feedback_hash, expected_public_hash, expected_submission_hash):
+    if (c.content_hash(source), c.content_hash(source.feedback), c.content_hash(source.lesson), c.content_hash(source.submission)) != (
+        expected_source_hash,
+        expected_feedback_hash,
+        expected_public_hash,
+        expected_submission_hash,
+    ):
         raise ValueError("A self-consistent edited source cannot replace independent actual receipt hashes")
     return source
 
@@ -118,7 +131,12 @@ class TrainingQuote(c.StrictModel):
     def explicit_one_target(self):
         if self.end_codepoint <= self.start_codepoint or len(self.quote.encode()) > 65535:
             raise ValueError("An entire nonempty scalar-codepoint quote is required")
-        if self.target == "reviewed_rationale" and (self.question_id is None or self.document_id is not None) or self.target == "reference_text" and (self.document_id is None or self.question_id is not None):
+        if (
+            self.target == "reviewed_rationale"
+            and (self.question_id is None or self.document_id is not None)
+            or self.target == "reference_text"
+            and (self.document_id is None or self.question_id is not None)
+        ):
             raise ValueError("One exact rationale or reference target is required")
         return self
 
@@ -160,7 +178,13 @@ def verify_draft(value, source, selection):
     source = TrainingFeedbackSource.model_validate(c.parse_packet(source), strict=True)
     selection = TrainingTaskSelection.model_validate(c.parse_packet(selection), strict=True)
     draft = TrainingFeedbackDraft.model_validate(c.parse_packet(value), strict=True)
-    if selection.clinical_training_submission_id != source.source_id or draft.source_id != source.source_id or draft.source_sha256 != c.content_hash(source) or draft.feedback_sha256 != c.content_hash(source.feedback) or draft.objective != selection.objective:
+    if (
+        selection.clinical_training_submission_id != source.source_id
+        or draft.source_id != source.source_id
+        or draft.source_sha256 != c.content_hash(source)
+        or draft.feedback_sha256 != c.content_hash(source.feedback)
+        or draft.objective != selection.objective
+    ):
         raise ValueError("The draft must bind this exact actual practice and finite objective")
     questions = {item.question_id: item for item in source.feedback.questions}
     documents = {item.document_id: item for item in source.references.references}
@@ -185,7 +209,7 @@ def verify_draft(value, source, selection):
                     raise ValueError("A reference must belong to an explicit target question")
                 supported.update(members)
                 text = documents[item.document_id].content
-            if item.end_codepoint > len(text) or text[item.start_codepoint:item.end_codepoint] != item.quote:
+            if item.end_codepoint > len(text) or text[item.start_codepoint : item.end_codepoint] != item.quote:
                 raise ValueError("Quote must preserve the exact full scalar-codepoint slice")
         if supported != set(ids):
             raise ValueError("Every target question needs actual selected evidence")

@@ -292,24 +292,24 @@ def get_critical_lab_results(
     results, total = paginate(query, page, page_size)
     data = []
     for item in results:
-        data.append({
-            "id": str(item.lab_result_id),
-            "patient_name": item.lab_order.patient.name if item.lab_order and item.lab_order.patient else "",
-            "check_name": item.lab_order.check_type if item.lab_order else "",
-            "check_time": (item.report_time.strftime("%Y-%m-%d %H:%M:%S") if item.report_time else None),
-            "result": item.result,
-            "audit_status": item.audit_status,
-            "audit_status_text": "已审核" if item.audit_status else "待审核",
-            "critical_status": item.critical_status,
-            "critical_status_text": {
-                1: "待通知", 2: "已通知", 3: "已确认", 4: "已处理"
-            }.get(item.critical_status, "非危急"),
-            "critical_notified_time": item.critical_notified_time,
-            "critical_acknowledged_time": item.critical_acknowledged_time,
-            "critical_handled_time": item.critical_handled_time,
-            "critical_handling_note": item.critical_handling_note,
-            "technician_name": item.technician.username if item.technician else "",
-        })
+        data.append(
+            {
+                "id": str(item.lab_result_id),
+                "patient_name": item.lab_order.patient.name if item.lab_order and item.lab_order.patient else "",
+                "check_name": item.lab_order.check_type if item.lab_order else "",
+                "check_time": (item.report_time.strftime("%Y-%m-%d %H:%M:%S") if item.report_time else None),
+                "result": item.result,
+                "audit_status": item.audit_status,
+                "audit_status_text": "已审核" if item.audit_status else "待审核",
+                "critical_status": item.critical_status,
+                "critical_status_text": {1: "待通知", 2: "已通知", 3: "已确认", 4: "已处理"}.get(item.critical_status, "非危急"),
+                "critical_notified_time": item.critical_notified_time,
+                "critical_acknowledged_time": item.critical_acknowledged_time,
+                "critical_handled_time": item.critical_handled_time,
+                "critical_handling_note": item.critical_handling_note,
+                "technician_name": item.technician.username if item.technician else "",
+            }
+        )
     result = {"code": 200, "msg": "success", "data": data}
     if page is not None or page_size is not None:
         result["total"] = total
@@ -321,9 +321,7 @@ def _critical_result(db: Session, lab_result_id: str):
 
 
 def _assigned_clinician_or_admin(result: LabResult, current_user: User) -> bool:
-    return current_user.user_role in {"admin", "super_admin"} or (
-        result.lab_order and result.lab_order.doctor and result.lab_order.doctor.user_id == current_user.user_id
-    )
+    return current_user.user_role in {"admin", "super_admin"} or (result.lab_order and result.lab_order.doctor and result.lab_order.doctor.user_id == current_user.user_id)
 
 
 @router.post("/labResult/critical/notify")
@@ -339,24 +337,33 @@ def notify_critical_lab_result(req: LabCriticalActionRequest, current_user: User
     if not doctor or not doctor.user_id:
         return {"code": 500, "msg": "该检验结果没有关联临床医生"}
     now = datetime.datetime.now()
-    updated = db.query(LabResult).filter(
-        LabResult.lab_result_id == req.lab_result_id,
-        LabResult.critical_status == 1,
-    ).update({
-        LabResult.critical_status: 2,
-        LabResult.critical_notified_by: current_user.user_id,
-        LabResult.critical_notified_time: now,
-    }, synchronize_session=False)
+    updated = (
+        db.query(LabResult)
+        .filter(
+            LabResult.lab_result_id == req.lab_result_id,
+            LabResult.critical_status == 1,
+        )
+        .update(
+            {
+                LabResult.critical_status: 2,
+                LabResult.critical_notified_by: current_user.user_id,
+                LabResult.critical_notified_time: now,
+            },
+            synchronize_session=False,
+        )
+    )
     if not updated:
         return {"code": 200, "msg": "危急值已通知", "data": {"idempotent": True}}
-    db.add(Message(
-        recipient_id=doctor.user_id,
-        title="检验危急值提醒",
-        content=f"患者{result.lab_order.patient.name if result.lab_order.patient else ''}的{result.lab_order.check_type}结果为：{result.result}，请及时确认并处理。",
-        msg_type="app",
-        is_read=0,
-        create_time=now,
-    ))
+    db.add(
+        Message(
+            recipient_id=doctor.user_id,
+            title="检验危急值提醒",
+            content=f"患者{result.lab_order.patient.name if result.lab_order.patient else ''}的{result.lab_order.check_type}结果为：{result.result}，请及时确认并处理。",
+            msg_type="app",
+            is_read=0,
+            create_time=now,
+        )
+    )
     _record_tracking(db, result.lab_order_id, "危急值已通知", current_user, "已发送院内消息")
     db.commit()
     return {"code": 200, "msg": "危急值已通知", "data": {"idempotent": False}}
@@ -374,14 +381,21 @@ def acknowledge_critical_lab_result(req: LabCriticalActionRequest, current_user:
     if result.critical_status >= 3:
         return {"code": 200, "msg": "危急值已确认", "data": {"idempotent": True}}
     now = datetime.datetime.now()
-    updated = db.query(LabResult).filter(
-        LabResult.lab_result_id == req.lab_result_id,
-        LabResult.critical_status == 2,
-    ).update({
-        LabResult.critical_status: 3,
-        LabResult.critical_acknowledged_by: current_user.user_id,
-        LabResult.critical_acknowledged_time: now,
-    }, synchronize_session=False)
+    updated = (
+        db.query(LabResult)
+        .filter(
+            LabResult.lab_result_id == req.lab_result_id,
+            LabResult.critical_status == 2,
+        )
+        .update(
+            {
+                LabResult.critical_status: 3,
+                LabResult.critical_acknowledged_by: current_user.user_id,
+                LabResult.critical_acknowledged_time: now,
+            },
+            synchronize_session=False,
+        )
+    )
     if not updated:
         return {"code": 200, "msg": "危急值已确认", "data": {"idempotent": True}}
     _record_tracking(db, result.lab_order_id, "危急值已确认", current_user, req.note)
@@ -403,15 +417,22 @@ def handle_critical_lab_result(req: LabCriticalActionRequest, current_user: User
     if not req.note.strip():
         return {"code": 400, "msg": "请填写危急值处理记录"}
     now = datetime.datetime.now()
-    updated = db.query(LabResult).filter(
-        LabResult.lab_result_id == req.lab_result_id,
-        LabResult.critical_status == 3,
-    ).update({
-        LabResult.critical_status: 4,
-        LabResult.critical_handled_by: current_user.user_id,
-        LabResult.critical_handled_time: now,
-        LabResult.critical_handling_note: req.note.strip(),
-    }, synchronize_session=False)
+    updated = (
+        db.query(LabResult)
+        .filter(
+            LabResult.lab_result_id == req.lab_result_id,
+            LabResult.critical_status == 3,
+        )
+        .update(
+            {
+                LabResult.critical_status: 4,
+                LabResult.critical_handled_by: current_user.user_id,
+                LabResult.critical_handled_time: now,
+                LabResult.critical_handling_note: req.note.strip(),
+            },
+            synchronize_session=False,
+        )
+    )
     if not updated:
         return {"code": 200, "msg": "危急值已处理", "data": {"idempotent": True}}
     _record_tracking(db, result.lab_order_id, "危急值已处理", current_user, req.note.strip())

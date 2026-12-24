@@ -20,7 +20,25 @@ from app.ai.clinical_training_write_guard import current_rows, lock_training_wri
 from app.ai.models import AIAuditEvent
 from app.models import User
 
-ORIGIN_COLUMNS = ("lesson_id", "schema_version", "title", "version_label", "private_hash", "public_hash", "references_hash", "private_bytes", "public_bytes", "references_bytes", "reference_ids_hash", "reference_ids_bytes", "reference_state_hash", "created_by", "author_role", "author_epoch", "created_at")
+ORIGIN_COLUMNS = (
+    "lesson_id",
+    "schema_version",
+    "title",
+    "version_label",
+    "private_hash",
+    "public_hash",
+    "references_hash",
+    "private_bytes",
+    "public_bytes",
+    "references_bytes",
+    "reference_ids_hash",
+    "reference_ids_bytes",
+    "reference_state_hash",
+    "created_by",
+    "author_role",
+    "author_epoch",
+    "created_at",
+)
 STATE_COLUMNS = ("creation_event_id", "status", "revision", "revoked_by", "revoked_at", "revoke_reason", "revocation_event_id")
 
 
@@ -94,7 +112,12 @@ def lesson_header(db, lesson_id, *, require_active=True, require_author=True):
                 raise ValueError("Whole source byte count differs")
         for key in ("reference_ids_hash", "reference_state_hash"):
             TypeAdapter(c.Digest).validate_python(h[key], strict=True)
-        if type(h["reference_ids_bytes"]) is not int or not 1 <= h["reference_ids_bytes"] <= 131072 or len(h["reference_ids_json"].encode()) != h["reference_ids_bytes"] or raw_sha(h["reference_ids_json"]) != h["reference_ids_hash"]:
+        if (
+            type(h["reference_ids_bytes"]) is not int
+            or not 1 <= h["reference_ids_bytes"] <= 131072
+            or len(h["reference_ids_json"].encode()) != h["reference_ids_bytes"]
+            or raw_sha(h["reference_ids_json"]) != h["reference_ids_hash"]
+        ):
             raise ValueError("The complete technical reference-ID selection differs")
         ids = c.parse_packet(h["reference_ids_json"])
         if type(ids) is not list or not 1 <= len(ids) <= 2048 or ids != sorted(set(ids)) or c.canonical_json(ids) != h["reference_ids_json"]:
@@ -106,7 +129,14 @@ def lesson_header(db, lesson_id, *, require_active=True, require_author=True):
             if h["revision"] != 1 or any(h[key] is not None for key in ("revoked_by", "revoked_at", "revocation_event_id")) or h["revoke_reason"] != "":
                 raise ValueError("Active source carries invalid revocation")
         elif h["status"] == "revoked":
-            if h["revision"] != 2 or h["revoked_at"] is None or h["revoked_at"] < h["created_at"] or type(h["revoked_by"]) is not int or not h["revoke_reason"] or h["creation_event_id"] == h["revocation_event_id"]:
+            if (
+                h["revision"] != 2
+                or h["revoked_at"] is None
+                or h["revoked_at"] < h["created_at"]
+                or type(h["revoked_by"]) is not int
+                or not h["revoke_reason"]
+                or h["creation_event_id"] == h["revocation_event_id"]
+            ):
                 raise ValueError("Revoked source carries invalid receipt")
             verify_event(db, h["revocation_event_id"], h["revoked_by"], "training_lesson_revoke", lesson_id, revoke_detail(h, "lesson_id", "private_hash"), h["revoked_at"])
         else:
@@ -138,7 +168,12 @@ def _read_current(db, header, actor_id):
         if row is None or len(row.references_json.encode()) != header["references_bytes"] or raw_sha(row.references_json) != header["references_hash"]:
             raise ValueError("Entire stored reference packet differs")
         frozen = refs.TrainingReferenceSnapshot.model_validate(c.parse_packet(row.references_json), strict=True)
-        if c.whole(frozen) != row.references_json or frozen.lesson_id != header["lesson_id"] or frozen.captured_by != header["created_by"] or frozen.captured_at != references.utc_text(header["created_at"]):
+        if (
+            c.whole(frozen) != row.references_json
+            or frozen.lesson_id != header["lesson_id"]
+            or frozen.captured_by != header["created_by"]
+            or frozen.captured_at != references.utc_text(header["created_at"])
+        ):
             raise ValueError("Reference snapshot does not bind the actual lesson")
         if references.reference_state_hash(frozen) != header["reference_state_hash"] or [c.whole(item) for item in current.references] != [c.whole(item) for item in frozen.references]:
             raise ValueError("The full current references differ from the actual frozen packet")
@@ -158,7 +193,9 @@ def _read_current(db, header, actor_id):
         for key in ("lesson_id", "schema_version", "title", "version_label", "created_by"):
             if getattr(private, key) != header[key]:
                 raise ValueError("Server lesson identity differs")
-        if private.created_at != references.utc_text(header["created_at"]) or sorted({key for question in private.questions for key in question.reference_ids}) != [item.metadata.document_id for item in frozen.references]:
+        if private.created_at != references.utc_text(header["created_at"]) or sorted({key for question in private.questions for key in question.reference_ids}) != [
+            item.metadata.document_id for item in frozen.references
+        ]:
             raise ValueError("The exact question reference union differs")
         return private, public, frozen
     except (ValueError, TypeError, KeyError, UnicodeError, ValidationError) as exc:
@@ -170,16 +207,39 @@ def register_lesson(db, user, value):
         actor = lock_training_write(db, user, governance=True)
         request = typed(TrainingLessonCreate, value)
         clock = utcnow()
-        private = c.PrivateTrainingLesson(schema_version="clinical_training_private_lesson_v1", lesson_id=str(uuid.uuid4()), **request.model_dump(exclude={"synthetic_material_declared"}), created_by=actor.user_id, created_at=references.utc_text(clock), material_basis="author_declared_synthetic_not_independently_verified_by_contract", intended_use="education_only_not_patient_treatment_or_credentialing")
+        private = c.PrivateTrainingLesson(
+            schema_version="clinical_training_private_lesson_v1",
+            lesson_id=str(uuid.uuid4()),
+            **request.model_dump(exclude={"synthetic_material_declared"}),
+            created_by=actor.user_id,
+            created_at=references.utc_text(clock),
+            material_basis="author_declared_synthetic_not_independently_verified_by_contract",
+            intended_use="education_only_not_patient_treatment_or_credentialing",
+        )
         public = c.project_lesson(private)
         frozen = references._capture_current(db, actor.user_id, private.lesson_id, sorted({key for question in private.questions for key in question.reference_ids}), now=clock)
         packets = dict(private=c.whole(private), public=c.whole(public), references=c.whole(frozen))
         ids_json = c.canonical_json([item.metadata.document_id for item in frozen.references])
         if len(ids_json.encode()) > 131072:
             raise HTTPException(422, "完整培训参考ID集合超过实际容量")
-        h = dict(lesson_id=private.lesson_id, schema_version=private.schema_version, title=private.title, version_label=private.version_label, reference_ids_hash=raw_sha(ids_json), reference_ids_bytes=len(ids_json.encode()), reference_state_hash=references.reference_state_hash(frozen), created_by=actor.user_id, author_role=actor.user_role, author_epoch=actor.token_invalid_before, created_at=clock, **{key: value for prefix, raw in packets.items() for key, value in [(prefix + "_hash", raw_sha(raw)), (prefix + "_bytes", len(raw.encode()))]})
+        h = dict(
+            lesson_id=private.lesson_id,
+            schema_version=private.schema_version,
+            title=private.title,
+            version_label=private.version_label,
+            reference_ids_hash=raw_sha(ids_json),
+            reference_ids_bytes=len(ids_json.encode()),
+            reference_state_hash=references.reference_state_hash(frozen),
+            created_by=actor.user_id,
+            author_role=actor.user_role,
+            author_epoch=actor.token_invalid_before,
+            created_at=clock,
+            **{key: value for prefix, raw in packets.items() for key, value in [(prefix + "_hash", raw_sha(raw)), (prefix + "_bytes", len(raw.encode()))]},
+        )
         event_id = audit_event(db, actor.user_id, "training_lesson_create", private.lesson_id, detail(h, ORIGIN_COLUMNS), clock)
-        db.add(AITrainingLesson(**h, reference_ids_json=ids_json, **{prefix + "_json": raw for prefix, raw in packets.items()}, creation_event_id=event_id, status="active", revision=1, revoke_reason=""))
+        db.add(
+            AITrainingLesson(**h, reference_ids_json=ids_json, **{prefix + "_json": raw for prefix, raw in packets.items()}, creation_event_id=event_id, status="active", revision=1, revoke_reason="")
+        )
         db.flush()
         stored = lesson_header(db, private.lesson_id)
         if _read_current(db, stored, actor.user_id) != (private, public, frozen):
@@ -212,7 +272,11 @@ def revoke_lesson(db, user, lesson_id, value):
         values = dict(status="revoked", revision=2, revoked_by=actor.user_id, revoked_at=clock, revoke_reason=request.reason)
         event_id = audit_event(db, actor.user_id, "training_lesson_revoke", h["lesson_id"], revoke_detail({**h, **values}, "lesson_id", "private_hash"), clock)
         with db.no_autoflush:
-            count = db.query(AITrainingLesson).filter_by(lesson_id=h["lesson_id"], status="active", revision=request.revision).update({**values, "revocation_event_id": event_id}, synchronize_session=False)
+            count = (
+                db.query(AITrainingLesson)
+                .filter_by(lesson_id=h["lesson_id"], status="active", revision=request.revision)
+                .update({**values, "revocation_event_id": event_id}, synchronize_session=False)
+            )
         if count != 1:
             raise HTTPException(409, "培训课程当前版本已经变化")
         db.flush()

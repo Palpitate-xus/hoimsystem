@@ -75,16 +75,8 @@ def integration_reconciliation(
     current_user: User = Depends(require_roles(*ADMIN_ROLES)),
     db: Session = Depends(get_db),
 ):
-    counts = dict(
-        db.query(IntegrationOutbox.status, func.count(IntegrationOutbox.event_id))
-        .group_by(IntegrationOutbox.status)
-        .all()
-    )
-    oldest_pending = (
-        db.query(func.min(IntegrationOutbox.created_at))
-        .filter(IntegrationOutbox.status.in_(("pending", "retry")))
-        .scalar()
-    )
+    counts = dict(db.query(IntegrationOutbox.status, func.count(IntegrationOutbox.event_id)).group_by(IntegrationOutbox.status).all())
+    oldest_pending = db.query(func.min(IntegrationOutbox.created_at)).filter(IntegrationOutbox.status.in_(("pending", "retry"))).scalar()
     return {
         "code": 200,
         "msg": "success",

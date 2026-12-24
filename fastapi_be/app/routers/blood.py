@@ -14,7 +14,18 @@ REVIEW_ROLES = {*ADMIN_ROLES, ROLE_DIRECTOR}
 
 
 def _request_data(item: BloodRequest):
-    return {"request_id": item.request_id, "patient_name": item.patient.name if item.patient else "", "blood_type": item.blood_type, "component": item.component, "volume": item.volume, "reason": item.reason, "blood_type_verified": item.blood_type_verified, "status": item.status, "status_text": {0: "待审批", 1: "已批准", 2: "已退回", 3: "已发血"}.get(item.status, ""), "create_time": item.create_time.strftime("%Y-%m-%d %H:%M:%S") if item.create_time else ""}
+    return {
+        "request_id": item.request_id,
+        "patient_name": item.patient.name if item.patient else "",
+        "blood_type": item.blood_type,
+        "component": item.component,
+        "volume": item.volume,
+        "reason": item.reason,
+        "blood_type_verified": item.blood_type_verified,
+        "status": item.status,
+        "status_text": {0: "待审批", 1: "已批准", 2: "已退回", 3: "已发血"}.get(item.status, ""),
+        "create_time": item.create_time.strftime("%Y-%m-%d %H:%M:%S") if item.create_time else "",
+    }
 
 
 @router.get("/blood/request/list")
@@ -28,7 +39,16 @@ def create_blood_request(req: dict, current_user: User = Depends(require_roles(*
     if not patient or not req.get("blood_type") or not req.get("component") or not req.get("reason"):
         return {"code": 400, "msg": "患者、血型、血液成分和申请理由不能为空"}
     doctor = db.query(Doctor).filter(Doctor.user_id == current_user.user_id).first()
-    item = BloodRequest(patient_id=patient.patient_id, doctor_id=doctor.doctor_id if doctor else None, blood_type=req["blood_type"], component=req["component"], volume=int(req.get("volume", 0)), reason=req["reason"], applicant_id=current_user.user_id, create_time=datetime.datetime.now())
+    item = BloodRequest(
+        patient_id=patient.patient_id,
+        doctor_id=doctor.doctor_id if doctor else None,
+        blood_type=req["blood_type"],
+        component=req["component"],
+        volume=int(req.get("volume", 0)),
+        reason=req["reason"],
+        applicant_id=current_user.user_id,
+        create_time=datetime.datetime.now(),
+    )
     if item.volume <= 0:
         return {"code": 400, "msg": "申请量必须大于0"}
     db.add(item)
@@ -85,7 +105,14 @@ def cross_match(req: dict, current_user: User = Depends(require_roles(*BLOOD_ROL
     request = db.query(BloodRequest).filter(BloodRequest.request_id == req.get("request_id"), BloodRequest.status == 1, BloodRequest.blood_type_verified == 1).first()
     if not request:
         return {"code": 400, "msg": "申请未批准或血型尚未复核"}
-    item = BloodCrossMatch(request_id=request.request_id, donor_blood_type=req.get("donor_blood_type", ""), result=req.get("result", "").strip(), pass_flag=int(req.get("pass_flag", 0)), operator_id=current_user.user_id, match_time=datetime.datetime.now())
+    item = BloodCrossMatch(
+        request_id=request.request_id,
+        donor_blood_type=req.get("donor_blood_type", ""),
+        result=req.get("result", "").strip(),
+        pass_flag=int(req.get("pass_flag", 0)),
+        operator_id=current_user.user_id,
+        match_time=datetime.datetime.now(),
+    )
     if not item.donor_blood_type or not item.result:
         return {"code": 400, "msg": "供血血型和配血结果不能为空"}
     # ABO 相容性校验：供受血型不相容时禁止标记配血合格（防急性溶血反应）
@@ -112,11 +139,7 @@ def issue_blood(req: dict, current_user: User = Depends(require_roles(*BLOOD_ROL
         return {"code": 400, "msg": "请先完成合格交叉配血"}
     volume = int(req.get("volume") or request.volume or 0)
     # 超量校验：累计已发量 + 本次 ≤ 批准申请量
-    issued_total = (
-        db.query(func.coalesce(func.sum(BloodIssue.volume), 0))
-        .filter(BloodIssue.request_id == request.request_id)
-        .scalar()
-    ) or 0
+    issued_total = (db.query(func.coalesce(func.sum(BloodIssue.volume), 0)).filter(BloodIssue.request_id == request.request_id).scalar()) or 0
     if volume <= 0:
         return {"code": 400, "msg": "发血量必须大于0"}
     if issued_total + volume > (request.volume or 0):
@@ -139,7 +162,22 @@ def issue_blood(req: dict, current_user: User = Depends(require_roles(*BLOOD_ROL
 @router.get("/blood/reaction/list")
 def list_reactions(current_user: User = Depends(require_roles(*BLOOD_ROLES)), db: Session = Depends(get_db)):
     items = db.query(TransfusionReaction).order_by(TransfusionReaction.report_time.desc()).all()
-    return {"code": 200, "msg": "success", "data": [{"reaction_id": item.reaction_id, "patient_name": item.request.patient.name if item.request and item.request.patient else "", "symptoms": item.symptoms, "severity": item.severity, "action_taken": item.action_taken, "status": item.status, "report_time": item.report_time.strftime("%Y-%m-%d %H:%M:%S")} for item in items]}
+    return {
+        "code": 200,
+        "msg": "success",
+        "data": [
+            {
+                "reaction_id": item.reaction_id,
+                "patient_name": item.request.patient.name if item.request and item.request.patient else "",
+                "symptoms": item.symptoms,
+                "severity": item.severity,
+                "action_taken": item.action_taken,
+                "status": item.status,
+                "report_time": item.report_time.strftime("%Y-%m-%d %H:%M:%S"),
+            }
+            for item in items
+        ],
+    }
 
 
 @router.post("/blood/reaction/create")
@@ -147,7 +185,14 @@ def create_reaction(req: dict, current_user: User = Depends(require_roles(*NURSI
     request = db.query(BloodRequest).filter(BloodRequest.request_id == req.get("request_id")).first()
     if not request:
         return {"code": 404, "msg": "用血申请不存在"}
-    item = TransfusionReaction(request_id=request.request_id, symptoms=req.get("symptoms", "").strip(), severity=int(req.get("severity", 1)), action_taken=req.get("action_taken", "").strip(), reporter_id=current_user.user_id, report_time=datetime.datetime.now())
+    item = TransfusionReaction(
+        request_id=request.request_id,
+        symptoms=req.get("symptoms", "").strip(),
+        severity=int(req.get("severity", 1)),
+        action_taken=req.get("action_taken", "").strip(),
+        reporter_id=current_user.user_id,
+        report_time=datetime.datetime.now(),
+    )
     if not item.symptoms or not item.action_taken:
         return {"code": 400, "msg": "症状和处置措施不能为空"}
     db.add(item)

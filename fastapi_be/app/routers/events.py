@@ -85,7 +85,7 @@ async def event_stream(
                 history = await recent_events(identity, 100)
                 ids = [event["id"] for event in history]
                 if last_event_id in ids:
-                    for event in history[ids.index(last_event_id) + 1:]:
+                    for event in history[ids.index(last_event_id) + 1 :]:
                         if await request.is_disconnected():
                             return
                         if await run_in_threadpool(_current_event_visibility, request, identity, event):

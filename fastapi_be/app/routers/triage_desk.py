@@ -55,9 +55,7 @@ def get_triage_list(level: int | None = None, status: int | None = None, db: Ses
                 "patient_id": item.patient_id,
                 "patient_name": item.patient.name if item.patient else "",
                 "patient_identity": (
-                    item.patient.identity
-                    if item.patient and can_view_full_patient_identity(current_user.user_role)
-                    else mask_identity(item.patient.identity if item.patient else "")
+                    item.patient.identity if item.patient and can_view_full_patient_identity(current_user.user_role) else mask_identity(item.patient.identity if item.patient else "")
                 ),
                 "nurse_name": item.nurse.username if item.nurse else "",
                 "symptom": item.symptom,
@@ -78,8 +76,7 @@ def get_triage_list(level: int | None = None, status: int | None = None, db: Ses
 
 
 @router.post("/triageDesk/updateStatus")
-def update_triage_status(req: dict, current_user: User = Depends(require_roles(*GUIDE_ROLES)),
-    db: Session = Depends(get_db)):
+def update_triage_status(req: dict, current_user: User = Depends(require_roles(*GUIDE_ROLES)), db: Session = Depends(get_db)):
     """更新分诊状态"""
     record = db.query(TriageRecord).filter(TriageRecord.triage_record_id == req.get("triage_record_id")).first()
     if not record:
@@ -90,8 +87,7 @@ def update_triage_status(req: dict, current_user: User = Depends(require_roles(*
 
 
 @router.post("/triageDesk/update")
-def update_triage_record(req: dict, current_user: User = Depends(require_roles(*GUIDE_ROLES)),
-    db: Session = Depends(get_db)):
+def update_triage_record(req: dict, current_user: User = Depends(require_roles(*GUIDE_ROLES)), db: Session = Depends(get_db)):
     """修改分诊记录"""
     record = db.query(TriageRecord).filter(TriageRecord.triage_record_id == req.get("triage_record_id")).first()
     if not record:

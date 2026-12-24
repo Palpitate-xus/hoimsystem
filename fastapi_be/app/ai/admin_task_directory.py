@@ -26,7 +26,9 @@ DOMAIN_FEATURES = {
     "infection": "infection_cluster",
     "research_variables": "research_extraction",
 }
-NativeDomain = Literal["charge", "satisfaction", "document", "drug_label", "document_change", "research_cohort", "deidentification", "operations_support", "clinical_training", "rca", "infection", "research_variables"]
+NativeDomain = Literal[
+    "charge", "satisfaction", "document", "drug_label", "document_change", "research_cohort", "deidentification", "operations_support", "clinical_training", "rca", "infection", "research_variables"
+]
 Positive = Annotated[int, Field(strict=True, ge=1)]
 Nonnegative = Annotated[int, Field(strict=True, ge=0)]
 RUN_FIELDS = ("run_id", "feature_key", "status", "requested_by", "provider_id", "provider_revision", "prompt_version", "preview", "create_time", "start_time", "finish_time")
@@ -85,7 +87,13 @@ def _native_headers(snapshot, ids, domains):
     # Joining the actual parent returns its canonical PK even under MySQL
     # ai_ci aliases. A child alias or conflicting owner is visibly invalid,
     # never lost by a Python string-key lookup or promoted to generic access.
-    statements = [select(AIRun.run_id.label("parent_id"), literal(domain).label("domain"), model.run_id.label("artifact_run_id"), model.requested_by).select_from(AIRun).join(model, model.run_id == AIRun.run_id).where(AIRun.run_id.in_(ids)) for domain, model, _ in domains]
+    statements = [
+        select(AIRun.run_id.label("parent_id"), literal(domain).label("domain"), model.run_id.label("artifact_run_id"), model.requested_by)
+        .select_from(AIRun)
+        .join(model, model.run_id == AIRun.run_id)
+        .where(AIRun.run_id.in_(ids))
+        for domain, model, _ in domains
+    ]
     result = {}
     for row in snapshot.execute(union_all(*statements)):
         result.setdefault(row.parent_id, []).append((row.domain, row.artifact_run_id, row.requested_by))
@@ -113,7 +121,9 @@ def _metadata(header, anchors, feedback_count):
         provider_revision=_positive(header["provider_revision"]),
         prompt_version=header["prompt_version"] if type(header["prompt_version"]) is int and header["prompt_version"] >= 0 else None,
         preview=bool(header["preview"]) if type(header["preview"]) is int and header["preview"] in {0, 1} else None,
-        create_time=header["create_time"], start_time=header["start_time"], finish_time=header["finish_time"],
+        create_time=header["create_time"],
+        start_time=header["start_time"],
+        finish_time=header["finish_time"],
         feedback_count=feedback_count,
     ).model_dump(mode="json")
 
@@ -125,9 +135,19 @@ def task_directory(db, user, *, feature_key=None, status=None, requested_by=None
     conditions = _conditions(domains, feature_key=feature_key, status=status, requested_by=requested_by, outcome=outcome)
     with admin_read_snapshot(db, user) as snapshot:
         total = snapshot.scalar(select(func.count()).select_from(AIRun).where(*conditions))
-        headers = snapshot.execute(select(*(getattr(AIRun, name) for name in RUN_FIELDS)).where(*conditions).order_by(AIRun.create_time.desc(), AIRun.run_id).offset((page - 1) * page_size).limit(page_size)).mappings().all()
+        headers = (
+            snapshot.execute(select(*(getattr(AIRun, name) for name in RUN_FIELDS)).where(*conditions).order_by(AIRun.create_time.desc(), AIRun.run_id).offset((page - 1) * page_size).limit(page_size))
+            .mappings()
+            .all()
+        )
         ids = [header["run_id"] for header in headers]
         anchors = _native_headers(snapshot, ids, domains)
-        counts = dict(snapshot.execute(select(AIRun.run_id, func.count(AIFeedback.feedback_id)).join(AIFeedback, AIFeedback.run_id == AIRun.run_id).where(AIRun.run_id.in_(ids)).group_by(AIRun.run_id)).all()) if ids else {}
+        counts = (
+            dict(
+                snapshot.execute(select(AIRun.run_id, func.count(AIFeedback.feedback_id)).join(AIFeedback, AIFeedback.run_id == AIRun.run_id).where(AIRun.run_id.in_(ids)).group_by(AIRun.run_id)).all()
+            )
+            if ids
+            else {}
+        )
         data = [_metadata(header, anchors.get(header["run_id"], []), counts.get(header["run_id"], 0)) for header in headers]
     return {"code": 200, "msg": "success", "data": data, "total": total, "page": page, "page_size": page_size}

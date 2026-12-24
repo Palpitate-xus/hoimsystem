@@ -51,7 +51,17 @@ def create_schedule_change(req: ScheduleChangeCreateRequest, current_user: User 
         return {"code": 500, "msg": "停诊申请不能填写加号数量"}
     if req.schedule_id and not db.query(DoctorSchedule).filter(DoctorSchedule.schedule_id == req.schedule_id, DoctorSchedule.doctor_id == doctor.doctor_id).first():
         return {"code": 500, "msg": "排班不属于当前医生"}
-    item = ScheduleChangeRequest(doctor_id=doctor.doctor_id, schedule_id=req.schedule_id, request_type=req.request_type, target_date=target_date, extra_slots=req.extra_slots, reason=req.reason.strip(), status=0, applicant_id=current_user.user_id, create_time=datetime.datetime.now())
+    item = ScheduleChangeRequest(
+        doctor_id=doctor.doctor_id,
+        schedule_id=req.schedule_id,
+        request_type=req.request_type,
+        target_date=target_date,
+        extra_slots=req.extra_slots,
+        reason=req.reason.strip(),
+        status=0,
+        applicant_id=current_user.user_id,
+        create_time=datetime.datetime.now(),
+    )
     db.add(item)
     db.commit()
     return {"code": 200, "msg": "success", "data": _serialize(item)}
@@ -89,9 +99,7 @@ def approve_schedule_change(req: ScheduleChangeActionRequest, current_user: User
     if item.request_type == "add" and item.schedule_id:
         # 加号：目标排班号源池增加 extra_slots
         updated = (
-            db.query(DoctorSchedule)
-            .filter(DoctorSchedule.schedule_id == item.schedule_id)
-            .update({DoctorSchedule.number: DoctorSchedule.number + (item.extra_slots or 0)}, synchronize_session=False)
+            db.query(DoctorSchedule).filter(DoctorSchedule.schedule_id == item.schedule_id).update({DoctorSchedule.number: DoctorSchedule.number + (item.extra_slots or 0)}, synchronize_session=False)
         )
         if updated != 1:
             db.rollback()

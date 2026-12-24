@@ -112,25 +112,31 @@ def charge_commit(req: ChargeCommitRequest, db: Session = Depends(get_db), curre
     if charge_obj.status != 0:
         return {"code": 500, "msg": "该收费记录状态不允许收费"}
     paid_time = datetime.datetime.now()
-    updated = db.query(Charge).filter(
-        Charge.charge_id == charge_obj.charge_id,
-        Charge.status == 0,
-    ).update({Charge.status: 1, Charge.time: paid_time}, synchronize_session=False)
+    updated = (
+        db.query(Charge)
+        .filter(
+            Charge.charge_id == charge_obj.charge_id,
+            Charge.status == 0,
+        )
+        .update({Charge.status: 1, Charge.time: paid_time}, synchronize_session=False)
+    )
     if updated != 1:
         db.rollback()
         return {"code": 500, "msg": "该收费记录已缴费，不能重复收费"}
     # 现金收款同事务补写支付流水（原缺陷：现金收费无 Payment，支付域与收费域账目永久不平）
     import uuid as _uuid
 
-    db.add(Payment(
-        payment_no=f"CASH-{paid_time.strftime('%Y%m%d%H%M%S')}-{str(_uuid.uuid4())[:8]}",
-        charge_id=charge_obj.charge_id,
-        channel="cash",
-        amount=charge_obj.amount,
-        status=1,
-        paid_time=paid_time,
-        create_time=paid_time,
-    ))
+    db.add(
+        Payment(
+            payment_no=f"CASH-{paid_time.strftime('%Y%m%d%H%M%S')}-{str(_uuid.uuid4())[:8]}",
+            charge_id=charge_obj.charge_id,
+            channel="cash",
+            amount=charge_obj.amount,
+            status=1,
+            paid_time=paid_time,
+            create_time=paid_time,
+        )
+    )
     db.commit()
     return {"code": 200, "msg": "success"}
 
@@ -154,11 +160,7 @@ def charge_refund(req: ChargeRefundRequest, db: Session = Depends(get_db), curre
 
     # 状态条件放进 UPDATE，避免两个并发退款请求都先读到 status=1，
     # 从而将同一笔收费记录重复退费。
-    result = db.execute(
-        update(Charge)
-        .where(Charge.charge_id == req.charge_id, Charge.status == 1)
-        .values(status=2)
-    )
+    result = db.execute(update(Charge).where(Charge.charge_id == req.charge_id, Charge.status == 1).values(status=2))
     if result.rowcount != 1:
         db.rollback()
         return {"code": 500, "msg": "未缴费或已退费，无法退费"}
@@ -180,15 +182,7 @@ def charge_refund(req: ChargeRefundRequest, db: Session = Depends(get_db), curre
 
 @router.get("/invoice/getList")
 def get_invoice_list(keyword: str | None = None, db: Session = Depends(get_db), current_user: User = Depends(require_roles(ROLE_CASHIER, *ADMIN_ROLES))):
-    invoices = (
-        db.query(Invoice)
-        .options(
-            joinedload(Invoice.charge)
-            .joinedload(Charge.prescription)
-            .joinedload(Prescription.patient)
-        )
-        .all()
-    )
+    invoices = db.query(Invoice).options(joinedload(Invoice.charge).joinedload(Charge.prescription).joinedload(Prescription.patient)).all()
     data = []
     for item in invoices:
         charge = item.charge
@@ -218,11 +212,7 @@ def get_window_registration_schedules(
     """获取窗口挂号可选的逐条排班号源。"""
     from app.models import DoctorSchedule
 
-    schedules = (
-        db.query(DoctorSchedule)
-        .options(joinedload(DoctorSchedule.doctor).joinedload(Doctor.department))
-        .all()
-    )
+    schedules = db.query(DoctorSchedule).options(joinedload(DoctorSchedule.doctor).joinedload(Doctor.department)).all()
     data = []
     for item in schedules:
         doctor = item.doctor
@@ -266,11 +256,15 @@ def get_window_registration_patient(
 def get_window_appointments(identity: str | None = None, db: Session = Depends(get_db), current_user: User = Depends(require_roles(ROLE_CASHIER, ROLE_REGISTRAR, *ADMIN_ROLES))):
     from app.models import Appointment, Patient
 
-    query = db.query(Appointment).options(
-        joinedload(Appointment.patient),
-        joinedload(Appointment.doctor),
-        joinedload(Appointment.department),
-    ).order_by(Appointment.appointment_time.desc())
+    query = (
+        db.query(Appointment)
+        .options(
+            joinedload(Appointment.patient),
+            joinedload(Appointment.doctor),
+            joinedload(Appointment.department),
+        )
+        .order_by(Appointment.appointment_time.desc())
+    )
     if identity:
         patient = db.query(Patient).filter(Patient.identity == identity.strip()).first()
         if not patient:
@@ -279,19 +273,21 @@ def get_window_appointments(identity: str | None = None, db: Session = Depends(g
     data = []
     status_map = {0: "待确认", 1: "已报到/就诊", 2: "已取消"}
     for item in query.all():
-        data.append({
-            "uuid": item.registration_uuid,
-            "patient_name": item.patient.name if item.patient else "",
-            "identity": item.patient.identity if item.patient else "",
-            "doctor_name": item.doctor.name if item.doctor else "",
-            "department_name": item.department.name if item.department else "",
-            "time": str(item.time) if item.time else "",
-            "prefer_time": item.prefer_time or "",
-            "status": item.status,
-            "status_text": status_map.get(item.status, "未知"),
-            "confirmed": item.confirmed,
-            "confirmed_text": "已确认" if item.confirmed else "未确认",
-        })
+        data.append(
+            {
+                "uuid": item.registration_uuid,
+                "patient_name": item.patient.name if item.patient else "",
+                "identity": item.patient.identity if item.patient else "",
+                "doctor_name": item.doctor.name if item.doctor else "",
+                "department_name": item.department.name if item.department else "",
+                "time": str(item.time) if item.time else "",
+                "prefer_time": item.prefer_time or "",
+                "status": item.status,
+                "status_text": status_map.get(item.status, "未知"),
+                "confirmed": item.confirmed,
+                "confirmed_text": "已确认" if item.confirmed else "未确认",
+            }
+        )
     return {"code": 200, "msg": "success", "data": data}
 
 
@@ -322,10 +318,14 @@ def cancel_window_appointment(req: dict, db: Session = Depends(get_db), current_
         return {"code": 500, "msg": "预约已取消，无需重复操作"}
     if item.status == 1:
         return {"code": 500, "msg": "预约已报到/就诊，不能取消"}
-    updated = db.query(Appointment).filter(
-        Appointment.registration_uuid == item.registration_uuid,
-        Appointment.status == 0,
-    ).update({Appointment.status: 2}, synchronize_session=False)
+    updated = (
+        db.query(Appointment)
+        .filter(
+            Appointment.registration_uuid == item.registration_uuid,
+            Appointment.status == 0,
+        )
+        .update({Appointment.status: 2}, synchronize_session=False)
+    )
     if updated != 1:
         db.rollback()
         return {"code": 500, "msg": "预约已取消，无需重复操作"}
@@ -393,12 +393,11 @@ def download_invoice_pdf(invoice_id: str, db: Session = Depends(get_db), current
         f"Amount: {float(invoice.amount or 0):.2f}",
         f"Time: {invoice.invoice_time.strftime('%Y-%m-%d %H:%M:%S') if invoice.invoice_time else ''}",
     ]
+
     def pdf_escape(value: str) -> str:
         return value.replace("\\", "\\\\").replace("(", "\\(").replace(")", "\\)")
 
-    text_lines = "BT /F1 12 Tf 50 760 Td " + " ".join(
-        f"({pdf_escape(line)}) Tj 0 -24 Td" for line in lines
-    ) + " ET"
+    text_lines = "BT /F1 12 Tf 50 760 Td " + " ".join(f"({pdf_escape(line)}) Tj 0 -24 Td" for line in lines) + " ET"
     stream = text_lines.encode("ascii", errors="replace")
     objects = [
         b"1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n",
@@ -449,21 +448,31 @@ def window_registration(req: dict, db: Session = Depends(get_db), current_user: 
         return {"code": 500, "msg": "预约号类与排班不匹配"}
     if department_id is not None and reg_obj.doctor and reg_obj.doctor.department_id != department_id:
         return {"code": 500, "msg": "预约科室与排班不匹配"}
-    if db.query(Registration).filter(
-        Registration.patient_id == patient.patient_id,
-        Registration.doctor_id == reg_obj.doctor_id,
-        Registration.specialist == reg_obj.specialist,
-        Registration.status == 0,
-    ).populate_existing().with_for_update().first():
+    if (
+        db.query(Registration)
+        .filter(
+            Registration.patient_id == patient.patient_id,
+            Registration.doctor_id == reg_obj.doctor_id,
+            Registration.specialist == reg_obj.specialist,
+            Registration.status == 0,
+        )
+        .populate_existing()
+        .with_for_update()
+        .first()
+    ):
         return {"code": 500, "msg": "该患者已存在同一医生的有效挂号"}
     if reg_obj.number is None or reg_obj.number <= 0:
         return {"code": 500, "msg": "该时段号源已满"}
     try:
         registration_time = datetime.datetime.now()
-        updated = db.query(DoctorSchedule).filter(
-            DoctorSchedule.schedule_id == reg_obj.schedule_id,
-            DoctorSchedule.number > 0,
-        ).update({DoctorSchedule.number: DoctorSchedule.number - 1}, synchronize_session=False)
+        updated = (
+            db.query(DoctorSchedule)
+            .filter(
+                DoctorSchedule.schedule_id == reg_obj.schedule_id,
+                DoctorSchedule.number > 0,
+            )
+            .update({DoctorSchedule.number: DoctorSchedule.number - 1}, synchronize_session=False)
+        )
         if updated != 1:
             db.rollback()
             return {"code": 500, "msg": "该时段号源已满"}
@@ -487,14 +496,16 @@ def window_registration(req: dict, db: Session = Depends(get_db), current_user: 
         fee_key = "registration_fee_specialist" if reg_obj.specialist == 1 else "registration_fee_common"
         fee = Decimal(str(get_config_float(db, fee_key, 10.0)))
         if fee > 0:
-            db.add(Charge(
-                charge_time=registration_time,
-                time=datetime.datetime(1970, 1, 1),
-                registration_uuid=registration.registration_uuid,
-                charge_type="registration",
-                amount=fee,
-                status=0,
-            ))
+            db.add(
+                Charge(
+                    charge_time=registration_time,
+                    time=datetime.datetime(1970, 1, 1),
+                    registration_uuid=registration.registration_uuid,
+                    charge_type="registration",
+                    amount=fee,
+                    status=0,
+                )
+            )
         db.commit()
         return {
             "code": 200,
@@ -522,10 +533,14 @@ def window_cancel_registration(req: dict, db: Session = Depends(get_db), current
         return {"code": 500, "msg": "该挂号已退号"}
     if reg.status != 0:
         return {"code": 500, "msg": "该挂号已就诊，不能退号"}
-    updated = db.query(Registration).filter(
-        Registration.registration_uuid == reg.registration_uuid,
-        Registration.status == 0,
-    ).update({Registration.status: 3}, synchronize_session=False)
+    updated = (
+        db.query(Registration)
+        .filter(
+            Registration.registration_uuid == reg.registration_uuid,
+            Registration.status == 0,
+        )
+        .update({Registration.status: 3}, synchronize_session=False)
+    )
     if updated != 1:
         db.rollback()
         return {"code": 500, "msg": "该挂号已就诊，不能退号"}
@@ -732,14 +747,22 @@ def mock_payment_notify(req: PaymentMockNotifyRequest, db: Session = Depends(get
         return {"code": 500, "msg": "收费记录状态异常"}
     try:
         paid_time = datetime.datetime.now()
-        payment_updated = db.query(Payment).filter(
-            Payment.payment_no == payment.payment_no,
-            Payment.status == 0,
-        ).update({Payment.status: 1, Payment.paid_time: paid_time}, synchronize_session=False)
-        charge_updated = db.query(Charge).filter(
-            Charge.charge_id == charge.charge_id,
-            Charge.status == 0,
-        ).update({Charge.status: 1, Charge.time: paid_time}, synchronize_session=False)
+        payment_updated = (
+            db.query(Payment)
+            .filter(
+                Payment.payment_no == payment.payment_no,
+                Payment.status == 0,
+            )
+            .update({Payment.status: 1, Payment.paid_time: paid_time}, synchronize_session=False)
+        )
+        charge_updated = (
+            db.query(Charge)
+            .filter(
+                Charge.charge_id == charge.charge_id,
+                Charge.status == 0,
+            )
+            .update({Charge.status: 1, Charge.time: paid_time}, synchronize_session=False)
+        )
         if payment_updated != 1 or charge_updated != 1:
             db.rollback()
             return {"code": 500, "msg": "支付单状态异常"}

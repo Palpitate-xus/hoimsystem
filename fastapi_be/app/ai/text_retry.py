@@ -27,7 +27,11 @@ def _task_state(db, run_id, lease):
     from app.ai.models import AIFeatureConfig, AIPromptVersion, AIProvider, AIRun
     from app.models import User
 
-    row = db.query(AIRun.feature_key, AIRun.provider_id, AIRun.requested_by, AIRun.status, AIRun.lease_token, AIRun.preview, AIRun.provider_revision, AIRun.prompt_version).filter_by(run_id=run_id).one_or_none()
+    row = (
+        db.query(AIRun.feature_key, AIRun.provider_id, AIRun.requested_by, AIRun.status, AIRun.lease_token, AIRun.preview, AIRun.provider_revision, AIRun.prompt_version)
+        .filter_by(run_id=run_id)
+        .one_or_none()
+    )
     if row is None or row.status != "running" or row.lease_token != lease:
         return None
     config = db.query(*AIFeatureConfig.__table__.columns).filter_by(feature_key=row.feature_key).one_or_none()
@@ -38,7 +42,11 @@ def _task_state(db, run_id, lease):
     roles = json.loads(config.allowed_roles_json)
     if type(roles) is not list or actor.user_role not in roles:
         return None
-    prompt = db.query(AIPromptVersion.prompt_id, AIPromptVersion.feature_key, AIPromptVersion.version, AIPromptVersion.task_prompt).filter_by(prompt_id=config.active_prompt_id).one_or_none() if config.active_prompt_id else None
+    prompt = (
+        db.query(AIPromptVersion.prompt_id, AIPromptVersion.feature_key, AIPromptVersion.version, AIPromptVersion.task_prompt).filter_by(prompt_id=config.active_prompt_id).one_or_none()
+        if config.active_prompt_id
+        else None
+    )
     return tuple(row), tuple(config), tuple(provider), tuple(actor), tuple(prompt) if prompt is not None else None
 
 
@@ -95,6 +103,7 @@ def _current_source_authority(db, run_id):
 
 def task_retry_scope(call):
     """Bind production shared/native dispatch retries to the original lease."""
+
     @functools.wraps(call)
     async def scoped(run_id, lease, *args, **kwargs):
         from app import database
@@ -217,7 +226,9 @@ class TextRetryTransport(httpx.AsyncBaseTransport):
 
     def details(self, code=None, *, succeeded=False):
         category, _ = classify_failure(code, http_status=self.http_status, stop_reason=self.stop_reason, cause=self.cause)
-        details = dict(attempts=self.attempts, max_attempts=self.max_attempts, earlier_usage_unknown=self.usage_unknown, stop_reason=self.stop_reason, failure_category="success" if succeeded else category)
+        details = dict(
+            attempts=self.attempts, max_attempts=self.max_attempts, earlier_usage_unknown=self.usage_unknown, stop_reason=self.stop_reason, failure_category="success" if succeeded else category
+        )
         if self.http_status is not None:
             details["http_status"] = self.http_status
         return details
@@ -333,6 +344,7 @@ class _Reply(tuple):
 
 def text_retries(*, provider_argument="provider", frozen_snapshot=False):
     """Keep each existing parser and result/error type; retry only transport."""
+
     def decorate(call):
         signature = inspect.signature(call)
 
@@ -378,8 +390,16 @@ def text_retries(*, provider_argument="provider", frozen_snapshot=False):
                         status = f"HTTP {policy.http_status}；" if policy.http_status is not None and policy.http_status != 200 else ""
                         exc.message = f"{message}（{status}已尝试{policy.attempts}/{policy.max_attempts}次）"
                         exc.args = (exc.message,)
-                    logger.warning("text_model_failed category=%s attempt=%d max_attempts=%d http_status=%s stop_reason=%s", exc.retry_details["failure_category"], policy.attempts, policy.max_attempts, policy.http_status, policy.stop_reason)
+                    logger.warning(
+                        "text_model_failed category=%s attempt=%d max_attempts=%d http_status=%s stop_reason=%s",
+                        exc.retry_details["failure_category"],
+                        policy.attempts,
+                        policy.max_attempts,
+                        policy.http_status,
+                        policy.stop_reason,
+                    )
                 raise
 
         return bounded
+
     return decorate

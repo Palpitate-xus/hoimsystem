@@ -13,7 +13,19 @@ router = APIRouter()
 
 
 def _serialize(item: LabQcRecord):
-    return {"qc_id": item.qc_id, "qc_name": item.qc_name, "level": item.level, "target_value": item.target_value, "measured_value": item.measured_value, "unit": item.unit or "", "pass_flag": item.pass_flag, "pass_text": "通过" if item.pass_flag else "不通过", "remark": item.remark or "", "operator_name": item.operator.username if item.operator else "", "qc_time": item.qc_time}
+    return {
+        "qc_id": item.qc_id,
+        "qc_name": item.qc_name,
+        "level": item.level,
+        "target_value": item.target_value,
+        "measured_value": item.measured_value,
+        "unit": item.unit or "",
+        "pass_flag": item.pass_flag,
+        "pass_text": "通过" if item.pass_flag else "不通过",
+        "remark": item.remark or "",
+        "operator_name": item.operator.username if item.operator else "",
+        "qc_time": item.qc_time,
+    }
 
 
 @router.get("/labQc/list")
@@ -28,7 +40,17 @@ def list_qc(qc_name: str | None = None, current_user: User = Depends(require_rol
 def create_qc(req: LabQcRecordCreateRequest, current_user: User = Depends(require_roles(*LAB_ROLES)), db: Session = Depends(get_db)):
     tolerance = abs(req.target_value) * 0.1 if req.target_value else 0.1
     passed = 1 if abs(req.measured_value - req.target_value) <= tolerance else 0
-    item = LabQcRecord(qc_name=req.qc_name.strip(), level=req.level.strip(), target_value=req.target_value, measured_value=req.measured_value, unit=req.unit.strip(), pass_flag=passed, remark=req.remark.strip(), operator_id=current_user.user_id, qc_time=datetime.datetime.now())
+    item = LabQcRecord(
+        qc_name=req.qc_name.strip(),
+        level=req.level.strip(),
+        target_value=req.target_value,
+        measured_value=req.measured_value,
+        unit=req.unit.strip(),
+        pass_flag=passed,
+        remark=req.remark.strip(),
+        operator_id=current_user.user_id,
+        qc_time=datetime.datetime.now(),
+    )
     db.add(item)
     db.commit()
     return {"code": 200, "msg": "success", "data": _serialize(item)}

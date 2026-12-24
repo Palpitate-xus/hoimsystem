@@ -16,7 +16,8 @@ def _resolve_dept_names(department_ids_str, db):
     if not department_ids_str:
         return []
     import re
-    ids = [int(s) for s in re.findall(r'\d+', str(department_ids_str))]
+
+    ids = [int(s) for s in re.findall(r"\d+", str(department_ids_str))]
     if not ids:
         return []
     depts = db.query(Department).filter(Department.department_id.in_(ids)).all()
@@ -25,8 +26,7 @@ def _resolve_dept_names(department_ids_str, db):
 
 
 @router.post("/mdt/create")
-def create_mdt(req: dict, current_user: User = Depends(require_roles(*CLINICAL_ROLES)),
-    db: Session = Depends(get_db)):
+def create_mdt(req: dict, current_user: User = Depends(require_roles(*CLINICAL_ROLES)), db: Session = Depends(get_db)):
     m = MdtCase(
         patient_id=req.get("patient_id"),
         diagnosis=req.get("diagnosis", ""),
@@ -41,8 +41,7 @@ def create_mdt(req: dict, current_user: User = Depends(require_roles(*CLINICAL_R
 
 
 @router.get("/mdt/getList")
-def get_mdt_list(current_user: User = Depends(require_roles(*CLINICAL_ROLES)),
-    db: Session = Depends(get_db)):
+def get_mdt_list(current_user: User = Depends(require_roles(*CLINICAL_ROLES)), db: Session = Depends(get_db)):
     items = db.query(MdtCase).order_by(MdtCase.create_time.desc()).all()
     data = []
     for it in items:
@@ -66,8 +65,7 @@ def get_mdt_list(current_user: User = Depends(require_roles(*CLINICAL_ROLES)),
 
 
 @router.post("/mdt/update")
-def update_mdt(req: dict, current_user: User = Depends(require_roles(*CLINICAL_ROLES)),
-    db: Session = Depends(get_db)):
+def update_mdt(req: dict, current_user: User = Depends(require_roles(*CLINICAL_ROLES)), db: Session = Depends(get_db)):
     m = db.query(MdtCase).filter(MdtCase.mdt_id == req.get("mdt_id")).first()
     if not m:
         return {"code": 500, "msg": "记录不存在"}

@@ -14,7 +14,29 @@ from app.ai.clinical_training_practice_models import AITrainingSubmission
 from app.ai.clinical_training_write_guard import TRAINING_STAFF_ROLES, current_rows
 from app.models import User
 
-ORIGIN_COLUMNS = ("submission_id", "schema_version", "review_id", "lesson_id", "review_hash", "lesson_private_hash", "lesson_public_hash", "lesson_references_hash", "actor_id", "actor_role", "actor_epoch", "submitted_at", "submission_hash", "submission_bytes", "feedback_hash", "feedback_bytes", "scoring_method", "question_count", "matching_count", "differing_count", "unanswered_count")
+ORIGIN_COLUMNS = (
+    "submission_id",
+    "schema_version",
+    "review_id",
+    "lesson_id",
+    "review_hash",
+    "lesson_private_hash",
+    "lesson_public_hash",
+    "lesson_references_hash",
+    "actor_id",
+    "actor_role",
+    "actor_epoch",
+    "submitted_at",
+    "submission_hash",
+    "submission_bytes",
+    "feedback_hash",
+    "feedback_bytes",
+    "scoring_method",
+    "question_count",
+    "matching_count",
+    "differing_count",
+    "unanswered_count",
+)
 
 
 class PracticeCreate(c.StrictModel):
@@ -48,7 +70,11 @@ def submission_header(db, actor, submission_id, *, require_owner=True):
             raise ValueError("Practice record identity/recipe differs")
         for key in ("review_hash", "lesson_private_hash", "lesson_public_hash", "lesson_references_hash", "submission_hash", "feedback_hash"):
             TypeAdapter(c.Digest).validate_python(h[key], strict=True)
-        if any(type(h[key]) is not int or h[key] < 0 for key in ("question_count", "matching_count", "differing_count", "unanswered_count")) or not 1 <= h["question_count"] <= 64 or h["matching_count"] + h["differing_count"] + h["unanswered_count"] != h["question_count"]:
+        if (
+            any(type(h[key]) is not int or h[key] < 0 for key in ("question_count", "matching_count", "differing_count", "unanswered_count"))
+            or not 1 <= h["question_count"] <= 64
+            or h["matching_count"] + h["differing_count"] + h["unanswered_count"] != h["question_count"]
+        ):
             raise ValueError("Practice counts differ")
         if type(h["submission_bytes"]) is not int or not 1 <= h["submission_bytes"] <= 131072 or type(h["feedback_bytes"]) is not int or not 1 <= h["feedback_bytes"] <= c.WHOLE_BYTES:
             raise ValueError("Whole submitted/feedback byte counts differ")
@@ -64,13 +90,26 @@ def _current_source(db, actor, header):
     if owner is None or owner.user_role != header["actor_role"] or owner.token_invalid_before != header["actor_epoch"]:
         raise HTTPException(403, "原提交人的当前角色或授权时刻已经变化")
     review, lesson = reviews.review_header(db, header["review_id"], require_published=True)
-    if review["lesson_id"] != header["lesson_id"] or review["review_hash"] != header["review_hash"] or any(review["lesson_" + key + "_hash"] != header["lesson_" + key + "_hash"] for key in ("private", "public", "references")):
+    if (
+        review["lesson_id"] != header["lesson_id"]
+        or review["review_hash"] != header["review_hash"]
+        or any(review["lesson_" + key + "_hash"] != header["lesson_" + key + "_hash"] for key in ("private", "public", "references"))
+    ):
         raise HTTPException(409, "实际答题所绑定的完整课程与独立复核版本损坏")
     return review, lesson
 
 
 def metadata(header):
-    return dict(submission_id=header["submission_id"], review_id=header["review_id"], lesson_id=header["lesson_id"], submitted_at=r.references.utc_text(header["submitted_at"]), creation_event_id=header["creation_event_id"], record_kind="server_recorded_deterministic_practice", model_attempted=False, assessment_claim="practice_record_only_not_clinical_competence_or_credential")
+    return dict(
+        submission_id=header["submission_id"],
+        review_id=header["review_id"],
+        lesson_id=header["lesson_id"],
+        submitted_at=r.references.utc_text(header["submitted_at"]),
+        creation_event_id=header["creation_event_id"],
+        record_kind="server_recorded_deterministic_practice",
+        model_attempted=False,
+        assessment_claim="practice_record_only_not_clinical_competence_or_credential",
+    )
 
 
 def _read_current(db, actor, header):
@@ -87,7 +126,14 @@ def _read_current(db, actor, header):
                 raise ValueError("Whole actual submitted/feedback bytes differ")
         submission = scoring.LessonSubmission.model_validate(c.parse_packet(row.submission_json), strict=True)
         feedback = scoring.verify_feedback(row.feedback_json, private, submission)
-        if c.whole(submission) != row.submission_json or c.whole(feedback) != row.feedback_json or submission.lesson_id != header["lesson_id"] or submission.public_source_sha256 != header["lesson_public_hash"] or feedback.scoring_method != header["scoring_method"] or any(getattr(feedback, key) != header[key] for key in ("question_count", "matching_count", "differing_count", "unanswered_count")):
+        if (
+            c.whole(submission) != row.submission_json
+            or c.whole(feedback) != row.feedback_json
+            or submission.lesson_id != header["lesson_id"]
+            or submission.public_source_sha256 != header["lesson_public_hash"]
+            or feedback.scoring_method != header["scoring_method"]
+            or any(getattr(feedback, key) != header[key] for key in ("question_count", "matching_count", "differing_count", "unanswered_count"))
+        ):
             raise ValueError("The complete deterministic practice record differs")
         return submission, feedback, private, public, frozen
     except (ValueError, TypeError, KeyError, UnicodeError, ValidationError) as exc:
@@ -110,7 +156,26 @@ def submit_practice(db, user, value):
         clock = r.utcnow()
         if clock < review["reviewed_at"]:
             raise HTTPException(409, "实际提交时刻早于课程独立复核")
-        h = dict(submission_id=str(uuid.uuid4()), schema_version="clinical_training_submission_record_v1", review_id=review["review_id"], lesson_id=lesson["lesson_id"], review_hash=review["review_hash"], lesson_private_hash=lesson["private_hash"], lesson_public_hash=lesson["public_hash"], lesson_references_hash=lesson["references_hash"], actor_id=actor.user_id, actor_role=actor.user_role, actor_epoch=actor.token_invalid_before, submitted_at=clock, submission_hash=r.raw_sha(submitted_raw), submission_bytes=len(submitted_raw.encode()), feedback_hash=r.raw_sha(feedback_raw), feedback_bytes=len(feedback_raw.encode()), scoring_method=feedback.scoring_method, **{key: getattr(feedback, key) for key in ("question_count", "matching_count", "differing_count", "unanswered_count")})
+        h = dict(
+            submission_id=str(uuid.uuid4()),
+            schema_version="clinical_training_submission_record_v1",
+            review_id=review["review_id"],
+            lesson_id=lesson["lesson_id"],
+            review_hash=review["review_hash"],
+            lesson_private_hash=lesson["private_hash"],
+            lesson_public_hash=lesson["public_hash"],
+            lesson_references_hash=lesson["references_hash"],
+            actor_id=actor.user_id,
+            actor_role=actor.user_role,
+            actor_epoch=actor.token_invalid_before,
+            submitted_at=clock,
+            submission_hash=r.raw_sha(submitted_raw),
+            submission_bytes=len(submitted_raw.encode()),
+            feedback_hash=r.raw_sha(feedback_raw),
+            feedback_bytes=len(feedback_raw.encode()),
+            scoring_method=feedback.scoring_method,
+            **{key: getattr(feedback, key) for key in ("question_count", "matching_count", "differing_count", "unanswered_count")},
+        )
         event_id = r.audit_event(db, actor.user_id, "training_practice_submit", h["submission_id"], r.detail(h, ORIGIN_COLUMNS), clock)
         db.add(AITrainingSubmission(**h, submission_json=submitted_raw, feedback_json=feedback_raw, creation_event_id=event_id))
         db.flush()

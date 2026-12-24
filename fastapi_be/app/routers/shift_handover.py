@@ -57,7 +57,11 @@ def list_handovers(
 
 @router.post("/shiftHandover/receive")
 def receive_handover(req: ShiftHandoverIdRequest, current_user: User = Depends(require_roles(*NURSING_ROLES)), db: Session = Depends(get_db)):
-    updated = db.query(ShiftHandover).filter(ShiftHandover.handover_id == req.handover_id, ShiftHandover.status == 0, ShiftHandover.handover_user_id != current_user.user_id).update({ShiftHandover.status: 1, ShiftHandover.receiver_user_id: current_user.user_id, ShiftHandover.receive_time: datetime.datetime.now()}, synchronize_session=False)
+    updated = (
+        db.query(ShiftHandover)
+        .filter(ShiftHandover.handover_id == req.handover_id, ShiftHandover.status == 0, ShiftHandover.handover_user_id != current_user.user_id)
+        .update({ShiftHandover.status: 1, ShiftHandover.receiver_user_id: current_user.user_id, ShiftHandover.receive_time: datetime.datetime.now()}, synchronize_session=False)
+    )
     if updated != 1:
         return {"code": 500, "msg": "只能确认其他护士提交的待接班记录"}
     db.commit()

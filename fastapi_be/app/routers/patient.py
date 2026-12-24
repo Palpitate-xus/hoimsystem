@@ -101,8 +101,7 @@ def get_appointment_list(current_user: User = Depends(get_current_user), keyword
 
 
 @router.get("/appointmentManagement/appointmentList")
-def appointment_list(keyword: str | None = None, current_user: User = Depends(get_current_user),
-    db: Session = Depends(get_db)):
+def appointment_list(keyword: str | None = None, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     schedules = db.query(DoctorSchedule).all()
     weekdays = ["周一", "周二", "周三", "周四", "周五", "周六", "周日"]
     date_map = {}
@@ -170,21 +169,31 @@ def patient_appointment(req: AppointmentCreateRequest, current_user: User = Depe
         appt_date = datetime.datetime.strptime(req.date, "%Y-%m-%d").date()
     except (TypeError, ValueError):
         return {"code": 500, "msg": "预约日期格式错误"}
-    if db.query(Appointment).filter(
-        Appointment.patient_id == patient_obj.patient_id,
-        Appointment.doctor_id == req.doctor_id,
-        Appointment.specialist == req.specialist,
-        Appointment.time == appt_date,
-        Appointment.status == 0,
-    ).populate_existing().with_for_update().first():
+    if (
+        db.query(Appointment)
+        .filter(
+            Appointment.patient_id == patient_obj.patient_id,
+            Appointment.doctor_id == req.doctor_id,
+            Appointment.specialist == req.specialist,
+            Appointment.time == appt_date,
+            Appointment.status == 0,
+        )
+        .populate_existing()
+        .with_for_update()
+        .first()
+    ):
         return {"code": 500, "msg": "同一患者不能重复预约同一医生同一日期"}
     if reg_obj.number <= 0:
         return {"code": 500, "msg": "该时段号源已满"}
     try:
-        updated = db.query(DoctorSchedule).filter(
-            DoctorSchedule.schedule_id == req.id,
-            DoctorSchedule.number > 0,
-        ).update({DoctorSchedule.number: DoctorSchedule.number - 1}, synchronize_session=False)
+        updated = (
+            db.query(DoctorSchedule)
+            .filter(
+                DoctorSchedule.schedule_id == req.id,
+                DoctorSchedule.number > 0,
+            )
+            .update({DoctorSchedule.number: DoctorSchedule.number - 1}, synchronize_session=False)
+        )
         if updated != 1:
             db.rollback()
             return {"code": 500, "msg": "该时段号源已满"}
@@ -222,11 +231,15 @@ def patient_appointment_cancel(req: UuidRequest, current_user: User = Depends(ge
     owner, patient_ids = _patient_scope(current_user, db)
     if not owner or app.patient_id not in patient_ids:
         return {"code": 403, "msg": "无权取消他人预约"}
-    updated = db.query(Appointment).filter(
-        Appointment.registration_uuid == req.uuid,
-        Appointment.patient_id == app.patient_id,
-        Appointment.status == 0,
-    ).update({Appointment.status: 2}, synchronize_session=False)
+    updated = (
+        db.query(Appointment)
+        .filter(
+            Appointment.registration_uuid == req.uuid,
+            Appointment.patient_id == app.patient_id,
+            Appointment.status == 0,
+        )
+        .update({Appointment.status: 2}, synchronize_session=False)
+    )
     if updated != 1:
         db.rollback()
         return {"code": 500, "msg": "预约已报到或已就诊，不能取消"}
@@ -243,10 +256,7 @@ def get_registration_list(current_user: User = Depends(get_current_user), keywor
     if not patient_obj:
         return {"code": 200, "msg": "success", "data": []}
     registration_list = (
-        db.query(Registration)
-        .options(joinedload(Registration.doctor), joinedload(Registration.department), joinedload(Registration.patient))
-        .filter(Registration.patient_id.in_(patient_ids))
-        .all()
+        db.query(Registration).options(joinedload(Registration.doctor), joinedload(Registration.department), joinedload(Registration.patient)).filter(Registration.patient_id.in_(patient_ids)).all()
     )
     data = []
     status_map = ["未就诊", "已就诊", "", "已取消"]
@@ -278,21 +288,11 @@ def registration_list(current_user: User = Depends(get_current_user), keyword: s
         return {"code": 200, "msg": "success", "data": "今天为休息日"}
     data = []
     target_week = weekdays[today_weeky]
-    schedules = [
-        item
-        for item in db.query(DoctorSchedule)
-        .options(joinedload(DoctorSchedule.doctor).joinedload(Doctor.department))
-        .all()
-        if normalize_weekday(item.week) == target_week
-    ]
+    schedules = [item for item in db.query(DoctorSchedule).options(joinedload(DoctorSchedule.doctor).joinedload(Doctor.department)).all() if normalize_weekday(item.week) == target_week]
     patient_obj, patient_ids = _patient_scope(current_user, db)
     active_registrations = set()
     if patient_obj:
-        active_registrations = set(
-            db.query(Registration.doctor_id, Registration.specialist)
-            .filter(Registration.patient_id.in_(patient_ids), Registration.status == 0)
-            .all()
-        )
+        active_registrations = set(db.query(Registration.doctor_id, Registration.specialist).filter(Registration.patient_id.in_(patient_ids), Registration.status == 0).all())
     for item in schedules:
         status = int((item.doctor_id, item.specialist) in active_registrations)
         data.append(
@@ -351,10 +351,14 @@ def patient_registration(req: RegistrationCreateRequest, current_user: User = De
         return {"code": 500, "msg": "您的挂号次数被限制"}
     try:
         registration_time = datetime.datetime.now()
-        updated = db.query(DoctorSchedule).filter(
-            DoctorSchedule.schedule_id == reg_obj.schedule_id,
-            DoctorSchedule.number > 0,
-        ).update({DoctorSchedule.number: DoctorSchedule.number - 1}, synchronize_session=False)
+        updated = (
+            db.query(DoctorSchedule)
+            .filter(
+                DoctorSchedule.schedule_id == reg_obj.schedule_id,
+                DoctorSchedule.number > 0,
+            )
+            .update({DoctorSchedule.number: DoctorSchedule.number - 1}, synchronize_session=False)
+        )
         if updated != 1:
             db.rollback()
             return {"code": 500, "msg": "该时段号源已满"}
@@ -379,14 +383,16 @@ def patient_registration(req: RegistrationCreateRequest, current_user: User = De
         if fee > 0:
             from app.models import Charge as _Charge
 
-            db.add(_Charge(
-                charge_time=registration_time,
-                time=datetime.datetime(1970, 1, 1),
-                registration_uuid=registration.registration_uuid,
-                charge_type="registration",
-                amount=fee,
-                status=0,
-            ))
+            db.add(
+                _Charge(
+                    charge_time=registration_time,
+                    time=datetime.datetime(1970, 1, 1),
+                    registration_uuid=registration.registration_uuid,
+                    charge_type="registration",
+                    amount=fee,
+                    status=0,
+                )
+            )
         db.commit()
         return {"code": 200, "msg": "success", "data": {"registration_uuid": registration.registration_uuid, "registration_id": registration.registration_id}}
     except Exception:
@@ -409,21 +415,21 @@ def patient_registration_cancel(req: UuidRequest, current_user: User = Depends(g
     owner, patient_ids = _patient_scope(current_user, db)
     if not owner or reg.patient_id not in patient_ids:
         return {"code": 403, "msg": "无权取消他人挂号"}
-    updated = db.query(Registration).filter(
-        Registration.registration_uuid == req.uuid,
-        Registration.patient_id == reg.patient_id,
-        Registration.status == 0,
-    ).update({Registration.status: 3}, synchronize_session=False)
+    updated = (
+        db.query(Registration)
+        .filter(
+            Registration.registration_uuid == req.uuid,
+            Registration.patient_id == reg.patient_id,
+            Registration.status == 0,
+        )
+        .update({Registration.status: 3}, synchronize_session=False)
+    )
     if updated != 1:
         db.rollback()
         return {"code": 500, "msg": "挂号已就诊，不能退号"}
     schedule = db.query(DoctorSchedule).filter(DoctorSchedule.schedule_id == reg.schedule_id).first() if reg.schedule_id else None
     if not schedule:
-        schedule = (
-            db.query(DoctorSchedule)
-            .filter(DoctorSchedule.doctor_id == reg.doctor_id, DoctorSchedule.specialist == reg.specialist)
-            .first()
-        )
+        schedule = db.query(DoctorSchedule).filter(DoctorSchedule.doctor_id == reg.doctor_id, DoctorSchedule.specialist == reg.specialist).first()
     if schedule:
         schedule.number += 1
     db.commit()
@@ -440,10 +446,14 @@ def get_medical_record_list(current_user: User = Depends(get_current_user), keyw
         patient_obj = db.query(Patient).filter(Patient.identity == current_user.username).first()
         if not patient_obj:
             return {"code": 200, "msg": "success", "data": []}
-        query = db.query(MedicalRecord).filter(
-            MedicalRecord.patient_id == patient_obj.patient_id,
-            MedicalRecord.status == 1,
-        ).order_by(MedicalRecord.consultation_time.desc())
+        query = (
+            db.query(MedicalRecord)
+            .filter(
+                MedicalRecord.patient_id == patient_obj.patient_id,
+                MedicalRecord.status == 1,
+            )
+            .order_by(MedicalRecord.consultation_time.desc())
+        )
         records, total = paginate(query, page, page_size)
         for item in records:
             data.append(
@@ -496,17 +506,27 @@ def get_medical_record_detail(req: MedicalRecordDetailRequest, current_user: Use
     if current_user.user_role in ADMIN_ROLES:
         can_view = True
     elif current_user.user_role == ROLE_PATIENT:
-        can_view = db.query(Patient).filter(
-            Patient.identity == current_user.username,
-            Patient.patient_id == record.patient_id,
-        ).first() is not None
+        can_view = (
+            db.query(Patient)
+            .filter(
+                Patient.identity == current_user.username,
+                Patient.patient_id == record.patient_id,
+            )
+            .first()
+            is not None
+        )
         if can_view and record.status != 1:
             return {"code": 403, "msg": "病历尚未签名"}
     elif current_user.user_role in {ROLE_DOCTOR, ROLE_DIRECTOR}:
-        can_view = db.query(Doctor).filter(
-            Doctor.user_id == current_user.user_id,
-            Doctor.doctor_id == record.doctor_id,
-        ).first() is not None
+        can_view = (
+            db.query(Doctor)
+            .filter(
+                Doctor.user_id == current_user.user_id,
+                Doctor.doctor_id == record.doctor_id,
+            )
+            .first()
+            is not None
+        )
     else:
         can_view = False
     if not can_view:
@@ -584,10 +604,14 @@ def create_review(req: ReviewCreateRequest, current_user: User = Depends(get_cur
         return {"code": 500, "msg": "就诊记录不存在"}
     if visit.patient_id not in patient_ids or visit.doctor_id != req.doctor_id:
         return {"code": 403, "msg": "只能评价本人本次就诊的医生"}
-    if db.query(Review).filter(
-        Review.patient_id == visit.patient_id,
-        Review.visit_id == req.visit_id,
-    ).first():
+    if (
+        db.query(Review)
+        .filter(
+            Review.patient_id == visit.patient_id,
+            Review.visit_id == req.visit_id,
+        )
+        .first()
+    ):
         return {"code": 500, "msg": "该就诊已评价"}
     review = Review(
         patient_id=visit.patient_id,

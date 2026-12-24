@@ -41,6 +41,8 @@ def _parse_prepaid_amount(value):
     if not amount.is_finite() or amount <= 0:
         return None
     return amount
+
+
 _LOGIN_FAILURE_WINDOW_SECONDS = 300
 _LOGIN_FAILURE_LIMIT = 5
 _LOCKOUT_DURATION_SECONDS = 300
@@ -338,14 +340,16 @@ def prepaid_recharge(req: dict, db: Session = Depends(get_db), current_user: Use
         synchronize_session=False,
     )
     db.refresh(patient)
-    db.add(PrepaidTransaction(
-        patient_id=patient.patient_id,
-        operator_id=current_user.user_id,
-        transaction_type="recharge",
-        amount=amount,
-        balance_after=patient.prepaid_balance,
-        create_time=datetime.datetime.now(),
-    ))
+    db.add(
+        PrepaidTransaction(
+            patient_id=patient.patient_id,
+            operator_id=current_user.user_id,
+            transaction_type="recharge",
+            amount=amount,
+            balance_after=patient.prepaid_balance,
+            create_time=datetime.datetime.now(),
+        )
+    )
     db.commit()
     return {"code": 200, "msg": "success", "data": {"balance": patient.prepaid_balance}}
 
@@ -359,24 +363,30 @@ def prepaid_deduct(req: dict, db: Session = Depends(get_db), current_user: User 
     amount = _parse_prepaid_amount(req.get("amount", 0))
     if amount is None:
         return {"code": 500, "msg": "扣款金额必须大于0"}
-    updated = db.query(Patient).filter(
-        Patient.patient_id == patient.patient_id,
-        func.coalesce(Patient.prepaid_balance, 0) >= amount,
-    ).update(
-        {Patient.prepaid_balance: func.coalesce(Patient.prepaid_balance, 0) - amount},
-        synchronize_session=False,
+    updated = (
+        db.query(Patient)
+        .filter(
+            Patient.patient_id == patient.patient_id,
+            func.coalesce(Patient.prepaid_balance, 0) >= amount,
+        )
+        .update(
+            {Patient.prepaid_balance: func.coalesce(Patient.prepaid_balance, 0) - amount},
+            synchronize_session=False,
+        )
     )
     if updated != 1:
         return {"code": 500, "msg": "预交金余额不足"}
     db.refresh(patient)
-    db.add(PrepaidTransaction(
-        patient_id=patient.patient_id,
-        operator_id=current_user.user_id,
-        transaction_type="deduct",
-        amount=amount,
-        balance_after=patient.prepaid_balance,
-        create_time=datetime.datetime.now(),
-    ))
+    db.add(
+        PrepaidTransaction(
+            patient_id=patient.patient_id,
+            operator_id=current_user.user_id,
+            transaction_type="deduct",
+            amount=amount,
+            balance_after=patient.prepaid_balance,
+            create_time=datetime.datetime.now(),
+        )
+    )
     db.commit()
     return {"code": 200, "msg": "success", "data": {"balance": patient.prepaid_balance}}
 
@@ -390,25 +400,31 @@ def prepaid_refund(req: dict, db: Session = Depends(get_db), current_user: User 
     amount = _parse_prepaid_amount(req.get("amount", 0))
     if amount is None:
         return {"code": 500, "msg": "退款金额必须大于0"}
-    updated = db.query(Patient).filter(
-        Patient.patient_id == patient.patient_id,
-        func.coalesce(Patient.prepaid_balance, 0) >= amount,
-    ).update(
-        {Patient.prepaid_balance: func.coalesce(Patient.prepaid_balance, 0) - amount},
-        synchronize_session=False,
+    updated = (
+        db.query(Patient)
+        .filter(
+            Patient.patient_id == patient.patient_id,
+            func.coalesce(Patient.prepaid_balance, 0) >= amount,
+        )
+        .update(
+            {Patient.prepaid_balance: func.coalesce(Patient.prepaid_balance, 0) - amount},
+            synchronize_session=False,
+        )
     )
     if updated != 1:
         return {"code": 500, "msg": "预交金余额不足，无法退款"}
     db.refresh(patient)
-    db.add(PrepaidTransaction(
-        patient_id=patient.patient_id,
-        operator_id=current_user.user_id,
-        transaction_type="refund",
-        amount=amount,
-        balance_after=patient.prepaid_balance,
-        note=str(req.get("reason") or "").strip()[:200] or None,
-        create_time=datetime.datetime.now(),
-    ))
+    db.add(
+        PrepaidTransaction(
+            patient_id=patient.patient_id,
+            operator_id=current_user.user_id,
+            transaction_type="refund",
+            amount=amount,
+            balance_after=patient.prepaid_balance,
+            note=str(req.get("reason") or "").strip()[:200] or None,
+            create_time=datetime.datetime.now(),
+        )
+    )
     db.commit()
     return {"code": 200, "msg": "success", "data": {"balance": patient.prepaid_balance}}
 
@@ -427,9 +443,14 @@ def get_prepaid_transactions(
     patient = db.query(Patient).filter(Patient.identity == identity).first()
     if not patient:
         return {"code": 500, "msg": "病人不存在"}
-    transactions = db.query(PrepaidTransaction).filter(
-        PrepaidTransaction.patient_id == patient.patient_id,
-    ).order_by(PrepaidTransaction.transaction_id.desc()).all()
+    transactions = (
+        db.query(PrepaidTransaction)
+        .filter(
+            PrepaidTransaction.patient_id == patient.patient_id,
+        )
+        .order_by(PrepaidTransaction.transaction_id.desc())
+        .all()
+    )
     return {
         "code": 200,
         "msg": "success",

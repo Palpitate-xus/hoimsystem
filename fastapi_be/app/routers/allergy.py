@@ -54,7 +54,17 @@ def create_allergy(req: PatientAllergyCreateRequest, current_user: User = Depend
     if not patient:
         return {"code": 500, "msg": "患者不存在"}
     now = datetime.datetime.now()
-    item = PatientAllergy(patient_id=req.patient_id, allergen=req.allergen.strip(), reaction=req.reaction.strip(), severity=req.severity, note=req.note.strip(), status=1, reporter_id=current_user.user_id, create_time=now, update_time=now)
+    item = PatientAllergy(
+        patient_id=req.patient_id,
+        allergen=req.allergen.strip(),
+        reaction=req.reaction.strip(),
+        severity=req.severity,
+        note=req.note.strip(),
+        status=1,
+        reporter_id=current_user.user_id,
+        create_time=now,
+        update_time=now,
+    )
     db.add(item)
     db.flush()
     _sync_patient_history(patient, db)

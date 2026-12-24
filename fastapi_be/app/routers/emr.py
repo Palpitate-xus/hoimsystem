@@ -115,7 +115,11 @@ def get_template_detail(template_id: int, current_user: User = Depends(require_r
     template = db.query(MedicalRecordTemplate).filter(MedicalRecordTemplate.template_id == template_id).first()
     if not template:
         return {"code": 500, "msg": "模板不存在"}
-    return {"code": 200, "msg": "success", "data": {"template_id": template.template_id, "name": template.name, "category": template.category, "content": template.content or "", "department_id": template.department_id}}
+    return {
+        "code": 200,
+        "msg": "success",
+        "data": {"template_id": template.template_id, "name": template.name, "category": template.category, "content": template.content or "", "department_id": template.department_id},
+    }
 
 
 @router.get("/structuredMedicalRecord/getList")

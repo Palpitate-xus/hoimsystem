@@ -26,7 +26,16 @@ router = APIRouter(prefix="/ai/operations-support", tags=["Operations reviewed t
 @router.get("/task-descriptor")
 def task_descriptor(db: Session = Depends(get_db), user: User = Depends(require_roles(*ADMIN_ROLES))):
     lock_operations_write(db, user)
-    return reply({"feature_key": "operations_support", "native_task_version": PROMPT_VERSION, "objectives": OBJECTIVES, "parts": list(views.PARTS), "parts_wire": "canonical_json_body_no_envelope", "max_part_utf8_bytes": c.MAX_WHOLE_BYTES})
+    return reply(
+        {
+            "feature_key": "operations_support",
+            "native_task_version": PROMPT_VERSION,
+            "objectives": OBJECTIVES,
+            "parts": list(views.PARTS),
+            "parts_wire": "canonical_json_body_no_envelope",
+            "max_part_utf8_bytes": c.MAX_WHOLE_BYTES,
+        }
+    )
 
 
 @router.post("/tasks")

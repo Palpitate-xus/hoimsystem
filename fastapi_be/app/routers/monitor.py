@@ -17,18 +17,20 @@ def monitor_summary(current_user: User = Depends(require_roles(*ADMIN_ROLES)), d
     recent = db.query(OperationLog).filter(OperationLog.create_time >= since)
     summary = request_stats.snapshot()
     errors = recent.filter((OperationLog.result == "失败") | (OperationLog.status_code >= 400)).order_by(OperationLog.create_time.desc()).limit(10).all()
-    summary.update({
-        "window": "24h",
-        "scope": "current_worker",
-        "metrics_endpoint": "/metrics",
-        "recent_errors": [
-            {
-                "path": item.path,
-                "status_code": item.status_code,
-                "username": item.username,
-                "create_time": item.create_time,
-            }
-            for item in errors
-        ],
-    })
+    summary.update(
+        {
+            "window": "24h",
+            "scope": "current_worker",
+            "metrics_endpoint": "/metrics",
+            "recent_errors": [
+                {
+                    "path": item.path,
+                    "status_code": item.status_code,
+                    "username": item.username,
+                    "create_time": item.create_time,
+                }
+                for item in errors
+            ],
+        }
+    )
     return {"code": 200, "msg": "success", "data": summary}

@@ -48,6 +48,7 @@ def update_navigation_faq(req: dict, current_user: User = Depends(require_roles(
     db.commit()
     return {"code": 200, "msg": "success", "data": _faq_data(item)}
 
+
 # 症状关键词 -> 科室名称 映射
 TRIAGE_MAP = {
     "内科": [

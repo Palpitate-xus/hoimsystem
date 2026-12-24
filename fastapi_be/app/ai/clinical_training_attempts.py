@@ -158,7 +158,14 @@ def technical_header(db, identifier, *, exclusive=True):
         raise HTTPException(409, "原培训任务分件不存在")
     storage._verify_created(db, artifact, run)
     if artifact["claim_event_id"] is None:
-        if artifact["dispatch_event_id"] is not None or artifact["claimed_at"] is not None or artifact["lease_token"] is not None or run["lease_token"] is not None or run["start_time"] is not None or run["status"] not in {"queued", "failed", "cancelled"}:
+        if (
+            artifact["dispatch_event_id"] is not None
+            or artifact["claimed_at"] is not None
+            or artifact["lease_token"] is not None
+            or run["lease_token"] is not None
+            or run["start_time"] is not None
+            or run["status"] not in {"queued", "failed", "cancelled"}
+        ):
             raise HTTPException(409, "未领取培训任务出现发送、租约或执行状态，不能伪称未调用")
         claim, dispatch = None, None
     else:

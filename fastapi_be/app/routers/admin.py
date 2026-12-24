@@ -56,8 +56,14 @@ def create_campus(req: CampusCreateRequest, current_user: User = Depends(require
         return {"code": 500, "msg": "院区编码已存在"}
     now = datetime.datetime.now()
     campus = HospitalCampus(
-        code=req.code.strip(), name=req.name.strip(), address=req.address.strip(), phone=req.phone.strip(),
-        status=req.status, sort_order=req.sort_order, create_time=now, update_time=now,
+        code=req.code.strip(),
+        name=req.name.strip(),
+        address=req.address.strip(),
+        phone=req.phone.strip(),
+        status=req.status,
+        sort_order=req.sort_order,
+        create_time=now,
+        update_time=now,
     )
     db.add(campus)
     db.commit()
@@ -97,8 +103,9 @@ def delete_campus(req: CampusDeleteRequest, current_user: User = Depends(require
 
 
 @router.get("/doctorManagement/getList")
-def get_doctor_list(keyword: str | None = Query(None, max_length=128), page: int | None = None, page_size: int | None = None, current_user: User = Depends(get_current_user),
-    db: Session = Depends(get_db)):
+def get_doctor_list(
+    keyword: str | None = Query(None, max_length=128), page: int | None = None, page_size: int | None = None, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)
+):
     query = db.query(Doctor).outerjoin(Department, Doctor.department_id == Department.department_id).options(joinedload(Doctor.department))
     query = filter_text_search(query, keyword, [Doctor.name, Doctor.title, Doctor.education, Doctor.phone, Doctor.permission, Department.name])
     doctors, total = paginate(query.order_by(Doctor.doctor_id), page, page_size)
@@ -168,8 +175,7 @@ def delete_doctor(req: DoctorDeleteRequest, current_user: User = Depends(require
 
 
 @router.get("/patientManagement/getList")
-def get_patient_list(keyword: str | None = None, page: int | None = None, page_size: int | None = None, current_user: User = Depends(get_current_user),
-    db: Session = Depends(get_db)):
+def get_patient_list(keyword: str | None = None, page: int | None = None, page_size: int | None = None, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     query = db.query(Patient)
     if current_user.user_role == ROLE_PATIENT:
         query = query.filter(Patient.identity == current_user.username)
@@ -220,9 +226,20 @@ def update_patient(req: PatientUpdateRequest, current_user: User = Depends(requi
 
 
 @router.get("/departmentManagement/getList")
-def get_department_list(keyword: str | None = Query(None, max_length=128), campus_id: int | None = None, page: int | None = None, page_size: int | None = None, current_user: User = Depends(get_current_user),
-    db: Session = Depends(get_db)):
-    query = db.query(Department).outerjoin(HospitalCampus, Department.campus_id == HospitalCampus.campus_id).outerjoin(Doctor, Department.director == Doctor.doctor_id).options(joinedload(Department.campus))
+def get_department_list(
+    keyword: str | None = Query(None, max_length=128),
+    campus_id: int | None = None,
+    page: int | None = None,
+    page_size: int | None = None,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    query = (
+        db.query(Department)
+        .outerjoin(HospitalCampus, Department.campus_id == HospitalCampus.campus_id)
+        .outerjoin(Doctor, Department.director == Doctor.doctor_id)
+        .options(joinedload(Department.campus))
+    )
     if campus_id is not None:
         query = query.filter(Department.campus_id == campus_id)
     query = filter_text_search(query, keyword, [Department.name, Department.phone, Department.location, HospitalCampus.name, Doctor.name])

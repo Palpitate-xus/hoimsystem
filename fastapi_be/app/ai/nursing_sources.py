@@ -176,5 +176,7 @@ def attach_nursing_review(bundle):
             }
         )
     for row in data.get("nursing_plans", []):
-        review["plans"].append({**row, "explicitly_selected": row["source_id"].split(":", 1)[1] == selected.get("nursing_plan_id"), "status_note": "以下为护理计划和记录状态，执行情况请查看护理执行记录。"})
+        review["plans"].append(
+            {**row, "explicitly_selected": row["source_id"].split(":", 1)[1] == selected.get("nursing_plan_id"), "status_note": "以下为护理计划和记录状态，执行情况请查看护理执行记录。"}
+        )
     data["nursing_source_review"] = review

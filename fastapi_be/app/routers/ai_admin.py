@@ -1588,7 +1588,15 @@ def list_knowledge(
     query = filter_text_search(
         db.query(AIKnowledgeDocument),
         keyword,
-        [AIKnowledgeDocument.document_id, AIKnowledgeDocument.title, AIKnowledgeDocument.version, AIKnowledgeDocument.source_uri, AIKnowledgeDocument.category, AIKnowledgeDocument.status, cast(AIKnowledgeDocument.department_id, String)],
+        [
+            AIKnowledgeDocument.document_id,
+            AIKnowledgeDocument.title,
+            AIKnowledgeDocument.version,
+            AIKnowledgeDocument.source_uri,
+            AIKnowledgeDocument.category,
+            AIKnowledgeDocument.status,
+            cast(AIKnowledgeDocument.department_id, String),
+        ],
     )
     total = query.with_entities(func.count(AIKnowledgeDocument.document_id)).scalar()
     query = query.options(defer(AIKnowledgeDocument.content)).order_by(AIKnowledgeDocument.create_time.desc(), AIKnowledgeDocument.document_id.desc())

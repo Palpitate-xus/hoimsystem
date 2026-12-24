@@ -29,7 +29,17 @@ router = APIRouter(prefix="/ai/clinical-training", tags=["Submitted clinical pra
 @router.get("/task-descriptor")
 def task_descriptor(db: Session = Depends(get_db), user: User = Depends(require_roles(*TRAINING_STAFF_ROLES))):
     learner.current_learner(db, user)
-    return reply(dict(feature_key="clinical_training", native_task_version=PROMPT_VERSION, objectives=OBJECTIVES, parts=list(views.PARTS), parts_wire="canonical_json_body_no_envelope", max_part_utf8_bytes=c.WHOLE_BYTES, grade_policy="server_score_unchanged"))
+    return reply(
+        dict(
+            feature_key="clinical_training",
+            native_task_version=PROMPT_VERSION,
+            objectives=OBJECTIVES,
+            parts=list(views.PARTS),
+            parts_wire="canonical_json_body_no_envelope",
+            max_part_utf8_bytes=c.WHOLE_BYTES,
+            grade_policy="server_score_unchanged",
+        )
+    )
 
 
 @router.post("/tasks")

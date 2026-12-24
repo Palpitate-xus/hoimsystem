@@ -72,27 +72,21 @@ def _run_breach_scan(db) -> dict:
     """
     now = datetime.datetime.now()
     yesterday = datetime.date.today() - datetime.timedelta(days=1)
-    stale = (
-        db.query(Appointment)
-        .filter(Appointment.status == 0, Appointment.time < datetime.date.today())
-        .all()
-    )
+    stale = db.query(Appointment).filter(Appointment.status == 0, Appointment.time < datetime.date.today()).all()
     recorded = 0
     released = 0
     for appt in stale:
         # 幂等：同一预约只记一次违约
-        existing = (
-            db.query(BreachRecord)
-            .filter(BreachRecord.registration_id == appt.registration_uuid)
-            .first()
-        )
+        existing = db.query(BreachRecord).filter(BreachRecord.registration_id == appt.registration_uuid).first()
         if existing:
             continue
-        db.add(BreachRecord(
-            registration_id=appt.registration_uuid,
-            breach_time=now,
-            breach_type="超时未报到",
-        ))
+        db.add(
+            BreachRecord(
+                registration_id=appt.registration_uuid,
+                breach_time=now,
+                breach_type="超时未报到",
+            )
+        )
         appt.status = 2  # 违约即取消
         db.add(appt)
         recorded += 1
@@ -211,14 +205,16 @@ def status(db):
                 result = json.loads(row.last_result_json)
             except ValueError:
                 result = None
-        jobs.append({
-            "name": name,
-            "status": row.status if row else "never_run",
-            "owner": row.owner if row else None,
-            "last_run": row.last_finished_at if row else None,
-            "last_result": result,
-            "last_error": row.last_error if row else None,
-        })
+        jobs.append(
+            {
+                "name": name,
+                "status": row.status if row else "never_run",
+                "owner": row.owner if row else None,
+                "last_run": row.last_finished_at if row else None,
+                "last_result": result,
+                "last_error": row.last_error if row else None,
+            }
+        )
     return {
         "running": settings.SCHEDULER_ENABLED and _task is not None and not _task.done(),
         "mode": "embedded" if settings.SCHEDULER_ENABLED else "external",

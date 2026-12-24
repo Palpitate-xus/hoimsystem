@@ -116,7 +116,9 @@ def create_research_run(db, user, value, *, preview=False):
         freeze_artifact(db, actor, identifier, selected.research_cohort_case_id, question=selected.question)
         expected = {column.name: getattr(run, column.name) for column in run.__table__.columns}
         actual = load_artifact(db, actor, identifier, execution=True)[0]
-        if {column.name: getattr(actual, column.name) for column in actual.__table__.columns} != expected or locked_row_count(current_research_rows(count_query, shared=True), AIRun.run_id, aggregate=True) != used + 1:
+        if {column.name: getattr(actual, column.name) for column in actual.__table__.columns} != expected or locked_row_count(
+            current_research_rows(count_query, shared=True), AIRun.run_id, aggregate=True
+        ) != used + 1:
             raise HTTPException(409, "科研Run原始字段、具体Artifact或实际当前COUNT同事务回读不一致")
         db.commit()
         return identifier

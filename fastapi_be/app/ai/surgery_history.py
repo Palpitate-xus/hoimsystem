@@ -102,7 +102,9 @@ def filter_history(db, user, query, *, department_id=None, surgery_pool_id=None,
     binding = type_coerce(document, JSON)["payload"]["context"]["surgery_binding"]
 
     def integer_member(key, value):
-        return _JsonScalarKind(document, "$.payload.context.surgery_binding." + key).in_(("integer", "INTEGER")), json_integer(binding[key].as_integer(), document, "$.payload.context.surgery_binding." + key) == value
+        return _JsonScalarKind(document, "$.payload.context.surgery_binding." + key).in_(("integer", "INTEGER")), json_integer(
+            binding[key].as_integer(), document, "$.payload.context.surgery_binding." + key
+        ) == value
 
     query = query.filter(
         _JsonScalarKind(document, "$.payload.context.surgery_binding.department_id").in_(("integer", "INTEGER")),
@@ -114,5 +116,9 @@ def filter_history(db, user, query, *, department_id=None, surgery_pool_id=None,
     if surgery_pool_id is not None:
         query = query.filter(json_string(binding["pool_id"].as_string(), document, "$.payload.context.surgery_binding.pool_id") == surgery_pool_id)
     if source is not None:
-        query = query.filter(json_string(binding["scenario_id"].as_string(), document, "$.payload.context.surgery_binding.scenario_id") == surgery_scenario_id, json_string(binding["pool_id"].as_string(), document, "$.payload.context.surgery_binding.pool_id") == source.pool_id, *integer_member("department_id", source.department_id))
+        query = query.filter(
+            json_string(binding["scenario_id"].as_string(), document, "$.payload.context.surgery_binding.scenario_id") == surgery_scenario_id,
+            json_string(binding["pool_id"].as_string(), document, "$.payload.context.surgery_binding.pool_id") == source.pool_id,
+            *integer_member("department_id", source.department_id),
+        )
     return query

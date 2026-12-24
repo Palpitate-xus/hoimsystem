@@ -24,7 +24,13 @@ def current_learner(db, user):
         config = current_rows(db.query(AIFeatureConfig.allowed_roles_json, AIFeatureConfig.revision).filter_by(feature_key="clinical_training"), shared=True).one_or_none()
     try:
         roles = list(FEATURE_BY_KEY["clinical_training"].default_roles) if config is None else c.parse_packet(config.allowed_roles_json)
-        if type(roles) is not list or any(type(role) is not str or role not in VALID_USER_ROLES for role in roles) or len(set(roles)) != len(roles) or config is not None and (type(config.revision) is not int or config.revision < 1):
+        if (
+            type(roles) is not list
+            or any(type(role) is not str or role not in VALID_USER_ROLES for role in roles)
+            or len(set(roles)) != len(roles)
+            or config is not None
+            and (type(config.revision) is not int or config.revision < 1)
+        ):
             raise ValueError("Current feature roles/revision are not explicit")
     except (ValueError, TypeError, KeyError, UnicodeError) as exc:
         raise HTTPException(409, "当前培训角色配置损坏，未回退到更宽范围") from exc
@@ -53,4 +59,10 @@ def get_public_lesson(db, user, review_id):
     actor = current_learner(db, user)
     header, lesson = reviews.review_header(db, review_id, require_published=True)
     public = _public_current(db, lesson, actor.user_id)
-    return dict(review_id=header["review_id"], public_source_sha256=lesson["public_hash"], lesson=public.model_dump(mode="json"), access_policy="current_training_roles_and_reviewed_synthetic_lesson_v1", model_processing_allowed=bool(header["model_processing_allowed"]))
+    return dict(
+        review_id=header["review_id"],
+        public_source_sha256=lesson["public_hash"],
+        lesson=public.model_dump(mode="json"),
+        access_policy="current_training_roles_and_reviewed_synthetic_lesson_v1",
+        model_processing_allowed=bool(header["model_processing_allowed"]),
+    )

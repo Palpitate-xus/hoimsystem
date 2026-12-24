@@ -75,7 +75,10 @@ class OperationsTaskPart(c.StrictModel):
 
     @model_validator(mode="after")
     def complete_frames_and_whole_part(self):
-        if any(not value or len(value.encode("utf-8")) > 262144 for value in (self.prompt_snapshot_json, self.execution_snapshot_json)) or len(c.canonical_json(self).encode("utf-8")) > c.MAX_WHOLE_BYTES:
+        if (
+            any(not value or len(value.encode("utf-8")) > 262144 for value in (self.prompt_snapshot_json, self.execution_snapshot_json))
+            or len(c.canonical_json(self).encode("utf-8")) > c.MAX_WHOLE_BYTES
+        ):
             raise ValueError("Complete frozen frames and whole part must fit without clipping")
         return self
 

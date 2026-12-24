@@ -215,6 +215,7 @@ def transition_pivas(req: dict, current_user: User = Depends(require_roles(*PIVA
 
 # ---------------- ICU/PACU 评分 ----------------
 
+
 def _compute_score(score_type: str, detail: dict) -> tuple[int, str]:
     """Compatibility helper for the strict, explicitly versioned manual sum."""
     return compute_manual_score(score_type, detail)

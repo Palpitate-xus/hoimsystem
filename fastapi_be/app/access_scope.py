@@ -40,10 +40,7 @@ class _PatientScope:
     def patients(self):
         if not self.doctor_ids:
             return select(Patient.__table__.c.patient_id).where(false())
-        return union(*(
-            select(model.__table__.c.patient_id).where(model.__table__.c.doctor_id.in_(self.doctor_ids))
-            for model in _CARE_MODELS
-        ))
+        return union(*(select(model.__table__.c.patient_id).where(model.__table__.c.doctor_id.in_(self.doctor_ids)) for model in _CARE_MODELS))
 
 
 @lru_cache(maxsize=4)
@@ -139,16 +136,19 @@ def apply_patient_scope(db: Session, user, data_scope: str = "existing") -> None
     for method in ("bulk_save_objects", "bulk_insert_mappings", "bulk_update_mappings"):
         original = getattr(db, method)
         if method == "bulk_save_objects":
+
             def guarded(objects, *args, _original=original, **kwargs):
                 objects = list(objects)
                 if any(type(item) in scope.models for item in objects):
                     _reject_legacy_bulk()
                 return _original(objects, *args, **kwargs)
         else:
+
             def guarded(mapper, *args, _original=original, **kwargs):
                 if inspect(mapper).class_ in scope.models:
                     _reject_legacy_bulk()
                 return _original(mapper, *args, **kwargs)
+
         setattr(db, method, guarded)
 
 
@@ -166,6 +166,7 @@ def _restrict_patient_statements(state):
     # Reject them instead of silently returning unfiltered data.
     protected_tables = {model.__table__ for model in scope.models}
     unsafe = not state.is_orm_statement
+
     def unscoped_column(node):
         table = node if isinstance(node, Table) else getattr(node, "table", None) if isinstance(node, Column) else None
         return table in protected_tables and not getattr(node, "_annotations", {}).get("parentmapper")

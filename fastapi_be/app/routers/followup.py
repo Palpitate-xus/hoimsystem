@@ -25,8 +25,7 @@ def parse_date_str(val):
 
 
 @router.post("/followUpAppointment/create")
-def create_follow_up_appointment(req: FollowUpAppointmentCreateRequest, current_user: User = Depends(require_roles(*CLINICAL_ROLES)),
-    db: Session = Depends(get_db)):
+def create_follow_up_appointment(req: FollowUpAppointmentCreateRequest, current_user: User = Depends(require_roles(*CLINICAL_ROLES)), db: Session = Depends(get_db)):
     appointment = Appointment(
         patient_id=req.patient_id,
         doctor_id=req.doctor_id,
@@ -85,8 +84,7 @@ def get_follow_up_list(current_user: User = Depends(require_roles(*CLINICAL_ROLE
 
 
 @router.post("/followUp/record")
-def record_follow_up(req: FollowUpRecordRequest, current_user: User = Depends(require_roles(*CLINICAL_ROLES)),
-    db: Session = Depends(get_db)):
+def record_follow_up(req: FollowUpRecordRequest, current_user: User = Depends(require_roles(*CLINICAL_ROLES)), db: Session = Depends(get_db)):
     follow_up = db.query(FollowUp).filter(FollowUp.follow_up_id == req.follow_up_id).first()
     if not follow_up:
         return {"code": 500, "msg": "随访计划不存在"}

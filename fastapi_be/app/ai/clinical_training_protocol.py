@@ -23,7 +23,13 @@ def model_wire(source, selection, task_prompt=TASK_PROMPT):
     instructions = instructions_for(task_prompt)
     wire = dict(
         instructions=instructions,
-        input=dict(schema_version="clinical_training_model_input_v1", native_task_version=PROMPT_VERSION, selection=selection.model_dump(mode="json"), objective_description=OBJECTIVES[selection.objective], source=source.model_dump(mode="json")),
+        input=dict(
+            schema_version="clinical_training_model_input_v1",
+            native_task_version=PROMPT_VERSION,
+            selection=selection.model_dump(mode="json"),
+            objective_description=OBJECTIVES[selection.objective],
+            source=source.model_dump(mode="json"),
+        ),
         response_schema=TrainingFeedbackDraft.model_json_schema(),
     )
     if len(c.canonical_json(wire).encode("utf-8")) > MAX_BYTES:

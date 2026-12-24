@@ -85,7 +85,9 @@ def _current_document_identity(db, identifier):
 
     from app.ai.native_task_routing import _domains
 
-    statement = union_all(*(select(literal(domain), model.run_id, getattr(model, key), model.requested_by).where(model.run_id == identifier) for domain, model, key in _domains() if domain != "research_variables"))
+    statement = union_all(
+        *(select(literal(domain), model.run_id, getattr(model, key), model.requested_by).where(model.run_id == identifier) for domain, model, key in _domains() if domain != "research_variables")
+    )
     with db.no_autoflush:
         rows = set()
         bind = db.get_bind()

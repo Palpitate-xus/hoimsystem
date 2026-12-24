@@ -29,7 +29,20 @@ RUN_TEXT = (*RAW_FIELDS, "result_json")
 ARTIFACT_TEXT = ("source_json", "source_binding_json", "prompt_snapshot_json", "execution_snapshot_json")
 PHASE_FIELDS = ("created_audit_event_id", "claim_event_id", "claimed_at", "lease_token", "dispatch_event_id", "usage_event_id")
 IDENTITY_FIELDS = tuple(column.name for column in AITrainingRunArtifact.__table__.columns if column.name not in (*ARTIFACT_TEXT, *PHASE_FIELDS))
-IMMUTABLE_RUN = ("run_id", "feature_key", "provider_id", "provider_revision", "prompt_version", "prompt_hash", "context_digest", "patient_id", "encounter_ref", "requested_by", "preview", "create_time")
+IMMUTABLE_RUN = (
+    "run_id",
+    "feature_key",
+    "provider_id",
+    "provider_revision",
+    "prompt_version",
+    "prompt_hash",
+    "context_digest",
+    "patient_id",
+    "encounter_ref",
+    "requested_by",
+    "preview",
+    "create_time",
+)
 CREATION_ACTION = "training.task.artifact.create"
 
 
@@ -80,9 +93,27 @@ def _identity(header):
 
 
 def _parts(header):
-    short = dict(schema_version="clinical_training_task_ref_v1", clinical_training_submission_id=header["submission_id"], objective=header["objective"], **{key: header[key] for key in ("source_projection_hash", "source_binding_hash", "prompt_snapshot_hash", "execution_snapshot_hash")})
-    evidence = [dict(kind="reviewed_actual_training_practice", source_id=header["submission_id"], source_projection_hash=header["source_projection_hash"], source_binding_hash=header["source_binding_hash"], feedback_hash=header["feedback_hash"])]
-    metadata = dict(schema_version="clinical_training_task_metadata_v1", clinical_training_submission_id=header["submission_id"], objective=header["objective"], **{key: header[key] for key in ("instructions_digest", "provider_id", "provider_revision")})
+    short = dict(
+        schema_version="clinical_training_task_ref_v1",
+        clinical_training_submission_id=header["submission_id"],
+        objective=header["objective"],
+        **{key: header[key] for key in ("source_projection_hash", "source_binding_hash", "prompt_snapshot_hash", "execution_snapshot_hash")},
+    )
+    evidence = [
+        dict(
+            kind="reviewed_actual_training_practice",
+            source_id=header["submission_id"],
+            source_projection_hash=header["source_projection_hash"],
+            source_binding_hash=header["source_binding_hash"],
+            feedback_hash=header["feedback_hash"],
+        )
+    ]
+    metadata = dict(
+        schema_version="clinical_training_task_metadata_v1",
+        clinical_training_submission_id=header["submission_id"],
+        objective=header["objective"],
+        **{key: header[key] for key in ("instructions_digest", "provider_id", "provider_revision")},
+    )
     context = {key: header[key] for key in ("source_binding_hash", "instructions_digest", "execution_snapshot_hash", "objective")}
     return dict(zip(RAW_FIELDS, (bounded(short), bounded(evidence), bounded(metadata)), strict=True)), c.content_hash(context)
 
@@ -94,13 +125,42 @@ def _verify_created(db, header, technical_run, *, check_run=True):
         event = current_rows(db.query(AIAuditEvent).filter_by(event_id=header["created_audit_event_id"]), shared=True).one_or_none()
     try:
         receipt = _json(event.detail_json, 65535) if event is not None else None
-        if type(receipt) is not dict or set(receipt) != {"schema_version", "artifact", "original_run_header"} or receipt["schema_version"] != "clinical_training_artifact_created_v1" or receipt["artifact"] != _identity(header) or header["actor_role"] not in TRAINING_STAFF_ROLES:
+        if (
+            type(receipt) is not dict
+            or set(receipt) != {"schema_version", "artifact", "original_run_header"}
+            or receipt["schema_version"] != "clinical_training_artifact_created_v1"
+            or receipt["artifact"] != _identity(header)
+            or header["actor_role"] not in TRAINING_STAFF_ROLES
+        ):
             raise ValueError("Original exact technical identity differs")
         original = receipt["original_run_header"]
         if type(original) is not dict or set(original) != {column.name for column in AIRun.__table__.columns} or c.content_hash(original) != header["run_header_hash"]:
             raise ValueError("The complete original25-field Run differs")
         raw, context_hash = _parts(header)
-        expected = dict(feature_key=FEATURE, run_id=header["run_id"], provider_id=header["provider_id"], provider_revision=header["provider_revision"], prompt_version=header["prompt_version"], prompt_hash=header["instructions_digest"], context_digest=context_hash, patient_id=None, encounter_ref=None, requested_by=header["requested_by"], status="queued", result_json="{}", error_code=None, error_message=None, input_tokens=0, output_tokens=0, latency_ms=None, start_time=None, lease_token=None, finish_time=None, create_time=_clock(header["recorded_at"].replace(microsecond=0)), **raw)
+        expected = dict(
+            feature_key=FEATURE,
+            run_id=header["run_id"],
+            provider_id=header["provider_id"],
+            provider_revision=header["provider_revision"],
+            prompt_version=header["prompt_version"],
+            prompt_hash=header["instructions_digest"],
+            context_digest=context_hash,
+            patient_id=None,
+            encounter_ref=None,
+            requested_by=header["requested_by"],
+            status="queued",
+            result_json="{}",
+            error_code=None,
+            error_message=None,
+            input_tokens=0,
+            output_tokens=0,
+            latency_ms=None,
+            start_time=None,
+            lease_token=None,
+            finish_time=None,
+            create_time=_clock(header["recorded_at"].replace(microsecond=0)),
+            **raw,
+        )
         if type(original.get("preview")) is not int or original["preview"] not in {0, 1} or any(type(original[key]) is not type(value) or original[key] != value for key, value in expected.items()):
             raise ValueError("The closed initial Run state differs")
         if check_run and (technical_run is None or any(encoded_header(technical_run)[key] != original[key] for key in IMMUTABLE_RUN)):
@@ -138,7 +198,9 @@ def _before_bodies(db, user, run_id, *, execution):
     if execution:
         current_config = cfg.configuration(db, actor, preview=bool(receipt["original_run_header"]["preview"]))
         _, _, prompt, current_execution = current_config
-        if (prompt["prompt_id"], prompt["prompt_version"], prompt["instructions_digest"]) != (h["prompt_id"], h["prompt_version"], h["instructions_digest"]) or not retry_snapshot_hash_matches(current_execution, h["execution_snapshot_hash"], c.content_hash):
+        if (prompt["prompt_id"], prompt["prompt_version"], prompt["instructions_digest"]) != (h["prompt_id"], h["prompt_version"], h["instructions_digest"]) or not retry_snapshot_hash_matches(
+            current_execution, h["execution_snapshot_hash"], c.content_hash
+        ):
             raise HTTPException(409, "培训当前配置、模型或Prompt与原冻结锚不同；未读取正文")
     technical = run_header(db, run_id)
     _verify_created(db, h, technical)
@@ -151,21 +213,48 @@ def _frame_proof(artifact, receipt, binding):
         frozen_binding = _json(artifact.source_binding_json, FRAME_BYTES)
         prompt = _json(artifact.prompt_snapshot_json, FRAME_BYTES)
         execution = _json(artifact.execution_snapshot_json, FRAME_BYTES)
-        if len(artifact.source_json.encode()) != artifact.source_bytes or registry.raw_sha(artifact.source_json) != artifact.source_projection_hash or c.content_hash(source) != artifact.source_projection_hash or frozen_binding != binding or c.content_hash(binding) != artifact.source_binding_hash:
+        if (
+            len(artifact.source_json.encode()) != artifact.source_bytes
+            or registry.raw_sha(artifact.source_json) != artifact.source_projection_hash
+            or c.content_hash(source) != artifact.source_projection_hash
+            or frozen_binding != binding
+            or c.content_hash(binding) != artifact.source_binding_hash
+        ):
             raise ValueError("Complete Source or binding differs")
         if registry.raw_sha(artifact.prompt_snapshot_json) != artifact.prompt_snapshot_hash or registry.raw_sha(artifact.execution_snapshot_json) != artifact.execution_snapshot_hash:
             raise ValueError("Complete frozen frame hashes differ")
-        if type(prompt) is not dict or set(prompt) != {"schema_version", "prompt_id", "prompt_version", "origin", "catalog_version", "native_task_version", "system_prompt", "task_prompt", "instructions_digest"} or type(execution) is not dict or set(execution) != {"schema_version", "feature_key", "preview", "requester_epoch", "configuration", "provider_snapshot", "feature_validation"}:
+        if (
+            type(prompt) is not dict
+            or set(prompt) != {"schema_version", "prompt_id", "prompt_version", "origin", "catalog_version", "native_task_version", "system_prompt", "task_prompt", "instructions_digest"}
+            or type(execution) is not dict
+            or set(execution) != {"schema_version", "feature_key", "preview", "requester_epoch", "configuration", "provider_snapshot", "feature_validation"}
+        ):
             raise ValueError("Closed frozen frames required")
-        if prompt["schema_version"] != "clinical_training_prompt_snapshot_v1" or execution["schema_version"] != "clinical_training_execution_snapshot_v1" or execution["feature_key"] != FEATURE or prompt["system_prompt"] != SYSTEM_PROMPT or prompt["native_task_version"] != PROMPT_VERSION:
+        if (
+            prompt["schema_version"] != "clinical_training_prompt_snapshot_v1"
+            or execution["schema_version"] != "clinical_training_execution_snapshot_v1"
+            or execution["feature_key"] != FEATURE
+            or prompt["system_prompt"] != SYSTEM_PROMPT
+            or prompt["native_task_version"] != PROMPT_VERSION
+        ):
             raise ValueError("Fixed training System/schema differs")
-        if (prompt["prompt_id"], prompt["prompt_version"], prompt["instructions_digest"]) != (artifact.prompt_id, artifact.prompt_version, artifact.instructions_digest) or registry.raw_sha(instructions_for(prompt["task_prompt"])) != artifact.instructions_digest:
+        if (prompt["prompt_id"], prompt["prompt_version"], prompt["instructions_digest"]) != (artifact.prompt_id, artifact.prompt_version, artifact.instructions_digest) or registry.raw_sha(
+            instructions_for(prompt["task_prompt"])
+        ) != artifact.instructions_digest:
             raise ValueError("Immutable actual Task differs")
         if prompt["origin"] != ("packaged_task" if artifact.prompt_id is None and artifact.prompt_version == 0 else "database_version"):
             raise ValueError("Prompt version origin differs")
-        if execution["requester_epoch"] != dict(user_id=artifact.requested_by, user_role=artifact.actor_role, token_invalid_before=_clock(artifact.actor_epoch)) or type(execution["preview"]) is not bool or int(execution["preview"]) != receipt["original_run_header"]["preview"]:
+        if (
+            execution["requester_epoch"] != dict(user_id=artifact.requested_by, user_role=artifact.actor_role, token_invalid_before=_clock(artifact.actor_epoch))
+            or type(execution["preview"]) is not bool
+            or int(execution["preview"]) != receipt["original_run_header"]["preview"]
+        ):
             raise ValueError("Actual requester or preview differs")
-        if execution["provider_snapshot"]["provider_id"] != artifact.provider_id or execution["provider_snapshot"]["revision"] != artifact.provider_revision or execution["configuration"]["revision"] != artifact.config_revision:
+        if (
+            execution["provider_snapshot"]["provider_id"] != artifact.provider_id
+            or execution["provider_snapshot"]["revision"] != artifact.provider_revision
+            or execution["configuration"]["revision"] != artifact.config_revision
+        ):
             raise ValueError("Actual configuration revisions differ")
         selection = TrainingTaskSelection(clinical_training_submission_id=artifact.submission_id, objective=artifact.objective)
         model_wire(source, selection, prompt["task_prompt"])
@@ -190,7 +279,9 @@ def load_artifact(db, user, run_id, *, execution=False):
         raise HTTPException(409, "培训任务原raw3或上下文摘要改变")
     if execution:
         _, _, current_prompt, current_execution = current_config
-        if {key: value for key, value in current_prompt.items() if key != "catalog_version"} != {key: value for key, value in prompt.items() if key != "catalog_version"} or not retry_snapshots_equal(current_execution, execution_snapshot):
+        if {key: value for key, value in current_prompt.items() if key != "catalog_version"} != {key: value for key, value in prompt.items() if key != "catalog_version"} or not retry_snapshots_equal(
+            current_execution, execution_snapshot
+        ):
             raise HTTPException(409, "培训当前配置与原完整冻结快照不同")
     return run, artifact, source, prompt, execution_snapshot, selection
 
@@ -211,10 +302,57 @@ def _stage_run(db, user, value, *, preview=False):
     if used >= context.config.daily_limit:
         raise HTTPException(429, "培训AI功能今日提交额度已用完")
     binding = context.binding()
-    values = dict(schema_version=ARTIFACT_SCHEMA, submission_id=binding["submission_id"], review_id=binding["review_id"], lesson_id=binding["lesson_id"], review_hash=binding["review_hash"], lesson_private_hash=binding["lesson_private_hash"], lesson_public_hash=binding["lesson_public_hash"], lesson_references_hash=binding["lesson_references_hash"], requested_by=context.actor.user_id, actor_role=context.actor.user_role, actor_epoch=context.actor.token_invalid_before, recorded_at=clock, submission_hash=binding["submission_hash"], feedback_hash=binding["feedback_hash"], reference_state_hash=binding["reference_state_hash"], **{key: binding[key] for key in ("lesson_creation_event_id", "review_creation_event_id", "submission_creation_event_id")}, objective=context.selection.objective, source_binding_json=bounded(binding, FRAME_BYTES), source_binding_hash=c.content_hash(binding), source_json=bounded(context.source, c.WHOLE_BYTES), source_projection_hash=c.content_hash(context.source), prompt_id=context.prompt["prompt_id"], prompt_version=context.prompt["prompt_version"], prompt_snapshot_json=bounded(context.prompt, FRAME_BYTES), prompt_snapshot_hash=c.content_hash(context.prompt), provider_id=context.provider.provider_id, provider_revision=context.provider.revision, config_revision=context.config.revision, execution_snapshot_json=bounded(context.execution, FRAME_BYTES), execution_snapshot_hash=c.content_hash(context.execution), instructions_digest=context.prompt["instructions_digest"])
+    values = dict(
+        schema_version=ARTIFACT_SCHEMA,
+        submission_id=binding["submission_id"],
+        review_id=binding["review_id"],
+        lesson_id=binding["lesson_id"],
+        review_hash=binding["review_hash"],
+        lesson_private_hash=binding["lesson_private_hash"],
+        lesson_public_hash=binding["lesson_public_hash"],
+        lesson_references_hash=binding["lesson_references_hash"],
+        requested_by=context.actor.user_id,
+        actor_role=context.actor.user_role,
+        actor_epoch=context.actor.token_invalid_before,
+        recorded_at=clock,
+        submission_hash=binding["submission_hash"],
+        feedback_hash=binding["feedback_hash"],
+        reference_state_hash=binding["reference_state_hash"],
+        **{key: binding[key] for key in ("lesson_creation_event_id", "review_creation_event_id", "submission_creation_event_id")},
+        objective=context.selection.objective,
+        source_binding_json=bounded(binding, FRAME_BYTES),
+        source_binding_hash=c.content_hash(binding),
+        source_json=bounded(context.source, c.WHOLE_BYTES),
+        source_projection_hash=c.content_hash(context.source),
+        prompt_id=context.prompt["prompt_id"],
+        prompt_version=context.prompt["prompt_version"],
+        prompt_snapshot_json=bounded(context.prompt, FRAME_BYTES),
+        prompt_snapshot_hash=c.content_hash(context.prompt),
+        provider_id=context.provider.provider_id,
+        provider_revision=context.provider.revision,
+        config_revision=context.config.revision,
+        execution_snapshot_json=bounded(context.execution, FRAME_BYTES),
+        execution_snapshot_hash=c.content_hash(context.execution),
+        instructions_digest=context.prompt["instructions_digest"],
+    )
     values["source_bytes"] = len(values["source_json"].encode())
     raw, context_hash = _parts(values)
-    run = AIRun(feature_key=FEATURE, requested_by=context.actor.user_id, provider_id=context.provider.provider_id, provider_revision=context.provider.revision, prompt_version=context.prompt["prompt_version"], prompt_hash=context.prompt["instructions_digest"], context_digest=context_hash, preview=int(preview), status="queued", create_time=clock.replace(microsecond=0), **raw, result_json="{}", input_tokens=0, output_tokens=0)
+    run = AIRun(
+        feature_key=FEATURE,
+        requested_by=context.actor.user_id,
+        provider_id=context.provider.provider_id,
+        provider_revision=context.provider.revision,
+        prompt_version=context.prompt["prompt_version"],
+        prompt_hash=context.prompt["instructions_digest"],
+        context_digest=context_hash,
+        preview=int(preview),
+        status="queued",
+        create_time=clock.replace(microsecond=0),
+        **raw,
+        result_json="{}",
+        input_tokens=0,
+        output_tokens=0,
+    )
     db.add(run)
     db.flush()
     run_id = values["run_id"] = run.run_id
@@ -231,7 +369,10 @@ def _stage_run(db, user, value, *, preview=False):
 
     remember_staged_identity(db, artifact)
     saved = load_artifact(db, context.actor, run_id, execution=True)
-    if encoded_header({column.name: getattr(saved[0], column.name) for column in AIRun.__table__.columns}) != original or locked_row_count(current_rows(count_query, shared=True), AIRun.run_id, aggregate=True) != used + 1:
+    if (
+        encoded_header({column.name: getattr(saved[0], column.name) for column in AIRun.__table__.columns}) != original
+        or locked_row_count(current_rows(count_query, shared=True), AIRun.run_id, aggregate=True) != used + 1
+    ):
         raise HTTPException(409, "培训真实Run、Artifact或当前额度读回不同")
     return run_id
 

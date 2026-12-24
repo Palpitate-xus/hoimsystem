@@ -287,3 +287,43 @@ test('real HTTP 403 preserves authentication and rejects once without retrying o
   expect(harness.count('GET', '/api/always-error-forbidden')).toBe(1);
   expect(harness.count('POST', '/api/always-error-forbidden')).toBe(1);
 });
+
+test("concurrent edits keep the loading overlay until both edits settle", async ({ page }) => {
+  const result = await page.evaluate(async () => {
+    const { request, effects } = window.__requestRegression;
+    const controller = new AbortController();
+    const slowEdit = request({ url: "/doEdit/slow", method: "post", signal: controller.signal }).catch(error => error.code);
+    await request({ url: "/doEdit/quick", method: "post" });
+    await request({ url: "/echo" });
+    const pending = { opened: effects.loadingOpened, closed: effects.loadingClosed };
+    controller.abort();
+    const code = await slowEdit;
+    return { pending, code, closed: effects.loadingClosed };
+  });
+  expect(result).toEqual({ pending: { opened: 1, closed: 0 }, code: "ERR_CANCELED", closed: 1 });
+});
+
+for (const nextToken of ["", "another-session"]) {
+  const change = nextToken ? "account switch" : "logout";
+  test(`a delayed retry is cancelled after ${change}`, async ({ page }) => {
+    await page.evaluate(() => {
+      const { request } = window.__requestRegression;
+      window.retryResult = request({ url: "/retry-account", params: { failures: 1, retry_after: 0.75 } })
+        .then(() => "replayed", error => error.code);
+    });
+    await expect.poll(() => harness.count("GET", "/api/retry-account")).toBe(1);
+    await page.evaluate(value => { window.__requestRegression.state.user.accessToken = value; }, nextToken);
+    expect(await page.evaluate(() => window.retryResult)).toBe("ERR_CANCELED");
+    expect(harness.count("GET", "/api/retry-account")).toBe(1);
+  });
+}
+
+test("a late response from an old session never reaches the new account", async ({ page }) => {
+  await page.evaluate(() => {
+    const { request } = window.__requestRegression;
+    window.lateResult = request({ url: "/slow-account" }).then(() => "delivered", error => error.code);
+  });
+  await expect.poll(() => harness.count("GET", "/api/slow-account")).toBe(1);
+  await page.evaluate(() => { window.__requestRegression.state.user.accessToken = "new-account"; });
+  expect(await page.evaluate(() => window.lateResult)).toBe("ERR_CANCELED");
+});

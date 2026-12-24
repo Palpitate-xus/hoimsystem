@@ -14,18 +14,25 @@ import store from "@/store";
 import eventBus from "@/utils/eventBus";
 import qs from "qs";
 import router from "@/router";
-import { isArray } from "@/utils/validate";
 import { ElLoading, ElMessage } from "element-plus";
 import { isPlainObject, pickBy } from "lodash-es";
 
+const successCodes = new Set(Array.isArray(successCode) ? successCode : [successCode]);
+const pendingEdits = new Set();
 let loadingInstance;
 
-/**
+function showLoading(config) {
+  if (!debounce.some((path) => config.url?.includes(path))) return;
+  if (!pendingEdits.size) loadingInstance = ElLoading.service();
+  pendingEdits.add(config);
+}
 
- * @description 处理code异常
- * @param {*} code
- * @param {*} msg
- */
+function finishLoading(config) {
+  if (!pendingEdits.delete(config) || pendingEdits.size) return;
+  loadingInstance.close();
+  loadingInstance = undefined;
+}
+
 const handleCode = (code, msg) => {
   switch (code) {
     case invalidCode:
@@ -50,10 +57,7 @@ const handleCode = (code, msg) => {
 };
 
 // 请求重试配置
-const retryConfig = {
-  retry: 3, // 重试次数
-  retryDelay: 500, // 指数退避基准时间
-};
+const retryConfig = { retry: 3, retryDelay: 500 };
 
 const IDEMPOTENT_METHODS = new Set(["get", "head", "options"]);
 const RETRYABLE_STATUS = new Set([408, 425, 429, 500, 502, 503, 504]);
@@ -62,7 +66,7 @@ const canRetry = (error) => {
   const config = error?.config;
   if (
     !config ||
-    !config.retry ||
+    !(config.retry > (config.__retryCount || 0)) ||
     error.code === "ERR_CANCELED" ||
     error.code === "ECONNABORTED" ||
     error.code === "ERR_BLOCKED_ORIGIN" ||
@@ -85,7 +89,6 @@ const retryDelay = (error, attempt) => {
   return base * 2 ** (attempt - 1) + Math.floor(Math.random() * 200);
 };
 
-// 创建axios实例
 const instance = axios.create({
   baseURL,
   timeout: requestTimeout,
@@ -96,7 +99,6 @@ const instance = axios.create({
   },
 });
 
-// 请求重试方法
 instance.defaults.retry = retryConfig.retry;
 instance.defaults.retryDelay = retryConfig.retryDelay;
 
@@ -126,140 +128,107 @@ const assertHospitalDestination = (config) => {
   }
 };
 
-// 请求拦截器
-instance.interceptors.request.use(
-  (config) => {
-    assertHospitalDestination(config);
-    if (store.state.user.accessToken) {
-      config.headers[tokenName] = store.state.user.accessToken;
-    }
-
-    // 不过滤 0 / false / 空字符串，只过滤 null / undefined
-    if (isPlainObject(config.data))
-      config.data = pickBy(config.data, (v) => v !== null && v !== undefined);
-    if (
-      config.data &&
-      config.headers["Content-Type"] === "application/x-www-form-urlencoded;charset=UTF-8"
-    )
-      config.data = qs.stringify(config.data);
-    if (debounce.some((item) => config.url.includes(item))) loadingInstance = ElLoading.service();
-
-    return config;
-  },
-  (error) => {
-    return Promise.reject(error);
+// Axios reuses the original headers on retry. Check them before attaching
+// credentials so an old request cannot be replayed under another login.
+function assertCurrentSession(config) {
+  const sentToken = config?.headers?.[tokenName] || "";
+  if (config && sentToken !== (store.state.user.accessToken || "")) {
+    throw new axios.CanceledError("登录状态已变化");
   }
-);
+}
 
-// 响应拦截器
-instance.interceptors.response.use(
-  (response) => {
-    if (loadingInstance) loadingInstance.close();
+function waitForRetry(delay, signal) {
+  return new Promise((resolve, reject) => {
+    const abort = () => {
+      clearTimeout(timer);
+      reject(new axios.CanceledError());
+    };
+    const timer = setTimeout(() => {
+      signal?.removeEventListener("abort", abort);
+      resolve();
+    }, delay);
+    signal?.addEventListener("abort", abort, { once: true });
+  });
+}
 
-    const { data, config } = response;
+function prepareRequest(config) {
+  assertHospitalDestination(config);
+  if (config.__retryCount) assertCurrentSession(config);
+  if (config.signal?.aborted) throw new axios.CanceledError();
+  const token = store.state.user.accessToken;
+  if (token) config.headers[tokenName] = token;
+  else delete config.headers[tokenName];
 
-    if (config.responseType === "blob" || config.responseType === "arraybuffer") {
-      return data;
-    }
-
-    // 判断data是否为undefined或null
-    if (data === undefined || data === null) {
-      ElMessage.error("后端接口返回数据为空");
-      return Promise.reject("后端接口返回数据为空");
-    }
-
-    // 安全地解构code和msg，避免undefined异常
-    const code = data.code !== undefined ? data.code : null;
-    const msg = data.msg !== undefined ? data.msg : "未知错误";
-
-    // 操作正常Code数组
-    const codeVerificationArray = isArray(successCode) ? [...successCode] : [...[successCode]];
-
-    // 是否操作正常
-    if (code !== null && codeVerificationArray.includes(code)) {
-      return data;
-    } else {
-      handleCode(code, msg);
-      return Promise.reject(
-        `vue-admin-better请求异常拦截:${JSON.stringify({
-          url: config.url,
-          code,
-          msg,
-        })}` || "Error"
-      );
-    }
-  },
-  (error) => {
-    if (loadingInstance) loadingInstance.close();
-    if (axios.isCancel(error)) return Promise.reject(error);
-    if (error?.code === "ERR_BLOCKED_ORIGIN") {
-      ElMessage.error(error.message);
-      return Promise.reject(error);
-    }
-
-    // 处理请求重试
-    const { config } = error;
-    if (canRetry(error)) {
-      // 设置当前重试次数
-      config.__retryCount = config.__retryCount || 0;
-
-      // 检查是否可以重试
-      if (config.__retryCount < config.retry) {
-        // 增加重试次数
-        config.__retryCount += 1;
-
-        // 创建新的Promise进行重试
-        const backoff = new Promise((resolve) => {
-          const delay = retryDelay(error, config.__retryCount);
-          setTimeout(() => {
-            console.log(`重试请求: ${config.url}, 尝试次数: ${config.__retryCount}`);
-            resolve();
-          }, delay);
-        });
-
-        // 重新发起请求
-        return backoff.then(() => instance(config));
-      }
-    }
-
-    // 处理undefined或无法解析的错误情况
-    if (!error) {
-      ElMessage.error("发生未知错误");
-      return Promise.reject("发生未知错误");
-    }
-
-    const { response, message } = error;
-    if (response && response.data) {
-      const { status, data } = response;
-      const detail =
-        typeof data.detail === "string"
-          ? data.detail
-          : Array.isArray(data.detail)
-            ? data.detail
-                .slice(0, 3)
-                .map((item) => item.msg)
-                .join("；")
-            : "";
-      handleCode(status, data.msg || detail || message || "未知错误");
-      return Promise.reject(error);
-    } else {
-      let errorMsg = "后端接口未知异常";
-
-      if (message) {
-        if (message === "Network Error") {
-          errorMsg = "后端接口连接异常";
-        } else if (message.includes("timeout")) {
-          errorMsg = "后端接口请求超时";
-        } else if (message.includes("Request failed with status code")) {
-          const code = message.substr(message.length - 3);
-          errorMsg = `后端接口${code}异常`;
-        }
-      }
-
-      ElMessage.error(errorMsg);
-      return Promise.reject(error);
-    }
+  // Keep explicit zero, false and empty strings in submitted forms.
+  if (isPlainObject(config.data)) {
+    config.data = pickBy(config.data, (value) => value !== null && value !== undefined);
   }
-);
+  if (
+    config.data &&
+    config.headers["Content-Type"] === "application/x-www-form-urlencoded;charset=UTF-8"
+  ) {
+    config.data = qs.stringify(config.data);
+  }
+  showLoading(config);
+  return config;
+}
+
+function readResponse({ data, config }) {
+  finishLoading(config);
+  assertCurrentSession(config);
+  if (config.responseType === "blob" || config.responseType === "arraybuffer") return data;
+  if (data == null) {
+    ElMessage.error("后端接口返回数据为空");
+    throw new Error("后端接口返回数据为空");
+  }
+  if (successCodes.has(data.code)) return data;
+  const message = data.msg || "未知错误";
+  handleCode(data.code, message);
+  throw new Error(message);
+}
+
+function responseMessage(data, fallback) {
+  const detail = data.detail;
+  if (data.msg) return data.msg;
+  if (typeof detail === "string" && detail) return detail;
+  if (Array.isArray(detail)) {
+    const messages = detail
+      .slice(0, 3)
+      .map((item) => item?.msg)
+      .filter(Boolean);
+    if (messages.length) return messages.join("；");
+  }
+  return fallback || "未知错误";
+}
+
+function networkMessage(message = "") {
+  if (message === "Network Error") return "后端接口连接异常";
+  if (message.includes("timeout")) return "后端接口请求超时";
+  if (message.includes("Request failed with status code"))
+    return `后端接口${message.slice(-3)}异常`;
+  return "后端接口未知异常";
+}
+
+async function handleRequestError(error) {
+  const { config, response, message } = error || {};
+  finishLoading(config);
+  if (axios.isCancel(error)) throw error;
+  assertCurrentSession(config);
+  if (error?.code === "ERR_BLOCKED_ORIGIN") {
+    ElMessage.error(message);
+  } else if (canRetry(error)) {
+    config.__retryCount = (config.__retryCount || 0) + 1;
+    await waitForRetry(retryDelay(error, config.__retryCount), config.signal);
+    return instance(config);
+  } else if (response?.data) {
+    handleCode(response.status, responseMessage(response.data, message));
+  } else {
+    ElMessage.error(networkMessage(message));
+  }
+  throw error || new Error("发生未知错误");
+}
+
+instance.interceptors.request.use(prepareRequest);
+instance.interceptors.response.use(readResponse, handleRequestError);
 
 export default instance;

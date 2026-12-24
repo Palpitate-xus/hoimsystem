@@ -1,9 +1,9 @@
 /**
- * @description 导出默认网路配置
+ * @description 导出默认网络配置
  **/
 const network = {
   // 接口地址指向 FastAPI 后端
-  baseURL: process.env.NODE_ENV === "production" ? "/api" : "/api",
+  baseURL: "/api",
   //配后端数据的接收方式application/json;charset=UTF-8或者application/x-www-form-urlencoded;charset=UTF-8
   contentType: "application/json;charset=UTF-8",
   //消息框消失时间

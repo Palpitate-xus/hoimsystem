@@ -119,8 +119,8 @@
       <el-form class="dialog-form" label-width="90px">
         <el-form-item label="编码类型">
           <el-radio-group v-model="bindForm.kind">
-            <el-radio label="diagnosis">诊断编码</el-radio>
-            <el-radio label="operation">手术编码</el-radio>
+            <el-radio value="diagnosis">诊断编码</el-radio>
+            <el-radio value="operation">手术编码</el-radio>
           </el-radio-group>
         </el-form-item>
         <el-form-item label="ICD 编码">

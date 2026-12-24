@@ -234,9 +234,9 @@
         </el-row>
         <el-form-item label="严重程度">
           <el-radio-group v-model="form.severity">
-            <el-radio :label="1">提示</el-radio>
-            <el-radio :label="2">警告</el-radio>
-            <el-radio :label="3">禁止</el-radio>
+            <el-radio :value="1">提示</el-radio>
+            <el-radio :value="2">警告</el-radio>
+            <el-radio :value="3">禁止</el-radio>
           </el-radio-group>
         </el-form-item>
         <el-form-item label="提示消息">

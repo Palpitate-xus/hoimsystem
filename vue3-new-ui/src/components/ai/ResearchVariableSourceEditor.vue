@@ -77,8 +77,8 @@
           "
           :aria-label="'单位声明状态 ' + (index + 1)"
           @update:model-value="field(index, 'declared_unit', $event === 'unknown' ? null : '')"
-          ><el-radio label="unknown">未知，保留null</el-radio
-          ><el-radio v-if="v.value_kind === 'verbatim_text'" label="recorded"
+          ><el-radio value="unknown">未知，保留null</el-radio
+          ><el-radio v-if="v.value_kind === 'verbatim_text'" value="recorded"
             >明确填写声明原文</el-radio
           ></el-radio-group
         ><el-input

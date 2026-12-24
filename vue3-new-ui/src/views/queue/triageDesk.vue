@@ -63,16 +63,16 @@
             </el-form-item>
             <el-form-item label="分诊级别">
               <el-radio-group v-model="form.level">
-                <el-radio-button :label="1">
+                <el-radio-button :value="1">
                   <el-tag type="danger">危急</el-tag>
                 </el-radio-button>
-                <el-radio-button :label="2">
+                <el-radio-button :value="2">
                   <el-tag type="warning">急症</el-tag>
                 </el-radio-button>
-                <el-radio-button :label="3">
+                <el-radio-button :value="3">
                   <el-tag type="">普通</el-tag>
                 </el-radio-button>
-                <el-radio-button :label="4">
+                <el-radio-button :value="4">
                   <el-tag type="success">非急</el-tag>
                 </el-radio-button>
               </el-radio-group>

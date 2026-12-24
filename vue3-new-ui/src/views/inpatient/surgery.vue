@@ -275,10 +275,10 @@
         </el-form-item>
         <el-form-item label="手术级别">
           <el-radio-group v-model="applyForm.surgery_level">
-            <el-radio-button :label="1">一级</el-radio-button>
-            <el-radio-button :label="2">二级</el-radio-button>
-            <el-radio-button :label="3">三级</el-radio-button>
-            <el-radio-button :label="4">四级</el-radio-button>
+            <el-radio-button :value="1">一级</el-radio-button>
+            <el-radio-button :value="2">二级</el-radio-button>
+            <el-radio-button :value="3">三级</el-radio-button>
+            <el-radio-button :value="4">四级</el-radio-button>
           </el-radio-group>
         </el-form-item>
         <el-form-item label="麻醉方式">

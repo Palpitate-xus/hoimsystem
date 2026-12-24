@@ -200,8 +200,8 @@
         ></el-form-item>
         <el-form-item label="交付方式"
           ><el-radio-group v-model="filmForm.delivery_type"
-            ><el-radio label="print">实体胶片</el-radio
-            ><el-radio label="cloud">云胶片</el-radio></el-radio-group
+            ><el-radio value="print">实体胶片</el-radio
+            ><el-radio value="cloud">云胶片</el-radio></el-radio-group
           ></el-form-item
         >
         <el-form-item label="份数"

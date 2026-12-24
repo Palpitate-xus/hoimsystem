@@ -43,8 +43,8 @@
         > </template
       ><p v-else>当前为技术记录目录。</p>
       <el-radio-group v-model="v.kind" aria-label="变量来源类型"
-        ><el-radio label="dictionary">变量字典</el-radio
-        ><el-radio label="batch">完整变量批次</el-radio></el-radio-group
+        ><el-radio value="dictionary">变量字典</el-radio
+        ><el-radio value="batch">完整变量批次</el-radio></el-radio-group
       >
       <el-button :disabled="v.busy || (!auditOnly && !v.project)" @click="v.refresh(1)"
         >刷新变量来源目录</el-button
@@ -208,7 +208,7 @@
         /></template>
         <template v-else
           ><el-checkbox-group v-model="v.patientIds" aria-label="完整明确患者集合"
-            ><el-checkbox v-for="id in v.project.original.payload.patient_ids" :key="id" :label="id"
+            ><el-checkbox v-for="id in v.project.original.payload.patient_ids" :key="id" :value="id"
               >项目患者 {{ id }}</el-checkbox
             ></el-checkbox-group
           ><el-button :disabled="v.busy" @click="v.readPreview">按当前授权预览完整批次</el-button

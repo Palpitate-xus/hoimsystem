@@ -59,7 +59,7 @@
           ><el-checkbox-group v-model="v.selected" aria-label="明确完整原文字段集合"
             ><div v-for="e in v.fields?.items || []" :key="v.choiceKey(e)"
               ><el-checkbox
-                :label="v.choiceKey(e)"
+                :value="v.choiceKey(e)"
                 :disabled="
                   e.parent_binding.status !== 'patient_bound' ||
                   e.window_status !== 'recorded_calendar_in_scope'

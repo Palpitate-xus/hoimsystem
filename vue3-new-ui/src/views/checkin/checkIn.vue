@@ -74,7 +74,7 @@
                 </el-tag>
               </div>
             </div>
-            <el-radio v-model="selectedUuid" :label="appt.uuid" size="large" />
+            <el-radio v-model="selectedUuid" :value="appt.uuid" :label="appt.uuid" size="large" />
           </div>
         </el-card>
         <div v-if="appointments.length > 0" class="page-actions">

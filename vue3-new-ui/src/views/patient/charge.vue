@@ -55,9 +55,9 @@
         </el-form-item>
         <el-form-item label="支付方式">
           <el-radio-group v-model="payForm.channel">
-            <el-radio label="wechat">微信支付</el-radio>
-            <el-radio label="alipay">支付宝</el-radio>
-            <el-radio label="cash">现金支付</el-radio>
+            <el-radio value="wechat">微信支付</el-radio>
+            <el-radio value="alipay">支付宝</el-radio>
+            <el-radio value="cash">现金支付</el-radio>
           </el-radio-group>
         </el-form-item>
       </el-form>

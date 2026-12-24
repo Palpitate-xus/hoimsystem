@@ -363,14 +363,14 @@
         </el-form-item>
         <el-form-item v-if="cssdTransitionForm.status === 3" label="BD试验">
           <el-radio-group v-model="cssdTransitionForm.bd_test">
-            <el-radio :label="1">通过</el-radio>
-            <el-radio :label="0">失败</el-radio>
+            <el-radio :value="1">通过</el-radio>
+            <el-radio :value="0">失败</el-radio>
           </el-radio-group>
         </el-form-item>
         <el-form-item v-if="cssdTransitionForm.status === 4" label="生物监测">
           <el-radio-group v-model="cssdTransitionForm.biological_monitor">
-            <el-radio :label="1">通过</el-radio>
-            <el-radio :label="0">失败</el-radio>
+            <el-radio :value="1">通过</el-radio>
+            <el-radio :value="0">失败</el-radio>
           </el-radio-group>
         </el-form-item>
         <el-form-item v-if="cssdTransitionForm.status === 4" label="无菌效期">

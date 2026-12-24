@@ -51,16 +51,16 @@
         </el-form-item>
         <el-form-item label="排班">
           <el-checkbox-group v-model="form.scheduleArr">
-            <el-checkbox label="星期一01">周一上午</el-checkbox>
-            <el-checkbox label="星期一02">周一下午</el-checkbox>
-            <el-checkbox label="星期二01">周二上午</el-checkbox>
-            <el-checkbox label="星期二02">周二下午</el-checkbox>
-            <el-checkbox label="星期三01">周三上午</el-checkbox>
-            <el-checkbox label="星期三02">周三下午</el-checkbox>
-            <el-checkbox label="星期四01">周四上午</el-checkbox>
-            <el-checkbox label="星期四02">周四下午</el-checkbox>
-            <el-checkbox label="星期五01">周五上午</el-checkbox>
-            <el-checkbox label="星期五02">周五下午</el-checkbox>
+            <el-checkbox value="星期一01">周一上午</el-checkbox>
+            <el-checkbox value="星期一02">周一下午</el-checkbox>
+            <el-checkbox value="星期二01">周二上午</el-checkbox>
+            <el-checkbox value="星期二02">周二下午</el-checkbox>
+            <el-checkbox value="星期三01">周三上午</el-checkbox>
+            <el-checkbox value="星期三02">周三下午</el-checkbox>
+            <el-checkbox value="星期四01">周四上午</el-checkbox>
+            <el-checkbox value="星期四02">周四下午</el-checkbox>
+            <el-checkbox value="星期五01">周五上午</el-checkbox>
+            <el-checkbox value="星期五02">周五下午</el-checkbox>
           </el-checkbox-group>
         </el-form-item>
         <el-form-item label="号源数">

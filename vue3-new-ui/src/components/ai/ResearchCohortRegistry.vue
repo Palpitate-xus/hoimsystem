@@ -202,14 +202,14 @@
             /></el-form-item>
             <el-form-item label="明确数据范围"
               ><el-checkbox-group v-model="v.form.data_families" aria-label="明确数据范围"
-                ><el-checkbox v-for="(label, value) in families" :key="value" :label="value">{{
+                ><el-checkbox v-for="(label, value) in families" :key="value" :value="value">{{
                   label
                 }}</el-checkbox></el-checkbox-group
               ></el-form-item
             >
             <el-form-item label="明确使用用途"
               ><el-checkbox-group v-model="v.form.permitted_uses" aria-label="明确使用用途"
-                ><el-checkbox v-for="(label, value) in uses" :key="value" :label="value">{{
+                ><el-checkbox v-for="(label, value) in uses" :key="value" :value="value">{{
                   label
                 }}</el-checkbox></el-checkbox-group
               ></el-form-item
@@ -292,8 +292,8 @@
                   :value="value" /></el-select></el-form-item
             ><el-form-item label="授权有效期是否已知"
               ><el-radio-group v-model="v.form.period_known" aria-label="有效期是否已知"
-                ><el-radio :label="true">明确填写有效期</el-radio
-                ><el-radio :label="false">未知，保留为空</el-radio></el-radio-group
+                ><el-radio :value="true">明确填写有效期</el-radio
+                ><el-radio :value="false">未知，保留为空</el-radio></el-radio-group
               ></el-form-item
             ><el-form-item label="完整提供授权原文（未提供可留空）"
               ><el-input

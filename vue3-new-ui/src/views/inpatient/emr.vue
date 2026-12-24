@@ -167,10 +167,10 @@
       <el-form class="dialog-form" :model="recordForm" label-width="100px">
         <el-form-item label="病历类型">
           <el-radio-group v-model="recordForm.record_type">
-            <el-radio-button :label="0">入院记录</el-radio-button>
-            <el-radio-button :label="1">首次病程</el-radio-button>
-            <el-radio-button :label="2">日常病程</el-radio-button>
-            <el-radio-button :label="3">出院记录</el-radio-button>
+            <el-radio-button :value="0">入院记录</el-radio-button>
+            <el-radio-button :value="1">首次病程</el-radio-button>
+            <el-radio-button :value="2">日常病程</el-radio-button>
+            <el-radio-button :value="3">出院记录</el-radio-button>
           </el-radio-group>
         </el-form-item>
         <el-form-item label="主诉">
@@ -297,9 +297,9 @@
       <el-form class="dialog-form" :model="roundForm" label-width="100px">
         <el-form-item label="查房类型">
           <el-radio-group v-model="roundForm.round_type">
-            <el-radio-button :label="0">主任医师</el-radio-button>
-            <el-radio-button :label="1">副主任医师</el-radio-button>
-            <el-radio-button :label="2">主治医师</el-radio-button>
+            <el-radio-button :value="0">主任医师</el-radio-button>
+            <el-radio-button :value="1">副主任医师</el-radio-button>
+            <el-radio-button :value="2">主治医师</el-radio-button>
           </el-radio-group>
         </el-form-item>
         <el-form-item label="查房意见" required>

@@ -49,8 +49,8 @@
       /></el-form-item>
       <el-form-item label="有效期是否明确"
         ><el-radio-group v-model="periodKnown" aria-label="导出有效期是否明确"
-          ><el-radio :label="true">明确填写原UTC6</el-radio
-          ><el-radio :label="false">未知，保留NULL</el-radio></el-radio-group
+          ><el-radio :value="true">明确填写原UTC6</el-radio
+          ><el-radio :value="false">未知，保留NULL</el-radio></el-radio-group
         ></el-form-item
       >
       <template v-if="periodKnown === true"

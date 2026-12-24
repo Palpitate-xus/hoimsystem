@@ -67,9 +67,9 @@
         </el-form-item>
         <el-form-item label="转诊类型">
           <el-radio-group v-model="form.referral_type">
-            <el-radio label="门诊转诊">门诊转诊</el-radio>
-            <el-radio label="住院转诊">住院转诊</el-radio>
-            <el-radio label="急诊转诊">急诊转诊</el-radio>
+            <el-radio value="门诊转诊">门诊转诊</el-radio>
+            <el-radio value="住院转诊">住院转诊</el-radio>
+            <el-radio value="急诊转诊">急诊转诊</el-radio>
           </el-radio-group>
         </el-form-item>
         <el-form-item label="转诊原因">

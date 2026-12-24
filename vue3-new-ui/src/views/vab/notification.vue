@@ -145,9 +145,9 @@
 
         <el-form-item label="紧急程度">
           <el-radio-group v-model="notificationForm.priority">
-            <el-radio :label="1">普通</el-radio>
-            <el-radio :label="2">重要</el-radio>
-            <el-radio :label="3">紧急</el-radio>
+            <el-radio :value="1">普通</el-radio>
+            <el-radio :value="2">重要</el-radio>
+            <el-radio :value="3">紧急</el-radio>
           </el-radio-group>
         </el-form-item>
       </el-form>

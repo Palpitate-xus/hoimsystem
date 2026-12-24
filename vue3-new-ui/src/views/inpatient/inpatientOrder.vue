@@ -40,9 +40,9 @@
               >
               <div class="page-actions">
                 <el-radio-group v-model="orderFilterType" size="small">
-                  <el-radio-button label="">全部</el-radio-button>
-                  <el-radio-button :label="0">长期</el-radio-button>
-                  <el-radio-button :label="1">临时</el-radio-button>
+                  <el-radio-button value="">全部</el-radio-button>
+                  <el-radio-button :value="0">长期</el-radio-button>
+                  <el-radio-button :value="1">临时</el-radio-button>
                 </el-radio-group>
                 <el-button type="primary" size="small" @click="openOrderDialog()"
                   >开立医嘱</el-button
@@ -128,25 +128,25 @@
       <el-form class="dialog-form" :model="orderForm" label-width="100px">
         <el-form-item label="医嘱类型">
           <el-radio-group v-model="orderForm.order_type">
-            <el-radio-button :label="0">长期医嘱</el-radio-button>
-            <el-radio-button :label="1">临时医嘱</el-radio-button>
+            <el-radio-button :value="0">长期医嘱</el-radio-button>
+            <el-radio-button :value="1">临时医嘱</el-radio-button>
           </el-radio-group>
         </el-form-item>
         <el-form-item label="医嘱分类">
           <el-radio-group v-model="orderForm.category">
-            <el-radio-button label="drug">药品</el-radio-button>
-            <el-radio-button label="treatment">治疗</el-radio-button>
-            <el-radio-button label="exam">检查</el-radio-button>
-            <el-radio-button label="diet">饮食</el-radio-button>
-            <el-radio-button label="nursing">护理</el-radio-button>
-            <el-radio-button label="other">其他</el-radio-button>
+            <el-radio-button value="drug">药品</el-radio-button>
+            <el-radio-button value="treatment">治疗</el-radio-button>
+            <el-radio-button value="exam">检查</el-radio-button>
+            <el-radio-button value="diet">饮食</el-radio-button>
+            <el-radio-button value="nursing">护理</el-radio-button>
+            <el-radio-button value="other">其他</el-radio-button>
           </el-radio-group>
         </el-form-item>
         <el-form-item label="优先级">
           <el-radio-group v-model="orderForm.priority">
-            <el-radio-button :label="0">常规</el-radio-button>
-            <el-radio-button :label="1">紧急</el-radio-button>
-            <el-radio-button :label="2">抢救</el-radio-button>
+            <el-radio-button :value="0">常规</el-radio-button>
+            <el-radio-button :value="1">紧急</el-radio-button>
+            <el-radio-button :value="2">抢救</el-radio-button>
           </el-radio-group>
         </el-form-item>
         <el-form-item label="医嘱项目">

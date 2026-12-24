@@ -7,8 +7,8 @@
         </el-form-item>
         <el-form-item label="统计口径">
           <el-radio-group v-model="basis">
-            <el-radio-button label="charge">开单日（权责发生）</el-radio-button>
-            <el-radio-button label="paid">缴费日（收付实现）</el-radio-button>
+            <el-radio-button value="charge">开单日（权责发生）</el-radio-button>
+            <el-radio-button value="paid">缴费日（收付实现）</el-radio-button>
           </el-radio-group>
         </el-form-item>
         <el-form-item>

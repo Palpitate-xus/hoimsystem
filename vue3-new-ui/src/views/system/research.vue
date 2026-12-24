@@ -22,7 +22,7 @@
         </el-form-item>
         <el-form-item label="导出格式">
           <el-radio-group v-model="form.format">
-            <el-radio label="csv">CSV 格式</el-radio>
+            <el-radio value="csv">CSV 格式</el-radio>
           </el-radio-group>
         </el-form-item>
         <el-form-item>

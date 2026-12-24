@@ -64,9 +64,9 @@
         /></el-form-item>
         <el-form-item label="检查结果"
           ><el-radio-group v-model="form.check_result"
-            ><el-radio-button :label="0">通过</el-radio-button
-            ><el-radio-button :label="1">警告</el-radio-button
-            ><el-radio-button :label="2">错误</el-radio-button></el-radio-group
+            ><el-radio-button :value="0">通过</el-radio-button
+            ><el-radio-button :value="1">警告</el-radio-button
+            ><el-radio-button :value="2">错误</el-radio-button></el-radio-group
           ></el-form-item
         >
         <el-form-item label="问题说明"

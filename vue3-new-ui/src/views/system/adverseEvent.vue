@@ -88,9 +88,9 @@
         </el-form-item>
         <el-form-item label="严重程度">
           <el-radio-group v-model="form.severity">
-            <el-radio :label="1">轻度</el-radio>
-            <el-radio :label="2">中度</el-radio>
-            <el-radio :label="3">重度</el-radio>
+            <el-radio :value="1">轻度</el-radio>
+            <el-radio :value="2">中度</el-radio>
+            <el-radio :value="3">重度</el-radio>
           </el-radio-group>
         </el-form-item>
       </el-form>

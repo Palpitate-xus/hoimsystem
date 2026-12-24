@@ -100,10 +100,10 @@
         </el-form-item>
         <el-form-item label="入院类型">
           <el-radio-group v-model="admissionForm.admission_type">
-            <el-radio-button :label="0">门诊入院</el-radio-button>
-            <el-radio-button :label="1">急诊入院</el-radio-button>
-            <el-radio-button :label="2">转诊入院</el-radio-button>
-            <el-radio-button :label="3">预约入院</el-radio-button>
+            <el-radio-button :value="0">门诊入院</el-radio-button>
+            <el-radio-button :value="1">急诊入院</el-radio-button>
+            <el-radio-button :value="2">转诊入院</el-radio-button>
+            <el-radio-button :value="3">预约入院</el-radio-button>
           </el-radio-group>
         </el-form-item>
         <el-form-item label="主管医生" required>

@@ -83,11 +83,11 @@
         </el-form-item>
         <el-form-item label="出院情况">
           <el-radio-group v-model="dischargeForm.discharge_status">
-            <el-radio-button :label="0">治愈</el-radio-button>
-            <el-radio-button :label="1">好转</el-radio-button>
-            <el-radio-button :label="2">未愈</el-radio-button>
-            <el-radio-button :label="3">死亡</el-radio-button>
-            <el-radio-button :label="4">转院</el-radio-button>
+            <el-radio-button :value="0">治愈</el-radio-button>
+            <el-radio-button :value="1">好转</el-radio-button>
+            <el-radio-button :value="2">未愈</el-radio-button>
+            <el-radio-button :value="3">死亡</el-radio-button>
+            <el-radio-button :value="4">转院</el-radio-button>
           </el-radio-group>
         </el-form-item>
         <el-form-item label="出院医嘱">

@@ -123,10 +123,10 @@
         </el-form-item>
         <el-form-item label="抗菌级别">
           <el-radio-group v-model="form.antibiotic_level">
-            <el-radio :label="0">非抗菌药</el-radio>
-            <el-radio :label="1">非限制级</el-radio>
-            <el-radio :label="2">限制级</el-radio>
-            <el-radio :label="3">特殊使用级</el-radio>
+            <el-radio :value="0">非抗菌药</el-radio>
+            <el-radio :value="1">非限制级</el-radio>
+            <el-radio :value="2">限制级</el-radio>
+            <el-radio :value="3">特殊使用级</el-radio>
           </el-radio-group>
         </el-form-item>
         <el-form-item label="备注">

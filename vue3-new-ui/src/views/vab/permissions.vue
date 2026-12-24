@@ -60,7 +60,7 @@
         </el-form-item>
         <el-form-item label="权限">
           <el-checkbox-group v-model="currentRole.permissions">
-            <el-checkbox v-for="(label, key) in permissionMap" :key="key" :label="key">
+            <el-checkbox v-for="(label, key) in permissionMap" :key="key" :value="key">
               {{ label }}
             </el-checkbox>
           </el-checkbox-group>
@@ -85,7 +85,7 @@
         </el-form-item>
         <el-form-item label="角色">
           <el-checkbox-group v-model="currentUser.roles">
-            <el-checkbox v-for="(label, key) in roleMap" :key="key" :label="key">
+            <el-checkbox v-for="(label, key) in roleMap" :key="key" :value="key">
               {{ label }}
             </el-checkbox>
           </el-checkbox-group>

@@ -51,7 +51,7 @@
                 </div>
                 <div class="selection-meta"> 余号: {{ s.number }} | 时段: {{ s.time }} </div>
               </div>
-              <el-radio :label="s.schedule_id" />
+              <el-radio :value="s.schedule_id" :label="s.schedule_id" />
             </div>
           </el-card>
         </el-radio-group>

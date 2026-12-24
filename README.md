@@ -10,7 +10,7 @@ AI 平台提供 [80 项能力](doc/ai-capabilities.md)，包括 63 项文本 LLM
 
 LLM 任务按认证、限流、服务故障和响应格式等原因显示处理建议，支持有界重试、状态查询恢复、执行中断与用量审计。处理规则见 [模型报错与恢复](doc/ai-error-handling.md)。
 
-[![Version](https://img.shields.io/badge/version-2.1.0-blue)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-2.2.0-blue)](CHANGELOG.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Vue](https://img.shields.io/badge/Vue-3.x-4FC08D)](https://vuejs.org/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.162.0-009688)](https://fastapi.tiangolo.com/)

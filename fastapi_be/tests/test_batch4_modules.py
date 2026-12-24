@@ -1,5 +1,6 @@
 """第四批：ICD 编码工作台 + 围术期抗菌药依从 + 报损批次台账。"""
 import datetime
+from pathlib import Path
 
 import pytest
 
@@ -174,5 +175,6 @@ class TestVersionEndpoint:
         r = await async_client.get("/api/version")
         assert r.status_code == 200
         data = r.json()["data"]
-        assert data["version"] == "2.1.0"
+        expected = (Path(__file__).resolve().parents[2] / "VERSION").read_text(encoding="utf-8").strip()
+        assert data["version"] == expected
         assert "environment" in data

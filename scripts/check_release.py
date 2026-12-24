@@ -26,6 +26,9 @@ def main():
         raise SystemExit("Backend, frontend, npm lock and VERSION do not agree")
     if not re.search(r"^## \[" + re.escape(version) + r"\] - \d{4}-\d{2}-\d{2}$", (ROOT / "CHANGELOG.md").read_text(), re.MULTILINE):
         raise SystemExit("Missing dated changelog for the current release")
+    for readme in ("README.md", "README.en.md"):
+        if f"/badge/version-{version}-blue" not in (ROOT / readme).read_text(encoding="utf-8"):
+            raise SystemExit(f"{readme}: version badge does not match VERSION")
     source = json.loads((ROOT / "fastapi_be/ffmpeg-source.json").read_text())
     for name in ("Dockerfile", "Dockerfile.speech"):
         dockerfile = (ROOT / "fastapi_be" / name).read_text()

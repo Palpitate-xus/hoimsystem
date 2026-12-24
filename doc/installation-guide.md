@@ -1,7 +1,8 @@
 # HOIM 系统安装部署手册
 
-> **版本**：未发布版（2026-09-03）　**适用对象**：系统实施/运维人员
-> 配套文档：软件说明书（software-manual.md）· 安全上线清单（security-launch-checklist.md）
+适用版本 2.2.0 · 2026-12-24 · 系统实施与运维人员
+
+[软件说明书](software-manual.md) · [安全上线清单](security-launch-checklist.md) · [AI 服务配置](ai-admin-quickstart.md) · [本地演示](local-preview.md)
 
 ---
 
@@ -13,6 +14,8 @@ flowchart LR
     NG -->|/api 经容器内网反代| BE[backend 容器<br/>gunicorn 4 worker]
     BE -->|内网 5432| PG[(PostgreSQL 16)]
     BE -->|发布临床事件| RD[(Redis)]
+    AI[ai-worker 容器] -->|领取任务和保存结果| PG
+    AI -->|按功能配置调用| MODEL[获准的模型服务]
     SC[scheduler 容器] -->|advisory lock / 状态| PG
     SC -->|可靠投递| EXT[LIS / PACS / 医保 / 支付]
 ```
@@ -207,13 +210,19 @@ curl -fsS http://127.0.0.1:8000/metrics | head
 
 ## 六、升级发布
 
-1. 停止旧版应用写入，备份数据库并确认恢复方案；Compose 部署停止 `backend`、`scheduler` 和 `ai-worker`。
-2. 拉取目标发布版本并构建镜像。确认目标库已有有效 Alembic 记录；无跟踪既有库须先完成 **3.4 的受控接管流程**。
+从 2.1.0 升至 2.2.0 时，迁移会新增细粒度权限和账号会话绑定。安排用户重新登录一次。同步备份 API 与 worker 的模型配置、密钥引用及已有的 `AI_CREDENTIAL_KEY`。若使用模拟演示配置，单独保留演示目录下的私有环境和密钥文件。
+
+1. 先在部署仓库确认目标标签可用、工作区干净，记录当前提交号和镜像版本。停止旧版写入进程 `backend`、`scheduler` 和 `ai-worker`，备份数据库并确认恢复方案。
+2. 检出已核对的目标版本并构建镜像。确认目标库已有有效 Alembic 记录。无跟踪既有库须先完成 **3.4 的受控接管流程**。
 3. 先单独运行迁移，成功后再启动应用：
 
 ```bash
+git status --short --branch
+git show --no-patch v2.2.0
+# 核对版本后停止写入，按第五节完成备份，确认成功后再继续
 docker compose stop backend scheduler ai-worker
-git pull
+# 完成备份后
+git switch --detach v2.2.0
 docker compose build
 docker compose run --rm migrate python -m app.db_migrate
 # 上一命令成功退出后执行
@@ -222,10 +231,11 @@ docker compose logs migrate
 ```
 
 4. 确认一次性 `migrate` 服务成功退出，`alembic current` 与当前代码的 `alembic heads` 一致，`/health/ready` 返回 200。迁移失败时保留停止状态，按日志排查，不手工跳过版本。
-5. 冒烟验证（登录/挂号/收费各走一遍）。
-6. 回滚时切回旧发布版本；若迁移不可向后兼容，则按发布方案恢复备份。
+5. 通过 `curl -fsS http://127.0.0.1:8000/api/version` 确认 `data.version` 为 `2.2.0`。核对迁移头 `20261029_session_binding`，重新登录并验证挂号、收费和[岗位权限](permission-management.md)。
+6. 检查 `docker compose ps backend ai-worker`。在已授权的测试环境提交一条已配置任务，确认从排队到返回结果的流程。核对模型配置、当前 Prompt 和使用角色，详见[管理中心配置手册](ai-admin-quickstart.md)。
+7. 回滚时切回旧发布版本。若迁移不可向后兼容，按发布方案恢复备份。
 
-详细流程见 `doc/release-process.md`。
+详细流程见[发布流程](release-process.md)。
 
 ---
 

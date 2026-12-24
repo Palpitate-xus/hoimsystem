@@ -2,6 +2,15 @@
 
 `master` 保存已验收的发布版本，功能在工作分支上按小功能提交。版本采用 `MAJOR.MINOR.PATCH`，项目根目录 `VERSION`、后端 `/api/version` 和前端 npm 元数据保持一致；发布记录写入 `CHANGELOG.md`。
 
+## 版本来源
+
+从根目录的 [VERSION](../VERSION) 读取应用版本。当前版本的变更、升级要求和操作文档见[更新日志](../CHANGELOG.md)和[验证记录](validation/2026-12-24-assistant.md)。
+
+1. 以独立提交记录功能、修复和对应测试。先将面向使用者的变更写入 `CHANGELOG.md` 的 `Unreleased` 区域。
+2. 发布时将本批变更归入带日期的版本标题，保留空的 `Unreleased`。同步 `VERSION`、后端 `app/routers/version.py` 的 `APP_VERSION`、前端 `package.json`、`package-lock.json` 的顶层与根包版本、两份 README 徽章和适用版本说明。
+3. 在前端目录更新生成文件。锁文件的内容摘要也参与界面数据校验，单独更新包版本后同样需要重新生成。
+4. 核对[助手操作手册](ai-assistant.md)、[管理中心配置手册](ai-admin-quickstart.md)、[用户手册](user-manual.md)、[软件说明书](software-manual.md)和[部署手册](installation-guide.md)中的入口、截图、升级步骤及标签。保留历史验证报告的原始版本信息。
+
 ## 准备与验证
 
 使用 Python 3.12、Node.js 24 和 Docker Compose。先按 [依赖维护](dependencies.md) 安装锁定依赖，再运行：
@@ -10,6 +19,8 @@
 python fastapi_be/scripts/audit_dependencies.py --output /tmp/hoim-release-audit-001
 cd vue3-new-ui
 npm ci --legacy-peer-deps
+node scripts/generate-element-plus-style-entry.cjs
+node scripts/generate-public-interface-text-pool.cjs
 npm run test:unit
 npm run build
 npm run check:bundle
@@ -19,35 +30,38 @@ python scripts/check_release.py
 
 后端全量回归、PostgreSQL 事务检查、浏览器业务验收及持续压测按 [测试指南](testing.md) 执行。保存收集清单、失败与整文件复验；结果按测试节点去重，不能将重跑数量累加为通过数。模型质量评估独立于工程回归。
 
-修改界面来源后使用正式生成器更新完整数据，随后重新构建：
-
-```bash
-cd vue3-new-ui
-node scripts/generate-element-plus-style-entry.cjs
-node scripts/generate-public-interface-text-pool.cjs
-npm run build
-```
+发布检查核对前后端版本、README 徽章、五份手册的适用版本、更新日志、依赖锁、权限矩阵、AI 目录、界面生成文件、资源预算及 Compose 配置。运行前需完成生产构建。检查只解析 Compose 配置，不会启动容器。
 
 ## 归档与版本管理
 
-验证通过后，在当前分支提交实现、文档和报告。保持工作区干净，检查 `master` 能快进到已验收提交，再执行：
+先将验收通过的功能分支快进合入 `master`。已经在 `master` 工作时，核对下列命令的输出，确认工作区干净、待发布的提交范围正确且同名标签不存在。
 
 ```bash
-git switch master
-git merge --ff-only feature/ai-hospital-platform
-git tag -a v2.1.0 -m "Release v2.1.0"
+tag="v$(cat VERSION)"
+git status --short --branch
+git log --oneline "$(git describe --tags --abbrev=0)..HEAD"
+git tag --list "$tag"
 ```
 
-远端发布由维护者执行；本地提交和标签不会自动上传：
+创建带说明的本地标签，核对其提交号与当前提交一致。
 
 ```bash
-git push origin master
-git push origin v2.1.0
+git tag -a "$tag" -m "Release $tag"
+git show --no-patch "$tag"
+git rev-parse HEAD "$tag^{commit}"
 ```
+
+维护者确认发布时，只推送目标分支和本次标签。在仓库根目录执行。
+
+```bash
+git push --atomic origin master "refs/tags/v$(cat VERSION)"
+```
+
+已发布的标签保留原提交。修复已发布版本时递增补丁版本，重新生成、核对和打标签。
 
 ## 部署与回滚
 
-本地演示使用 `python scripts/local_preview.py start`，监听 `0.0.0.0:51891`，API 监听 `51800`。部署前备份独立数据库、Redis 数据和私有环境文件，保持数据库主版本与数据卷一致。
+安装步骤见[部署手册](installation-guide.md#六升级发布)。本地演示使用 `python scripts/local_preview.py start`，监听 `0.0.0.0:51891`，API 监听 `51800`。部署前备份独立数据库、Redis 数据和私有环境文件，保持数据库主版本与数据卷一致。
 
 生产部署先构建并记录镜像 ID，再运行迁移、API、worker、调度器和前端。以就绪探针、版本接口、角色登录和关键业务写入核对实际运行版本。镜像安全审计结果与业务验收分开归档。
 

@@ -16,6 +16,8 @@
 
 ### 升级与使用
 
+- [助手操作手册](doc/ai-assistant.md)提供试用、追问和文书复核步骤。[管理中心配置手册](doc/ai-admin-quickstart.md)覆盖模型接入、权限核对、Prompt 切换与回退。
+- 版本接口测试和中英文 README 徽章检查统一读取根目录版本号。详见[本次验证记录](doc/validation/2026-12-24-assistant.md)。
 - 从 2.1.0 升级时先备份数据库并执行迁移，再同步更新 API、任务进程和前端。用户需重新登录。详见[发布流程](doc/release-process.md)。
 - 本地演示支持登录预填和局域网可信来源配置。操作步骤见[本地演示](doc/local-preview.md)。
 

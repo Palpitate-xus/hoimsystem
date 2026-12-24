@@ -29,6 +29,11 @@ def main():
     for readme in ("README.md", "README.en.md"):
         if f"/badge/version-{version}-blue" not in (ROOT / readme).read_text(encoding="utf-8"):
             raise SystemExit(f"{readme}: version badge does not match VERSION")
+    for manual in ("user-manual", "software-manual", "installation-guide", "ai-assistant", "ai-admin-quickstart"):
+        path = ROOT / "doc" / f"{manual}.md"
+        header = path.read_text(encoding="utf-8").splitlines()[:5]
+        if not any(line.split(" · ")[0] == f"适用版本 {version}" for line in header):
+            raise SystemExit(f"{path.name}: review the manual and update its version for {version}")
     source = json.loads((ROOT / "fastapi_be/ffmpeg-source.json").read_text())
     for name in ("Dockerfile", "Dockerfile.speech"):
         dockerfile = (ROOT / "fastapi_be" / name).read_text()

@@ -7,7 +7,7 @@ import pytest
 from pydantic import ValidationError
 
 from app.ai.catalog import COMMON_SYSTEM_PROMPT, FEATURE_BY_KEY
-from app.ai.gateway import AIExecutionError, generate
+from app.ai.gateway import AIExecutionError, generate, validate_generation
 from app.ai.models import AIProvider
 from app.ai.schemas import ProviderWrite
 
@@ -127,3 +127,17 @@ async def test_specialist_request_preserves_full_fixed_and_task_prompts():
 
     result, _, _ = await generate(provider("specialist"), spec, prompt, {"evidence": [{"source_id": "known-source", "kind": "patient_record"}]}, transport=httpx.MockTransport(handle))
     assert result.summary == "隔离测试结果"
+
+
+@pytest.mark.parametrize(
+    "sources",
+    [
+        {"audio_source": {}, "ecg_source": {}},
+        {"sofa_source": {}, "sofa_change_source": {}},
+        {"inventory_source": {}, "supply_source": {}},
+    ],
+)
+def test_mixed_source_contracts_are_rejected_before_reading_specialist_fields(sources):
+    with pytest.raises(AIExecutionError) as error:
+        validate_generation(output(), [{"source_id": "known-source"}], **sources)
+    assert error.value.code == "INVALID_OUTPUT"

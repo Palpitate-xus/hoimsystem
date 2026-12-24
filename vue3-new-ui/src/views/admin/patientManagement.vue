@@ -6,13 +6,21 @@
           <el-input
             v-model="searchQuery"
             placeholder="搜索患者"
+            aria-label="搜索患者"
+            maxlength="128"
+            @keyup.enter="searchPatients"
+            @clear="searchPatients"
             clearable
             class="page-search-input"
           ></el-input>
-          <el-button type="primary" @click="fetchList">搜索</el-button>
+          <el-button type="primary" @click="searchPatients">搜索</el-button>
         </div>
       </div>
-      <el-table :data="paginatedList" v-loading="loading" empty-text="暂无记录">
+      <el-table
+        :data="list"
+        v-loading="loading"
+        :empty-text="listError || (appliedSearch ? '未找到匹配患者' : '暂无记录')"
+      >
         <el-table-column prop="name" label="姓名" sortable />
         <el-table-column prop="sex" label="性别" sortable />
         <el-table-column prop="birthday" label="生日" sortable />
@@ -21,38 +29,40 @@
         <el-table-column prop="identity" label="身份证号" sortable>
           <template #default="{ row }">{{ maskIdentity(row.identity) }}</template>
         </el-table-column>
-        <el-table-column label="操作" width="120">
+        <el-table-column v-if="canEdit" label="操作" width="120">
           <template #default="{ row }">
             <el-button size="small" @click="handleEdit(row)">编辑</el-button>
           </template>
         </el-table-column>
       </el-table>
       <el-pagination
-        v-model:current-page="currentPage"
-        v-model:page-size="pageSize"
+        :current-page="currentPage"
+        :page-size="pageSize"
         :page-sizes="[10, 20, 50, 100]"
         layout="total, sizes, prev, pager, next, jumper"
         :total="total"
         class="pagination-wrapper"
+        @current-change="changePage"
+        @size-change="changePageSize"
       />
     </el-card>
 
     <el-dialog v-model="dialogVisible" title="编辑病人" width="500px">
       <el-form :model="form" label-width="100px" class="dialog-form">
         <el-form-item label="姓名">
-          <el-input v-model="form.name" />
+          <el-input v-model="form.name" maxlength="24" />
         </el-form-item>
         <el-form-item label="性别">
           <el-select v-model="form.sex" filterable>
-            <el-option label="男" value="男" />
-            <el-option label="女" value="女" />
+            <el-option label="男" :value="1" />
+            <el-option label="女" :value="0" />
           </el-select>
         </el-form-item>
-        <el-form-item label="手机号">
-          <el-input v-model="form.phone" />
+        <el-form-item v-if="canEditPhone" label="手机号">
+          <el-input v-model="form.phone" maxlength="11" />
         </el-form-item>
-        <el-form-item label="地址">
-          <el-input v-model="form.address" />
+        <el-form-item v-if="canEditAddress" label="地址">
+          <el-input v-model="form.address" maxlength="100" />
         </el-form-item>
       </el-form>
       <template #footer>
@@ -65,6 +75,8 @@
 
 <script setup>
 import { ref, onMounted, computed } from "vue";
+import { useDirectory } from "@/composables/useDirectory";
+import { useStore } from "vuex";
 import { ElMessage } from "element-plus";
 import { getPatientList, updatePatient } from "@/api/admin";
 
@@ -73,36 +85,50 @@ const maskIdentity = (id) => {
   return id.slice(0, 6) + "********" + id.slice(-4);
 };
 
-const list = ref([]);
-const searchQuery = ref("");
-const currentPage = ref(1);
-const pageSize = ref(10);
-const total = ref(0);
-const paginatedList = computed(() => {
-  const start = (currentPage.value - 1) * pageSize.value;
-  return list.value.slice(start, start + pageSize.value);
-});
-
-const loading = ref(false);
+const store = useStore();
+const can = (code) =>
+  store.getters["user/authorization"]?.permission_codes?.includes(code) === true;
+const canEdit = computed(() => can("POST /api/patientManagement/update"));
+const canEditPhone = computed(() => can("FIELD patient_list.identity"));
+const canEditAddress = computed(() => can("FIELD patient_list.address"));
+const {
+  list,
+  total,
+  loading,
+  listError,
+  searchQuery,
+  appliedSearch,
+  currentPage,
+  pageSize,
+  fetchList,
+  changePage,
+  changePageSize,
+  search: searchPatients,
+} = useDirectory(getPatientList);
 const dialogVisible = ref(false);
 const form = ref({});
 
-const fetchList = async () => {
-  loading.value = true;
-  const res = await getPatientList(searchQuery.value);
-  list.value = res.data || [];
-  total.value = list.value.length;
-  loading.value = false;
-};
-
 const handleEdit = (row) => {
-  form.value = { ...row, patient_id: row.id };
+  form.value = {
+    patient_id: row.id,
+    name: row.name,
+    sex: row.sex === "女" ? 0 : 1,
+    phone: canEditPhone.value ? row.phone : undefined,
+    address: canEditAddress.value ? row.address : undefined,
+  };
   dialogVisible.value = true;
 };
 
 const submit = async () => {
   try {
-    await updatePatient(form.value);
+    const { patient_id, name, sex, phone, address } = form.value;
+    await updatePatient({
+      patient_id,
+      name,
+      sex,
+      ...(canEditPhone.value && phone !== undefined ? { phone } : {}),
+      ...(canEditAddress.value && address !== undefined ? { address } : {}),
+    });
     ElMessage.success("更新成功");
     dialogVisible.value = false;
     fetchList();

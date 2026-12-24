@@ -6,16 +6,25 @@
           <el-input
             v-model="searchQuery"
             placeholder="搜索公告"
+            aria-label="搜索公告"
+            maxlength="128"
+            @keyup.enter="searchNotices"
+            @clear="searchNotices"
             clearable
             class="page-search-input"
           ></el-input>
-          <el-button type="primary" @click="fetchList">搜索</el-button>
+          <el-button type="primary" @click="searchNotices">搜索</el-button>
         </div>
         <div class="page-actions">
           <el-button type="primary" @click="handleAdd">发布公告</el-button>
         </div>
       </div>
-      <el-table :data="paginatedList" v-loading="loading" border empty-text="暂无数据">
+      <el-table
+        :data="list"
+        v-loading="loading"
+        border
+        :empty-text="listError || (appliedSearch ? '未找到匹配公告' : '暂无记录')"
+      >
         <el-table-column prop="title" label="标题" sortable />
         <el-table-column prop="content" label="内容" show-overflow-tooltip />
         <el-table-column
@@ -37,12 +46,14 @@
         </el-table-column>
       </el-table>
       <el-pagination
-        v-model:current-page="currentPage"
-        v-model:page-size="pageSize"
+        :current-page="currentPage"
+        :page-size="pageSize"
         :page-sizes="[10, 20, 50, 100]"
         layout="total, sizes, prev, pager, next, jumper"
         :total="total"
         class="pagination-wrapper"
+        @current-change="changePage"
+        @size-change="changePageSize"
       />
     </el-card>
 
@@ -78,32 +89,28 @@
 </template>
 
 <script setup>
-import { ref, onMounted, computed } from "vue";
+import { ref, onMounted } from "vue";
+import { useDirectory } from "@/composables/useDirectory";
 import { ElMessage, ElMessageBox } from "element-plus";
 import { getNoticeList, createNotice, updateNotice, deleteNotice } from "@/api/admin";
 
-const list = ref([]);
-const searchQuery = ref("");
-const currentPage = ref(1);
-const pageSize = ref(10);
-const total = ref(0);
-const paginatedList = computed(() => {
-  const start = (currentPage.value - 1) * pageSize.value;
-  return list.value.slice(start, start + pageSize.value);
-});
-
-const loading = ref(false);
+const {
+  list,
+  total,
+  loading,
+  listError,
+  searchQuery,
+  appliedSearch,
+  currentPage,
+  pageSize,
+  fetchList,
+  changePage,
+  changePageSize,
+  search: searchNotices,
+} = useDirectory(getNoticeList);
 const dialogVisible = ref(false);
 const isEdit = ref(false);
 const form = ref({ towhoArr: [] });
-
-const fetchList = async () => {
-  loading.value = true;
-  const res = await getNoticeList(searchQuery.value);
-  list.value = res.data || [];
-  total.value = list.value.length;
-  loading.value = false;
-};
 
 const handleAdd = () => {
   isEdit.value = false;

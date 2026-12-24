@@ -5,6 +5,7 @@ const path = require("node:path");
 const { parse: parseVue } = require("@vue/compiler-sfc");
 const { parse } = require("@babel/parser");
 const vue = require("vue");
+const directory = require("../src/composables/useDirectory.js");
 
 const root = path.resolve(__dirname, "..");
 function withoutImports(source) {
@@ -16,13 +17,13 @@ function withoutImports(source) {
     body = body.slice(0, item.start) + body.slice(item.end);
   return { imports, body };
 }
-function setup(page, request) {
+function setup(page, request, permission_codes = []) {
   const apiSource = withoutImports(fs.readFileSync(path.join(root, "src/api/admin.js"), "utf8"));
   const api = new Function(
     "request",
     "encryptPassword",
     apiSource.body.replace(/^export /gm, "") +
-      "\nreturn {getDoctorList,getDepartmentList,getCampusList,registerDoctor,updateDoctor,deleteDoctor,createDepartment,updateDepartment,deleteDepartment};"
+      "\nreturn {getPatientList,updatePatient,getNoticeList,createNotice,updateNotice,deleteNotice,getDoctorList,getDepartmentList,getCampusList,registerDoctor,updateDoctor,deleteDoctor,createDepartment,updateDepartment,deleteDepartment};"
   )(request, async (value) => value);
   const { descriptor } = parseVue(
     fs.readFileSync(path.join(root, `src/views/admin/${page}.vue`), "utf8")
@@ -32,6 +33,14 @@ function setup(page, request) {
   for (const item of imports) {
     for (const spec of item.specifiers) {
       const name = spec.local.name;
+      if (item.source.value === "@/composables/useDirectory") {
+        scope[name] = directory[name];
+        continue;
+      }
+      if (name === "useStore") {
+        scope[name] = () => ({ getters: { "user/authorization": { permission_codes } } });
+        continue;
+      }
       scope[name] =
         item.source.value === "vue"
           ? name === "onMounted"
@@ -44,10 +53,14 @@ function setup(page, request) {
               : { error() {}, success() {} };
     }
   }
+  const controls =
+    page === "patientManagement" || page === "noticeManagement"
+      ? "search: " + (page === "patientManagement" ? "searchPatients" : "searchNotices")
+      : "searchDoctors,searchDepartments,remoteError:typeof doctorError === 'undefined' ? departmentError:doctorError,remoteOptions:typeof selectableDoctors === 'undefined' ? selectableDepartments:selectableDoctors";
   return new Function(
     ...Object.keys(scope),
     body +
-      "\nreturn {list,searchQuery,currentPage,total,form,fetchList,searchDoctors,searchDepartments,changePage,handleEdit,submit,listError,remoteError:typeof doctorError === 'undefined' ? departmentError:doctorError,remoteOptions:typeof doctorOptions === 'undefined' ? departmentOptions:doctorOptions};"
+      `\nreturn {list,searchQuery,currentPage,total,form,fetchList,changePage,handleEdit,submit,listError,${controls}};`
   )(...Object.values(scope));
 }
 
@@ -163,3 +176,41 @@ for (const scenario of [
     assert.equal(state.remoteError.value, "");
   });
 }
+
+for (const page of ["patientManagement", "noticeManagement"]) {
+  test(page + " uses the server total and resets the page on search", async () => {
+    const requests = [];
+    const state = setup(page, async (config) => {
+      requests.push(config.params);
+      return { data: [{ id: 23 }], total: 23 };
+    });
+    await state.changePage(3);
+    assert.equal(state.total.value, 23);
+    assert.equal(requests[0].page, 3);
+    state.searchQuery.value = "新查询";
+    await state.search();
+    assert.deepEqual(requests[1], { keyword: "新查询", page: 1, page_size: 10 });
+  });
+}
+
+test("patient edits send numeric sex and omit hidden or unrelated fields", async () => {
+  const writes = [];
+  const state = setup(
+    "patientManagement",
+    async (config) => {
+      if (config.method === "post") writes.push(config.data);
+      return { data: [] };
+    },
+    ["POST /api/patientManagement/update"]
+  );
+  state.handleEdit({
+    id: 5,
+    sex: "女",
+    name: "甲",
+    phone: "139****0000",
+    address: "",
+    allergy_history: "",
+  });
+  await state.submit();
+  assert.deepEqual(writes, [{ patient_id: 5, name: "甲", sex: 0 }]);
+});

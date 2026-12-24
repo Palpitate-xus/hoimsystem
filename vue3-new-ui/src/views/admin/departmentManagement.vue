@@ -121,7 +121,8 @@
 </template>
 
 <script setup>
-import { ref, onMounted, computed } from "vue";
+import { ref, onMounted } from "vue";
+import { useDirectory, useDirectoryPicker } from "@/composables/useDirectory";
 import { ElMessage, ElMessageBox } from "element-plus";
 import {
   getCampusList,
@@ -132,93 +133,35 @@ import {
   getDoctorList,
 } from "@/api/admin";
 
-const list = ref([]);
-const searchQuery = ref("");
-const appliedSearch = ref("");
-const currentPage = ref(1);
-const pageSize = ref(10);
-const total = ref(0);
 const selectedCampus = ref(null);
 const campusOptions = ref([]);
-
-const loading = ref(false);
-const listError = ref("");
+const {
+  list,
+  total,
+  loading,
+  listError,
+  searchQuery,
+  appliedSearch,
+  currentPage,
+  pageSize,
+  fetchList,
+  changePage,
+  changePageSize,
+  search: searchDepartments,
+} = useDirectory((keyword, pagination) =>
+  getDepartmentList(keyword, selectedCampus.value, pagination)
+);
+const {
+  selected: selectedDoctor,
+  options: selectableDoctors,
+  loading: doctorLoading,
+  error: doctorError,
+  remember: rememberDoctor,
+  search: searchDoctors,
+} = useDirectoryPicker(getDoctorList);
 const dialogVisible = ref(false);
 const isEdit = ref(false);
 const form = ref({});
-const doctorOptions = ref([]);
-const selectedDoctor = ref(null);
-const doctorLoading = ref(false);
-const doctorError = ref("");
-const selectableDoctors = computed(() =>
-  doctorError.value
-    ? []
-    : selectedDoctor.value &&
-        !doctorOptions.value.some((item) => item.id === selectedDoctor.value.id)
-      ? [selectedDoctor.value, ...doctorOptions.value]
-      : doctorOptions.value
-);
-let listRequest = 0,
-  doctorRequest = 0;
-
-const searchDoctors = async (keyword = "") => {
-  const request = ++doctorRequest;
-  doctorLoading.value = true;
-  doctorError.value = "";
-  try {
-    const res = await getDoctorList(keyword, { page: 1, page_size: 20 });
-    if (request === doctorRequest) doctorOptions.value = res.data || [];
-  } catch {
-    if (request === doctorRequest) {
-      doctorOptions.value = [];
-      doctorError.value = "查询失败，请重新输入搜索";
-    }
-  } finally {
-    if (request === doctorRequest) doctorLoading.value = false;
-  }
-};
-function rememberDoctor(id) {
-  selectedDoctor.value = selectableDoctors.value.find((item) => item.id === id) || null;
-}
-
-const fetchList = async () => {
-  const request = ++listRequest;
-  loading.value = true;
-  listError.value = "";
-  try {
-    const res = await getDepartmentList(appliedSearch.value, selectedCampus.value, {
-      page: currentPage.value,
-      page_size: pageSize.value,
-    });
-    if (request !== listRequest) return;
-    list.value = res.data || [];
-    total.value = res.total ?? list.value.length;
-  } catch {
-    if (request === listRequest) {
-      list.value = [];
-      total.value = 0;
-      listError.value = "查询失败，请重新搜索";
-    }
-  } finally {
-    if (request === listRequest) loading.value = false;
-  }
-};
-function searchDepartments() {
-  appliedSearch.value = searchQuery.value;
-  currentPage.value = 1;
-  return fetchList();
-}
-function changePage(value) {
-  if (value === currentPage.value) return;
-  currentPage.value = value;
-  return fetchList();
-}
-function changePageSize(value) {
-  if (value === pageSize.value) return;
-  pageSize.value = value;
-  currentPage.value = 1;
-  return fetchList();
-}
 
 const loadCampuses = async () => {
   const res = await getCampusList();

@@ -22,8 +22,12 @@ export function deleteDoctor(data) {
   return request({ url: "doctorManagement/delete", method: "post", data });
 }
 
-export function getPatientList(keyword = "") {
-  return request({ url: "patientManagement/getList", method: "get", params: { keyword } });
+export function getPatientList(keyword = "", pagination = {}) {
+  return request({
+    url: "patientManagement/getList",
+    method: "get",
+    params: { keyword, ...pagination },
+  });
 }
 
 export function updatePatient(data) {
@@ -66,8 +70,8 @@ export function deleteCampus(data) {
   return request({ url: "campusManagement/delete", method: "post", data });
 }
 
-export function getNoticeList(keyword = "") {
-  return request({ url: "notice/getList", method: "get", params: { keyword } });
+export function getNoticeList(keyword = "", pagination = {}) {
+  return request({ url: "notice/getList", method: "get", params: { keyword, ...pagination } });
 }
 
 export function createNotice(data) {

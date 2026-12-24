@@ -1093,3 +1093,40 @@ for (const [path, endpoint, field, label] of [
     });
   });
 }
+
+test("editing a legacy notice preserves recipients and expiration and excludes read-only fields", async ({
+  page,
+}) => {
+  const fields = {
+    title: "交班通知",
+    content: "本周排班",
+    isemergency: 0,
+    expiredtime: "2027-01-15 13:14:15",
+  };
+  const row = { ...fields, uuid: "notice-1", towho: "['医生', '护士']", writer: "发布人" };
+  const state = await boot(page, {
+    path: "/admin/noticeManagement",
+    role: "super_admin",
+    respond({ path, method }) {
+      if (path === "/api/notice/getList" && method === "GET")
+        return { code: 200, data: [row], total: 1 };
+      if (path === "/api/notice/update" && method === "POST") return { code: 200 };
+    },
+  });
+  await page
+    .getByRole("row")
+    .filter({ hasText: row.title })
+    .getByRole("button", { name: "编辑" })
+    .click();
+  const dialog = page.getByRole("dialog", { name: "编辑通知" });
+  for (const name of ["医生", "护士"])
+    await expect(dialog.getByRole("checkbox", { name, exact: true })).toBeChecked();
+  await dialog.getByText("医技", { exact: true }).click();
+  await expect(dialog.getByRole("checkbox", { name: "医技", exact: true })).toBeChecked();
+  await dialog.getByRole("button", { name: "确定" }).click();
+  await expect(dialog).toBeHidden();
+  const writes = state.calls.filter((call) => call.path === "/api/notice/update");
+  expect(writes.map((call) => call.body)).toEqual([
+    { ...fields, notice_id: row.uuid, towho: ["医生", "护士", "医技"] },
+  ]);
+});

@@ -807,3 +807,95 @@ test("nested assistant feature select consumes Escape before the nonmodal window
   await expect(panel(page)).toHaveCount(0);
   expect(submissions(state)).toEqual([]);
 });
+
+test("a starter fills the draft and Enter sends only after explicit input confirmation", async ({
+  page,
+}) => {
+  const state = await session(page);
+  const { root } = await openRecord(page);
+  const starter = root.getByRole("button", { name: /这份病历有哪些缺项/ });
+  await starter.click();
+  await expect(question(root)).toHaveValue(/病历有哪些缺项/);
+  await expect(question(root)).toBeFocused();
+  await question(root).dispatchEvent("keydown", { key: "Enter", isComposing: true });
+  await question(root).press("Shift+Enter");
+  expect(submissions(state)).toHaveLength(0);
+  await question(root).press("Enter");
+  await expect(root.getByText("PRIVATE_RESULT_901")).toBeVisible();
+  expect(submissions(state)).toHaveLength(1);
+  await expect(question(root)).toHaveValue("");
+  expect(submissions(state)[0].body.input.record_id).toBe(records[0].uuid);
+  await expect(root.locator(".sent-message")).toContainText("病历有哪些缺项");
+});
+
+test("a scoped suggestion rechecks the encounter and keeps the draft until explicit send", async ({
+  page,
+}) => {
+  const state = await session(page);
+  const { root } = await openRecord(page);
+  const text = "帮我梳理一下病程，列出就诊时间线";
+  await question(root).fill(text);
+  await root.getByRole("button", { name: "切换到患者全景摘要" }).click();
+  await expect(root.locator(".feature-picker")).toContainText("患者全景摘要");
+  await expect(question(root)).toHaveValue(text);
+  expect(submissions(state)).toHaveLength(0);
+  await generate(root).click();
+  await expect.poll(() => submissions(state).length).toBe(1);
+  expect(submissions(state)[0].body).toEqual({
+    feature_key: "patient_summary",
+    patient_id: 901,
+    encounter_ref: records[0].registration_uuid,
+    input: { record_id: records[0].uuid, question: text },
+    preview: false,
+  });
+});
+
+test("an explicitly quoted section carries into a single follow-up and clears on new conversation", async ({
+  page,
+}) => {
+  const state = await session(page);
+  const { root } = await openRecord(page);
+  await question(root).fill("检查病历缺项");
+  await generate(root).click();
+  const attach = root.getByRole("button", { name: "追问此段" });
+  await attach.click();
+  await expect(generate(root)).toBeDisabled();
+  await root.getByRole("button", { name: "取消引用" }).click();
+  await expect(root.locator(".quoted")).toHaveCount(0);
+  await attach.click();
+  await question(root).fill("请核对发生时间");
+  await generate(root).click();
+  await expect(root.locator(".past-turn")).toContainText("检查病历缺项");
+  await expect(attach).toBeVisible();
+  const post = submissions(state)[1].body;
+  expect(post.input.question).toContain("PRIVATE_RESULT_901");
+  expect(post.input.question).toContain("请核对发生时间");
+  expect(post.input.question).not.toContain("合成结果");
+  expect(post.input.record_id).toBe(records[0].uuid);
+  expect(post.encounter_ref).toBe(records[0].registration_uuid);
+  await root.getByRole("button", { name: "新对话" }).click();
+  await expect(root.locator(".past-turn,.sent-message,.quoted")).toHaveCount(0);
+  await expect(root).not.toContainText("PRIVATE_RESULT_901");
+  await noPersistedContext(page, ["PRIVATE_RESULT_901", "请核对发生时间", "检查病历缺项"]);
+});
+
+test("minimized assistant signals completion and the next patient sees no previous quote", async ({
+  page,
+}) => {
+  const state = await session(page, { width: 390 });
+  const root = await open(page);
+  await choosePatient(page, root, 0);
+  await generate(root).click();
+  await expect(root.getByRole("button", { name: "取消接收结果" })).toBeVisible();
+  await root.getByRole("button", { name: "最小化AI助手" }).click();
+  const restore = page.getByRole("button", { name: "恢复AI助手" });
+  await expect(restore).toContainText("查看结果");
+  await restore.click();
+  await root.getByRole("button", { name: "追问此段" }).click();
+  await question(root).fill("PRIVATE_FOLLOWUP_901");
+  await choosePatient(page, root, 1);
+  await expect(root.locator(".quoted,.sent-message,.past-turn")).toHaveCount(0);
+  await expect(question(root)).toHaveValue("");
+  await expect(root).not.toContainText("PRIVATE_RESULT_901");
+  expect(submissions(state)).toHaveLength(1);
+});

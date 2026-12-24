@@ -15,7 +15,7 @@
       @keydown.esc.stop="closeFromKeyboard"
     >
       <header class="ai-floating-header">
-        <HoimAssistant class="ai-floating-mark" aria-hidden="true" />
+        <span class="ai-floating-mark"><HoimAssistant aria-hidden="true" /></span>
         <h2>{{ title }}</h2>
         <button type="button" class="ai-window-button" aria-label="最小化AI助手" @click="minimize">
           <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 13h12" /></svg>
@@ -46,7 +46,12 @@
         </button>
       </header>
       <div class="ai-floating-body">
-        <ai-assistant :key="session.generation" v-bind="assistantProps" />
+        <ai-assistant
+          :key="session.generation"
+          v-bind="assistantProps"
+          floating
+          @progress="progress = $event"
+        />
       </div>
     </section>
     <button
@@ -60,8 +65,13 @@
       @click="launch"
     >
       <HoimAssistant aria-hidden="true" />
-      <span>AI助手</span>
-      <span v-if="session.context && session.minimized" class="ai-session-dot" aria-hidden="true" />
+      <span aria-live="polite">{{ launcherText }}</span>
+      <span
+        v-if="session.context && session.minimized"
+        class="ai-session-dot"
+        :class="{ pulse: progress === 'running' }"
+        aria-hidden="true"
+      />
     </button>
   </teleport>
 </template>
@@ -80,6 +90,26 @@ const launcher = ref(null);
 const { nextZIndex } = useZIndex();
 const panelZIndex = ref(2000);
 const session = computed(() => props.host.state.value);
+const progress = ref("");
+const launcherText = computed(() => {
+  if (!session.value.minimized) return "AI助手";
+  return (
+    {
+      running: "生成中",
+      succeeded: "查看结果",
+      failed: "生成失败",
+      attention: "查看提示",
+      cancelled: "已取消",
+    }[progress.value] || "继续对话"
+  );
+});
+watch(
+  () => session.value.generation,
+  () => {
+    progress.value = "";
+  },
+  { flush: "sync" }
+);
 const title = computed(() => session.value.context?.title || "AI助手");
 const legacyWorkbench = computed(() => route.name === "AIWorkbench");
 const assistantProps = computed(() => {
@@ -126,14 +156,16 @@ watch(
   z-index: 1900;
   display: flex;
   flex-direction: column;
-  width: min(640px, calc(100vw - 48px));
-  height: min(760px, calc(100dvh - 120px));
+  width: min(532px, calc(100vw - 48px));
+  height: min(718px, calc(100dvh - 120px));
   overflow: hidden;
   color: var(--el-text-color-primary);
   background: var(--el-bg-color);
   border: 1px solid var(--el-border-color-light);
-  border-radius: 16px;
-  box-shadow: 0 12px 48px rgb(24 43 72 / 18%);
+  border-radius: 22px;
+  box-shadow:
+    0 22px 64px rgb(26 51 89 / 17%),
+    0 3px 12px rgb(26 51 89 / 7%);
 }
 .ai-floating-panel.is-expanded {
   width: min(1080px, calc(100vw - 48px));
@@ -147,9 +179,9 @@ watch(
   flex: none;
   align-items: center;
   gap: 8px;
-  min-height: 60px;
-  padding: 10px 16px;
-  border-bottom: 1px solid var(--el-border-color-lighter);
+  min-height: 48px;
+  padding: 10px 14px 8px 18px;
+  background: linear-gradient(115deg, var(--el-color-primary-light-9), var(--el-bg-color) 80%);
 }
 .ai-floating-header h2 {
   flex: 1;
@@ -162,10 +194,18 @@ watch(
   white-space: nowrap;
 }
 .ai-floating-mark {
-  width: 24px;
-  height: 24px;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
   flex: none;
-  color: var(--el-color-primary);
+  border-radius: 11px;
+  background: linear-gradient(130deg, #3377ed 15%, #1565cf 56%, #069d9a);
+  color: white;
+}
+.ai-floating-mark svg {
+  width: 23px;
+  height: 23px;
 }
 .ai-window-button {
   display: inline-flex;
@@ -197,8 +237,8 @@ watch(
 .ai-floating-body {
   flex: 1;
   min-height: 0;
-  padding: 20px;
-  overflow: auto;
+  padding: 0;
+  overflow: hidden;
   overscroll-behavior: contain;
 }
 .ai-floating-body :deep(.ai-assistant) {
@@ -218,8 +258,8 @@ watch(
   padding: 12px 18px;
   color: var(--el-color-white);
   cursor: pointer;
-  background: var(--el-color-primary);
-  border: 1px solid var(--el-color-primary);
+  background: linear-gradient(112deg, #245fd8, #1576c8 72%, #098f9d);
+  border: 1px solid transparent;
   border-radius: 24px;
   box-shadow: 0 4px 16px rgb(24 43 72 / 18%);
 }
@@ -245,6 +285,16 @@ watch(
   background: currentColor;
   border-radius: 50%;
 }
+@media (prefers-reduced-motion: no-preference) {
+  .ai-session-dot.pulse {
+    animation: pulse 1.4s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    50% {
+      opacity: 0.35;
+    }
+  }
+}
 @media (max-width: 767px) {
   .ai-floating-panel,
   .ai-floating-panel.is-expanded {
@@ -259,9 +309,7 @@ watch(
     min-height: 52px;
     padding: 8px 12px;
   }
-  .ai-floating-body {
-    padding: 14px;
-  }
+
   .ai-expand-button {
     display: none;
   }

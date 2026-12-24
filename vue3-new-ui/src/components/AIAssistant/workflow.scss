@@ -1,0 +1,308 @@
+.in-workflow {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  container-type: inline-size;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--el-text-color-primary);
+
+  .task-toolbar {
+    flex: none;
+    padding: 10px 18px;
+    border-bottom: 1px solid var(--el-border-color-lighter);
+  }
+  .task-toolbar .el-form-item,
+  .patient-context .el-form-item {
+    margin: 0;
+    min-width: 0;
+  }
+  .task-toolbar :deep(.el-form-item__label),
+  .patient-context :deep(.el-form-item__label) {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .feature-picker {
+    gap: 5px;
+  }
+  .feature-picker :deep(.el-select__wrapper) {
+    box-shadow: none;
+    border-radius: 10px;
+    background: var(--el-fill-color-light);
+    color: var(--el-text-color-primary);
+  }
+  .feature-picker :deep(.el-select__wrapper.is-focused) {
+    box-shadow: 0 0 0 1px var(--el-color-primary);
+  }
+  .favorite-button,
+  .tool-button {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border-radius: 10px;
+    cursor: pointer;
+    color: var(--el-text-color-regular);
+    border: 0;
+    background: transparent;
+  }
+  .favorite-button[aria-pressed="true"] {
+    color: #cc8608;
+  }
+  .tool-button:hover,
+  .tool-button[aria-expanded="true"],
+  .favorite-button:hover {
+    color: var(--el-color-primary);
+    background: var(--el-color-primary-light-9);
+  }
+  .tool-button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .tool-button svg,
+  .favorite-button svg {
+    width: 19px;
+    height: 19px;
+  }
+  .assistant-feed {
+    flex: 1;
+    min-height: 0;
+    padding: 14px 18px;
+    overflow: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+  }
+  .task-details,
+  .assistant-feed {
+    min-width: 0;
+  }
+  .patient-context {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .patient-context .el-form-item {
+    flex: 1;
+  }
+  .patient-context .el-form-item + .el-form-item {
+    flex: 1.32;
+  }
+  .patient-context :deep(.el-select__wrapper) {
+    border-radius: 10px;
+  }
+  .patient-context :deep(.el-select__prefix) {
+    color: var(--el-color-primary);
+  }
+  .patient-context :deep(.el-select__prefix svg) {
+    width: 16px;
+    height: 16px;
+  }
+  .patient-context :deep(.el-select__wrapper.is-disabled) {
+    box-shadow: none;
+    background: var(--el-color-primary-light-9);
+    cursor: default;
+  }
+  .patient-context :deep(.is-disabled .el-select__selected-item) {
+    color: var(--el-text-color-primary);
+  }
+  .patient-context :deep(.is-disabled .el-select__suffix) {
+    display: none;
+  }
+  .favorite-features {
+    margin: 0 0 10px;
+  }
+  .favorite-features :deep(.el-button) {
+    border-radius: 15px;
+  }
+  .prompt-starters {
+    display: grid;
+    gap: 10px;
+    margin: clamp(22px, 5vh, 62px) auto 20px;
+    max-width: 600px;
+  }
+  .prompt-starters h3 {
+    margin: 0 0 6px;
+    font-size: 18px;
+    line-height: 1.45;
+    font-weight: 600;
+  }
+  .prompt-starters button {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+    text-align: left;
+    color: var(--el-text-color-regular);
+    font: inherit;
+    border: 1px solid var(--el-border-color-lighter);
+    border-radius: 14px;
+    background: var(--el-bg-color);
+    cursor: pointer;
+  }
+  .prompt-starters button:hover {
+    color: var(--el-color-primary);
+    border-color: var(--el-color-primary-light-5);
+    background: var(--el-color-primary-light-9);
+  }
+  .prompt-starters svg {
+    width: 17px;
+    height: 17px;
+    flex: none;
+  }
+  .prompt-starters svg:first-child {
+    width: 32px;
+    height: 32px;
+    box-sizing: border-box;
+    padding: 7px;
+    border-radius: 10px;
+    color: var(--el-color-primary);
+    background: var(--el-color-primary-light-9);
+  }
+  .prompt-starters button:nth-of-type(2) svg:first-child {
+    color: #08877c;
+    background: rgb(19 161 142 / 10%);
+  }
+  .prompt-starters button:nth-of-type(3) svg:first-child {
+    color: #805ac7;
+    background: rgb(137 90 206 / 10%);
+  }
+  .prompt-starters svg:last-child {
+    margin-left: auto;
+    color: var(--el-text-color-secondary);
+  }
+  .recent-list {
+    margin-bottom: 12px;
+    padding: 8px;
+    border-radius: 12px;
+    background: var(--el-fill-color-light);
+    max-height: 42vh;
+    overflow: auto;
+  }
+  .recent-list p {
+    margin: 6px;
+    font-size: 13px;
+  }
+  .recent-list button {
+    width: 100%;
+    display: flex;
+    text-align: left;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    padding: 10px;
+    font-size: 13px;
+    border: 0;
+    border-radius: 8px;
+    color: var(--el-text-color-primary);
+    background: transparent;
+  }
+  .recent-list button:hover {
+    background: var(--el-bg-color);
+  }
+  .recent-list time {
+    margin-left: auto;
+    font-size: 12px;
+    color: var(--el-text-color-secondary);
+  }
+  .recent-list button span:last-child {
+    flex: none;
+    color: var(--el-color-primary);
+  }
+  .past-turn {
+    padding: 8px 10px;
+    cursor: pointer;
+    border-bottom: 1px solid var(--el-border-color-lighter);
+    color: var(--el-text-color-regular);
+    font-size: 13px;
+  }
+  .past-turn summary {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .sent-message {
+    width: fit-content;
+    max-width: 84%;
+    white-space: pre-wrap;
+    margin: 16px 0 12px auto;
+    padding: 10px 16px;
+    background: var(--el-color-primary-light-9);
+    border-radius: 16px 16px 4px 16px;
+  }
+  .sent-message small {
+    display: block;
+    color: var(--el-color-primary);
+  }
+  .waiting {
+    font-size: 13px;
+    color: var(--el-text-color-secondary);
+  }
+  .task-result {
+    border: 0;
+    margin: 0;
+  }
+  .task-result :deep(> .el-card__header) {
+    padding: 8px 0;
+    border: 0;
+  }
+  .task-result :deep(> .el-card__body) {
+    padding: 0;
+  }
+  .task-result .plain-text {
+    margin: 8px 0;
+    max-height: none;
+    overflow: visible;
+    line-height: 1.8;
+  }
+  .task-result .actions {
+    margin: 16px 0 0;
+  }
+  .task-result .actions :deep(.el-button) {
+    margin: 0;
+  }
+  .result-section {
+    border-color: var(--el-border-color-lighter);
+  }
+  .section-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .section-heading h4 {
+    margin: 0;
+  }
+}
+@container (max-width: 410px) {
+  .in-workflow .assistant-feed {
+    padding: 12px;
+  }
+  .in-workflow .task-toolbar {
+    padding: 8px 12px;
+  }
+  .in-workflow .patient-context {
+    flex-direction: column;
+  }
+  .in-workflow .patient-context .el-form-item {
+    flex: none;
+  }
+  .in-workflow .prompt-starters {
+    margin: 20px 0 10px;
+    gap: 8px;
+  }
+  .in-workflow .prompt-starters button {
+    padding: 9px;
+    gap: 8px;
+  }
+}
+@media (max-height: 680px) {
+  .in-workflow .prompt-starters {
+    margin: 12px auto;
+  }
+}

@@ -1,15 +1,20 @@
 <template>
-  <div class="ai-assistant" v-loading="loading">
-    <el-form label-position="top">
+  <div class="ai-assistant" :class="{ 'in-workflow': floating }" v-loading="loading">
+    <el-form label-position="top" class="task-toolbar">
       <el-form-item label="AI 功能">
         <div class="feature-picker">
           <el-select
             ref="featurePicker"
             v-model="featureKey"
+            aria-label="AI 功能"
+            :disabled="floating && (busy || submitting)"
             placeholder="选择或搜索辅助功能"
             style="width: 100%"
             @visible-change="featurePickerVisibilityChanged"
           >
+            <template v-if="floating && configuredFeature" #label="{ label }">{{
+              configuredFeature.name || label
+            }}</template>
             <template #header>
               <el-input
                 ref="featureSearchInput"
@@ -32,1362 +37,1481 @@
             <template #empty>未找到匹配的AI功能</template>
           </el-select>
           <el-button
+            class="favorite-button"
+            :aria-label="isFavorite ? '取消收藏' : '收藏任务'"
+            :title="isFavorite ? '取消收藏' : '收藏任务'"
             link
             :disabled="!favoriteKey || !featureKey"
             :aria-pressed="isFavorite"
             @click="toggleFavorite"
-            >{{ isFavorite ? "取消收藏" : "收藏任务" }}</el-button
-          >
+            ><StarFilled v-if="floating && isFavorite" aria-hidden="true"/><Star v-else-if="floating" aria-hidden="true"/>
+            <span v-else>{{ isFavorite ? "取消收藏" : "收藏任务" }}</span>
+          </el-button>
+          <template v-if="floating && selected">
+            <button
+              class="tool-button"
+              type="button"
+              aria-label="最近任务"
+              title="最近任务"
+              :aria-expanded="!!historyPanels.length"
+              @click="toggleRecent"
+              ><Clock
+            /></button>
+            <button
+              v-if="run || question || requestIssue"
+              class="tool-button"
+              type="button"
+              aria-label="新对话"
+              title="新对话"
+              :disabled="busy || submitting"
+              @click="newConversation"
+              ><ChatLineSquare
+            /></button>
+          </template>
         </div>
       </el-form-item>
-      <section v-if="favoriteFeatures.length" class="favorite-features" aria-label="常用 AI 任务">
-        <span>常用任务</span
-        ><el-button
-          v-for="item in favoriteFeatures"
-          :key="item.key"
-          size="small"
-          :type="item.key === featureKey ? 'primary' : 'default'"
-          plain
-          @click="featureKey = item.key"
-          >{{ item.name }}</el-button
+    </el-form>
+    <div ref="feed" class="assistant-feed">
+      <section
+        v-if="floating && !dedicatedLifecycle && historyPanels.length"
+        class="recent-list"
+        aria-label="最近任务列表"
+      >
+        <p v-if="!history.length">{{
+          selected?.scope === "patient" && !patientId ? "选择患者后查看记录" : "暂无任务记录"
+        }}</p>
+        <button
+          v-for="row in history"
+          :key="row.run_id"
+          type="button"
+          :disabled="busy || submitting"
+          @click="showPrevious(row.run_id)"
         >
+          <span>{{ row.feature_name }}</span
+          ><time>{{ row.create_time }}</time
+          ><span>{{ statuses[row.status] || row.status }}</span>
+        </button>
       </section>
-      <template v-if="selected">
-        <p v-if="boundClinicalReferences.length"
-          >本次绑定资料：{{ boundClinicalReferences.join("、") }}。</p
-        >
-        <p v-if="boundPathwayReferences.length"
-          >本次绑定：{{ boundPathwayReferences.join("、") }}。</p
-        >
-        <p v-if="boundNursingReferences.length && !needsRiskWindow"
-          >已关联本次住院的护理记录：{{ boundNursingReferences.join("、") }}。</p
-        >
-        <p v-if="needsSupport">记录类型：{{ supportReferences.support_source_kind }}。</p
-        ><p v-if="supportFailure" role="alert">{{ supportFailure }}</p>
-        <p v-if="sofaWasBound && !needsSofa" role="alert">所选资料不适用于当前功能，请重新选择。</p>
+      <el-form label-position="top" class="task-details">
+        <section v-if="favoriteFeatures.length" class="favorite-features" aria-label="常用 AI 任务">
+          <span v-if="!floating">常用任务</span
+          ><el-button
+            v-for="item in favoriteFeatures"
+            :key="item.key"
+            size="small"
+            :type="item.key === featureKey ? 'primary' : 'default'"
+            plain
+            :disabled="floating && (submitting || busy)"
+            @click="featureKey = item.key"
+            >{{ item.name }}</el-button
+          >
+        </section>
+        <template v-if="selected">
+          <p v-if="boundClinicalReferences.length"
+            >本次绑定资料：{{ boundClinicalReferences.join("、") }}。</p
+          >
+          <p v-if="boundPathwayReferences.length"
+            >本次绑定：{{ boundPathwayReferences.join("、") }}。</p
+          >
+          <p v-if="boundNursingReferences.length && !needsRiskWindow"
+            >已关联本次住院的护理记录：{{ boundNursingReferences.join("、") }}。</p
+          >
+          <p v-if="needsSupport">记录类型：{{ supportReferences.support_source_kind }}。</p
+          ><p v-if="supportFailure" role="alert">{{ supportFailure }}</p>
+          <p v-if="sofaWasBound && !needsSofa" role="alert"
+            >所选资料不适用于当前功能，请重新选择。</p
+          >
 
-        <p v-if="safeInput.audio_asset_id">已关联所选录音，请核对录音登记的患者和就诊。</p>
-        <p v-if="safeInput.ecg_asset_id">已关联所选心电记录，请核对患者、就诊和原始波形。</p>
-        <p v-if="safeInput.imaging_order_id">已关联所选影像申请，请核对患者和原始影像。</p>
-        <el-alert
-          v-if="!selected.enabled"
-          type="info"
-          :closable="false"
-          title="此功能尚未面向业务启用，由超级管理员配置模型和验证状态。"
-          class="spaced"
-        />
-        <el-form-item v-if="selected.scope === 'patient'" label="患者">
-          <el-select
-            v-model="patientId"
-            :disabled="!!props.patientId"
-            filterable
-            remote
-            :remote-method="searchPatients"
-            placeholder="搜索有访问权限的患者"
-            style="width: 100%"
-          >
-            <el-option
-              v-for="item in patients"
-              :key="item.patient_id"
-              :label="item.label"
-              :value="item.patient_id"
-            />
-          </el-select>
-        </el-form-item>
-        <el-form-item
-          v-if="selected.scope === 'patient' && patientId && !needsIncident"
-          label="本次就诊"
-        >
-          <el-select
-            v-model="encounterRef"
-            clearable
-            :disabled="!!props.encounterRef"
-            :placeholder="
-              needsRiskWindow || needsSofa
-                ? '选择原住院，不能按日期归入门诊或其他住院'
-                : '选择门诊或住院记录；治疗路径推荐需要本次就诊'
-            "
-            style="width: 100%"
-          >
-            <el-option
-              v-for="item in encounterOptions"
-              :key="item.encounter_ref"
-              :label="item.label"
-              :value="item.encounter_ref"
-            />
-          </el-select>
-        </el-form-item>
-        <el-form-item v-if="needsIncident" label="不良事件标识"
-          ><el-input
-            v-model="incidentId"
-            :disabled="!!safeInput.adverse_event_id"
-            maxlength="10"
-            placeholder="明确选择本患者事件的正整数标识"
-          /><p>事件尚未关联具体就诊。</p></el-form-item
-        >
-        <ai-audio-input
-          v-if="needsAudio && patientId"
-          v-model="audioAssetId"
-          :patient-id="patientId"
-          :encounter-ref="encounterRef"
-          :locked="!!safeInput.audio_asset_id"
-          @availability="audioReady = $event"
-        />
-        <ai-ecg-input
-          v-if="needsEcg && patientId"
-          v-model="ecgAssetId"
-          :patient-id="patientId"
-          :encounter-ref="encounterRef"
-          :locked="!!safeInput.ecg_asset_id"
-          @availability="ecgReady = $event"
-        />
-        <ai-observation-window-input
-          v-if="needsRiskWindow && patientId"
-          :patient-id="patientId"
-          :admission-id="encounterRef"
-          :initial-window-id="String(safeInput.observation_window_id || '')"
-          :disabled="submitting"
-          @selection="riskWindowSelection = $event"
-          @availability="riskWindowReady = $event"
-        />
-        <ai-news2-input
-          v-if="needsNews2 && patientId && riskWindowReady && riskWindowSelection"
-          :patient-id="patientId"
-          :admission-id="encounterRef"
-          :window-id="riskWindowSelection.observation_window_id"
-          @selection="news2Selection = $event"
-          @availability="news2Ready = $event"
-        />
-        <ai-aki-input
-          v-if="needsAki && patientId && riskWindowReady && riskWindowSelection"
-          :patient-id="patientId"
-          :admission-id="encounterRef"
-          :window-id="riskWindowSelection.observation_window_id"
-          @selection="akiSelection = $event"
-          @availability="akiReady = $event"
-        />
-        <ai-qsofa-input
-          v-if="needsQsofa && patientId && riskWindowReady && riskWindowSelection"
-          :patient-id="patientId"
-          :admission-id="encounterRef"
-          :window-id="riskWindowSelection.observation_window_id"
-          @selection="qsofaSelection = $event"
-          @availability="qsofaReady = $event"
-        />
-        <ai-sofa-input
-          v-if="needsSofa && patientId && encounterRef"
-          :patient-id="patientId"
-          :admission-id="encounterRef"
-          :initial-assessment-id="String(sofaInitialReferences.sofa_assessment_id || '')"
-          :initial-change-assessment-id="
-            String(sofaInitialReferences.sofa_change_assessment_id || '')
-          "
-          :locked="sofaWasBound"
-          :disabled="submitting"
-          :active="viewActive"
-          @selection="sofaSelection = $event"
-          @availability="sofaReady = $event"
-        />
-        <ai-image-input
-          v-if="needsImage && patientId"
-          v-model="imageAssetId"
-          :patient-id="patientId"
-          :encounter-ref="encounterRef"
-          :locked-order-id="String(safeInput.imaging_order_id || '')"
-          :disabled="submitting"
-          @select="selectImage"
-          @availability="imageReady = $event"
-        />
-        <el-form-item
-          v-if="needsPathway && patientId && !safeInput.pathway_enrollment_id"
-          label="院内路径（可选）"
-        >
-          <el-select
-            v-model="pathwayId"
-            :disabled="!!safeInput.pathway_id || pathwayOptionsLoading"
-            :clearable="!safeInput.pathway_id"
-            filterable
-            placeholder="选择待比选的院内路径；也可仅使用审核指南"
-            style="width: 100%"
-            aria-label="待比选院内路径"
-            ><el-option
-              v-for="item in pathwayOptions.items || []"
-              :key="item.pathway_id"
-              :value="String(item.pathway_id)"
-              :disabled="!item.reviewed_for_current_scope"
-              :label="`${item.name} · #${item.pathway_id}${item.reviewed_for_current_scope ? '' : ' · 当前范围未审核'}`"
-          /></el-select>
-          <p v-if="noticeText(pathwayOptions.scope_note)">{{
-            noticeText(pathwayOptions.scope_note)
-          }}</p>
-        </el-form-item>
-        <el-form-item v-if="needsPrescription && patientId" label="待核查处方">
-          <el-select
-            v-model="prescriptionId"
-            :clearable="!safeInput.prescription_id"
-            :disabled="!!safeInput.prescription_id"
-            placeholder="选择实际处方"
-            style="width: 100%"
-            ><el-option
-              v-for="item in prescriptions"
-              :key="item.prescription_id"
-              :label="item.label"
-              :value="item.prescription_id"
-          /></el-select>
-        </el-form-item>
-        <coding-evidence-input
-          v-if="needsCodingEvidence"
-          :key="codingInputKey"
-          :patient-id="patientId"
-          :admission-id="encounterRef || null"
-          :home-id="safeInput.home_id ?? null"
-          :initial-references="codingInitialReferences"
-          :active="viewActive && codingAuthorized"
-          @scope-change="selectCodingScope"
-          @selection="codingSelection = $event"
-          @availability="codingReady = $event"
-          @invalidate="invalidateCoding"
-        />
-        <p v-if="codingWasBound && !needsCodingEvidence" role="alert"
-          >所选资料不适用于当前功能，请重新选择。</p
-        >
-        <el-form-item v-if="needsCoding" label="编码检索词"
-          ><el-input
-            v-model="codingQuery"
-            maxlength="500"
-            placeholder="已记录诊断、手术名称或已有编码；多个词用逗号分隔"
-        /></el-form-item>
-        <ai-forecast-input
-          v-if="needsForecast"
-          :initial-series-id="String(safeInput.forecast_series_id || '')"
-          @selection="forecastSelection = $event"
-          @availability="forecastReady = $event"
-        />
-        <ai-roster-input
-          v-if="needsRoster"
-          :key="rosterInputKey"
-          :department-id="serviceDepartment"
-          :initial-references="rosterInitialReferences"
-          :active="viewActive"
-          @department-change="serviceDepartment = $event"
-          @selection="rosterSelection = $event"
-          @availability="rosterReady = $event"
-          @invalidate="invalidateRoster"
-        />
-        <p v-if="rosterWasBound && !needsRoster" role="alert"
-          >所选资料不适用于当前功能，请重新选择。</p
-        >
-        <ai-bed-input
-          v-if="needsBed"
-          :key="bedInputKey"
-          :department-id="serviceDepartment"
-          :ward-id="serviceWard"
-          :initial-references="bedInitialReferences"
-          :active="viewActive"
-          @department-change="serviceDepartment = $event"
-          @ward-change="serviceWard = $event"
-          @selection="bedSelection = $event"
-          @availability="bedReady = $event"
-          @invalidate="invalidateBed"
-        />
-        <p v-if="bedWasBound && !needsBed" role="alert">所选资料不适用于当前功能，请重新选择。</p>
-        <ai-supply-input
-          v-if="needsSupply"
-          :key="supplyInputKey"
-          :item-kind="safeInput.item_kind ?? null"
-          :item-id="safeInput.item_id ?? null"
-          :initial-references="supplyInitialReferences"
-          :active="viewActive"
-          @scope-change="selectSupplyScope"
-          @selection="supplySelection = $event"
-          @availability="supplyReady = $event"
-          @invalidate="invalidateSupply"
-        />
-        <p v-if="supplyWasBound && !needsSupply" role="alert"
-          >所选资料不适用于当前功能，请重新选择。</p
-        >
-        <ai-inventory-input
-          v-if="needsNativeInventory"
-          :key="nativeInventoryInputKey"
-          :item-kind="safeInput.item_kind ?? null"
-          :item-id="safeInput.item_id ?? null"
-          :initial-references="nativeInventoryInitialReferences"
-          :active="viewActive"
-          @scope-change="selectNativeInventoryScope"
-          @selection="nativeInventorySelection = $event"
-          @availability="nativeInventoryReady = $event"
-          @invalidate="invalidateNativeInventory"
-        />
-        <p v-if="nativeInventoryWasBound && !needsNativeInventory" role="alert"
-          >所选资料不适用于当前功能，请重新选择。</p
-        >
-        <ai-surgery-input
-          v-if="needsSurgery"
-          :key="surgeryInputKey"
-          :department-id="serviceDepartment"
-          :pool-id="serviceSurgeryPool"
-          :application-ids="surgeryApplicationIds"
-          :initial-references="surgeryInitialReferences"
-          :active="viewActive"
-          @department-change="serviceDepartment = $event"
-          @pool-change="serviceSurgeryPool = $event"
-          @selection="surgerySelection = $event"
-          @availability="surgeryReady = $event"
-          @invalidate="invalidateSurgery"
-        />
-        <p v-if="(surgeryWasBound || surgeryCaseCohortBound) && !needsSurgery" role="alert"
-          >所选资料不适用于当前功能，请重新选择。</p
-        >
-        <template
-          v-if="
-            needsOperations &&
-            !needsForecast &&
-            !needsRoster &&
-            !rosterWasBound &&
-            !needsBed &&
-            !bedWasBound &&
-            !needsSurgery &&
-            !surgeryWasBound &&
-            !surgeryCaseCohortBound &&
-            !needsSupply &&
-            !supplyWasBound &&
-            !needsNativeInventory &&
-            !nativeInventoryWasBound
-          "
-        >
-          <el-form-item label="运营资料日期"
-            ><el-date-picker
-              v-model="operationsRange"
-              type="daterange"
-              value-format="YYYY-MM-DD"
-              start-placeholder="开始日期"
-              end-placeholder="结束日期"
-          /></el-form-item>
-          <el-form-item
-            v-if="needsPlanning"
-            :label="featureKey === 'surgery_scheduling' ? '排台计划日期' : '排班计划日期'"
-            ><el-date-picker
-              v-model="operationsPlanRange"
-              type="daterange"
-              value-format="YYYY-MM-DD"
-              start-placeholder="计划开始日期"
-              end-placeholder="计划结束日期"
-          /></el-form-item>
-          <el-form-item v-if="!needsInventory" label="运营科室范围"
-            ><el-select
-              v-model="serviceDepartment"
-              clearable
-              filterable
-              :placeholder="
-                serviceOptions.allow_hospital_scope ? '默认全院范围' : '默认所属科室范围'
-              "
-              ><el-option
-                v-for="item in serviceOptions.departments || []"
-                :key="item.department_id"
-                :value="item.department_id"
-                :label="item.name" /></el-select
-          ></el-form-item>
-          <template v-if="needsInventory">
-            <el-form-item label="库存药品"
-              ><el-select
-                v-model="inventoryDrugs"
-                multiple
+          <p v-if="safeInput.audio_asset_id">已关联所选录音，请核对录音登记的患者和就诊。</p>
+          <p v-if="safeInput.ecg_asset_id">已关联所选心电记录，请核对患者、就诊和原始波形。</p>
+          <p v-if="safeInput.imaging_order_id">已关联所选影像申请，请核对患者和原始影像。</p>
+          <el-alert
+            v-if="!selected.enabled"
+            type="info"
+            :closable="false"
+            title="当前功能未启用"
+            class="spaced"
+          />
+          <div v-if="selected.scope === 'patient'" class="patient-context">
+            <el-form-item label="患者">
+              <el-select
+                v-model="patientId"
+                aria-label="患者"
+                :disabled="!!props.patientId"
                 filterable
+                remote
+                :remote-method="searchPatients"
+                placeholder="搜索有访问权限的患者"
+                style="width: 100%"
+              >
+                <template v-if="floating" #prefix><User /></template>
+                <el-option
+                  v-for="item in patients"
+                  :key="item.patient_id"
+                  :label="item.label"
+                  :value="item.patient_id"
+                />
+              </el-select>
+            </el-form-item>
+            <el-form-item
+              v-if="selected.scope === 'patient' && patientId && !needsIncident"
+              label="本次就诊"
+            >
+              <el-select
+                v-model="encounterRef"
+                aria-label="本次就诊"
                 clearable
-                :disabled="serviceOptions.inventory_scope_available === false"
-                placeholder="选择真实目录药品"
+                :disabled="!!props.encounterRef"
+                :placeholder="
+                  needsRiskWindow || needsSofa
+                    ? '选择本次住院'
+                    : needsPathway
+                      ? '选择本次就诊'
+                      : '选择就诊记录（可选）'
+                "
+                style="width: 100%"
+              >
+                <template v-if="floating" #prefix><Calendar /></template>
+                <el-option
+                  v-for="item in encounterOptions"
+                  :key="item.encounter_ref"
+                  :label="item.label"
+                  :value="item.encounter_ref"
+                />
+              </el-select>
+            </el-form-item>
+          </div>
+          <el-form-item v-if="needsIncident" label="不良事件标识"
+            ><el-input
+              v-model="incidentId"
+              :disabled="!!safeInput.adverse_event_id"
+              maxlength="10"
+              placeholder="明确选择本患者事件的正整数标识"
+            /><p>事件尚未关联具体就诊。</p></el-form-item
+          >
+          <ai-audio-input
+            v-if="needsAudio && patientId"
+            v-model="audioAssetId"
+            :patient-id="patientId"
+            :encounter-ref="encounterRef"
+            :locked="!!safeInput.audio_asset_id"
+            @availability="audioReady = $event"
+          />
+          <ai-ecg-input
+            v-if="needsEcg && patientId"
+            v-model="ecgAssetId"
+            :patient-id="patientId"
+            :encounter-ref="encounterRef"
+            :locked="!!safeInput.ecg_asset_id"
+            @availability="ecgReady = $event"
+          />
+          <ai-observation-window-input
+            v-if="needsRiskWindow && patientId"
+            :patient-id="patientId"
+            :admission-id="encounterRef"
+            :initial-window-id="String(safeInput.observation_window_id || '')"
+            :disabled="submitting"
+            @selection="riskWindowSelection = $event"
+            @availability="riskWindowReady = $event"
+          />
+          <ai-news2-input
+            v-if="needsNews2 && patientId && riskWindowReady && riskWindowSelection"
+            :patient-id="patientId"
+            :admission-id="encounterRef"
+            :window-id="riskWindowSelection.observation_window_id"
+            @selection="news2Selection = $event"
+            @availability="news2Ready = $event"
+          />
+          <ai-aki-input
+            v-if="needsAki && patientId && riskWindowReady && riskWindowSelection"
+            :patient-id="patientId"
+            :admission-id="encounterRef"
+            :window-id="riskWindowSelection.observation_window_id"
+            @selection="akiSelection = $event"
+            @availability="akiReady = $event"
+          />
+          <ai-qsofa-input
+            v-if="needsQsofa && patientId && riskWindowReady && riskWindowSelection"
+            :patient-id="patientId"
+            :admission-id="encounterRef"
+            :window-id="riskWindowSelection.observation_window_id"
+            @selection="qsofaSelection = $event"
+            @availability="qsofaReady = $event"
+          />
+          <ai-sofa-input
+            v-if="needsSofa && patientId && encounterRef"
+            :patient-id="patientId"
+            :admission-id="encounterRef"
+            :initial-assessment-id="String(sofaInitialReferences.sofa_assessment_id || '')"
+            :initial-change-assessment-id="
+              String(sofaInitialReferences.sofa_change_assessment_id || '')
+            "
+            :locked="sofaWasBound"
+            :disabled="submitting"
+            :active="viewActive"
+            @selection="sofaSelection = $event"
+            @availability="sofaReady = $event"
+          />
+          <ai-image-input
+            v-if="needsImage && patientId"
+            v-model="imageAssetId"
+            :patient-id="patientId"
+            :encounter-ref="encounterRef"
+            :locked-order-id="String(safeInput.imaging_order_id || '')"
+            :disabled="submitting"
+            @select="selectImage"
+            @availability="imageReady = $event"
+          />
+          <el-form-item
+            v-if="needsPathway && patientId && !safeInput.pathway_enrollment_id"
+            label="院内路径（可选）"
+          >
+            <el-select
+              v-model="pathwayId"
+              :disabled="!!safeInput.pathway_id || pathwayOptionsLoading"
+              :clearable="!safeInput.pathway_id"
+              filterable
+              placeholder="选择待比选的院内路径；也可仅使用审核指南"
+              style="width: 100%"
+              aria-label="待比选院内路径"
+              ><el-option
+                v-for="item in pathwayOptions.items || []"
+                :key="item.pathway_id"
+                :value="String(item.pathway_id)"
+                :disabled="!item.reviewed_for_current_scope"
+                :label="`${item.name} · #${item.pathway_id}${item.reviewed_for_current_scope ? '' : ' · 当前范围未审核'}`"
+            /></el-select>
+            <p v-if="noticeText(pathwayOptions.scope_note)">{{
+              noticeText(pathwayOptions.scope_note)
+            }}</p>
+          </el-form-item>
+          <el-form-item v-if="needsPrescription && patientId" label="待核查处方">
+            <el-select
+              v-model="prescriptionId"
+              :clearable="!safeInput.prescription_id"
+              :disabled="!!safeInput.prescription_id"
+              placeholder="选择实际处方"
+              style="width: 100%"
+              ><el-option
+                v-for="item in prescriptions"
+                :key="item.prescription_id"
+                :label="item.label"
+                :value="item.prescription_id"
+            /></el-select>
+          </el-form-item>
+          <coding-evidence-input
+            v-if="needsCodingEvidence"
+            :key="codingInputKey"
+            :patient-id="patientId"
+            :admission-id="encounterRef || null"
+            :home-id="safeInput.home_id ?? null"
+            :initial-references="codingInitialReferences"
+            :active="viewActive && codingAuthorized"
+            @scope-change="selectCodingScope"
+            @selection="codingSelection = $event"
+            @availability="codingReady = $event"
+            @invalidate="invalidateCoding"
+          />
+          <p v-if="codingWasBound && !needsCodingEvidence" role="alert"
+            >所选资料不适用于当前功能，请重新选择。</p
+          >
+          <el-form-item v-if="needsCoding" label="编码检索词"
+            ><el-input
+              v-model="codingQuery"
+              maxlength="500"
+              placeholder="已记录诊断、手术名称或已有编码；多个词用逗号分隔"
+          /></el-form-item>
+          <ai-forecast-input
+            v-if="needsForecast"
+            :initial-series-id="String(safeInput.forecast_series_id || '')"
+            @selection="forecastSelection = $event"
+            @availability="forecastReady = $event"
+          />
+          <ai-roster-input
+            v-if="needsRoster"
+            :key="rosterInputKey"
+            :department-id="serviceDepartment"
+            :initial-references="rosterInitialReferences"
+            :active="viewActive"
+            @department-change="serviceDepartment = $event"
+            @selection="rosterSelection = $event"
+            @availability="rosterReady = $event"
+            @invalidate="invalidateRoster"
+          />
+          <p v-if="rosterWasBound && !needsRoster" role="alert"
+            >所选资料不适用于当前功能，请重新选择。</p
+          >
+          <ai-bed-input
+            v-if="needsBed"
+            :key="bedInputKey"
+            :department-id="serviceDepartment"
+            :ward-id="serviceWard"
+            :initial-references="bedInitialReferences"
+            :active="viewActive"
+            @department-change="serviceDepartment = $event"
+            @ward-change="serviceWard = $event"
+            @selection="bedSelection = $event"
+            @availability="bedReady = $event"
+            @invalidate="invalidateBed"
+          />
+          <p v-if="bedWasBound && !needsBed" role="alert">所选资料不适用于当前功能，请重新选择。</p>
+          <ai-supply-input
+            v-if="needsSupply"
+            :key="supplyInputKey"
+            :item-kind="safeInput.item_kind ?? null"
+            :item-id="safeInput.item_id ?? null"
+            :initial-references="supplyInitialReferences"
+            :active="viewActive"
+            @scope-change="selectSupplyScope"
+            @selection="supplySelection = $event"
+            @availability="supplyReady = $event"
+            @invalidate="invalidateSupply"
+          />
+          <p v-if="supplyWasBound && !needsSupply" role="alert"
+            >所选资料不适用于当前功能，请重新选择。</p
+          >
+          <ai-inventory-input
+            v-if="needsNativeInventory"
+            :key="nativeInventoryInputKey"
+            :item-kind="safeInput.item_kind ?? null"
+            :item-id="safeInput.item_id ?? null"
+            :initial-references="nativeInventoryInitialReferences"
+            :active="viewActive"
+            @scope-change="selectNativeInventoryScope"
+            @selection="nativeInventorySelection = $event"
+            @availability="nativeInventoryReady = $event"
+            @invalidate="invalidateNativeInventory"
+          />
+          <p v-if="nativeInventoryWasBound && !needsNativeInventory" role="alert"
+            >所选资料不适用于当前功能，请重新选择。</p
+          >
+          <ai-surgery-input
+            v-if="needsSurgery"
+            :key="surgeryInputKey"
+            :department-id="serviceDepartment"
+            :pool-id="serviceSurgeryPool"
+            :application-ids="surgeryApplicationIds"
+            :initial-references="surgeryInitialReferences"
+            :active="viewActive"
+            @department-change="serviceDepartment = $event"
+            @pool-change="serviceSurgeryPool = $event"
+            @selection="surgerySelection = $event"
+            @availability="surgeryReady = $event"
+            @invalidate="invalidateSurgery"
+          />
+          <p v-if="(surgeryWasBound || surgeryCaseCohortBound) && !needsSurgery" role="alert"
+            >所选资料不适用于当前功能，请重新选择。</p
+          >
+          <template
+            v-if="
+              needsOperations &&
+              !needsForecast &&
+              !needsRoster &&
+              !rosterWasBound &&
+              !needsBed &&
+              !bedWasBound &&
+              !needsSurgery &&
+              !surgeryWasBound &&
+              !surgeryCaseCohortBound &&
+              !needsSupply &&
+              !supplyWasBound &&
+              !needsNativeInventory &&
+              !nativeInventoryWasBound
+            "
+          >
+            <el-form-item label="运营资料日期"
+              ><el-date-picker
+                v-model="operationsRange"
+                type="daterange"
+                value-format="YYYY-MM-DD"
+                start-placeholder="开始日期"
+                end-placeholder="结束日期"
+            /></el-form-item>
+            <el-form-item
+              v-if="needsPlanning"
+              :label="featureKey === 'surgery_scheduling' ? '排台计划日期' : '排班计划日期'"
+              ><el-date-picker
+                v-model="operationsPlanRange"
+                type="daterange"
+                value-format="YYYY-MM-DD"
+                start-placeholder="计划开始日期"
+                end-placeholder="计划结束日期"
+            /></el-form-item>
+            <el-form-item v-if="!needsInventory" label="运营科室范围"
+              ><el-select
+                v-model="serviceDepartment"
+                clearable
+                filterable
+                :placeholder="
+                  serviceOptions.allow_hospital_scope ? '默认全院范围' : '默认所属科室范围'
+                "
                 ><el-option
-                  v-for="item in serviceOptions.inventory_drugs || []"
-                  :key="item.item_id"
-                  :value="item.item_id"
+                  v-for="item in serviceOptions.departments || []"
+                  :key="item.department_id"
+                  :value="item.department_id"
                   :label="item.name" /></el-select
             ></el-form-item>
-            <el-form-item label="库存耗材"
+            <template v-if="needsInventory">
+              <el-form-item label="库存药品"
+                ><el-select
+                  v-model="inventoryDrugs"
+                  multiple
+                  filterable
+                  clearable
+                  :disabled="serviceOptions.inventory_scope_available === false"
+                  placeholder="选择真实目录药品"
+                  ><el-option
+                    v-for="item in serviceOptions.inventory_drugs || []"
+                    :key="item.item_id"
+                    :value="item.item_id"
+                    :label="item.name" /></el-select
+              ></el-form-item>
+              <el-form-item label="库存耗材"
+                ><el-select
+                  v-model="inventoryConsumables"
+                  multiple
+                  filterable
+                  clearable
+                  :disabled="serviceOptions.inventory_scope_available === false"
+                  placeholder="选择真实目录耗材"
+                  ><el-option
+                    v-for="item in serviceOptions.inventory_consumables || []"
+                    :key="item.item_id"
+                    :value="item.item_id"
+                    :label="item.name" /></el-select
+              ></el-form-item>
+            </template>
+            <p v-if="noticeText(serviceOptions.scope_note)">{{
+              noticeText(serviceOptions.scope_note)
+            }}</p>
+          </template>
+          <template v-if="needsAppointment">
+            <el-form-item label="预约科室"
               ><el-select
-                v-model="inventoryConsumables"
-                multiple
-                filterable
+                v-model="serviceDepartment"
                 clearable
-                :disabled="serviceOptions.inventory_scope_available === false"
-                placeholder="选择真实目录耗材"
+                filterable
+                :disabled="!!safeInput.schedule_id"
+                placeholder="可选：限定科室"
                 ><el-option
-                  v-for="item in serviceOptions.inventory_consumables || []"
-                  :key="item.item_id"
-                  :value="item.item_id"
+                  v-for="item in serviceOptions.departments || []"
+                  :key="item.department_id"
+                  :value="item.department_id"
                   :label="item.name" /></el-select
+            ></el-form-item>
+            <el-form-item label="预约医生"
+              ><el-select
+                v-model="serviceDoctor"
+                clearable
+                filterable
+                :disabled="!!safeInput.schedule_id"
+                placeholder="可选：限定医生"
+                ><el-option
+                  v-for="item in serviceDoctors"
+                  :key="item.doctor_id"
+                  :value="item.doctor_id"
+                  :label="item.name" /></el-select
+            ></el-form-item>
+            <el-form-item label="预约日期"
+              ><el-date-picker
+                v-model="serviceDate"
+                type="date"
+                value-format="YYYY-MM-DD"
+                :disabled="!!safeInput.schedule_id"
+                placeholder="默认查询明日至第6日"
+            /></el-form-item>
+          </template>
+          <template v-if="needsNavigation">
+            <el-form-item label="导航起点"
+              ><el-select
+                v-model="navigationStart"
+                clearable
+                filterable
+                placeholder="选择已配置起点"
+                ><el-option
+                  v-for="item in serviceOptions.navigation_nodes || []"
+                  :key="item.node_id"
+                  :value="item.node_id"
+                  :label="
+                    [item.name, item.floor, item.location].filter(Boolean).join(' · ')
+                  " /></el-select
+            ></el-form-item>
+            <el-form-item label="导航终点"
+              ><el-select v-model="navigationEnd" clearable filterable placeholder="选择已配置终点"
+                ><el-option
+                  v-for="item in serviceOptions.navigation_nodes || []"
+                  :key="item.node_id"
+                  :value="item.node_id"
+                  :label="
+                    [item.name, item.floor, item.location].filter(Boolean).join(' · ')
+                  " /></el-select
             ></el-form-item>
           </template>
-          <p v-if="noticeText(serviceOptions.scope_note)">{{
-            noticeText(serviceOptions.scope_note)
-          }}</p>
-        </template>
-        <template v-if="needsAppointment">
-          <el-form-item label="预约科室"
-            ><el-select
-              v-model="serviceDepartment"
-              clearable
-              filterable
-              :disabled="!!safeInput.schedule_id"
-              placeholder="可选：限定科室"
-              ><el-option
-                v-for="item in serviceOptions.departments || []"
-                :key="item.department_id"
-                :value="item.department_id"
-                :label="item.name" /></el-select
-          ></el-form-item>
-          <el-form-item label="预约医生"
-            ><el-select
-              v-model="serviceDoctor"
-              clearable
-              filterable
-              :disabled="!!safeInput.schedule_id"
-              placeholder="可选：限定医生"
-              ><el-option
-                v-for="item in serviceDoctors"
-                :key="item.doctor_id"
-                :value="item.doctor_id"
-                :label="item.name" /></el-select
-          ></el-form-item>
-          <el-form-item label="预约日期"
-            ><el-date-picker
-              v-model="serviceDate"
-              type="date"
-              value-format="YYYY-MM-DD"
-              :disabled="!!safeInput.schedule_id"
-              placeholder="默认查询明日至第6日"
-          /></el-form-item>
-        </template>
-        <template v-if="needsNavigation">
-          <el-form-item label="导航起点"
-            ><el-select v-model="navigationStart" clearable filterable placeholder="选择已配置起点"
-              ><el-option
-                v-for="item in serviceOptions.navigation_nodes || []"
-                :key="item.node_id"
-                :value="item.node_id"
-                :label="
-                  [item.name, item.floor, item.location].filter(Boolean).join(' · ')
-                " /></el-select
-          ></el-form-item>
-          <el-form-item label="导航终点"
-            ><el-select v-model="navigationEnd" clearable filterable placeholder="选择已配置终点"
-              ><el-option
-                v-for="item in serviceOptions.navigation_nodes || []"
-                :key="item.node_id"
-                :value="item.node_id"
-                :label="
-                  [item.name, item.floor, item.location].filter(Boolean).join(' · ')
-                " /></el-select
-          ></el-form-item>
-        </template>
-        <p
-          v-if="
-            (needsNavigation || needsAppointment || needsOperations) && serviceOptions.truncated
-          "
-          >当前选项为有限列表；可从具体业务记录进入，或补充更明确的办理需求。</p
-        >
-        <el-form-item label="补充资料或问题"
-          ><el-input
-            v-model="question"
-            type="textarea"
-            :rows="5"
-            maxlength="12000"
-            show-word-limit
-            :placeholder="'请提供与' + selected.name + '相关的信息，明确哪些是已确认事实'"
-        /></el-form-item>
-        <el-collapse v-if="canPreview" class="spaced">
-          <el-collapse-item title="联调与预览选项">
-            <el-checkbox v-model="preview">超级管理员预览（结果仅供评估）</el-checkbox>
-
-            <el-input
-              v-model="extraInput"
+          <p
+            v-if="
+              (needsNavigation || needsAppointment || needsOperations) && serviceOptions.truncated
+            "
+            >当前选项为有限列表；可从具体业务记录进入，或补充更明确的办理需求。</p
+          >
+          <el-form-item v-if="!floating" label="补充资料或问题"
+            ><el-input
+              v-model="question"
               type="textarea"
-              :rows="4"
-              placeholder="可选：结构化输入 JSON"
-              class="spaced"
-            />
-          </el-collapse-item>
-        </el-collapse>
-        <div class="actions">
-          <el-button
-            v-if="selected.scope === 'patient'"
-            :disabled="
-              ((codingLifecycle || codingWasBound) && !codingModeReady) ||
-              ((needsNativeInventory || nativeInventoryWasBound) && !nativeInventoryModeReady) ||
-              ((needsSupply || supplyWasBound) && !supplyModeReady) ||
-              ((needsSurgery || surgeryWasBound || surgeryCaseCohortBound) && !surgeryModeReady) ||
-              ((needsBed || bedWasBound) && !bedModeReady) ||
-              ((needsRoster || rosterWasBound) && !rosterModeReady) ||
-              ((needsSofa || sofaWasBound) && !sofaModeReady) ||
-              (needsSupport && !supportModeReady) ||
-              !patientId ||
-              patientLoading ||
-              pathwayOptionsLoading ||
-              (needsRiskWindow && !riskWindowReady) ||
-              (needsNews2 && !news2Ready) ||
-              (needsAki && !akiReady) ||
-              (needsQsofa && !qsofaReady) ||
-              (needsAudio && (!audioAssetId || !audioReady)) ||
-              (needsEcg && (!ecgAssetId || !ecgReady)) ||
-              (needsImage && (!imageAssetId || !imageOrderId || !imageReady))
-            "
-            @click="inspectContext"
-            >查看本次资料</el-button
-          >
-          <el-button
-            v-if="needsOperations"
-            :disabled="
-              ((codingLifecycle || codingWasBound) && !codingModeReady) ||
-              ((needsNativeInventory || nativeInventoryWasBound) && !nativeInventoryModeReady) ||
-              ((needsSupply || supplyWasBound) && !supplyModeReady) ||
-              ((needsSurgery || surgeryWasBound || surgeryCaseCohortBound) && !surgeryModeReady) ||
-              ((needsBed || bedWasBound) && !bedModeReady) ||
-              ((needsRoster || rosterWasBound) && !rosterModeReady) ||
-              serviceOptionsLoading ||
-              (needsForecast && !forecastReady)
-            "
-            @click="inspectOperationalContext"
-            >查看本次运营资料</el-button
-          >
-          <el-button
-            type="primary"
-            :loading="submitting"
-            :disabled="
-              ((codingLifecycle || codingWasBound) && !codingModeReady) ||
-              ((needsNativeInventory || nativeInventoryWasBound) && !nativeInventoryModeReady) ||
-              ((needsSupply || supplyWasBound) && !supplyModeReady) ||
-              ((needsSurgery || surgeryWasBound || surgeryCaseCohortBound) && !surgeryModeReady) ||
-              ((needsBed || bedWasBound) && !bedModeReady) ||
-              ((needsRoster || rosterWasBound) && !rosterModeReady) ||
-              ((needsSofa || sofaWasBound) && !sofaModeReady) ||
-              (needsSupport && !supportModeReady) ||
-              (needsRiskWindow && !riskWindowReady) ||
-              (needsNews2 && !news2Ready) ||
-              (needsAki && !akiReady) ||
-              (needsQsofa && !qsofaReady) ||
-              (needsForecast && !forecastReady) ||
-              busy ||
-              patientLoading ||
-              serviceOptionsLoading ||
-              pathwayOptionsLoading ||
-              (needsAudio && (!audioAssetId || !audioReady)) ||
-              (needsEcg && (!ecgAssetId || !ecgReady)) ||
-              (needsImage && (!imageAssetId || !imageOrderId || !imageReady)) ||
-              (!selected.enabled && !preview) ||
-              (selected.scope === 'patient' && !patientId) ||
-              (needsInventory &&
-                ((!inventoryDrugs.length && !inventoryConsumables.length) ||
-                  serviceOptions.inventory_scope_available === false))
-            "
-            @click="submit"
-            >生成辅助建议</el-button
-          >
-          <el-button v-if="busy" @click="cancel">取消接收结果</el-button>
-        </div>
-      </template>
-      <el-empty
-        v-else-if="!loading && !dedicatedLifecycle"
-        description="当前角色暂无可用 AI 能力"
-      />
-    </el-form>
-    <research-variable-assistant
-      v-if="dedicatedPanel === 'research_variables'"
-      :feature="configuredFeature || null"
-      :feature-key="featureKey"
-      :initial-input="props.initialInput"
-      :patient-id="props.patientId"
-      :encounter-ref="props.encounterRef"
-      :active="viewActive"
-    />
-    <rca-evidence-assistant
-      v-else-if="dedicatedPanel === 'rca'"
-      :feature="configuredFeature || null"
-      :feature-key="featureKey"
-      :initial-input="props.initialInput"
-      :patient-id="props.patientId"
-      :encounter-ref="props.encounterRef"
-      :event-id="props.rcaEventId"
-      :expected-patient-id="props.rcaExpectedPatientId"
-      :active="viewActive"
-    />
-    <infection-assistant
-      v-else-if="dedicatedPanel === 'infection'"
-      :feature="configuredFeature || null"
-      :feature-key="featureKey"
-      :initial-input="props.initialInput"
-      :patient-id="props.patientId"
-      :encounter-ref="props.encounterRef"
-      :pharmaceutical-id="props.pharmaceuticalId"
-      :active="viewActive"
-    />
-    <charge-reconciliation-assistant
-      v-else-if="dedicatedPanel === 'charge'"
-      :feature="configuredFeature || null"
-      :feature-key="featureKey"
-      :initial-input="props.initialInput"
-      :patient-id="props.patientId"
-      :encounter-ref="props.encounterRef"
-      :active="viewActive"
-    />
-    <document-extraction-assistant
-      v-else-if="dedicatedPanel === 'document'"
-      :feature="configuredFeature || null"
-      :feature-key="featureKey"
-      :initial-input="props.initialInput"
-      :patient-id="props.patientId"
-      :encounter-ref="props.encounterRef"
-      :active="viewActive"
-    />
-    <document-change-assistant
-      v-else-if="dedicatedPanel === 'document_change'"
-      :feature="configuredFeature || null"
-      :feature-key="featureKey"
-      :initial-input="props.initialInput"
-      :patient-id="props.patientId"
-      :encounter-ref="props.encounterRef"
-      :active="viewActive"
-    />
-    <satisfaction-assistant
-      v-else-if="dedicatedPanel === 'satisfaction'"
-      :feature="configuredFeature || null"
-      :feature-key="featureKey"
-      :initial-input="props.initialInput"
-      :patient-id="props.patientId"
-      :encounter-ref="props.encounterRef"
-      :active="viewActive"
-    />
+              :rows="5"
+              maxlength="12000"
+              show-word-limit
+              :placeholder="'请提供与' + selected.name + '相关的信息，明确哪些是已确认事实'"
+          /></el-form-item>
+          <el-collapse v-if="canPreview" class="spaced">
+            <el-collapse-item title="管理员预览">
+              <el-checkbox v-model="preview">超级管理员预览（结果仅供评估）</el-checkbox>
 
-    <drug-label-assistant
-      v-else-if="dedicatedPanel === 'drug_label'"
-      :feature="configuredFeature || null"
-      :feature-key="featureKey"
-      :initial-input="props.initialInput"
-      :patient-id="props.patientId"
-      :encounter-ref="props.encounterRef"
-      :pharmaceutical-id="props.pharmaceuticalId"
-      :active="viewActive"
-    />
-    <deidentification-panel
-      v-else-if="dedicatedPanel === 'deidentification'"
-      :feature="configuredFeature || null"
-      :feature-key="featureKey"
-      :initial-input="props.initialInput"
-      :patient-id="props.patientId"
-      :encounter-ref="props.encounterRef"
-      :pharmaceutical-id="props.pharmaceuticalId"
-      :active="viewActive"
-    />
-    <research-cohort-panel
-      v-else-if="dedicatedPanel === 'research_cohort'"
-      :feature="configuredFeature || null"
-      :feature-key="featureKey"
-      :initial-input="props.initialInput"
-      :patient-id="props.patientId"
-      :encounter-ref="props.encounterRef"
-      :pharmaceutical-id="props.pharmaceuticalId"
-      :active="viewActive"
-    />
-    <operations-support-assistant
-      v-else-if="dedicatedPanel === 'operations'"
-      :feature="configuredFeature || null"
-      :feature-key="featureKey"
-      :initial-input="props.initialInput"
-      :patient-id="props.patientId"
-      :encounter-ref="props.encounterRef"
-      :pharmaceutical-id="props.pharmaceuticalId"
-      :active="viewActive"
-    />
-    <clinical-training-panel
-      v-else-if="dedicatedPanel === 'clinical_training'"
-      :feature="configuredFeature || null"
-      :feature-key="featureKey"
-      :initial-input="props.initialInput"
-      :patient-id="props.patientId"
-      :encounter-ref="props.encounterRef"
-      :pharmaceutical-id="props.pharmaceuticalId"
-      :active="viewActive"
-    />
-
-    <template v-if="!dedicatedLifecycle">
-      <section v-if="requestIssue" class="spaced" aria-label="AI请求提示">
-        <el-alert :title="requestIssue.message" type="warning" :closable="false" />
-        <details v-if="requestIssue.details"
-          ><summary>技术详情</summary><code>{{ requestIssue.details }}</code></details
-        >
-        <el-button
-          v-if="(queryPaused && run) || recovery?.runId"
-          :loading="queryLoading"
-          @click="refreshRun"
-          >继续查询任务状态</el-button
-        >
-        <el-button v-if="recovery" @click="showRecoveryHistory">查看任务记录</el-button>
-      </section>
-      <el-card v-if="run" shadow="never" class="spaced" aria-label="AI任务结果">
-        <template #header
-          ><div class="result-header"
-            ><strong>{{ run.feature_name }}</strong
-            ><el-tag>{{ statuses[run.status] || run.status }}</el-tag
-            ><el-tag v-if="run.patient_id" type="info">患者 #{{ run.patient_id }}</el-tag
-            ><el-tag v-if="run.preview" type="warning">评估预览</el-tag
-            ><el-button v-if="busy" link @click="refreshRun">刷新状态</el-button></div
-          ></template
-        >
-        <el-alert
-          v-if="busy && !queryPaused"
-          type="info"
-          :closable="false"
-          title="任务已保存，正在等待处理或生成结果。"
-        />
-        <el-alert v-if="runFailure" type="error" :closable="false" :title="runFailure.message" />
-        <details v-if="runFailure?.details"
-          ><summary>技术详情</summary><code>{{ runFailure.details }}</code></details
-        >
-        <coding-findings
-          v-if="run.feature_key === 'drg_evidence_review'"
-          :run="run"
-          :expected-patient-id="patientId"
-          :expected-admission-id="encounterRef || null"
-          :expected-home-id="codingHome"
-          :references="codingInitialReferences || codingSelection"
-          :active="viewActive && codingAuthorized"
-          @inspect="inspectEvidence"
-        />
-        <ai-service-findings :findings="run.tool_findings" @inspect="inspectEvidence" />
-        <ai-operational-findings
-          v-if="!run.inventory_findings"
-          :findings="run.operational_findings"
-          @inspect="inspectEvidence"
-        />
-        <ai-forecast-findings
-          v-if="run.feature_key === 'visit_forecast'"
-          :findings="run.forecast_findings"
-          :analysis="run.result?.forecast_analysis"
-          @inspect="inspectEvidence"
-        />
-        <ai-incident-findings :findings="run.incident_findings" @inspect="inspectEvidence" />
-        <ai-consultation-findings
-          :findings="run.consultation_findings"
-          @inspect="inspectEvidence"
-        />
-        <ai-adr-findings :findings="run.adr_findings" @inspect="inspectEvidence" />
-        <ai-pathway-findings :findings="run.pathway_findings" @inspect="inspectEvidence" />
-        <ai-nursing-findings :findings="run.nursing_findings" @inspect="inspectEvidence" />
-        <ai-observation-findings
-          v-if="
-            !run.aki_findings &&
-            !run.qsofa_findings &&
-            !run.sofa_findings &&
-            !run.sofa_change_findings
-          "
-          :findings="run.observation_findings"
-          :expected-patient-id="run.patient_id"
-          :expected-admission-id="run.encounter_ref || encounterRef"
-          @inspect="inspectEvidence"
-        />
-        <ai-news2-findings
-          v-if="run.news2_findings"
-          :source="run.news2_findings.news2_source"
-          :scope="run.news2_findings.news2_assessment"
-          :analysis="run.result?.news2_analysis"
-          :expected-patient-id="run.patient_id"
-          :expected-admission-id="run.encounter_ref || encounterRef"
-          @inspect="inspectEvidence"
-        />
-        <ai-aki-findings
-          v-if="run.aki_findings"
-          :source="run.aki_findings.aki_source"
-          :scope="run.aki_findings.aki_assessment"
-          :analysis="run.result?.aki_analysis"
-          :expected-patient-id="run.patient_id"
-          :expected-admission-id="run.encounter_ref || encounterRef"
-          @inspect="inspectEvidence"
-        />
-        <ai-support-findings
-          v-if="run.support_findings"
-          :findings="run.support_findings"
-          :expected-patient-id="patientId"
-          :expected-admission-id="encounterRef"
-          :references="needsSupport ? supportReferences : null"
-          :active="viewActive"
-          @inspect="inspectEvidence"
-        />
-        <ai-roster-findings
-          v-if="run.roster_findings"
-          :findings="run.roster_findings"
-          :analysis="run.result?.roster_analysis"
-          :expected-department-id="serviceDepartment"
-          :references="rosterInitialReferences || rosterSelection"
-          :active="viewActive"
-          @inspect="inspectEvidence"
-        />
-        <ai-supply-findings
-          v-if="run.supply_findings"
-          :run="run"
-          :expected-item-kind="supplyScope?.item_kind ?? null"
-          :expected-item-id="supplyScope?.item_id ?? null"
-          :references="supplyInitialReferences || supplySelection"
-          :active="viewActive"
-          @inspect="inspectEvidence"
-        />
-        <ai-inventory-findings
-          v-if="run.inventory_findings"
-          :run="run"
-          :expected-item-kind="nativeInventoryScope?.item_kind ?? null"
-          :expected-item-id="nativeInventoryScope?.item_id ?? null"
-          :references="nativeInventoryInitialReferences || nativeInventorySelection"
-          :active="viewActive"
-          @inspect="inspectEvidence"
-        />
-        <ai-surgery-findings
-          v-if="run.surgery_findings"
-          :run="run"
-          :expected-department-id="serviceDepartment"
-          :expected-pool-id="serviceSurgeryPool"
-          :references="surgeryInitialReferences || surgerySelection"
-          :active="viewActive"
-          @inspect="inspectEvidence"
-        />
-        <ai-bed-findings
-          v-if="run.bed_findings"
-          :findings="run.bed_findings"
-          :analysis="run.result?.bed_analysis"
-          :expected-department-id="serviceDepartment"
-          :expected-ward-id="serviceWard"
-          :references="bedInitialReferences || bedSelection"
-          :active="viewActive"
-          @inspect="inspectEvidence"
-        />
-        <ai-sofa-findings
-          v-if="run.sofa_findings || run.sofa_change_findings"
-          :source="run.sofa_findings?.sofa_source || run.sofa_change_findings?.sofa_change_source"
-          :scope="
-            run.sofa_findings?.sofa_assessment || run.sofa_change_findings?.sofa_change_assessment
-          "
-          :analysis="run.result?.sofa_analysis || run.result?.sofa_change_analysis"
-          :expected-patient-id="patientId"
-          :expected-admission-id="encounterRef"
-          :active="viewActive"
-          @inspect="inspectEvidence"
-        />
-        <ai-qsofa-findings
-          v-if="run.qsofa_findings"
-          :source="run.qsofa_findings.qsofa_source"
-          :scope="run.qsofa_findings.qsofa_assessment"
-          :analysis="run.result?.qsofa_analysis"
-          :expected-patient-id="run.patient_id"
-          :expected-admission-id="run.encounter_ref || encounterRef"
-          @inspect="inspectEvidence"
-        />
-        <ai-speech-findings
-          :findings="run.audio_findings"
-          :transcription="run.result?.transcription"
-          :allow-copy="run.status === 'succeeded'"
-          @inspect="inspectEvidence"
-          @copy="copyDraft"
-        />
-        <ai-image-findings
-          :findings="run.image_findings"
-          :analysis="run.result?.image_analysis"
-          :allow-copy="run.status === 'succeeded'"
-          @inspect="inspectEvidence"
-          @copy="copyDraft"
-        />
-        <ai-ecg-findings
-          :findings="run.ecg_findings"
-          :analysis="run.result?.ecg_analysis"
-          :allow-copy="run.status === 'succeeded'"
-          @inspect="inspectEvidence"
-          @copy="copyDraft"
-        />
-        <div v-if="run.tool_findings?.billing_reconciliation" class="spaced">
-          <h4>原始账目与执行关联核对</h4
-          ><p v-if="noticeText(run.tool_findings.billing_reconciliation.scope_note)">{{
-            noticeText(run.tool_findings.billing_reconciliation.scope_note)
-          }}</p>
-          <el-table
-            v-if="run.tool_findings.billing_reconciliation.scope?.kind === 'inpatient'"
-            :data="run.tool_findings.billing_reconciliation.checks"
-            max-height="320"
-            empty-text="本次范围暂无可核对住院费用"
-          >
-            <el-table-column prop="item_name" label="收费项目" min-width="130" />
-            <el-table-column label="账务状态" width="85"
-              ><template #default="{ row }">{{
-                { 0: "未结算", 1: "已结算", 2: "已退费" }[row.charge_status] || "未知"
-              }}</template></el-table-column
-            >
-            <el-table-column prop="quantity" label="原数量" width="90" /><el-table-column
-              prop="unit_price"
-              label="原单价"
-              width="90"
-            /><el-table-column prop="stored_amount" label="保存金额" width="95" />
-            <el-table-column label="核对提示" min-width="260"
-              ><template #default="{ row }"
-                ><p v-for="(finding, index) in row.findings" :key="index">{{ finding }}</p
-                ><span v-if="!row.findings.length"
-                  >未产生上述核对提示，收费资格仍需人工核实</span
-                ></template
-              ></el-table-column
-            >
-            <el-table-column label="原始依据" width="110"
-              ><template #default="{ row }"
-                ><el-button
-                  v-for="id in row.source_ids"
-                  :key="id"
-                  link
-                  @click="inspectEvidence(id)"
-                  >{{ evidenceTitle(id) }}</el-button
-                ></template
-              ></el-table-column
-            >
-          </el-table>
-          <el-table
-            v-if="run.tool_findings.billing_reconciliation.scope?.kind === 'outpatient'"
-            :data="run.tool_findings.billing_reconciliation.outpatient_checks"
-            max-height="320"
-            empty-text="本次范围暂无可核对门诊费用"
-          >
-            <el-table-column prop="charge_type" label="原收费分类" width="130" /><el-table-column
-              prop="expected_amount"
-              label="保存应收金额"
-              width="120"
-            />
-            <el-table-column label="账务状态" width="85"
-              ><template #default="{ row }">{{
-                { 0: "未缴费", 1: "已缴费", 2: "已退费" }[row.charge_status] || "未知"
-              }}</template></el-table-column
-            >
-            <el-table-column label="核对提示" min-width="270"
-              ><template #default="{ row }"
-                ><p v-for="(finding, index) in row.findings" :key="index">{{ finding }}</p
-                ><span v-if="!row.findings.length"
-                  >未产生上述核对提示，仍需结合原始账务复核</span
-                ></template
-              ></el-table-column
-            >
-            <el-table-column label="原始依据" width="160"
-              ><template #default="{ row }"
-                ><el-button
-                  v-for="id in row.source_ids"
-                  :key="id"
-                  link
-                  @click="inspectEvidence(id)"
-                  >{{ evidenceTitle(id) }}</el-button
-                ></template
-              ></el-table-column
-            >
-          </el-table>
-          <template
-            v-if="run.tool_findings.billing_reconciliation.executed_without_charge_link?.length"
-          >
-            <h4>已记录执行、未保存收费关联的待核实医嘱</h4>
-            <el-table
-              :data="run.tool_findings.billing_reconciliation.executed_without_charge_link"
-              max-height="240"
-            >
-              <el-table-column prop="order_id" label="医嘱标识" min-width="240" /><el-table-column
-                prop="category"
-                label="原分类"
-                width="110"
+              <el-input
+                v-model="extraInput"
+                type="textarea"
+                :rows="4"
+                placeholder="可选：结构化输入 JSON"
+                class="spaced"
               />
-              <el-table-column label="原始依据" width="140"
+            </el-collapse-item>
+          </el-collapse>
+          <div v-if="!floating" class="actions">
+            <el-button
+              v-if="selected.scope === 'patient'"
+              :disabled="patientPreviewBlocked"
+              @click="inspectContext"
+              >查看本次资料</el-button
+            >
+            <el-button
+              v-if="needsOperations"
+              :disabled="operationPreviewBlocked"
+              @click="inspectOperationalContext"
+              >查看本次运营资料</el-button
+            >
+            <el-button
+              type="primary"
+              :loading="submitting"
+              :disabled="!!disabledReason"
+              @click="submit()"
+              >生成辅助建议</el-button
+            >
+            <el-button v-if="busy" @click="cancel">取消接收结果</el-button>
+          </div>
+        </template>
+        <el-empty
+          v-else-if="!loading && !dedicatedLifecycle"
+          description="当前角色暂无可用 AI 能力"
+        />
+      </el-form>
+      <research-variable-assistant
+        v-if="dedicatedPanel === 'research_variables'"
+        :feature="configuredFeature || null"
+        :feature-key="featureKey"
+        :initial-input="props.initialInput"
+        :patient-id="props.patientId"
+        :encounter-ref="props.encounterRef"
+        :active="viewActive"
+      />
+      <rca-evidence-assistant
+        v-else-if="dedicatedPanel === 'rca'"
+        :feature="configuredFeature || null"
+        :feature-key="featureKey"
+        :initial-input="props.initialInput"
+        :patient-id="props.patientId"
+        :encounter-ref="props.encounterRef"
+        :event-id="props.rcaEventId"
+        :expected-patient-id="props.rcaExpectedPatientId"
+        :active="viewActive"
+      />
+      <infection-assistant
+        v-else-if="dedicatedPanel === 'infection'"
+        :feature="configuredFeature || null"
+        :feature-key="featureKey"
+        :initial-input="props.initialInput"
+        :patient-id="props.patientId"
+        :encounter-ref="props.encounterRef"
+        :pharmaceutical-id="props.pharmaceuticalId"
+        :active="viewActive"
+      />
+      <charge-reconciliation-assistant
+        v-else-if="dedicatedPanel === 'charge'"
+        :feature="configuredFeature || null"
+        :feature-key="featureKey"
+        :initial-input="props.initialInput"
+        :patient-id="props.patientId"
+        :encounter-ref="props.encounterRef"
+        :active="viewActive"
+      />
+      <document-extraction-assistant
+        v-else-if="dedicatedPanel === 'document'"
+        :feature="configuredFeature || null"
+        :feature-key="featureKey"
+        :initial-input="props.initialInput"
+        :patient-id="props.patientId"
+        :encounter-ref="props.encounterRef"
+        :active="viewActive"
+      />
+      <document-change-assistant
+        v-else-if="dedicatedPanel === 'document_change'"
+        :feature="configuredFeature || null"
+        :feature-key="featureKey"
+        :initial-input="props.initialInput"
+        :patient-id="props.patientId"
+        :encounter-ref="props.encounterRef"
+        :active="viewActive"
+      />
+      <satisfaction-assistant
+        v-else-if="dedicatedPanel === 'satisfaction'"
+        :feature="configuredFeature || null"
+        :feature-key="featureKey"
+        :initial-input="props.initialInput"
+        :patient-id="props.patientId"
+        :encounter-ref="props.encounterRef"
+        :active="viewActive"
+      />
+
+      <drug-label-assistant
+        v-else-if="dedicatedPanel === 'drug_label'"
+        :feature="configuredFeature || null"
+        :feature-key="featureKey"
+        :initial-input="props.initialInput"
+        :patient-id="props.patientId"
+        :encounter-ref="props.encounterRef"
+        :pharmaceutical-id="props.pharmaceuticalId"
+        :active="viewActive"
+      />
+      <deidentification-panel
+        v-else-if="dedicatedPanel === 'deidentification'"
+        :feature="configuredFeature || null"
+        :feature-key="featureKey"
+        :initial-input="props.initialInput"
+        :patient-id="props.patientId"
+        :encounter-ref="props.encounterRef"
+        :pharmaceutical-id="props.pharmaceuticalId"
+        :active="viewActive"
+      />
+      <research-cohort-panel
+        v-else-if="dedicatedPanel === 'research_cohort'"
+        :feature="configuredFeature || null"
+        :feature-key="featureKey"
+        :initial-input="props.initialInput"
+        :patient-id="props.patientId"
+        :encounter-ref="props.encounterRef"
+        :pharmaceutical-id="props.pharmaceuticalId"
+        :active="viewActive"
+      />
+      <operations-support-assistant
+        v-else-if="dedicatedPanel === 'operations'"
+        :feature="configuredFeature || null"
+        :feature-key="featureKey"
+        :initial-input="props.initialInput"
+        :patient-id="props.patientId"
+        :encounter-ref="props.encounterRef"
+        :pharmaceutical-id="props.pharmaceuticalId"
+        :active="viewActive"
+      />
+      <clinical-training-panel
+        v-else-if="dedicatedPanel === 'clinical_training'"
+        :feature="configuredFeature || null"
+        :feature-key="featureKey"
+        :initial-input="props.initialInput"
+        :patient-id="props.patientId"
+        :encounter-ref="props.encounterRef"
+        :pharmaceutical-id="props.pharmaceuticalId"
+        :active="viewActive"
+      />
+
+      <template v-if="!dedicatedLifecycle">
+        <div
+          v-if="
+            floating &&
+            prompts.length &&
+            !run &&
+            !requestIssue &&
+            !submitting &&
+            !question.trim() &&
+            !historyPanels.length
+          "
+          class="prompt-starters"
+        >
+          <h3>{{ starterTitle }}</h3>
+          <button
+            v-for="(text, index) in prompts"
+            :key="text"
+            type="button"
+            @click="startPrompt(text)"
+          >
+            <DocumentChecked v-if="index===0" aria-hidden="true" /><DataAnalysis v-else-if="index===1" aria-hidden="true"/><Reading v-else aria-hidden="true"/>
+            <span>{{ text }}</span
+            ><TopRight aria-hidden="true" />
+          </button>
+        </div>
+        <template v-if="floating">
+          <details v-for="turn in previous" :key="turn.id" class="past-turn">
+            <summary>{{ turn.text }}</summary
+            ><p>{{ turn.summary || "文书正文请在最近任务中复核" }}</p>
+          </details>
+          <div v-if="requestIssue || run || submitting" class="current-reply">
+            <div v-if="sent && sent.id === run?.run_id" class="sent-message">
+              <small v-if="sent.reference">引用 · {{ sent.reference }}</small
+              >{{ sent.text }}
+            </div>
+          </div>
+          <div v-if="submitting && !run" class="waiting" role="status">正在提交…</div>
+        </template>
+        <section v-if="requestIssue" class="spaced" aria-label="AI请求提示">
+          <el-alert :title="requestIssue.message" type="warning" :closable="false" />
+          <details v-if="requestIssue.details"
+            ><summary>技术详情</summary><code>{{ requestIssue.details }}</code></details
+          >
+          <el-button
+            v-if="(queryPaused && run) || recovery?.runId"
+            :loading="queryLoading"
+            @click="refreshRun"
+            >继续查询任务状态</el-button
+          >
+          <el-button v-if="recovery" @click="showRecoveryHistory">查看任务记录</el-button>
+        </section>
+        <el-card v-if="run" shadow="never" class="spaced task-result" aria-label="AI任务结果">
+          <template #header
+            ><div class="result-header"
+              ><strong>{{ run.feature_name }}</strong
+              ><el-tag>{{ statuses[run.status] || run.status }}</el-tag
+              ><el-tag v-if="run.patient_id && !floating" type="info"
+                >患者 #{{ run.patient_id }}</el-tag
+              ><el-tag v-if="run.preview" type="warning">评估预览</el-tag
+              ><el-button v-if="busy" link @click="refreshRun">刷新状态</el-button></div
+            ></template
+          >
+          <el-alert
+            v-if="busy && !queryPaused"
+            type="info"
+            :closable="false"
+            title="任务已保存，正在等待处理或生成结果。"
+          />
+          <el-alert v-if="runFailure" type="error" :closable="false" :title="runFailure.message" />
+          <details v-if="runFailure?.details"
+            ><summary>技术详情</summary><code>{{ runFailure.details }}</code></details
+          >
+          <coding-findings
+            v-if="run.feature_key === 'drg_evidence_review'"
+            :run="run"
+            :expected-patient-id="patientId"
+            :expected-admission-id="encounterRef || null"
+            :expected-home-id="codingHome"
+            :references="codingInitialReferences || codingSelection"
+            :active="viewActive && codingAuthorized"
+            @inspect="inspectEvidence"
+          />
+          <ai-service-findings :findings="run.tool_findings" @inspect="inspectEvidence" />
+          <ai-operational-findings
+            v-if="!run.inventory_findings"
+            :findings="run.operational_findings"
+            @inspect="inspectEvidence"
+          />
+          <ai-forecast-findings
+            v-if="run.feature_key === 'visit_forecast'"
+            :findings="run.forecast_findings"
+            :analysis="run.result?.forecast_analysis"
+            @inspect="inspectEvidence"
+          />
+          <ai-incident-findings :findings="run.incident_findings" @inspect="inspectEvidence" />
+          <ai-consultation-findings
+            :findings="run.consultation_findings"
+            @inspect="inspectEvidence"
+          />
+          <ai-adr-findings :findings="run.adr_findings" @inspect="inspectEvidence" />
+          <ai-pathway-findings :findings="run.pathway_findings" @inspect="inspectEvidence" />
+          <ai-nursing-findings :findings="run.nursing_findings" @inspect="inspectEvidence" />
+          <ai-observation-findings
+            v-if="
+              !run.aki_findings &&
+              !run.qsofa_findings &&
+              !run.sofa_findings &&
+              !run.sofa_change_findings
+            "
+            :findings="run.observation_findings"
+            :expected-patient-id="run.patient_id"
+            :expected-admission-id="run.encounter_ref || encounterRef"
+            @inspect="inspectEvidence"
+          />
+          <ai-news2-findings
+            v-if="run.news2_findings"
+            :source="run.news2_findings.news2_source"
+            :scope="run.news2_findings.news2_assessment"
+            :analysis="run.result?.news2_analysis"
+            :expected-patient-id="run.patient_id"
+            :expected-admission-id="run.encounter_ref || encounterRef"
+            @inspect="inspectEvidence"
+          />
+          <ai-aki-findings
+            v-if="run.aki_findings"
+            :source="run.aki_findings.aki_source"
+            :scope="run.aki_findings.aki_assessment"
+            :analysis="run.result?.aki_analysis"
+            :expected-patient-id="run.patient_id"
+            :expected-admission-id="run.encounter_ref || encounterRef"
+            @inspect="inspectEvidence"
+          />
+          <ai-support-findings
+            v-if="run.support_findings"
+            :findings="run.support_findings"
+            :expected-patient-id="patientId"
+            :expected-admission-id="encounterRef"
+            :references="needsSupport ? supportReferences : null"
+            :active="viewActive"
+            @inspect="inspectEvidence"
+          />
+          <ai-roster-findings
+            v-if="run.roster_findings"
+            :findings="run.roster_findings"
+            :analysis="run.result?.roster_analysis"
+            :expected-department-id="serviceDepartment"
+            :references="rosterInitialReferences || rosterSelection"
+            :active="viewActive"
+            @inspect="inspectEvidence"
+          />
+          <ai-supply-findings
+            v-if="run.supply_findings"
+            :run="run"
+            :expected-item-kind="supplyScope?.item_kind ?? null"
+            :expected-item-id="supplyScope?.item_id ?? null"
+            :references="supplyInitialReferences || supplySelection"
+            :active="viewActive"
+            @inspect="inspectEvidence"
+          />
+          <ai-inventory-findings
+            v-if="run.inventory_findings"
+            :run="run"
+            :expected-item-kind="nativeInventoryScope?.item_kind ?? null"
+            :expected-item-id="nativeInventoryScope?.item_id ?? null"
+            :references="nativeInventoryInitialReferences || nativeInventorySelection"
+            :active="viewActive"
+            @inspect="inspectEvidence"
+          />
+          <ai-surgery-findings
+            v-if="run.surgery_findings"
+            :run="run"
+            :expected-department-id="serviceDepartment"
+            :expected-pool-id="serviceSurgeryPool"
+            :references="surgeryInitialReferences || surgerySelection"
+            :active="viewActive"
+            @inspect="inspectEvidence"
+          />
+          <ai-bed-findings
+            v-if="run.bed_findings"
+            :findings="run.bed_findings"
+            :analysis="run.result?.bed_analysis"
+            :expected-department-id="serviceDepartment"
+            :expected-ward-id="serviceWard"
+            :references="bedInitialReferences || bedSelection"
+            :active="viewActive"
+            @inspect="inspectEvidence"
+          />
+          <ai-sofa-findings
+            v-if="run.sofa_findings || run.sofa_change_findings"
+            :source="run.sofa_findings?.sofa_source || run.sofa_change_findings?.sofa_change_source"
+            :scope="
+              run.sofa_findings?.sofa_assessment || run.sofa_change_findings?.sofa_change_assessment
+            "
+            :analysis="run.result?.sofa_analysis || run.result?.sofa_change_analysis"
+            :expected-patient-id="patientId"
+            :expected-admission-id="encounterRef"
+            :active="viewActive"
+            @inspect="inspectEvidence"
+          />
+          <ai-qsofa-findings
+            v-if="run.qsofa_findings"
+            :source="run.qsofa_findings.qsofa_source"
+            :scope="run.qsofa_findings.qsofa_assessment"
+            :analysis="run.result?.qsofa_analysis"
+            :expected-patient-id="run.patient_id"
+            :expected-admission-id="run.encounter_ref || encounterRef"
+            @inspect="inspectEvidence"
+          />
+          <ai-speech-findings
+            :findings="run.audio_findings"
+            :transcription="run.result?.transcription"
+            :allow-copy="run.status === 'succeeded'"
+            @inspect="inspectEvidence"
+            @copy="copyDraft"
+          />
+          <ai-image-findings
+            :findings="run.image_findings"
+            :analysis="run.result?.image_analysis"
+            :allow-copy="run.status === 'succeeded'"
+            @inspect="inspectEvidence"
+            @copy="copyDraft"
+          />
+          <ai-ecg-findings
+            :findings="run.ecg_findings"
+            :analysis="run.result?.ecg_analysis"
+            :allow-copy="run.status === 'succeeded'"
+            @inspect="inspectEvidence"
+            @copy="copyDraft"
+          />
+          <div v-if="run.tool_findings?.billing_reconciliation" class="spaced">
+            <h4>原始账目与执行关联核对</h4
+            ><p v-if="noticeText(run.tool_findings.billing_reconciliation.scope_note)">{{
+              noticeText(run.tool_findings.billing_reconciliation.scope_note)
+            }}</p>
+            <el-table
+              v-if="run.tool_findings.billing_reconciliation.scope?.kind === 'inpatient'"
+              :data="run.tool_findings.billing_reconciliation.checks"
+              max-height="320"
+              empty-text="本次范围暂无可核对住院费用"
+            >
+              <el-table-column prop="item_name" label="收费项目" min-width="130" />
+              <el-table-column label="账务状态" width="85"
+                ><template #default="{ row }">{{
+                  { 0: "未结算", 1: "已结算", 2: "已退费" }[row.charge_status] || "未知"
+                }}</template></el-table-column
+              >
+              <el-table-column prop="quantity" label="原数量" width="90" /><el-table-column
+                prop="unit_price"
+                label="原单价"
+                width="90"
+              /><el-table-column prop="stored_amount" label="保存金额" width="95" />
+              <el-table-column label="核对提示" min-width="260"
+                ><template #default="{ row }"
+                  ><p v-for="(finding, index) in row.findings" :key="index">{{ finding }}</p
+                  ><span v-if="!row.findings.length"
+                    >未产生上述核对提示，收费资格仍需人工核实</span
+                  ></template
+                ></el-table-column
+              >
+              <el-table-column label="原始依据" width="110"
                 ><template #default="{ row }"
                   ><el-button
                     v-for="id in row.source_ids"
                     :key="id"
                     link
                     @click="inspectEvidence(id)"
-                    >查看执行汇总</el-button
+                    >{{ evidenceTitle(id) }}</el-button
                   ></template
                 ></el-table-column
               >
             </el-table>
-          </template>
-          <p v-if="run.tool_findings.billing_reconciliation.truncated_sources?.length"
-            >本次资料已截断，请结合完整业务清单核查。</p
-          >
-        </div>
-        <div v-if="run.tool_findings?.icd_candidates" class="spaced">
-          <h4>院内字典文字匹配候选</h4
-          ><p v-if="noticeText(run.tool_findings.icd_candidates.scope_note)">{{
-            noticeText(run.tool_findings.icd_candidates.scope_note)
-          }}</p>
-          <el-table
-            :data="run.tool_findings.icd_candidates.candidates"
-            max-height="290"
-            empty-text="当前检索词未匹配到有效条目，请补充已记录的诊断或手术检索词"
-          >
-            <el-table-column label="类型" width="90"
-              ><template #default="{ row }">{{
-                row.kind === "diagnosis" ? "诊断" : "手术"
-              }}</template></el-table-column
+            <el-table
+              v-if="run.tool_findings.billing_reconciliation.scope?.kind === 'outpatient'"
+              :data="run.tool_findings.billing_reconciliation.outpatient_checks"
+              max-height="320"
+              empty-text="本次范围暂无可核对门诊费用"
             >
-            <el-table-column prop="code" label="字典编码" width="120" /><el-table-column
-              prop="name"
-              label="当前标准名称"
-              min-width="200"
+              <el-table-column prop="charge_type" label="原收费分类" width="130" /><el-table-column
+                prop="expected_amount"
+                label="保存应收金额"
+                width="120"
+              />
+              <el-table-column label="账务状态" width="85"
+                ><template #default="{ row }">{{
+                  { 0: "未缴费", 1: "已缴费", 2: "已退费" }[row.charge_status] || "未知"
+                }}</template></el-table-column
+              >
+              <el-table-column label="核对提示" min-width="270"
+                ><template #default="{ row }"
+                  ><p v-for="(finding, index) in row.findings" :key="index">{{ finding }}</p
+                  ><span v-if="!row.findings.length"
+                    >未产生上述核对提示，仍需结合原始账务复核</span
+                  ></template
+                ></el-table-column
+              >
+              <el-table-column label="原始依据" width="160"
+                ><template #default="{ row }"
+                  ><el-button
+                    v-for="id in row.source_ids"
+                    :key="id"
+                    link
+                    @click="inspectEvidence(id)"
+                    >{{ evidenceTitle(id) }}</el-button
+                  ></template
+                ></el-table-column
+              >
+            </el-table>
+            <template
+              v-if="run.tool_findings.billing_reconciliation.executed_without_charge_link?.length"
+            >
+              <h4>已记录执行、未保存收费关联的待核实医嘱</h4>
+              <el-table
+                :data="run.tool_findings.billing_reconciliation.executed_without_charge_link"
+                max-height="240"
+              >
+                <el-table-column prop="order_id" label="医嘱标识" min-width="240" /><el-table-column
+                  prop="category"
+                  label="原分类"
+                  width="110"
+                />
+                <el-table-column label="原始依据" width="140"
+                  ><template #default="{ row }"
+                    ><el-button
+                      v-for="id in row.source_ids"
+                      :key="id"
+                      link
+                      @click="inspectEvidence(id)"
+                      >查看执行汇总</el-button
+                    ></template
+                  ></el-table-column
+                >
+              </el-table>
+            </template>
+            <p v-if="run.tool_findings.billing_reconciliation.truncated_sources?.length"
+              >本次资料已截断，请结合完整业务清单核查。</p
+            >
+          </div>
+          <div v-if="run.tool_findings?.icd_candidates" class="spaced">
+            <h4>院内字典文字匹配候选</h4
+            ><p v-if="noticeText(run.tool_findings.icd_candidates.scope_note)">{{
+              noticeText(run.tool_findings.icd_candidates.scope_note)
+            }}</p>
+            <el-table
+              :data="run.tool_findings.icd_candidates.candidates"
+              max-height="290"
+              empty-text="当前检索词未匹配到有效条目，请补充已记录的诊断或手术检索词"
+            >
+              <el-table-column label="类型" width="90"
+                ><template #default="{ row }">{{
+                  row.kind === "diagnosis" ? "诊断" : "手术"
+                }}</template></el-table-column
+              >
+              <el-table-column prop="code" label="字典编码" width="120" /><el-table-column
+                prop="name"
+                label="当前标准名称"
+                min-width="200"
+              />
+              <el-table-column label="依据" width="130"
+                ><template #default="{ row }"
+                  ><el-button link @click="inspectEvidence(row.source_id)"
+                    >查看字典依据</el-button
+                  ></template
+                ></el-table-column
+              >
+            </el-table>
+            <p v-if="run.tool_findings.icd_candidates.truncated"
+              >候选较多，已限制展示范围，可补充更具体检索词。</p
+            >
+          </div>
+          <template v-if="run.status === 'succeeded'">
+            <p v-if="!documentDraft" class="plain-text answer-lead">{{
+              noticeText(run.result?.summary)
+            }}</p>
+            <el-alert
+              v-for="(item, index) in noticeList(run.result?.warnings || [])"
+              :key="'warning-' + index"
+              type="warning"
+              :closable="false"
+              :title="item"
+              class="spaced"
             />
-            <el-table-column label="依据" width="130"
-              ><template #default="{ row }"
-                ><el-button link @click="inspectEvidence(row.source_id)"
-                  >查看字典依据</el-button
-                ></template
-              ></el-table-column
+            <div v-if="noticeList(run.result?.missing_data).length" class="spaced"
+              ><strong>仍需补充或核实：</strong
+              ><ul
+                ><li v-for="(item, index) in noticeList(run.result.missing_data)" :key="index">{{
+                  item
+                }}</li></ul
+              ></div
             >
-          </el-table>
-          <p v-if="run.tool_findings.icd_candidates.truncated"
-            >候选较多，已限制展示范围，可补充更具体检索词。</p
-          >
-        </div>
-        <template v-if="run.status === 'succeeded'">
-          <p v-if="!documentDraft" class="plain-text">{{ noticeText(run.result?.summary) }}</p>
-          <el-alert
-            v-for="(item, index) in noticeList(run.result?.warnings || [])"
-            :key="'warning-' + index"
-            type="warning"
-            :closable="false"
-            :title="item"
-            class="spaced"
-          />
-          <div v-if="noticeList(run.result?.missing_data).length" class="spaced"
-            ><strong>仍需补充或核实：</strong
-            ><ul
-              ><li v-for="(item, index) in noticeList(run.result.missing_data)" :key="index">{{
-                item
-              }}</li></ul
-            ></div
-          >
-          <h4 v-if="documentDraft">文书正文</h4>
-          <p v-if="documentDraft && !copyableDocumentSections.length"
-            >尚无可复制的文书正文，请先核对资料缺口。</p
-          >
-          <section
-            v-for="(section, index) in presentedSections"
-            :key="index"
-            class="result-section"
-          >
-            <h4>{{ section.title }}</h4
-            ><p class="plain-text">{{ section.content }}</p>
-            <el-button
-              v-for="id in section.source_ids"
-              :key="id"
-              link
-              type="primary"
-              @click="inspectEvidence(id)"
-              >查看依据：{{ evidenceTitle(id) }}</el-button
+            <h4 v-if="documentDraft">文书正文</h4>
+            <p v-if="documentDraft && !copyableDocumentSections.length"
+              >尚无可复制的文书正文，请先核对资料缺口。</p
             >
-          </section>
-          <div class="actions"
-            ><el-button
-              v-if="!run.result?.transcription && !codingLifecycle"
-              :disabled="documentDraft && !copyableDocumentSections.length"
-              @click="copyDraft"
-              >{{ documentDraft ? "复制文书正文" : "复制草稿" }}</el-button
-            ><el-button @click="feedbackDialog = true">记录复核反馈</el-button></div
-          >
-        </template>
-      </el-card>
+            <section
+              v-for="(section, index) in presentedSections"
+              :key="index"
+              class="result-section"
+            >
+              <div class="section-heading"
+                ><h4>{{ section.title }}</h4>
+                <el-button
+                  v-if="canQuote"
+                  link
+                  type="primary"
+                  @click="attach(section.title, section.content)"
+                  >追问此段</el-button
+                > </div
+              ><p class="plain-text">{{ section.content }}</p>
+              <el-button
+                v-for="id in section.source_ids"
+                :key="id"
+                link
+                type="primary"
+                @click="inspectEvidence(id)"
+                >查看依据：{{ evidenceTitle(id) }}</el-button
+              >
+            </section>
+            <div class="actions"
+              ><el-button
+                v-if="canQuote && run.result?.summary"
+                type="primary"
+                plain
+                @click="attach('回答摘要', noticeText(run.result.summary))"
+                >追问摘要</el-button
+              >
+              <el-button
+                v-if="!run.result?.transcription && !codingLifecycle"
+                :disabled="documentDraft && !copyableDocumentSections.length"
+                @click="copyDraft"
+                >{{ documentDraft ? "复制文书正文" : "复制草稿" }}</el-button
+              ><el-button @click="feedbackDialog = true">记录复核反馈</el-button></div
+            >
+          </template>
+        </el-card>
 
-      <el-collapse v-model="historyPanels" class="spaced" @change="loadHistory">
-        <el-collapse-item title="最近任务" name="recent"
-          ><el-table
-            :data="history"
-            :empty-text="
-              selected?.scope === 'patient' && !patientId
-                ? '先选择患者查看相应任务'
-                : '当前范围暂无历史任务'
+        <el-collapse v-if="!floating" v-model="historyPanels" class="spaced" @change="loadHistory">
+          <el-collapse-item title="最近任务" name="recent"
+            ><el-table
+              :data="history"
+              :empty-text="
+                selected?.scope === 'patient' && !patientId
+                  ? '先选择患者查看相应任务'
+                  : '当前范围暂无历史任务'
+              "
+              ><el-table-column prop="feature_name" label="功能" /><el-table-column
+                prop="patient_id"
+                label="患者ID"
+                width="85"
+              /><el-table-column label="状态" width="90"
+                ><template #default="{ row }">{{
+                  statuses[row.status] || row.status
+                }}</template></el-table-column
+              ><el-table-column prop="create_time" label="时间" /><el-table-column
+                label="操作"
+                width="80"
+                ><template #default="{ row }"
+                  ><el-button link @click="openRun(row.run_id)">查看</el-button></template
+                ></el-table-column
+              ></el-table
+            ></el-collapse-item
+          >
+        </el-collapse>
+        <el-dialog
+          v-model="contextDialog"
+          :title="needsOperations ? '本次提供给 AI 的运营资料' : '本次提供给 AI 的患者资料'"
+          width="min(1000px, 96vw)"
+        >
+          <ai-operational-findings
+            v-if="
+              needsOperations &&
+              !needsForecast &&
+              !needsRoster &&
+              !needsBed &&
+              !needsSurgery &&
+              !needsSupply &&
+              !needsNativeInventory
             "
-            ><el-table-column prop="feature_name" label="功能" /><el-table-column
-              prop="patient_id"
-              label="患者ID"
-              width="85"
-            /><el-table-column label="状态" width="90"
-              ><template #default="{ row }">{{
-                statuses[row.status] || row.status
-              }}</template></el-table-column
-            ><el-table-column prop="create_time" label="时间" /><el-table-column
-              label="操作"
-              width="80"
-              ><template #default="{ row }"
-                ><el-button link @click="openRun(row.run_id)">查看</el-button></template
-              ></el-table-column
-            ></el-table
-          ></el-collapse-item
-        >
-      </el-collapse>
-      <el-dialog
-        v-model="contextDialog"
-        :title="needsOperations ? '本次提供给 AI 的运营资料' : '本次提供给 AI 的患者资料'"
-        width="min(1000px, 96vw)"
-      >
-        <ai-operational-findings
-          v-if="
-            needsOperations &&
-            !needsForecast &&
-            !needsRoster &&
-            !needsBed &&
-            !needsSurgery &&
-            !needsSupply &&
-            !needsNativeInventory
-          "
-          :findings="contextData?.context"
-          @inspect="inspectPreviewEvidence"
-        />
-        <ai-forecast-findings
-          v-if="needsForecast && contextDialog"
-          :findings="contextData?.context"
-          @inspect="inspectPreviewEvidence"
-        />
-        <ai-incident-findings
-          v-if="needsIncident"
-          :findings="contextData?.context"
-          @inspect="inspectPreviewEvidence"
-        />
-        <ai-consultation-findings
-          :findings="contextData?.context?.consultation_sources"
-          @inspect="inspectPreviewEvidence"
-        />
-        <ai-adr-findings
-          :findings="contextData?.context?.adr_sources"
-          @inspect="inspectPreviewEvidence"
-        />
-        <ai-pathway-findings
-          :findings="contextData?.context?.pathway_sources"
-          @inspect="inspectPreviewEvidence"
-        />
-        <ai-nursing-findings
-          :findings="contextData?.context?.nursing_source_review"
-          @inspect="inspectPreviewEvidence"
-        />
-        <ai-observation-findings
-          v-if="!contextData?.context?.aki_source && !contextData?.context?.qsofa_source"
-          :findings="contextData?.context?.observation_window"
-          :expected-patient-id="patientId"
-          :expected-admission-id="encounterRef"
-          @inspect="inspectPreviewEvidence"
-        />
-        <ai-news2-findings
-          v-if="contextData?.context?.news2_source"
-          :source="contextData.context.news2_source"
-          :scope="contextData.context.news2_assessment"
-          :expected-patient-id="patientId"
-          :expected-admission-id="encounterRef"
-          @inspect="inspectPreviewEvidence"
-        />
-        <ai-aki-findings
-          v-if="contextData?.context?.aki_source"
-          :source="contextData.context.aki_source"
-          :scope="contextData.context.aki_assessment"
-          :expected-patient-id="patientId"
-          :expected-admission-id="encounterRef"
-          @inspect="inspectPreviewEvidence"
-        />
-        <ai-support-findings
-          v-if="needsSupport && contextDialog"
-          :findings="contextData?.context"
-          :expected-patient-id="patientId"
-          :expected-admission-id="encounterRef"
-          :references="supportReferences"
-          :active="contextDialog && viewActive"
-          @inspect="inspectPreviewEvidence"
-        />
-        <ai-qsofa-findings
-          v-if="contextData?.context?.qsofa_source"
-          :source="contextData.context.qsofa_source"
-          :scope="contextData.context.qsofa_assessment"
-          :expected-patient-id="patientId"
-          :expected-admission-id="encounterRef"
-          @inspect="inspectPreviewEvidence"
-        />
-        <ai-speech-findings
-          v-if="contextDialog"
-          :findings="contextData?.context"
-          @inspect="inspectPreviewEvidence"
-        />
-        <ai-image-findings
-          v-if="contextDialog"
-          :findings="contextData?.context"
-          @inspect="inspectPreviewEvidence"
-        />
-        <ai-ecg-findings
-          v-if="contextDialog"
-          :findings="contextData?.context"
-          @inspect="inspectPreviewEvidence"
-        />
-        <template v-if="needsCodingEvidence"
-          ><coding-findings
-            :context="contextData?.context"
+            :findings="contextData?.context"
+            @inspect="inspectPreviewEvidence"
+          />
+          <ai-forecast-findings
+            v-if="needsForecast && contextDialog"
+            :findings="contextData?.context"
+            @inspect="inspectPreviewEvidence"
+          />
+          <ai-incident-findings
+            v-if="needsIncident"
+            :findings="contextData?.context"
+            @inspect="inspectPreviewEvidence"
+          />
+          <ai-consultation-findings
+            :findings="contextData?.context?.consultation_sources"
+            @inspect="inspectPreviewEvidence"
+          />
+          <ai-adr-findings
+            :findings="contextData?.context?.adr_sources"
+            @inspect="inspectPreviewEvidence"
+          />
+          <ai-pathway-findings
+            :findings="contextData?.context?.pathway_sources"
+            @inspect="inspectPreviewEvidence"
+          />
+          <ai-nursing-findings
+            :findings="contextData?.context?.nursing_source_review"
+            @inspect="inspectPreviewEvidence"
+          />
+          <ai-observation-findings
+            v-if="!contextData?.context?.aki_source && !contextData?.context?.qsofa_source"
+            :findings="contextData?.context?.observation_window"
             :expected-patient-id="patientId"
-            :expected-admission-id="encounterRef || null"
-            :expected-home-id="codingHome"
-            :references="codingInitialReferences || codingSelection"
-            :active="contextDialog && viewActive && codingAuthorized"
+            :expected-admission-id="encounterRef"
             @inspect="inspectPreviewEvidence"
-          /><pre class="plain-text" aria-label="编码复核公开输入">{{
-            JSON.stringify(codingOutboundPreview, null, 2)
-          }}</pre>
-        </template>
-        <template v-if="needsSupply"
-          ><ai-supply-findings
-            :context="contextData?.context"
-            :expected-item-kind="supplyScope?.item_kind ?? null"
-            :expected-item-id="supplyScope?.item_id ?? null"
-            :references="supplyInitialReferences || supplySelection"
-            :active="contextDialog && viewActive"
+          />
+          <ai-news2-findings
+            v-if="contextData?.context?.news2_source"
+            :source="contextData.context.news2_source"
+            :scope="contextData.context.news2_assessment"
+            :expected-patient-id="patientId"
+            :expected-admission-id="encounterRef"
             @inspect="inspectPreviewEvidence"
-          /><pre class="plain-text" aria-label="物资预测匿名公开输入">{{
-            JSON.stringify(supplyOutboundPreview, null, 2)
-          }}</pre>
-        </template>
-        <template v-if="needsNativeInventory"
-          ><ai-inventory-findings
-            :context="contextData?.context"
-            :expected-item-kind="nativeInventoryScope?.item_kind ?? null"
-            :expected-item-id="nativeInventoryScope?.item_id ?? null"
-            :references="nativeInventoryInitialReferences || nativeInventorySelection"
-            :active="contextDialog && viewActive"
+          />
+          <ai-aki-findings
+            v-if="contextData?.context?.aki_source"
+            :source="contextData.context.aki_source"
+            :scope="contextData.context.aki_assessment"
+            :expected-patient-id="patientId"
+            :expected-admission-id="encounterRef"
             @inspect="inspectPreviewEvidence"
-          /><pre class="plain-text" aria-label="库存比较匿名公开输入">{{
-            JSON.stringify(nativeInventoryOutboundPreview, null, 2)
-          }}</pre>
-        </template>
-        <template v-else-if="needsSurgery"
-          ><ai-surgery-findings
-            :context="contextData?.context"
-            :expected-department-id="serviceDepartment"
-            :expected-pool-id="serviceSurgeryPool"
-            :references="surgeryInitialReferences || surgerySelection"
-            :active="contextDialog && viewActive"
-            @inspect="inspectPreviewEvidence"
-          /><pre class="plain-text" aria-label="手术排程匿名公开输入">{{
-            JSON.stringify(surgeryOutboundPreview, null, 2)
-          }}</pre>
-        </template>
-        <template v-else-if="needsBed"
-          ><ai-bed-findings
+          />
+          <ai-support-findings
+            v-if="needsSupport && contextDialog"
             :findings="contextData?.context"
-            :expected-department-id="serviceDepartment"
-            :expected-ward-id="serviceWard"
-            :references="bedInitialReferences || bedSelection"
+            :expected-patient-id="patientId"
+            :expected-admission-id="encounterRef"
+            :references="supportReferences"
             :active="contextDialog && viewActive"
             @inspect="inspectPreviewEvidence"
-          /><pre class="plain-text" aria-label="床位预测公开输入">{{
-            JSON.stringify(bedOutboundPreview, null, 2)
-          }}</pre>
-        </template>
-        <template v-else-if="needsRoster"
-          ><ai-roster-findings
+          />
+          <ai-qsofa-findings
+            v-if="contextData?.context?.qsofa_source"
+            :source="contextData.context.qsofa_source"
+            :scope="contextData.context.qsofa_assessment"
+            :expected-patient-id="patientId"
+            :expected-admission-id="encounterRef"
+            @inspect="inspectPreviewEvidence"
+          />
+          <ai-speech-findings
+            v-if="contextDialog"
             :findings="contextData?.context"
-            :expected-department-id="serviceDepartment"
-            :references="rosterInitialReferences || rosterSelection"
-            :active="contextDialog && viewActive"
             @inspect="inspectPreviewEvidence"
-          /><pre class="plain-text" aria-label="排班优化公开输入">{{
-            JSON.stringify(rosterOutboundPreview, null, 2)
-          }}</pre>
-        </template>
-        <template v-else-if="needsCodingEvidence"></template>
-        <template v-else-if="sofaOutboundPreview">
-          <pre class="plain-text" aria-label="SOFA模型公开输入">{{
-            JSON.stringify(sofaOutboundPreview, null, 2)
-          }}</pre
-          ><el-button
-            v-for="item in contextData?.evidence || []"
-            :key="item.source_id"
-            @click="inspectPreviewEvidence(item.source_id)"
-            >核对{{ item.title }}</el-button
-          ></template
+          />
+          <ai-image-findings
+            v-if="contextDialog"
+            :findings="contextData?.context"
+            @inspect="inspectPreviewEvidence"
+          />
+          <ai-ecg-findings
+            v-if="contextDialog"
+            :findings="contextData?.context"
+            @inspect="inspectPreviewEvidence"
+          />
+          <template v-if="needsCodingEvidence"
+            ><coding-findings
+              :context="contextData?.context"
+              :expected-patient-id="patientId"
+              :expected-admission-id="encounterRef || null"
+              :expected-home-id="codingHome"
+              :references="codingInitialReferences || codingSelection"
+              :active="contextDialog && viewActive && codingAuthorized"
+              @inspect="inspectPreviewEvidence"
+            /><pre class="plain-text" aria-label="编码复核公开输入">{{
+              JSON.stringify(codingOutboundPreview, null, 2)
+            }}</pre>
+          </template>
+          <template v-if="needsSupply"
+            ><ai-supply-findings
+              :context="contextData?.context"
+              :expected-item-kind="supplyScope?.item_kind ?? null"
+              :expected-item-id="supplyScope?.item_id ?? null"
+              :references="supplyInitialReferences || supplySelection"
+              :active="contextDialog && viewActive"
+              @inspect="inspectPreviewEvidence"
+            /><pre class="plain-text" aria-label="物资预测匿名公开输入">{{
+              JSON.stringify(supplyOutboundPreview, null, 2)
+            }}</pre>
+          </template>
+          <template v-if="needsNativeInventory"
+            ><ai-inventory-findings
+              :context="contextData?.context"
+              :expected-item-kind="nativeInventoryScope?.item_kind ?? null"
+              :expected-item-id="nativeInventoryScope?.item_id ?? null"
+              :references="nativeInventoryInitialReferences || nativeInventorySelection"
+              :active="contextDialog && viewActive"
+              @inspect="inspectPreviewEvidence"
+            /><pre class="plain-text" aria-label="库存比较匿名公开输入">{{
+              JSON.stringify(nativeInventoryOutboundPreview, null, 2)
+            }}</pre>
+          </template>
+          <template v-else-if="needsSurgery"
+            ><ai-surgery-findings
+              :context="contextData?.context"
+              :expected-department-id="serviceDepartment"
+              :expected-pool-id="serviceSurgeryPool"
+              :references="surgeryInitialReferences || surgerySelection"
+              :active="contextDialog && viewActive"
+              @inspect="inspectPreviewEvidence"
+            /><pre class="plain-text" aria-label="手术排程匿名公开输入">{{
+              JSON.stringify(surgeryOutboundPreview, null, 2)
+            }}</pre>
+          </template>
+          <template v-else-if="needsBed"
+            ><ai-bed-findings
+              :findings="contextData?.context"
+              :expected-department-id="serviceDepartment"
+              :expected-ward-id="serviceWard"
+              :references="bedInitialReferences || bedSelection"
+              :active="contextDialog && viewActive"
+              @inspect="inspectPreviewEvidence"
+            /><pre class="plain-text" aria-label="床位预测公开输入">{{
+              JSON.stringify(bedOutboundPreview, null, 2)
+            }}</pre>
+          </template>
+          <template v-else-if="needsRoster"
+            ><ai-roster-findings
+              :findings="contextData?.context"
+              :expected-department-id="serviceDepartment"
+              :references="rosterInitialReferences || rosterSelection"
+              :active="contextDialog && viewActive"
+              @inspect="inspectPreviewEvidence"
+            /><pre class="plain-text" aria-label="排班优化公开输入">{{
+              JSON.stringify(rosterOutboundPreview, null, 2)
+            }}</pre>
+          </template>
+          <template v-else-if="needsCodingEvidence"></template>
+          <template v-else-if="sofaOutboundPreview">
+            <pre class="plain-text" aria-label="SOFA模型公开输入">{{
+              JSON.stringify(sofaOutboundPreview, null, 2)
+            }}</pre
+            ><el-button
+              v-for="item in contextData?.evidence || []"
+              :key="item.source_id"
+              @click="inspectPreviewEvidence(item.source_id)"
+              >核对{{ item.title }}</el-button
+            ></template
+          >
+          <template v-else-if="needsSupport">
+            <pre class="plain-text" aria-label="单条原资料模型公开输入">{{
+              JSON.stringify(supportOutboundPreview, null, 2)
+            }}</pre>
+          </template>
+          <el-collapse v-else-if="needsOperations"
+            ><el-collapse-item title="查看原始资料字段">
+              <pre class="plain-text">{{ JSON.stringify(contextData, null, 2) }}</pre>
+            </el-collapse-item></el-collapse
+          >
+          <pre v-else class="plain-text">{{ JSON.stringify(contextData, null, 2) }}</pre>
+        </el-dialog>
+        <el-dialog v-model="evidenceDialog" title="核查引用依据" width="760px"
+          ><template v-if="evidence"
+            ><p
+              ><strong>{{ evidence.title }}</strong>
+              {{ evidence.version ? "· " + evidence.version : "" }}</p
+            ><p v-if="evidence.source_uri" class="plain-text">来源：{{ evidence.source_uri }}</p
+            ><p v-if="evidence.observed_at">记录时间：{{ evidence.observed_at }}</p
+            ><pre class="plain-text">{{ evidence.content }}</pre>
+          </template></el-dialog
         >
-        <template v-else-if="needsSupport">
-          <pre class="plain-text" aria-label="单条原资料模型公开输入">{{
-            JSON.stringify(supportOutboundPreview, null, 2)
-          }}</pre>
-        </template>
-        <el-collapse v-else-if="needsOperations"
-          ><el-collapse-item title="查看原始资料字段">
-            <pre class="plain-text">{{ JSON.stringify(contextData, null, 2) }}</pre>
-          </el-collapse-item></el-collapse
+        <el-dialog v-model="feedbackDialog" title="人工复核反馈" width="540px"
+          ><el-radio-group v-model="feedback.outcome"
+            ><el-radio value="accepted">采纳</el-radio><el-radio value="rejected">驳回</el-radio
+            ><el-radio value="modified">修改后采纳</el-radio></el-radio-group
+          ><el-input
+            v-model="feedback.comment"
+            type="textarea"
+            :rows="4"
+            maxlength="2000"
+            placeholder="说明核查结果或修改内容；反馈不会自动写入病历、处方或医嘱"
+            class="spaced"
+          /><template #footer
+            ><el-button @click="feedbackDialog = false">取消</el-button
+            ><el-button type="primary" @click="submitFeedback">保存反馈</el-button></template
+          ></el-dialog
         >
-        <pre v-else class="plain-text">{{ JSON.stringify(contextData, null, 2) }}</pre>
-      </el-dialog>
-      <el-dialog v-model="evidenceDialog" title="核查引用依据" width="760px"
-        ><template v-if="evidence"
-          ><p
-            ><strong>{{ evidence.title }}</strong>
-            {{ evidence.version ? "· " + evidence.version : "" }}</p
-          ><p v-if="evidence.source_uri" class="plain-text">来源：{{ evidence.source_uri }}</p
-          ><p v-if="evidence.observed_at">记录时间：{{ evidence.observed_at }}</p
-          ><pre class="plain-text">{{ evidence.content }}</pre>
-        </template></el-dialog
+        <el-dialog
+          v-model="documentCopyDialog"
+          title="复制文书正文"
+          width="min(760px, 96vw)"
+          destroy-on-close
+          @closed="clearDocumentCopy"
+        >
+          <template v-if="run?.result?.summary"
+            ><h4>生成摘要</h4
+            ><p
+              class="plain-text"
+              aria-label="文书生成摘要"
+              v-if="noticeText(run.result.summary)"
+              >{{ noticeText(run.result.summary) }}</p
+            ></template
+          >
+          <el-checkbox-group v-model="documentCopySelection" aria-label="选择文书栏目"
+            ><el-checkbox
+              v-for="section in copyableDocumentSections"
+              :key="section.index"
+              :value="section.index"
+              >{{ section.title || "正文第" + (section.index + 1) + "项" }}</el-checkbox
+            ></el-checkbox-group
+          >
+          <template v-if="documentCopyNotes.length"
+            ><h4>复制前需核对</h4
+            ><ul
+              ><li v-for="(note, index) in documentCopyNotes" :key="index" class="plain-text">{{
+                note
+              }}</li></ul
+            ><el-checkbox v-model="documentCopyReviewed"
+              >我已核对上述事项和所选正文</el-checkbox
+            ></template
+          >
+          <h4>将复制的正文</h4
+          ><pre class="plain-text" aria-label="待复制文书正文">{{ documentCopyText }}</pre>
+          <template #footer
+            ><el-button @click="documentCopyDialog = false">取消</el-button
+            ><el-button
+              type="primary"
+              :disabled="
+                !documentCopyText || (documentCopyNotes.length > 0 && !documentCopyReviewed)
+              "
+              @click="confirmDocumentCopy"
+              >复制选中正文</el-button
+            ></template
+          >
+        </el-dialog>
+      </template>
+    </div>
+    <TaskComposer
+      v-if="floating && selected"
+      ref="composer"
+      v-model="question"
+      :quote="quote"
+      :suggestion="suggestion"
+      :placeholder="composerPlaceholder"
+      :submit-label="quote ? '追问' : question.trim() ? '发送' : '生成建议'"
+      :disabled-reason="disabledReason"
+      :submitting="submitting"
+      :busy="busy"
+      @detach="quote = null"
+      @choose="acceptSuggestion"
+      @send="send"
+      @cancel="cancel"
+    >
+      <el-button
+        v-if="selected.scope === 'patient'"
+        text
+        :icon="Files"
+        :disabled="patientPreviewBlocked"
+        @click="inspectContext"
+        >查看本次资料</el-button
       >
-      <el-dialog v-model="feedbackDialog" title="人工复核反馈" width="540px"
-        ><el-radio-group v-model="feedback.outcome"
-          ><el-radio value="accepted">采纳</el-radio><el-radio value="rejected">驳回</el-radio
-          ><el-radio value="modified">修改后采纳</el-radio></el-radio-group
-        ><el-input
-          v-model="feedback.comment"
-          type="textarea"
-          :rows="4"
-          maxlength="2000"
-          placeholder="说明核查结果或修改内容；反馈不会自动写入病历、处方或医嘱"
-          class="spaced"
-        /><template #footer
-          ><el-button @click="feedbackDialog = false">取消</el-button
-          ><el-button type="primary" @click="submitFeedback">保存反馈</el-button></template
-        ></el-dialog
+      <el-button
+        v-if="needsOperations"
+        text
+        :icon="Files"
+        :disabled="operationPreviewBlocked"
+        @click="inspectOperationalContext"
+        >查看本次运营资料</el-button
       >
-      <el-dialog
-        v-model="documentCopyDialog"
-        title="复制文书正文"
-        width="min(760px, 96vw)"
-        destroy-on-close
-        @closed="clearDocumentCopy"
-      >
-        <template v-if="run?.result?.summary"
-          ><h4>生成摘要</h4
-          ><p class="plain-text" aria-label="文书生成摘要" v-if="noticeText(run.result.summary)">{{
-            noticeText(run.result.summary)
-          }}</p></template
-        >
-        <el-checkbox-group v-model="documentCopySelection" aria-label="选择文书栏目"
-          ><el-checkbox
-            v-for="section in copyableDocumentSections"
-            :key="section.index"
-            :value="section.index"
-            >{{ section.title || "正文第" + (section.index + 1) + "项" }}</el-checkbox
-          ></el-checkbox-group
-        >
-        <template v-if="documentCopyNotes.length"
-          ><h4>复制前需核对</h4
-          ><ul
-            ><li v-for="(note, index) in documentCopyNotes" :key="index" class="plain-text">{{
-              note
-            }}</li></ul
-          ><el-checkbox v-model="documentCopyReviewed"
-            >我已核对上述事项和所选正文</el-checkbox
-          ></template
-        >
-        <h4>将复制的正文</h4
-        ><pre class="plain-text" aria-label="待复制文书正文">{{ documentCopyText }}</pre>
-        <template #footer
-          ><el-button @click="documentCopyDialog = false">取消</el-button
-          ><el-button
-            type="primary"
-            :disabled="!documentCopyText || (documentCopyNotes.length > 0 && !documentCopyReviewed)"
-            @click="confirmDocumentCopy"
-            >复制选中正文</el-button
-          ></template
-        >
-      </el-dialog>
-    </template>
+    </TaskComposer>
   </div>
 </template>
 
 <script setup>
+import TaskComposer from "./TaskComposer.vue";
+import { useTaskConversation } from "./useTaskConversation";
+import { composeQuestion } from "./taskGuide";
 import { useDedicatedPanel } from "./useDedicatedPanel";
 import { aiError, aiRequestKey } from "@/utils/aiError.cjs";
 import { noticeText, noticeList } from "@/utils/noticeText.cjs";
 import { featureLabel, groupFeaturesForSearch } from "@/utils/aiFeatureSearch.cjs";
-import { Search } from "@element-plus/icons-vue";
+import {
+  Search,
+  Calendar,
+  User,
+  Files,
+  Clock,
+  Star,
+  StarFilled,
+  ChatLineSquare,
+  DocumentChecked,
+  DataAnalysis,
+  Reading,
+  TopRight,
+} from "@element-plus/icons-vue";
 import ResearchCohortPanel from "@/components/ai/ResearchCohortPanel.vue";
 import DeidentificationPanel from "@/components/ai/DeidentificationPanel.vue";
 import {
@@ -1569,7 +1693,9 @@ const InfectionAssistant = defineAsyncComponent(
 const ClinicalTrainingPanel = defineAsyncComponent(
   () => import("@/components/ai/ClinicalTrainingPanel.vue")
 );
+const emit = defineEmits(["progress"]);
 const props = defineProps({
+  floating: Boolean,
   featureKeys: { type: Array, default: () => [] },
   initialFeature: { type: String, default: "" },
   patientId: { type: Number, default: null },
@@ -2498,6 +2624,7 @@ function pauseQuery(error, runId = run.value?.run_id) {
 }
 async function showRecoveryHistory() {
   historyPanels.value = ["recent"];
+  if (feed.value) feed.value.scrollTop = 0;
   historyOpen = true;
   await loadHistory();
 }
@@ -2511,6 +2638,183 @@ let timer = null,
   selectionVersion = 0,
   historyOpen = false,
   pathwayOptionsVersion = 0;
+
+const workflow = computed(
+  () =>
+    props.floating &&
+    !dedicatedLifecycle.value &&
+    !hasBoundSource() &&
+    !needsRiskWindow.value &&
+    !needsAudio.value &&
+    !needsEcg.value &&
+    !needsImage.value &&
+    !needsForecast.value
+);
+const specialistBlocked = computed(
+  () =>
+    ((codingLifecycle.value || codingWasBound.value) && !codingModeReady.value) ||
+    ((needsNativeInventory.value || nativeInventoryWasBound.value) &&
+      !nativeInventoryModeReady.value) ||
+    ((needsSupply.value || supplyWasBound.value) && !supplyModeReady.value) ||
+    ((needsSurgery.value || surgeryWasBound.value || surgeryCaseCohortBound.value) &&
+      !surgeryModeReady.value) ||
+    ((needsBed.value || bedWasBound.value) && !bedModeReady.value) ||
+    ((needsRoster.value || rosterWasBound.value) && !rosterModeReady.value)
+);
+const patientInputsBlocked = computed(
+  () =>
+    ((needsSofa.value || sofaWasBound.value) && !sofaModeReady.value) ||
+    (needsSupport.value && !supportModeReady.value) ||
+    (needsRiskWindow.value && !riskWindowReady.value) ||
+    (needsNews2.value && !news2Ready.value) ||
+    (needsAki.value && !akiReady.value) ||
+    (needsQsofa.value && !qsofaReady.value) ||
+    (needsAudio.value && (!audioAssetId.value || !audioReady.value)) ||
+    (needsEcg.value && (!ecgAssetId.value || !ecgReady.value)) ||
+    (needsImage.value && (!imageAssetId.value || !imageOrderId.value || !imageReady.value))
+);
+const patientPreviewBlocked = computed(
+  () =>
+    specialistBlocked.value ||
+    patientInputsBlocked.value ||
+    !patientId.value ||
+    patientLoading.value ||
+    pathwayOptionsLoading.value
+);
+const operationPreviewBlocked = computed(
+  () =>
+    specialistBlocked.value ||
+    serviceOptionsLoading.value ||
+    (needsForecast.value && !forecastReady.value)
+);
+const switchingTask = ref(false);
+const disabledReason = computed(() => {
+  if (!selected.value || (!selected.value.enabled && !preview.value)) return "当前功能未启用";
+  if (busy.value || submitting.value || switchingTask.value) return "正在处理";
+  if (selected.value.scope === "patient" && !patientId.value) return "请先选择患者";
+  if (patientLoading.value || pathwayOptionsLoading.value || serviceOptionsLoading.value)
+    return "正在读取资料";
+  if (operationPreviewBlocked.value || patientInputsBlocked.value) return "请先选择所需资料";
+  if (
+    needsInventory.value &&
+    ((!inventoryDrugs.value.length && !inventoryConsumables.value.length) ||
+      serviceOptions.value.inventory_scope_available === false)
+  )
+    return "请选择库存项目";
+  if (quote.value && !question.value.trim()) return "请输入追问内容";
+  if (quote.value && composeQuestion(question.value, quote.value).length > 12000)
+    return "引用和问题合计过长，请缩短问题或取消引用";
+  return "";
+});
+const {
+  composer,
+  feed,
+  quote,
+  previous,
+  sent,
+  prompts,
+  suggestion,
+  reset: resetConversation,
+  canQuote,
+  startPrompt,
+  attach,
+  send,
+  scrollToReply,
+} = useTaskConversation({
+  feature: selected,
+  features,
+  input: safeInput,
+  question,
+  run,
+  requestIssue,
+  submitting,
+  busy,
+  submit,
+  disabledReason,
+  documentDraft,
+  enabled: workflow,
+  preview,
+  extraInput,
+});
+const starterTitle = computed(() => {
+  if (selected.value?.scope === "patient" && !patientId.value) return "想了解什么？";
+  if (featureKey.value === "record_quality") return "想重点核对什么？";
+  return "从这里开始";
+});
+const composerPlaceholder = computed(() => {
+  if (quote.value) return "针对引用的内容继续提问";
+  if (selected.value?.scope === "patient" && !patientId.value) return "输入问题，选择患者后发送";
+  if (run.value?.status === "succeeded") return "输入新问题，或选一段回答追问";
+  return "输入问题，或补充本次任务的资料";
+});
+let transfer = null;
+async function acceptSuggestion(target) {
+  if (suggestion.value?.key !== target.key || switchingTask.value) return;
+  const version = selectionVersion;
+  const text = question.value;
+  switchingTask.value = true;
+  try {
+    const encountersForTask = patientId.value
+      ? (await getAIEncounters({ feature_key: target.key, patient_id: patientId.value })).data || []
+      : [];
+    if (
+      version !== selectionVersion ||
+      question.value !== text ||
+      suggestion.value?.key !== target.key
+    )
+      return;
+    if (
+      encounterRef.value &&
+      !encountersForTask.some((item) => item.encounter_ref === encounterRef.value)
+    ) {
+      ElMessage.warning("该功能无法使用本次就诊记录");
+      return;
+    }
+    transfer = { key: target.key, text, encounters: encountersForTask };
+    featureKey.value = target.key;
+    nextTick(() => composer.value?.focus());
+  } catch {
+    // The request layer displays the access error. Keep the current draft and scope.
+  } finally {
+    switchingTask.value = false;
+  }
+}
+function toggleRecent() {
+  const next = historyPanels.value.length ? [] : ["recent"];
+  historyPanels.value = next;
+  loadHistory(next);
+  if (next.length && feed.value) feed.value.scrollTop = 0;
+}
+function showPrevious(id) {
+  resetConversation();
+  historyPanels.value = [];
+  historyOpen = false;
+  openRun(id).then(scrollToReply);
+}
+function newConversation() {
+  if (busy.value || submitting.value) return;
+  resetConversation();
+  stopPolling();
+  resetRequestIssue();
+  run.value = null;
+  question.value = "";
+  historyPanels.value = [];
+  historyOpen = false;
+  feedback.value = { outcome: "accepted", comment: "" };
+  if (feed.value) feed.value.scrollTop = 0;
+  nextTick(() => composer.value?.focus());
+}
+watch([busy, submitting, () => run.value?.status, requestIssue], () => {
+  if (props.floating)
+    emit(
+      "progress",
+      requestIssue.value
+        ? "attention"
+        : submitting.value || busy.value
+          ? "running"
+          : run.value?.status || ""
+    );
+});
 
 function hasBoundSource() {
   return (
@@ -3024,11 +3328,18 @@ watch(featureKey, async () => {
   run.value = null;
   contextData.value = null;
   const featureVersion = formVersion;
-  patients.value = [];
-  patientId.value = null;
-  encounters.value = [];
+  const handoff = transfer?.key === featureKey.value ? transfer : null;
+  transfer = null;
+  if (handoff && patientId.value) {
+    patients.value = patients.value.filter((item) => item.patient_id === patientId.value);
+    encounters.value = handoff.encounters;
+  } else {
+    patients.value = [];
+    patientId.value = null;
+    encounters.value = [];
+    encounterRef.value = "";
+  }
   prescriptions.value = [];
-  encounterRef.value = "";
   prescriptionId.value = null;
   if (dedicatedLifecycle.value) {
     question.value = "";
@@ -3036,7 +3347,7 @@ watch(featureKey, async () => {
     extraInput.value = "";
     return;
   }
-  question.value = safeInput.value.question || "";
+  question.value = handoff?.text ?? (safeInput.value.question || "");
   codingQuery.value = safeInput.value.icd_query || "";
   extraInput.value = "";
   incidentId.value =
@@ -3088,12 +3399,16 @@ watch(featureKey, async () => {
     safeInput.value.planning_date_from && safeInput.value.planning_date_to
       ? [safeInput.value.planning_date_from, safeInput.value.planning_date_to]
       : [];
-  if (selected.value?.scope === "patient") {
+  if (selected.value?.scope === "patient" && !(handoff && patientId.value)) {
     const loaded = await searchPatients();
     if (featureVersion !== formVersion) return;
     if (loaded && patientId.value == null) {
       patientId.value =
-        props.patientId || (patients.value.length === 1 ? patients.value[0].patient_id : null);
+        props.patientId ||
+        ((!props.floating || store.getters["user/permissions"]?.includes("patient")) &&
+        patients.value.length === 1
+          ? patients.value[0].patient_id
+          : null);
     }
   }
   if (
@@ -3182,7 +3497,8 @@ watch(patientId, async (id, previousId) => {
     if (patientVersion === patientLoadVersion) patientLoading.value = false;
   }
 });
-watch(encounterRef, () => {
+watch(encounterRef, (next, prior) => {
+  if (props.floating && prior && next !== prior) question.value = "";
   if (codingLifecycle.value) {
     codingHome.value = null;
     invalidateCoding();
@@ -3610,6 +3926,7 @@ watch(
     () => JSON.stringify(props.initialInput),
   ],
   () => {
+    resetConversation();
     resetRequestIssue();
     selectionVersion += 1;
     supportFailure.value = "";
@@ -4295,10 +4612,11 @@ async function expandQueuedReply(value, request, ticket) {
   }
   return response.data;
 }
-async function submit() {
+async function submit(composedQuestion) {
   if (dedicatedLifecycle.value || submitting.value || busy.value) return;
   const input = buildTaskInput();
   if (!input) return;
+  if (typeof composedQuestion === "string") input.question = composedQuestion;
   const request = {
     feature_key: featureKey.value,
     patient_id: selected.value.scope === "patient" ? patientId.value : null,
@@ -4603,6 +4921,7 @@ watch(
   ],
   () => {
     resetRequestIssue();
+    resetConversation();
     submissionBlocks.clear();
     resetSourceSelections();
     if (
@@ -5033,7 +5352,8 @@ onBeforeUnmount(() => {
 });
 </script>
 
-<style scoped>
+<style scoped lang="scss">
+@use "./workflow.scss";
 .feature-picker {
   display: flex;
   align-items: center;

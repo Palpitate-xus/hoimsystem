@@ -44,7 +44,10 @@
             :disabled="!favoriteKey || !featureKey"
             :aria-pressed="isFavorite"
             @click="toggleFavorite"
-            ><StarFilled v-if="floating && isFavorite" aria-hidden="true"/><Star v-else-if="floating" aria-hidden="true"/>
+            ><StarFilled v-if="floating && isFavorite" aria-hidden="true" /><Star
+              v-else-if="floating"
+              aria-hidden="true"
+            />
             <span v-else>{{ isFavorite ? "取消收藏" : "收藏任务" }}</span>
           </el-button>
           <template v-if="floating && selected">
@@ -600,8 +603,10 @@
         </template>
         <el-empty
           v-else-if="!loading && !dedicatedLifecycle"
-          description="当前角色暂无可用 AI 能力"
-        />
+          :description="featureLoadFailed ? '功能列表加载失败' : '当前入口暂无可用功能'"
+        >
+          <el-button v-if="featureLoadFailed" @click="loadFeatures">重新加载</el-button>
+        </el-empty>
       </el-form>
       <research-variable-assistant
         v-if="dedicatedPanel === 'research_variables'"
@@ -729,7 +734,7 @@
             !run &&
             !requestIssue &&
             !submitting &&
-            !question.trim() &&
+            !suggestion &&
             !historyPanels.length
           "
           class="prompt-starters"
@@ -741,8 +746,10 @@
             type="button"
             @click="startPrompt(text)"
           >
-            <DocumentChecked v-if="index===0" aria-hidden="true" /><DataAnalysis v-else-if="index===1" aria-hidden="true"/><Reading v-else aria-hidden="true"/>
-            <span>{{ text }}</span
+            <DocumentChecked v-if="index === 0" aria-hidden="true" /><DataAnalysis
+              v-else-if="index === 1"
+              aria-hidden="true"
+            /><Reading v-else aria-hidden="true" /> <span>{{ text }}</span
             ><TopRight aria-hidden="true" />
           </button>
         </div>
@@ -1102,12 +1109,15 @@
               :title="item"
               class="spaced"
             />
-            <div v-if="noticeList(run.result?.missing_data).length" class="spaced"
+            <div v-if="noticeList(run.result?.missing_data).length" class="spaced missing-info"
               ><strong>仍需补充或核实：</strong
               ><ul
-                ><li v-for="(item, index) in noticeList(run.result.missing_data)" :key="index">{{
-                  item
-                }}</li></ul
+                ><li v-for="(item, index) in noticeList(run.result.missing_data)" :key="index">
+                  {{ item }}
+                  <el-button v-if="canQuote" link type="primary" @click="attach('待核实资料', item)"
+                    >补充</el-button
+                  >
+                </li></ul
               ></div
             >
             <h4 v-if="documentDraft">文书正文</h4>
@@ -1459,6 +1469,7 @@
       ref="composer"
       v-model="question"
       :quote="quote"
+      :quote-too-long="quoteTooLong"
       :suggestion="suggestion"
       :placeholder="composerPlaceholder"
       :submit-label="quote ? '追问' : question.trim() ? '发送' : '生成建议'"
@@ -2702,8 +2713,7 @@ const disabledReason = computed(() => {
   )
     return "请选择库存项目";
   if (quote.value && !question.value.trim()) return "请输入追问内容";
-  if (quote.value && composeQuestion(question.value, quote.value).length > 12000)
-    return "引用和问题合计过长，请缩短问题或取消引用";
+  if (quoteTooLong.value) return "引用和问题合计过长，请缩短问题或取消引用";
   return "";
 });
 const {
@@ -2722,6 +2732,8 @@ const {
   scrollToReply,
 } = useTaskConversation({
   feature: selected,
+  patientId,
+  encounterRef,
   features,
   input: safeInput,
   question,
@@ -2736,20 +2748,25 @@ const {
   preview,
   extraInput,
 });
+const quoteTooLong = computed(
+  () => !!quote.value && composeQuestion(question.value, quote.value).length > 12000
+);
 const starterTitle = computed(() => {
+  if (question.value.trim()) return "追加到问题";
   if (selected.value?.scope === "patient" && !patientId.value) return "想了解什么？";
   if (featureKey.value === "record_quality") return "想重点核对什么？";
   return "从这里开始";
 });
 const composerPlaceholder = computed(() => {
+  if (quote.value?.title === "待核实资料") return "补充已核实的信息，再次核对";
   if (quote.value) return "针对引用的内容继续提问";
   if (selected.value?.scope === "patient" && !patientId.value) return "输入问题，选择患者后发送";
-  if (run.value?.status === "succeeded") return "输入新问题，或选一段回答追问";
+  if (canQuote.value) return "输入新问题，或选一段回答追问";
   return "输入问题，或补充本次任务的资料";
 });
 let transfer = null;
 async function acceptSuggestion(target) {
-  if (suggestion.value?.key !== target.key || switchingTask.value) return;
+  if (suggestion.value?.key !== target.key || switchingTask.value || patientLoading.value) return;
   const version = selectionVersion;
   const text = question.value;
   switchingTask.value = true;
@@ -2789,10 +2806,13 @@ function showPrevious(id) {
   resetConversation();
   historyPanels.value = [];
   historyOpen = false;
+  run.value = null;
   openRun(id).then(scrollToReply);
 }
 function newConversation() {
   if (busy.value || submitting.value) return;
+  supportFailure.value = "";
+  selectionVersion++;
   resetConversation();
   stopPolling();
   resetRequestIssue();
@@ -2800,6 +2820,7 @@ function newConversation() {
   question.value = "";
   historyPanels.value = [];
   historyOpen = false;
+  extraInput.value = "";
   feedback.value = { outcome: "accepted", comment: "" };
   if (feed.value) feed.value.scrollTop = 0;
   nextTick(() => composer.value?.focus());
@@ -2974,7 +2995,21 @@ watch(
   { flush: "sync" }
 );
 
+function matchesTaskScope(value, ticket) {
+  if (!workflow.value || selected.value?.scope !== "patient") return true;
+  return (
+    value?.feature_key === featureKey.value &&
+    value.patient_id === ticket.patient &&
+    (!ticket.admission || value.encounter_ref === ticket.admission)
+  );
+}
+
 async function acceptSupportRun(value, ticket) {
+  if (!matchesTaskScope(value, ticket)) {
+    if (supportCurrent(ticket)) resetConversation();
+    clearUnavailableSupport(ticket, "任务与当前患者、就诊或功能不匹配，请重新选择。");
+    return false;
+  }
   if (ticket.codingMode || ticket.codingBound || codingRunHasMarkers(value)) {
     if (!supportCurrent(ticket)) return false;
     const valid =
@@ -3498,7 +3533,10 @@ watch(patientId, async (id, previousId) => {
   }
 });
 watch(encounterRef, (next, prior) => {
-  if (props.floating && prior && next !== prior) question.value = "";
+  if (props.floating && prior && next !== prior) {
+    question.value = "";
+    extraInput.value = "";
+  }
   if (codingLifecycle.value) {
     codingHome.value = null;
     invalidateCoding();
@@ -3927,6 +3965,12 @@ watch(
   ],
   () => {
     resetConversation();
+    if (props.floating) {
+      historyOpen = false;
+      historyPanels.value = [];
+      feedback.value = { outcome: "accepted", comment: "" };
+      if (feed.value) feed.value.scrollTop = 0;
+    }
     resetRequestIssue();
     selectionVersion += 1;
     supportFailure.value = "";
@@ -4636,6 +4680,7 @@ async function submit(composedQuestion) {
     return;
   }
   submitting.value = true;
+  supportFailure.value = "";
   resetRequestIssue();
   run.value = null;
   stopPolling();
@@ -4898,7 +4943,7 @@ async function loadHistory(activeNames) {
               row.patient_id === ticket.patient &&
               row.encounter_ref === ticket.admission
           )
-        : response.data || [];
+        : (response.data || []).filter((row) => matchesTaskScope(row, ticket));
   } catch (failure) {
     if (hasBoundSource()) {
       if (version === historyVersion && supportCurrent(ticket)) {
@@ -5280,8 +5325,11 @@ async function submitFeedback() {
     throw failure;
   }
 }
-onMounted(async () => {
+const featureLoadFailed = ref(false);
+async function loadFeatures() {
+  if (loading.value) return;
   loading.value = true;
+  featureLoadFailed.value = false;
   const initialSelection = selectionVersion;
   try {
     const response = await getAIFeatures();
@@ -5291,11 +5339,18 @@ onMounted(async () => {
     );
     featureKey.value = features.value.some((item) => item.key === props.initialFeature)
       ? props.initialFeature
-      : features.value[0]?.key || "";
+      : (props.floating &&
+          !props.featureKeys.length &&
+          features.value.find((item) => item.enabled)?.key) ||
+        features.value[0]?.key ||
+        "";
+  } catch {
+    if (viewActive.value && initialSelection === selectionVersion) featureLoadFailed.value = true;
   } finally {
     loading.value = false;
   }
-});
+}
+onMounted(loadFeatures);
 onActivated(() => {
   viewActive.value = true;
   if (busy.value && !queryPaused.value) startPolling();

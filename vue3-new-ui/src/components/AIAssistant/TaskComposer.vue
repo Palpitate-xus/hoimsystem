@@ -16,6 +16,7 @@
         </details>
         <button type="button" aria-label="取消引用" @click="$emit('detach')"><Close /></button>
       </div>
+      <p v-if="quoteTooLong" class="length-error" role="alert">{{ disabledReason }}</p>
       <el-input
         ref="editor"
         :model-value="modelValue"
@@ -64,6 +65,7 @@ const props = defineProps({
   busy: Boolean,
   submitting: Boolean,
   quote: Object,
+  quoteTooLong: Boolean,
   suggestion: Object,
 });
 const emit = defineEmits(["update:modelValue", "send", "cancel", "choose", "detach"]);
@@ -88,6 +90,11 @@ function onKeydown(event) {
 </script>
 
 <style scoped>
+.length-error {
+  margin: 4px;
+  color: var(--el-color-danger);
+  font-size: 13px;
+}
 .task-composer {
   flex: none;
   padding: 10px 16px 16px;

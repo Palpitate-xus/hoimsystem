@@ -167,7 +167,10 @@ async function session(
     else if (pathname === overviewPath && method === "GET") data = dashboardOverview();
     else if (pathname === "/api/medicalRecord/getList" && method === "GET")
       data = structuredClone(records);
-    else if (pathname === "/api/patientManagement/getList" && method === "GET")
+    else if (pathname === "/api/medicalRecord/detail" && method === "POST") {
+      data = structuredClone(records.find((item) => item.uuid === call.body.medical_record_id));
+      delete data.registration_uuid;
+    } else if (pathname === "/api/patientManagement/getList" && method === "GET")
       data = patients.map((item) => ({ id: item.patient_id, name: item.label }));
     else if (pathname === "/api/doctorScheduleManagement/getList" && method === "GET") data = [];
     else if (pathname === "/api/admission/getInpatientList" && method === "GET" && workflow)
@@ -898,4 +901,79 @@ test("minimized assistant signals completion and the next patient sees no previo
   await expect(question(root)).toHaveValue("");
   await expect(root).not.toContainText("PRIVATE_RESULT_901");
   expect(submissions(state)).toHaveLength(1);
+});
+
+test("selecting one record passage prepares a scoped draft before any submission", async ({
+  page,
+}) => {
+  const state = await session(page);
+  const record = records[0];
+  await page
+    .getByRole("row")
+    .filter({ hasText: record.patient_name })
+    .getByRole("button", { name: "详情", exact: true })
+    .click();
+  const detail = page.getByRole("dialog", { name: "病历详情" });
+  await expect(detail.getByRole("button", { name: "梳理病程" })).toBeVisible();
+  await detail.getByText(record.symptom, { exact: true }).evaluate((node) => {
+    const range = document.createRange();
+    range.selectNodeContents(node);
+    const selection = window.getSelection();
+    selection.removeAllRanges();
+    selection.addRange(range);
+  });
+  await detail.getByRole("button", { name: "核对选中内容" }).click();
+  const root = panel(page);
+  await expect(detail).toBeHidden();
+  await expect(question(root)).toHaveValue(/原病历资料1/);
+  await root.getByRole("button", { name: /标出缺少依据/ }).click();
+  await expect(question(root)).toHaveValue(/原病历资料1\n标出缺少依据/);
+  expect(submissions(state)).toHaveLength(0);
+  await generate(root).click();
+  await expect(root.getByText("PRIVATE_RESULT_901")).toBeVisible();
+  const post = submissions(state)[0].body;
+  expect(post).toMatchObject({
+    feature_key: "record_quality",
+    patient_id: record.patient_id,
+    encounter_ref: record.registration_uuid,
+    input: { record_id: record.uuid },
+  });
+  expect(post.input.question).toContain(record.symptom);
+  expect(post.input.question).not.toContain(record.result);
+  await noPersistedContext(page, [record.symptom, record.uuid]);
+});
+
+test("changing a draft during a delayed scope check invalidates the proposed switch", async ({
+  page,
+}) => {
+  const state = await session(page);
+  const { root } = await openRecord(page);
+  state.hold = (call) =>
+    call.path === "/api/ai/encounters" && call.query.feature_key === "patient_summary"
+      ? "held"
+      : null;
+  await question(root).fill("帮我梳理一下病程");
+  await root.getByRole("button", { name: "切换到患者全景摘要" }).click();
+  await expect.poll(() => !!state.releases.held).toBe(true);
+  const newDraft = "检查病历缺项";
+  await question(root).fill(newDraft);
+  state.releases.held();
+  await expect.poll(() => state.completed.includes("held")).toBe(true);
+  await expect(generate(root)).toBeEnabled();
+  await expect(root.locator(".feature-picker")).toContainText("病历质量核查");
+  await expect(question(root)).toHaveValue(newDraft);
+  expect(submissions(state)).toHaveLength(0);
+});
+
+test("a reply for a different encounter is hidden and cannot be quoted", async ({ page }) => {
+  const state = await session(page);
+  const { root } = await openRecord(page);
+  state.hold = (call) => (call.path === "/api/ai/runs" && call.method === "POST" ? "post" : null);
+  await generate(root).click();
+  await expect.poll(() => !!state.releases.post).toBe(true);
+  Object.values(state.runs)[0].encounter_ref = records[1].registration_uuid;
+  state.releases.post();
+  await expect(root.getByRole("alert").filter({ hasText: "任务与当前患者" })).toBeVisible();
+  await expect(root.getByText("PRIVATE_RESULT_901")).toHaveCount(0);
+  await expect(root.getByRole("button", { name: "追问此段" })).toHaveCount(0);
 });

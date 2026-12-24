@@ -31,6 +31,7 @@ function setup(run = { run_id: "test-run", status: "running" }) {
       queuedReplyRequiresRead: () => false,
       run: { value: run },
       requestIssue: { value: null },
+      supportFailure: { value: "" },
       queryPaused: { value: false },
       queryLoading: { value: false },
       recovery: { value: null },
@@ -119,7 +120,9 @@ test("lost POST acknowledgement blocks identical manual resubmission and removes
     writes++;
     throw { isAxiosError: true, code: "ERR_NETWORK" };
   };
+  ctx.supportFailure.value = "previous mismatch";
   await ctx.submit();
+  assert.equal(ctx.supportFailure.value, "");
   assert.equal(ctx.run.value, null);
   assert.match(ctx.requestIssue.value.message, /提交结果尚未确认/);
   ctx.run.value = { run_id: "previous-different-result", status: "succeeded" };

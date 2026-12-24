@@ -4,6 +4,8 @@ import { canDiscuss, composeQuestion, suggestTask, taskPrompts } from "./taskGui
 
 export function useTaskConversation({
   feature,
+  patientId,
+  encounterRef,
   features,
   input,
   question,
@@ -32,11 +34,21 @@ export function useTaskConversation({
       active.value &&
       !documentDraft.value &&
       run.value?.status === "succeeded" &&
+      !run.value.preview &&
+      run.value.feature_key === feature.value.key &&
+      (run.value.patient_id ?? null) === (patientId.value ?? null) &&
+      (run.value.encounter_ref || "") === (encounterRef.value || "") &&
       sent.value?.id === run.value.run_id &&
       !submitting.value &&
       !requestIssue.value
   );
-  const prompts = computed(() => (enabled.value ? taskPrompts(feature.value) : []));
+  const prompts = computed(() => {
+    if (!enabled.value) return [];
+    const draft = question.value.trimEnd();
+    return taskPrompts(feature.value).filter(
+      (text) => !draft.includes(text) && draft.length + text.length + 1 <= 12000
+    );
+  });
   const suggestion = computed(() => {
     if (!active.value || quote.value || submitting.value || busy.value || requestIssue.value)
       return;
@@ -51,8 +63,9 @@ export function useTaskConversation({
   }
 
   function startPrompt(text) {
-    if (question.value.trim()) return;
-    question.value = text;
+    if (!prompts.value.includes(text)) return;
+    const draft = question.value.trimEnd();
+    question.value = draft ? draft + "\n" + text : text;
     nextTick(() => composer.value?.focus());
   }
 
@@ -78,7 +91,7 @@ export function useTaskConversation({
     const ticket = generation;
     const draft = question.value;
     const attached = quote.value;
-    if (attached && (!canQuote.value || attached.id !== run.value?.run_id)) return;
+    if (attached && run.value && (!canQuote.value || attached.id !== run.value.run_id)) return;
     const lastRun = run.value;
     const lastSent = sent.value;
     const prompt = composeQuestion(draft, attached);

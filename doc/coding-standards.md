@@ -10,9 +10,9 @@
 1. **代码可读性 > 简短性** — 别人能看懂的代码胜过短小精悍但难懂的代码
 2. **一致性 > 个人喜好** — 全项目代码风格保持一致，避免风格混乱
 3. **明确意图** — 变量、函数、类的名字应该清楚表达"是什么/做什么"
-4. **避免过度抽象** — 三处相似代码可以重复，五处以上再抽象
+4. **避免过度抽象** — 多处实现需要一起修改、一起测试时，提取共用逻辑
 5. **不写废注释** — 代码已经清晰表达的内容，不需要注释重复
-6. **错误显式处理** — 不忽略异常，至少要 log 出来
+6. **错误显式处理** — 区分用户取消、校验失败和服务异常。日志中排除令牌、患者资料和模型原文
 
 ---
 
@@ -20,16 +20,7 @@
 
 ### 2.1 代码风格
 
-- 遵循 **PEP 8** 默认规范
-- 使用 **ruff** 作为 linter 和 formatter
-- 行长度限制：**120** 字符（比 PEP 8 默认的 79 宽松）
-
-```bash
-# 自动格式化
-cd fastapi_be
-ruff check . --fix
-ruff format .
-```
+使用 [Ruff 配置](../fastapi_be/pyproject.toml) 检查并格式化 Python。当前行宽为 200 字符。复杂的条件和长表达式优先分解为有业务含义的局部变量或函数。格式化和行为变更分开提交，方便审查。
 
 ### 2.2 命名约定
 
@@ -69,30 +60,11 @@ class PatientCreateRequest(BaseModel):
 
 ### 2.4 FastAPI 路由约定
 
-```python
-# ✅ 标准路由模板
-from fastapi import APIRouter, Depends
-from sqlalchemy.orm import Session
-from app.database import get_db
+- 路由通过依赖获取用户和数据库会话。在查询和写入前校验接口权限、数据范围和字段权限。
+- 用 Pydantic 声明输入类型、长度和日期格式。更新时显式列出可写字段，区分省略、清空和保留旧值。
+- 列表先应用权限和搜索条件，再按稳定顺序分页。排序字段可能重复时，追加唯一主键。对关联的展示字段使用联表查询或预加载。
 
-router = APIRouter()
-
-
-@router.post("/yourModule/create")
-def create_xxx(req: YourCreateRequest, db: Session = Depends(get_db)):
-    # 1. 业务校验
-    if not req.field_a:
-        return {"code": 500, "msg": "字段A不能为空"}
-
-    # 2. 数据库操作
-    obj = YourModel(**req.model_dump())
-    db.add(obj)
-    db.commit()
-    db.refresh(obj)
-
-    # 3. 统一响应
-    return {"code": 200, "msg": "success", "data": {"id": obj.id}}
-```
+[管理目录](../fastapi_be/app/routers/admin.py) 和 [目录回归测试](../fastapi_be/tests/test_directory_search.py) 展示了上述约定。
 
 ### 2.5 SQLAlchemy 模型约定
 
@@ -118,20 +90,13 @@ class Patient(Base):
 
 ### 2.6 响应结构
 
-**所有 API 返回统一结构：**
+管理目录接口同时接收 `page` 和 `page_size` 时，将总数放在响应顶层。保留旧调用方省略分页参数时的响应结构。
 
-```python
-# 成功
-{"code": 200, "msg": "success", "data": {...}}
-
-# 失败（业务异常，不抛 HTTP 错误）
-{"code": 500, "msg": "用户不存在"}
-
-# 分页
-{"code": 200, "msg": "success", "data": {"list": [...], "total": 100}}
+```json
+{"code": 200, "msg": "success", "data": [{"id": 1, "name": "示例"}], "total": 32}
 ```
 
-> ⚠️ 不要用 `raise HTTPException(404)`，统一返回 200 + 业务 code。
+既有业务错误沿用接口的 `code` 和 `msg`。保留 HTTP 状态的语义，未认证返回 401，无权限返回 403，参数验证失败返回 422。
 
 ### 2.7 注释规范
 
@@ -172,135 +137,95 @@ patient_id = req.patient_id
 | 类型 | 规则 | 示例 |
 |:----:|:----|:----|
 | 组件文件 | 小驼峰或大驼峰 | `inpatientOrder.vue` 或 `InpatientOrder.vue` |
-| 组件名称 | 大驼峰（PascalCase） | `<el-table>`、`<VabPageHeader>` |
+| 组件名称 | 大驼峰（PascalCase） | `<el-table>`、`<AIAssistant>` |
 | 变量/函数 | 小驼峰 | `const patientList = ref([])` |
 | 常量 | 全大写 | `const MAX_PAGE_SIZE = 100` |
 | CSS 类名 | 小写连字符 | `.page-toolbar` |
 | 路由 path | 小驼峰 | `/patient/healthRecord` |
 | API 函数 | 小驼峰 | `getPatientList()` |
 
-### 3.3 Vue 3 组件模板
+### 3.3 服务端分页
+
+[useDirectory](../vue3-new-ui/src/composables/useDirectory.js) 管理搜索、翻页、请求顺序和加载状态。页面使用接口返回的当前页和总数。远程选择器使用独立的 `useDirectoryPicker`，避免覆盖主表查询。
 
 ```vue
 <template>
   <div class="app-container">
-    <vab-page-header title="页面标题" description="功能简述" />
     <el-card>
-      <!-- 顶部工具栏 -->
       <div class="page-toolbar">
-        <el-button type="primary" @click="handleAdd">新增</el-button>
-        <el-input v-model="searchQuery" placeholder="搜索患者" class="page-search-input" />
-        <el-button type="primary" @click="fetchList">搜索</el-button>
+        <div class="page-filter-row">
+          <el-input
+            v-model="searchQuery"
+            class="page-search-input"
+            aria-label="搜索患者"
+            placeholder="搜索患者"
+            maxlength="128"
+            clearable
+            @keyup.enter="search"
+            @clear="search"
+          />
+          <el-button type="primary" @click="search">搜索</el-button>
+        </div>
       </div>
-
-      <!-- 表格 -->
-      <el-table :data="paginatedList" v-loading="loading" empty-text="暂无数据" border>
-        <el-table-column prop="name" label="姓名" sortable />
-        <el-table-column label="操作" width="120">
-          <template #default="{ row }">
-            <el-button size="small" @click="handleEdit(row)">编辑</el-button>
-          </template>
-        </el-table-column>
+      <el-table
+        v-loading="loading"
+        :data="list"
+        :empty-text="listError || (appliedSearch ? '未找到匹配患者' : '暂无记录')"
+      >
+        <el-table-column prop="name" label="姓名" />
       </el-table>
-
-      <!-- 分页 -->
       <el-pagination
-        v-model:current-page="currentPage"
-        :total="total"
-        layout="total, prev, pager, next"
         class="pagination-wrapper"
+        layout="total, sizes, prev, pager, next"
+        :current-page="currentPage"
+        :page-size="pageSize"
+        :page-sizes="[10, 20, 50, 100]"
+        :total="total"
+        @current-change="changePage"
+        @size-change="changePageSize"
       />
     </el-card>
   </div>
 </template>
 
 <script setup>
-import { ref, onMounted, computed } from "vue";
-import { ElMessage } from "element-plus";
-import { getPatientList } from "@/api/patient";
+import { onMounted } from "vue";
+import { getPatientList } from "@/api/admin";
+import { useDirectory } from "@/composables/useDirectory";
 
-const list = ref([]);
-const loading = ref(false);
-const searchQuery = ref("");
-const currentPage = ref(1);
-const pageSize = ref(10);
-
-const total = computed(() => list.value.length);
-const paginatedList = computed(() => {
-  const start = (currentPage.value - 1) * pageSize.value;
-  return list.value.slice(start, start + pageSize.value);
-});
-
-const fetchList = async () => {
-  loading.value = true;
-  try {
-    const res = await getPatientList(searchQuery.value);
-    list.value = res.data || [];
-  } catch (e) {
-    ElMessage.error(e.msg || "查询失败");
-  }
-  loading.value = false;
-};
+const {
+  list, total, loading, listError, appliedSearch, searchQuery,
+  currentPage, pageSize, fetchList, search, changePage, changePageSize,
+} = useDirectory(getPatientList);
 
 onMounted(fetchList);
 </script>
 ```
 
-### 3.4 必备 UX 元素
+### 3.4 页面与表单
 
-每个列表页**必须**包含：
-
-- ✅ `vab-page-header`（含 description）
-- ✅ `<el-table>` 含 `empty-text` 和 `v-loading`
-- ✅ 分页（如果数据可能 > 10 条）
-- ✅ 操作按钮（新增/编辑/删除）
-- ✅ 搜索框（带具体 placeholder，不要"搜索..."）
-
-**避免的反模式：**
-
-- ❌ 直接显示 `prop="id"` 数字 ID 给用户
-- ❌ 显示 UUID 给用户
-- ❌ 表单中让用户手动输入患者ID/医生ID（应该用 `<el-select>` 下拉）
-- ❌ 显示完整身份证号（必须用 `maskIdentity()` 脱敏）
-- ❌ 用 `style="width: 200px"` 等内联样式（用工具类 `class="page-search-input"`）
+- 页面直接展示当前任务的控件和数据。省去重复标题和常驻规则说明。
+- 区分加载中、暂无记录、搜索无匹配和查询失败。用控件限制、字段校验、操作确认与失败反馈体现规则。
+- 只展示用户有权执行的操作。提交时列出可写字段，排除脱敏值、只读信息和界面临时状态。
+- 选择关联记录时展示可辨认的名称，用稳定标识提交。
 
 ### 3.5 全局样式工具类
 
 ```scss
 .page-toolbar              // 页面顶部操作栏
-.page-search-input         // 搜索输入框（220px 宽）
+.page-search-input         // 搜索输入框
 .pagination-wrapper        // 分页容器（右对齐）
 .form-full-width           // 表单元素 100% 宽度
 .dialog-form               // 对话框表单统一样式
 ```
 
-定义位置：[vue3-new-ui/src/styles/vab.scss](../vue3-new-ui/src/styles/vab.scss)
+参见 [页面布局](../vue3-new-ui/src/styles/page-layout.scss) 和 [全局样式](../vue3-new-ui/src/styles/vab.scss)。
 
 ### 3.6 API 调用约定
 
-```javascript
-// vue3-new-ui/src/api/patient.js
-import request from "@/utils/request";
+[管理接口](../vue3-new-ui/src/api/admin.js) 接受搜索词与分页对象。调用示例为 `getPatientList(keyword, { page: 1, page_size: 10 })`。
 
-export function getPatientList(keyword = "") {
-  return request({
-    url: "patientManagement/getList",
-    method: "get",
-    params: { keyword },
-  });
-}
-
-export function createPatient(data) {
-  return request({
-    url: "patientManagement/create",
-    method: "post",
-    data,
-  });
-}
-```
-
-请求拦截器统一处理 `accesstoken` 注入和错误响应：
-[vue3-new-ui/src/utils/request.js](../vue3-new-ui/src/utils/request.js)
+[请求拦截器](../vue3-new-ui/src/utils/request.js) 负责校验目标服务、添加登录凭据和显示错误。会话变更后取消旧请求的重试，丢弃迟到响应。写请求只有显式提供幂等键才允许自动重试，使用前确认后端支持该键。提交结果未知时，先查询已有记录。
 
 ---
 
@@ -382,33 +307,29 @@ Co-Authored-By: Claude Opus 4.7 (1M context) <noreply@anthropic.com>
 
 ## 六、自动化检查
 
-### 6.1 后端 Lint
+### 6.1 后端
 
 ```bash
 cd fastapi_be
-ruff check .              # 检查
-ruff check . --fix        # 自动修复
-ruff format .             # 格式化
+ruff check app
+ruff format --check app
+python -m pytest -q tests/test_admin.py tests/test_directory_search.py
 ```
 
-### 6.2 前端 Lint
+按变更范围补充权限、任务队列或其他模块回归。
+
+### 6.2 前端
 
 ```bash
 cd vue3-new-ui
-npm run lint               # 如果配置了
-npm run format             # 如果配置了
+npm run format:check
+npm run test:unit
+npm run build
+node scripts/check-bundle-size.cjs
+npx playwright test e2e/search-experience.spec.js --workers=2
 ```
 
-### 6.3 Pre-commit Hook（推荐）
-
-```bash
-# 安装 pre-commit
-pip install pre-commit
-
-# 在项目根创建 .pre-commit-config.yaml（如未存在）
-# 然后安装 hook
-pre-commit install
-```
+使用生产构建的浏览器测试会读取 `dist`，改动源码后先重新构建。涉及组件样式或接口文本的改动，分别用 `node scripts/generate-element-plus-style-entry.cjs` 和 `node scripts/generate-public-interface-text-pool.cjs` 更新生成文件。
 
 ---
 
@@ -428,19 +349,9 @@ PR 评审时，评审人应至少确认：
 
 ---
 
-## 八、关于"避免过度抽象"的提醒
+## 八、重构边界
 
-本项目**有意**保持简单：
-
-- **不强制** Service 层 — 简单 CRUD 直接在 router 中操作 ORM
-- **不强制** 严格分层 — 业务复杂度低时，少分一层即少一层维护
-- **不预先抽象** — 等出现 3 个相似模块再抽象，避免错误抽象
-- **不重复造轮子** — 用 FastAPI/SQLAlchemy/Element Plus 提供的标准能力
-
-但**保留**：
-- 统一的响应结构 `{code, msg, data}`
-- 统一的工具样式类（`.page-toolbar` 等）
-- 统一的鉴权和日志中间件
+同一类权限判断、分页状态或结果字段在多个位置一起变化时，提取共享逻辑。保留有差异的业务校验和授权步骤，用测试覆盖有效输入、拒绝路径、并发响应顺序和写入失败回滚。
 
 ---
 

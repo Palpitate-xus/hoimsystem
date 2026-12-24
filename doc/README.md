@@ -107,6 +107,7 @@ AI 平台包含 80 项能力、业务工作台及超级管理员管理中心，�
 |:----:|:-----|:--------:|
 | [dev-setup.md](dev-setup.md) | 开发环境搭建指南 | 新人开发者 |
 | [coding-standards.md](coding-standards.md) | 编码规范 | 所有开发者 |
+| [前后端代码审查](validation/2026-12-24-code-review.md) | 2026-12-24 重构、回归范围和维护重点 | 所有开发者 |
 | [testing.md](testing.md) | 测试指南 | 所有开发者 |
 | [troubleshooting.md](troubleshooting.md) | 常见问题 FAQ | 所有人 |
 | [user-manual.md](user-manual.md) | 用户操作手册 | 业务方、测试 |

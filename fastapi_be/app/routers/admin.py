@@ -3,6 +3,7 @@ import datetime
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session, joinedload
 
+from app.access_control import effective_permissions, enforce_permission
 from app.account_authority import lock_account_management
 from app.database import get_db
 from app.dependencies import ADMIN_ROLES, NOTICE_ROLES, ROLE_PATIENT, User, get_current_user, require_roles
@@ -26,6 +27,14 @@ from app.schemas import (
 from app.search import filter_text_search
 
 router = APIRouter()
+
+
+def _directory_response(data: list[dict], total: int, page: int | None, page_size: int | None) -> dict:
+    """Keep the original response shape for callers that omit pagination."""
+    result = {"code": 200, "msg": "success", "data": data}
+    if page and page_size:
+        result["total"] = total
+    return result
 
 
 def _campus_data(item: HospitalCampus):
@@ -106,28 +115,24 @@ def delete_campus(req: CampusDeleteRequest, current_user: User = Depends(require
 def get_doctor_list(
     keyword: str | None = Query(None, max_length=128), page: int | None = None, page_size: int | None = None, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)
 ):
-    query = db.query(Doctor).outerjoin(Department, Doctor.department_id == Department.department_id).options(joinedload(Doctor.department))
+    query = db.query(Doctor, Department.name).outerjoin(Department, Doctor.department_id == Department.department_id)
     query = filter_text_search(query, keyword, [Doctor.name, Doctor.title, Doctor.education, Doctor.phone, Doctor.permission, Department.name])
     doctors, total = paginate(query.order_by(Doctor.doctor_id), page, page_size)
-    data = []
-    for item in doctors:
-        data.append(
-            {
-                "id": item.doctor_id,
-                "name": item.name,
-                "sex": item.sex,
-                "education": item.education,
-                "phone": item.phone,
-                "permission": item.permission,
-                "title": item.title,
-                "department": item.department_id,
-                "department_name": item.department.name if item.department else "",
-            }
-        )
-    result = {"code": 200, "msg": "success", "data": data}
-    if page and page_size:
-        result["total"] = total
-    return result
+    data = [
+        {
+            "id": item.doctor_id,
+            "name": item.name,
+            "sex": item.sex,
+            "education": item.education,
+            "phone": item.phone,
+            "permission": item.permission,
+            "title": item.title,
+            "department": item.department_id,
+            "department_name": department_name or "",
+        }
+        for item, department_name in doctors
+    ]
+    return _directory_response(data, total, page, page_size)
 
 
 @router.post("/doctorManagement/update")
@@ -175,16 +180,14 @@ def delete_doctor(req: DoctorDeleteRequest, current_user: User = Depends(require
 
 
 @router.get("/patientManagement/getList")
-def get_patient_list(keyword: str | None = None, page: int | None = None, page_size: int | None = None, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+def get_patient_list(
+    keyword: str | None = Query(None, max_length=128), page: int | None = None, page_size: int | None = None, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)
+):
     query = db.query(Patient)
     if current_user.user_role == ROLE_PATIENT:
         query = query.filter(Patient.identity == current_user.username)
-    if keyword:
-        like = f"%{keyword.strip()}%"
-        query = query.filter((Patient.name.ilike(like)) | Patient.identity.ilike(like) | Patient.phone.ilike(like))
-    patient_data, total = paginate(query, page, page_size)
-    from app.access_control import effective_permissions
-
+    query = filter_text_search(query, keyword, [Patient.name, Patient.identity, Patient.phone])
+    patient_data, total = paginate(query.order_by(Patient.patient_id), page, page_size)
     field_permissions = effective_permissions(db, current_user)
     reveal_sensitive = (current_user.user_role == ROLE_PATIENT or can_view_full_patient_identity(current_user.user_role)) and "FIELD patient_list.identity" in field_permissions
     data = []
@@ -203,10 +206,7 @@ def get_patient_list(keyword: str | None = None, page: int | None = None, page_s
                 "allergy_history": (item.allergy_history or "") if "FIELD patient_list.allergy" in field_permissions else "",
             }
         )
-    result = {"code": 200, "msg": "success", "data": data}
-    if page and page_size:
-        result["total"] = total
-    return result
+    return _directory_response(data, total, page, page_size)
 
 
 @router.post("/patientManagement/update")
@@ -214,13 +214,18 @@ def update_patient(req: PatientUpdateRequest, current_user: User = Depends(requi
     patient = db.query(Patient).filter(Patient.patient_id == req.patient_id).first()
     if not patient:
         return {"code": 500, "msg": "病人不存在"}
+    # A restricted view may omit fields. Never persist a redacted value in their place.
+    for field, permission in (("phone", "identity"), ("address", "address"), ("allergy_history", "allergy")):
+        if getattr(req, field) is not None:
+            enforce_permission(db, current_user, f"FIELD patient_list.{permission}")
     patient.name = req.name
     patient.sex = req.sex
-    patient.phone = req.phone
-    patient.address = req.address
+    if req.phone is not None:
+        patient.phone = req.phone
+    if req.address is not None:
+        patient.address = req.address
     if req.allergy_history is not None:
         patient.allergy_history = req.allergy_history
-    db.add(patient)
     db.commit()
     return {"code": 200, "msg": "success"}
 
@@ -235,35 +240,26 @@ def get_department_list(
     db: Session = Depends(get_db),
 ):
     query = (
-        db.query(Department)
-        .outerjoin(HospitalCampus, Department.campus_id == HospitalCampus.campus_id)
-        .outerjoin(Doctor, Department.director == Doctor.doctor_id)
-        .options(joinedload(Department.campus))
+        db.query(Department, HospitalCampus.name, Doctor.name).outerjoin(HospitalCampus, Department.campus_id == HospitalCampus.campus_id).outerjoin(Doctor, Department.director == Doctor.doctor_id)
     )
     if campus_id is not None:
         query = query.filter(Department.campus_id == campus_id)
     query = filter_text_search(query, keyword, [Department.name, Department.phone, Department.location, HospitalCampus.name, Doctor.name])
     departments, total = paginate(query.order_by(Department.department_id), page, page_size)
-    director_ids = {item.director for item in departments if item.director is not None}
-    directors = dict(db.query(Doctor.doctor_id, Doctor.name).filter(Doctor.doctor_id.in_(director_ids)).all()) if director_ids else {}
-    data = []
-    for item in departments:
-        data.append(
-            {
-                "id": item.department_id,
-                "name": item.name,
-                "phone": item.phone,
-                "location": item.location,
-                "director": directors.get(item.director) or "",
-                "director_id": item.director,
-                "campus_id": item.campus_id,
-                "campus_name": item.campus.name if item.campus else "",
-            }
-        )
-    result = {"code": 200, "msg": "success", "data": data}
-    if page and page_size:
-        result["total"] = total
-    return result
+    data = [
+        {
+            "id": item.department_id,
+            "name": item.name,
+            "phone": item.phone,
+            "location": item.location,
+            "director": director_name or "",
+            "director_id": item.director,
+            "campus_id": item.campus_id,
+            "campus_name": campus_name or "",
+        }
+        for item, campus_name, director_name in departments
+    ]
+    return _directory_response(data, total, page, page_size)
 
 
 @router.post("/departmentManagement/create")
@@ -310,7 +306,9 @@ def delete_department(req: DepartmentDeleteRequest, current_user: User = Depends
 
 
 @router.get("/notice/getList")
-def get_notice_list(current_user: User = Depends(get_current_user), keyword: str | None = None, page: int | None = None, page_size: int | None = None, db: Session = Depends(get_db)):
+def get_notice_list(
+    current_user: User = Depends(get_current_user), keyword: str | None = Query(None, max_length=128), page: int | None = None, page_size: int | None = None, db: Session = Depends(get_db)
+):
     query = db.query(Notice)
     # 角色可见性：admin 全可见；其余按 towho（中文角色名列表）匹配
     role_name_map = {"director": "科室主任", "doctor": "医生", "patient": "病人", "nurse": "护士", "pharmacist": "药剂师", "registration": "挂号", "cashier": "收费", "technician": "医技"}
@@ -320,9 +318,8 @@ def get_notice_list(current_user: User = Depends(get_current_user), keyword: str
             query = query.filter(Notice.towho.like("%all%") | Notice.towho.like(f"%{role_cn}%"))
         else:
             query = query.filter(Notice.towho.like("%all%"))
-    if keyword:
-        kw = f"%{keyword}%"
-        query = query.filter(Notice.title.like(kw) | Notice.content.like(kw))
+    query = filter_text_search(query, keyword, [Notice.title, Notice.content])
+    query = query.options(joinedload(Notice.writer).load_only(User.username)).order_by(Notice.sendtime.desc(), Notice.notice_id)
     notices, total = paginate(query, page, page_size)
     data = []
     for item in notices:
@@ -339,10 +336,7 @@ def get_notice_list(current_user: User = Depends(get_current_user), keyword: str
                 "writer": item.writer.username if item.writer else "",
             }
         )
-    result = {"code": 200, "msg": "success", "data": data}
-    if page and page_size:
-        result["total"] = total
-    return result
+    return _directory_response(data, total, page, page_size)
 
 
 @router.post("/notice/create")

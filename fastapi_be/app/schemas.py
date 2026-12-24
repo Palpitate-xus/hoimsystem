@@ -460,11 +460,11 @@ class MedicalRecordSignRequest(BaseModel):
 
 class PatientUpdateRequest(BaseModel):
     patient_id: int
-    name: str
-    sex: int
-    phone: str
-    address: str
-    allergy_history: str | None = None
+    name: str = Field(min_length=1, max_length=24)
+    sex: int = Field(ge=0, le=1)
+    phone: str | None = Field(default=None, max_length=11, pattern=r"^[^*]*$")
+    address: str | None = Field(default=None, max_length=100)
+    allergy_history: str | None = Field(default=None, max_length=200)
 
 
 class FamilyMemberCreateRequest(BaseModel):

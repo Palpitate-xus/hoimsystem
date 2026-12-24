@@ -1,9 +1,12 @@
 """Mounted directory searches filter the full authorized query before pagination."""
 
+import json
+
 import pytest
 
+from app.access_control import base_permissions
 from app.access_models import AccessPolicy
-from app.models import Department, Doctor, User
+from app.models import Department, Doctor, Notice, Patient, User
 
 ENDPOINTS = {
     "users": "/api/user/getList",
@@ -248,4 +251,55 @@ async def test_current_permission_revocation_blocks_all_three_searches(async_cli
             assert "srchdoc" not in response.text
     finally:
         db_session.query(AccessPolicy).filter(AccessPolicy.kind == "user", AccessPolicy.subject_key == str(actor.user_id)).delete(synchronize_session=False)
+        db_session.commit()
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("kind", ["patient", "notice"])
+async def test_directory_later_page_and_literal_search(async_client, db_session, seed_data, auth_headers, kind):
+    headers = auth_headers(seed_data["admin_user"].username)
+    patients = kind == "patient"
+    endpoint = "/api/patientManagement/getList" if patients else "/api/notice/getList"
+    field = "name" if patients else "title"
+    names = [f"目录{i:02d}" for i in range(23)] + ["目录_尾项"]
+    rows = [Patient(name=name, sex=0, identity=f"test-id-{i:03d}") if patients else Notice(title=name, towho="all") for i, name in enumerate(names)]
+    db_session.add_all(rows)
+    db_session.commit()
+    try:
+        page = await async_client.get(endpoint, headers=headers, params={"keyword": "目录", "page": 3, "page_size": 10})
+        assert page.json()["total"] == len(names)
+        assert len(page.json()["data"]) == 4
+        literal = await async_client.get(endpoint, headers=headers, params={"keyword": "目录 _"})
+        assert [item[field] for item in literal.json()["data"]] == ["目录_尾项"]
+    finally:
+        for row in rows:
+            db_session.delete(row)
+        db_session.commit()
+
+
+@pytest.mark.asyncio
+async def test_patient_edit_preserves_omitted_fields_and_checks_permissions_before_writing(async_client, db_session, seed_data, auth_headers):
+    actor = seed_data["admin_user"]
+    headers = auth_headers(actor.username)
+    allowed = [code for code in base_permissions("admin") if not code.startswith("FIELD patient_list.")]
+    policy = AccessPolicy(kind="user", subject_key=str(actor.user_id), allowed_json=json.dumps(allowed), version=1)
+    patient = Patient(name="初始姓名", sex=1, phone="13900001234", address="原地址", allergy_history="原记录")
+    db_session.add_all([patient, policy])
+    db_session.commit()
+    url = "/api/patientManagement/update"
+    data = {"patient_id": patient.patient_id, "name": "更新姓名", "sex": 0}
+    try:
+        for field, value in [("phone", "13999999999"), ("address", ""), ("allergy_history", "")]:
+            response = await async_client.post(url, headers=headers, json={**data, field: value})
+            assert response.status_code == 403
+        db_session.refresh(patient)
+        assert patient.name == "初始姓名"
+        response = await async_client.post(url, headers=headers, json=data)
+        assert response.json()["code"] == 200
+        db_session.refresh(patient)
+        assert (patient.name, patient.sex) == ("更新姓名", 0)
+        assert (patient.phone, patient.address, patient.allergy_history) == ("13900001234", "原地址", "原记录")
+    finally:
+        db_session.delete(patient)
+        db_session.delete(policy)
         db_session.commit()

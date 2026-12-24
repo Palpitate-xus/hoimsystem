@@ -12,7 +12,6 @@ from fastapi import HTTPException
 from pydantic import ValidationError
 from sqlalchemy.orm import Session
 
-from app.ai.adr_sources import ADR_SOURCE_FEATURES
 from app.ai.aki_context import authorize_aki_snapshot
 from app.ai.audio_assets import authorize_audio_snapshot
 from app.ai.audio_files import open_verified_audio
@@ -31,7 +30,7 @@ from app.ai.news2_context import authorize_news2_snapshot
 from app.ai.nursing_sources import authorize_nursing_snapshot, has_frozen_nursing_sources
 from app.ai.observation_windows import RISK_FEATURES, authorize_window_snapshot
 from app.ai.operational_sources import authorize_operational_snapshot, operational_context
-from app.ai.pathway_sources import PATHWAY_SOURCE_FEATURES, selected_pathway_ids
+from app.ai.pathway_sources import selected_pathway_ids
 from app.ai.qsofa_context import authorize_qsofa_snapshot
 from app.ai.retry_policy import configured_attempts, retry_snapshots_equal
 from app.ai.review_curation import authorize_feedback_snapshot
@@ -546,7 +545,7 @@ def authorize_run(db: Session, user: User, run: AIRun) -> None:
     from app.ai.surgery_storage import is_surgery_snapshot, load_snapshot
 
     try:
-        surgery_snapshot = json.loads(run.input_json)
+        frozen_snapshot = json.loads(run.input_json)
     except (ValueError, TypeError, RecursionError) as exc:
         raise HTTPException(409, "历史任务缺少有效完整JSON") from exc
     from app.ai.coding_evidence_storage import is_coding_run
@@ -565,7 +564,7 @@ def authorize_run(db: Session, user: User, run: AIRun) -> None:
         authorized_feature(db, user, run.feature_key)
         expand_context(db, snapshot["payload"]["context"], user=user, current=user.user_role != "super_admin")
         return
-    if is_inventory_snapshot(surgery_snapshot):
+    if is_inventory_snapshot(frozen_snapshot):
         from app.ai.inventory_context import authorize_inventory_snapshot
         from app.ai.inventory_scenarios import current_actor
         from app.ai.inventory_storage import load_snapshot as load_inventory_snapshot
@@ -577,7 +576,7 @@ def authorize_run(db: Session, user: User, run: AIRun) -> None:
         authorized_feature(db, user, run.feature_key)
         authorize_inventory_snapshot(db, user, snapshot["payload"]["context"])
         return
-    if is_supply_snapshot(surgery_snapshot):
+    if is_supply_snapshot(frozen_snapshot):
         from app.ai.supply_context import authorize_supply_snapshot
         from app.ai.supply_sources import current_actor
         from app.ai.supply_storage import load_snapshot as load_supply_snapshot
@@ -589,7 +588,7 @@ def authorize_run(db: Session, user: User, run: AIRun) -> None:
         authorized_feature(db, user, run.feature_key)
         authorize_supply_snapshot(db, user, snapshot["payload"]["context"])
         return
-    if is_surgery_snapshot(surgery_snapshot):
+    if is_surgery_snapshot(frozen_snapshot):
         from app.ai import surgery_facts as facts
         from app.ai.surgery_context import authorize_surgery_snapshot
 
@@ -605,23 +604,22 @@ def authorize_run(db: Session, user: User, run: AIRun) -> None:
     spec, _ = authorized_feature(db, user, run.feature_key)
     from app.ai.roster_storage import is_roster_snapshot
 
-    if is_roster_snapshot(json.loads(run.input_json)):
+    if is_roster_snapshot(frozen_snapshot):
         from app.ai.roster_context import authorize_roster_snapshot
         from app.ai.roster_storage import run_binding
 
         run_binding(run)
-        authorize_roster_snapshot(db, user, json.loads(run.input_json)["payload"]["context"])
+        authorize_roster_snapshot(db, user, frozen_snapshot["payload"]["context"])
     from app.ai.bed_storage import is_bed_snapshot
 
-    if is_bed_snapshot(json.loads(run.input_json)):
+    if is_bed_snapshot(frozen_snapshot):
         from app.ai.bed_context import authorize_bed_snapshot
         from app.ai.bed_storage import run_binding
 
         run_binding(run)
-        authorize_bed_snapshot(db, user, json.loads(run.input_json)["payload"]["context"])
+        authorize_bed_snapshot(db, user, frozen_snapshot["payload"]["context"])
+    frozen_context = frozen_snapshot.get("payload", {}).get("context", {})
     if run.patient_id is not None:
-        frozen_snapshot = json.loads(run.input_json)
-        frozen_context = frozen_snapshot.get("payload", {}).get("context", {})
         from app.ai.sofa_storage import is_sofa_snapshot, run_binding
 
         nursing_frozen = has_frozen_nursing_sources(frozen_context)
@@ -646,33 +644,32 @@ def authorize_run(db: Session, user: User, run: AIRun) -> None:
             # links. Execution still rebuilds and authorizes the current source.
             if user.user_role != "super_admin":
                 authorize_image_patient(db, user, run.patient_id, authorize_patient, run.encounter_ref)
-            authorize_image_snapshot(db, user, json.loads(run.input_json).get("payload", {}).get("context", {}), authorize_patient)
+            authorize_image_snapshot(db, user, frozen_context, authorize_patient)
         elif not ((nursing_frozen or spec.number in RISK_FEATURES) and user.user_role == "super_admin"):
             authorize_patient(db, user, run.patient_id, spec.category, run.encounter_ref)
         if nursing_frozen:
             authorize_nursing_snapshot(db, user, frozen_context, db.get(Patient, run.patient_id), run.encounter_ref, minimize_identifiers)
         if spec.number == 21:
-            authorize_audio_snapshot(db, user, json.loads(run.input_json).get("payload", {}).get("context", {}), authorize_patient)
+            authorize_audio_snapshot(db, user, frozen_context, authorize_patient)
         if spec.number == 37:
-            authorize_ecg_snapshot(db, user, json.loads(run.input_json).get("payload", {}).get("context", {}), authorize_patient)
-        billing_scope = json.loads(run.input_json).get("payload", {}).get("context", {}).get("billing_scope", {}) or {}
+            authorize_ecg_snapshot(db, user, frozen_context, authorize_patient)
+        billing_scope = frozen_context.get("billing_scope", {}) or {}
         source_encounter = billing_scope.get("admission_id") or billing_scope.get("registration_uuid")
         if source_encounter and source_encounter != run.encounter_ref:
             authorize_patient(db, user, run.patient_id, spec.category, source_encounter)
-        pathway_scope = json.loads(run.input_json).get("payload", {}).get("context", {}).get("pathway_sources", {})
+        pathway_scope = frozen_context.get("pathway_sources", {})
         for reference in pathway_scope.get("source_admission_refs", []):
             if reference != run.encounter_ref:
                 authorize_patient(db, user, run.patient_id, spec.category, reference)
     elif spec.scope == "hospital":
-        context = json.loads(run.input_json).get("payload", {}).get("context", {})
-        authorize_operational_snapshot(db, user, spec, context)
+        authorize_operational_snapshot(db, user, spec, frozen_context)
         if spec.number == 62 and user.user_role != "super_admin":
-            authorize_forecast_snapshot(db, user, context)
+            authorize_forecast_snapshot(db, user, frozen_context)
         if spec.number == 70 and user.user_role != "super_admin":
-            authorize_feedback_snapshot(db, context)
+            authorize_feedback_snapshot(db, frozen_context)
     elif spec.number == 21 and user.user_role != "super_admin":
         raise HTTPException(403, "历史语音任务缺少原录音与患者引用，不能作为已核实转写读取")
-    frozen_evidence = surgery_snapshot.get("payload", {}).get("evidence", [])
+    frozen_evidence = frozen_snapshot.get("payload", {}).get("evidence", [])
     task_evidence = json.loads(run.evidence_json)
     if any(is_document_evidence(db, item) for item in [*frozen_evidence, *task_evidence]):
         if frozen_evidence != task_evidence:
@@ -692,14 +689,13 @@ def describe_run(run: AIRun, include_result: bool = True, *, user: User | None =
     db = object_session(run)
     from app.ai.research_variables_task_routing import is_variable_task
 
-    session = object_session(run)
-    if session is not None and is_variable_task(session, run):
+    if db is not None and is_variable_task(db, run):
         from app.ai.research_variables_task_views import describe_variable_run
 
         if user is None:
             raise HTTPException(403, "科研变量任务需明确当前项目及逐患者用途授权")
-        return describe_variable_run(session, user, run, include_result)
-    if session is None and getattr(run, "feature_key", None) == "research_extraction":
+        return describe_variable_run(db, user, run, include_result)
+    if db is None and getattr(run, "feature_key", None) == "research_extraction":
         raise HTTPException(403, "科研变量任务不能脱离当前授权会话展示")
     from app.ai.clinical_training_shared import is_training_task
     from app.ai.deidentification_shared import directory_metadata as deidentification_metadata
@@ -764,29 +760,29 @@ def describe_run(run: AIRun, include_result: bool = True, *, user: User | None =
         return describe_satisfaction_run(db, user, run, include_result=include_result)
     from app.ai.drug_label_storage import is_drug_label_run
 
-    if is_drug_label_run(object_session(run), run):
+    if is_drug_label_run(db, run):
         from app.ai.drug_label_views import run_view
 
-        if user is None or object_session(run) is None:
+        if user is None or db is None:
             raise HTTPException(403, "完整说明书任务须在当前授权会话读取")
-        return run_view(object_session(run), user, run, include_result, frozen_audit=user.user_role == "super_admin")
+        return run_view(db, user, run, include_result, frozen_audit=user.user_role == "super_admin")
 
     from app.ai.document_change_storage import is_document_change_run
 
-    if is_document_change_run(object_session(run), run):
+    if is_document_change_run(db, run):
         from app.ai.document_change_views import run_view
 
-        if user is None or object_session(run) is None:
+        if user is None or db is None:
             raise HTTPException(403, "完整版本核对任务须在当前授权会话读取")
-        return run_view(object_session(run), user, run, include_result, current=True)
+        return run_view(db, user, run, include_result, current=True)
     from app.ai.document_extraction_storage import is_extraction_run
 
-    if is_extraction_run(object_session(run), run):
+    if is_extraction_run(db, run):
         from app.ai.document_extraction_runtime import describe_document_run
 
-        if user is None or object_session(run) is None:
+        if user is None or db is None:
             raise HTTPException(403, "完整原文任务须在当前超级管理员授权会话读取")
-        return describe_document_run(object_session(run), user, run, include_result)
+        return describe_document_run(db, user, run, include_result)
 
     from app.ai.coding_evidence_storage import is_coding_run
     from app.ai.inventory_storage import is_inventory_snapshot
@@ -794,31 +790,32 @@ def describe_run(run: AIRun, include_result: bool = True, *, user: User | None =
     from app.ai.supply_storage import is_supply_snapshot
     from app.ai.surgery_storage import is_surgery_snapshot
 
-    if is_coding_run(object_session(run), run):
+    if is_coding_run(db, run):
         from app.ai.coding_evidence_storage import run_binding
 
         run_binding(run)
-    if is_inventory_snapshot(json.loads(run.input_json)):
+    snapshot = json.loads(run.input_json)
+    if is_inventory_snapshot(snapshot):
         from app.ai.inventory_storage import run_binding
 
         run_binding(run)
-    if is_supply_snapshot(json.loads(run.input_json)):
+    if is_supply_snapshot(snapshot):
         from app.ai.supply_storage import run_binding
 
         run_binding(run)
 
-    if is_surgery_snapshot(json.loads(run.input_json)):
+    if is_surgery_snapshot(snapshot):
         from app.ai.surgery_storage import run_binding
 
         run_binding(run)
 
-    if is_roster_snapshot(json.loads(run.input_json)):
+    if is_roster_snapshot(snapshot):
         from app.ai.roster_storage import run_binding
 
         run_binding(run)
     from app.ai.bed_storage import is_bed_snapshot
 
-    if is_bed_snapshot(json.loads(run.input_json)):
+    if is_bed_snapshot(snapshot):
         from app.ai.bed_storage import run_binding
 
         run_binding(run)
@@ -826,7 +823,7 @@ def describe_run(run: AIRun, include_result: bool = True, *, user: User | None =
     if spec.number == 42:
         from app.ai.sofa_storage import is_sofa_snapshot, run_binding
 
-        if is_sofa_snapshot(json.loads(run.input_json)):
+        if is_sofa_snapshot(snapshot):
             run_binding(run)
     fields = (
         "run_id",
@@ -857,201 +854,9 @@ def describe_run(run: AIRun, include_result: bool = True, *, user: User | None =
         authorize_run(db, user, run)
         data["legacy_feedback_read_only"] = True
     if include_result:
-        context = json.loads(run.input_json).get("payload", {}).get("context", {})
-        result = json.loads(run.result_json)
-        if "coding_binding" in context:
-            from sqlalchemy.orm import object_session
+        from app.ai.run_results import result_fields
 
-            from app.ai.coding_evidence_context import expand_context
-            from app.ai.coding_evidence_storage import expand_result
-
-            db = object_session(run)
-            if db is None:
-                raise HTTPException(409, "完整编码证据任务须在授权数据库会话内展开")
-            expanded = expand_context(db, context)
-            if run.status == "succeeded" or result.get("schema_version") == "coding_result_ref_v1":
-                result = expand_result(db, run)
-            data["coding_findings"] = {key: expanded[key] for key in ("coding_source", "coding_case", "coding_binding")}
-        elif result.get("schema_version") == "coding_result_ref_v1":
-            raise HTTPException(409, "完整编码草稿引用不能由其他模式读取")
-        if context.get("inventory_binding"):
-            from sqlalchemy.orm import object_session
-
-            from app.ai.inventory_context import expand_context
-            from app.ai.inventory_storage import expand_result
-
-            db = object_session(run)
-            if db is None:
-                raise HTTPException(409, "完整库存比较任务须在授权数据库会话内展开")
-            expanded = expand_context(db, context)
-            if run.status == "succeeded" or result.get("schema_version") == "inventory_result_ref_v1":
-                result = expand_result(db, run)
-            data["inventory_findings"] = {key: expanded[key] for key in ("inventory_source", "inventory_scenario", "inventory_binding")}
-        elif result.get("schema_version") == "inventory_result_ref_v1":
-            raise HTTPException(409, "完整库存结果引用不能由其他模式读取")
-        if context.get("supply_binding"):
-            from sqlalchemy.orm import object_session
-
-            from app.ai.supply_context import expand_context
-            from app.ai.supply_storage import expand_result
-
-            db = object_session(run)
-            if db is None:
-                raise HTTPException(409, "完整物资预测任务须在授权数据库会话内展开")
-            expanded = expand_context(db, context)
-            if run.status == "succeeded" or result.get("schema_version") == "supply_result_ref_v1":
-                result = expand_result(db, run)
-            data["supply_findings"] = {key: expanded[key] for key in ("supply_source", "supply_series", "supply_binding")}
-        elif result.get("schema_version") == "supply_result_ref_v1":
-            raise HTTPException(409, "完整物资预测结果引用不能由其他模式读取")
-        if context.get("surgery_binding"):
-            from sqlalchemy.orm import object_session
-
-            from app.ai.surgery_context import expand_context
-            from app.ai.surgery_storage import expand_result
-
-            db = object_session(run)
-            if db is None:
-                raise HTTPException(409, "完整手术任务须在授权数据库会话内展开")
-            expanded = expand_context(db, context)
-            if run.status == "succeeded" or result.get("schema_version") == "surgery_result_ref_v1":
-                result = expand_result(db, run)
-            data["surgery_findings"] = {key: expanded[key] for key in ("surgery_source", "surgery_scenario", "surgery_binding")}
-        elif result.get("schema_version") == "surgery_result_ref_v1":
-            raise HTTPException(409, "完整手术结果引用不能由其他模式读取")
-        if context.get("roster_binding"):
-            from sqlalchemy.orm import object_session
-
-            from app.ai.roster_context import expand_context
-            from app.ai.roster_storage import expand_result
-
-            db = object_session(run)
-            if db is None:
-                raise HTTPException(409, "完整排班任务须在授权数据库会话内展开")
-            expanded = expand_context(db, context)
-            if run.status == "succeeded" or result.get("schema_version") == "roster_result_ref_v1":
-                result = expand_result(db, run)
-            data["roster_findings"] = {key: expanded[key] for key in ("roster_source", "roster_plan")}
-        elif result.get("schema_version") == "roster_result_ref_v1":
-            raise HTTPException(409, "完整排班结果引用不能由其他模式读取")
-        if context.get("bed_binding"):
-            from sqlalchemy.orm import object_session
-
-            from app.ai.bed_context import expand_context
-            from app.ai.bed_storage import expand_result
-
-            db = object_session(run)
-            if db is None:
-                raise HTTPException(409, "完整床位任务须在授权数据库会话内展开")
-            expanded = expand_context(db, context)
-            if run.status == "succeeded" or result.get("schema_version") == "bed_result_ref_v1":
-                result = expand_result(db, run)
-            data["bed_findings"] = {key: expanded[key] for key in ("bed_source", "bed_series", "bed_binding")}
-        elif result.get("schema_version") == "bed_result_ref_v1":
-            raise HTTPException(409, "完整床位结果引用不能由其他模式读取")
-        if context.get("sofa_binding"):
-            from sqlalchemy.orm import object_session
-
-            from app.ai.sofa_context import expand_context
-            from app.ai.sofa_storage import expand_result
-
-            db = object_session(run)
-            if db is None:
-                raise HTTPException(409, "完整SOFA任务须在授权数据库会话内展开")
-            expanded = expand_context(db, context)
-            if run.status == "succeeded" or result.get("schema_version") == "sofa_result_ref_v1":
-                result = expand_result(db, run)
-            if context["sofa_binding"]["kind"] == "daily":
-                data["sofa_findings"] = {key: expanded[key] for key in ("sofa_source", "sofa_assessment")}
-            else:
-                data["sofa_change_findings"] = {key: expanded[key] for key in ("sofa_change_source", "sofa_change_assessment")}
-        elif result.get("schema_version") == "sofa_result_ref_v1":
-            raise HTTPException(409, "SOFA完整结果引用不能由其他任务模式读取")
-        data["result"] = result
-        if spec.number in RISK_FEATURES:
-            data["observation_findings"] = json.loads(run.input_json).get("payload", {}).get("context", {}).get("observation_window")
-        if spec.number == 41:
-            context = json.loads(run.input_json).get("payload", {}).get("context", {})
-            if context.get("news2_source"):
-                data["news2_findings"] = {key: context[key] for key in ("news2_source", "news2_assessment")}
-        if spec.number == 43:
-            context = json.loads(run.input_json).get("payload", {}).get("context", {})
-            if context.get("aki_source"):
-                data["aki_findings"] = {key: context[key] for key in ("aki_source", "aki_assessment")}
-        if spec.number == 42:
-            context = json.loads(run.input_json).get("payload", {}).get("context", {})
-            if context.get("qsofa_source"):
-                data["qsofa_findings"] = {key: context[key] for key in ("qsofa_source", "qsofa_assessment")}
-        if spec.number == 47:
-            context = json.loads(run.input_json).get("payload", {}).get("context", {})
-            if context.get("support_source"):
-                data["support_findings"] = {key: context[key] for key in ("support_source", "support_source_provenance", "support_public_hash")}
-        data["evidence"] = json.loads(run.evidence_json)
-        tools = json.loads(run.input_json).get("payload", {}).get("tools", {})
-        data["tool_findings"] = {
-            key: tools[key] for key in ("icd_candidates", "perioperative_timing", "prescription_review", "billing_reconciliation", "appointment_candidates", "hospital_navigation") if key in tools
-        }
-        if spec.number == 77:
-            context = json.loads(run.input_json).get("payload", {}).get("context", {})
-            data["incident_findings"] = {
-                key: context[key] for key in ("scope_note", "snapshot_time", "missing_data", "truncated_sources", "incident_source_scope", "incident_record", "incident_rca_records") if key in context
-            }
-        if spec.number in {1, 5, 7, 9}:
-            context = json.loads(run.input_json).get("payload", {}).get("context", {})
-            data["consultation_findings"] = context.get("consultation_sources")
-        if spec.number in ADR_SOURCE_FEATURES:
-            context = json.loads(run.input_json).get("payload", {}).get("context", {})
-            data["adr_findings"] = context.get("adr_sources")
-        if spec.number in PATHWAY_SOURCE_FEATURES:
-            context = json.loads(run.input_json).get("payload", {}).get("context", {})
-            data["pathway_findings"] = context.get("pathway_sources")
-        context = json.loads(run.input_json).get("payload", {}).get("context", {})
-        if context.get("nursing_source_review"):
-            data["nursing_findings"] = context["nursing_source_review"]
-        if spec.number == 21:
-            context = json.loads(run.input_json).get("payload", {}).get("context", {})
-            data["audio_findings"] = {key: context[key] for key in ("scope", "scope_note", "audio_source", "missing_data") if key in context}
-        if spec.number == 36:
-            context = json.loads(run.input_json).get("payload", {}).get("context", {})
-            data["image_findings"] = {key: context[key] for key in ("scope", "scope_note", "image_source", "missing_data") if key in context}
-        if spec.number == 37:
-            context = json.loads(run.input_json).get("payload", {}).get("context", {})
-            data["ecg_findings"] = {key: context[key] for key in ("scope", "scope_note", "ecg_source", "missing_data") if key in context}
-        if spec.number == 62:
-            context = json.loads(run.input_json).get("payload", {}).get("context", {})
-            data["forecast_findings"] = {key: context[key] for key in ("scope", "scope_note", "forecast_source", "series_revision", "missing_data") if key in context}
-        if spec.number in {61, 62, 63, 64, 65, 66, 67, 70}:
-            context = json.loads(run.input_json).get("payload", {}).get("context", {})
-            keys = (
-                "scope",
-                "source_domain",
-                "department_ids",
-                "department_names",
-                "since",
-                "until",
-                "snapshot_time",
-                "missing_data",
-                "truncated_sources",
-                "scope_note",
-                "saved_daily_metrics",
-                "recorded_registrations",
-                "recorded_hourly_registrations",
-                "recorded_schedules",
-                "recorded_schedule_changes",
-                "recorded_admissions",
-                "recorded_discharges",
-                "current_active_admissions",
-                "ward_capacity",
-                "supply_inventory",
-                "surgical_applications",
-                "surgical_schedules",
-                "surgical_recorded_overlaps",
-                "surgical_completed_intervals",
-                "feedback_rating_summary",
-                "feedback_rating_series",
-                "reviewed_feedback_excerpts",
-            )
-            data["operational_findings"] = {key: context[key] for key in keys if key in context}
+        data.update(result_fields(db, run, spec.number, snapshot.get("payload", {})))
     return data
 
 
@@ -1286,13 +1091,14 @@ def _recheck_task(db: Session, run: AIRun) -> tuple[FeatureSpec, AIProvider, dic
         raise AIExecutionError("TASK_MODEL_CHANGED", "模型参数或输出限制已改变，请重新创建任务")
     if digest(snapshot["payload"]["context"]) != run.context_digest:
         raise AIExecutionError("TASK_SNAPSHOT_INVALID", "任务资料快照校验不一致，请重新创建任务")
+    evidence = json.loads(run.evidence_json)
     if (spec.number == 47 and snapshot["payload"]["context"].get("support_source") is not None or spec.number == 42 and snapshot["payload"]["context"].get("sofa_binding")) and snapshot["payload"].get(
         "evidence"
-    ) != json.loads(run.evidence_json):
+    ) != evidence:
         raise AIExecutionError("TASK_EVIDENCE_CHANGED", "任务原支持资料引用与冻结证据不一致，请重新创建任务")
     if digest([snapshot["system_prompt"], snapshot["task_prompt"]]) != run.prompt_hash:
         raise HTTPException(409, "任务系统契约已改变，请重新创建任务")
-    if not evidence_is_current(db, json.loads(run.evidence_json)):
+    if not evidence_is_current(db, evidence):
         raise HTTPException(409, "任务引用的知识已停用或过期，请重新创建任务")
     if run.patient_id is not None:
         current_bundle = patient_snapshot(db, user, spec, run.patient_id, run.encounter_ref, snapshot["payload"]["input"])

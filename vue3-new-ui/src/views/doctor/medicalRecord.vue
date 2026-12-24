@@ -41,14 +41,7 @@
               :patient-id="row.patient_id"
               :encounter-ref="row.registration_uuid || ''"
               :initial-input="{ record_id: row.uuid }"
-              :feature-keys="[
-                'patient_summary',
-                'outpatient_note',
-                'record_quality',
-                'treatment_pathway',
-                'clinical_questions',
-                'guideline_qa',
-              ]"
+              :feature-keys="recordFeatures"
               initial-feature="record_quality"
             />
             <ai-action
@@ -107,13 +100,17 @@
       </template>
     </el-dialog>
 
-    <el-dialog v-model="detailVisible" title="病历详情" width="600px">
+    <el-dialog v-model="detailVisible" title="病历详情" width="min(600px, 94vw)">
       <el-descriptions :column="1" border>
         <el-descriptions-item label="就诊时间">{{ detail.consultation_time }}</el-descriptions-item>
         <el-descriptions-item label="医生">{{ detail.doctor_name }}</el-descriptions-item>
         <el-descriptions-item label="患者">{{ detail.patient_name }}</el-descriptions-item>
-        <el-descriptions-item label="症状">{{ detail.symptom }}</el-descriptions-item>
-        <el-descriptions-item label="诊断结果">{{ detail.result }}</el-descriptions-item>
+        <el-descriptions-item label="症状"
+          ><span ref="symptomText">{{ detail.symptom }}</span></el-descriptions-item
+        >
+        <el-descriptions-item label="诊断结果"
+          ><span ref="diagnosisText">{{ detail.result }}</span></el-descriptions-item
+        >
         <el-descriptions-item label="状态">
           <el-tag :type="detail.status ? 'success' : 'warning'">{{
             detail.status_text || (detail.status ? "已签名" : "草稿")
@@ -123,12 +120,31 @@
           detail.sign_time || "未签名"
         }}</el-descriptions-item>
       </el-descriptions>
+      <template v-if="assistant?.available.value && detail.patient_id" #footer>
+        <div class="record-assistance">
+          <el-button
+            v-if="excerpt"
+            type="primary"
+            plain
+            :icon="ChatDotRound"
+            @mousedown.prevent
+            @click="openReview('selection')"
+            >核对选中内容</el-button
+          >
+          <template v-else>
+            <el-button :icon="DocumentChecked" @click="openReview('review')">核对缺项</el-button>
+            <el-button :icon="Calendar" @click="openReview('timeline')">梳理病程</el-button>
+          </template>
+        </div>
+      </template>
     </el-dialog>
   </div>
 </template>
 
 <script setup>
-import { ref, onMounted, computed } from "vue";
+import { ref, onMounted, computed, watch, onDeactivated } from "vue";
+import { ChatDotRound, DocumentChecked, Calendar } from "@element-plus/icons-vue";
+import { useAiAssistant } from "@/composables/useAiAssistant";
 import { useStore } from "vuex";
 import AiAction from "@/components/AIAction/index.vue";
 import DiagnosisReview from "@/components/DiagnosisReview/index.vue";
@@ -142,6 +158,15 @@ import {
 } from "@/api/doctor";
 import { getPatientList } from "@/api/admin";
 
+const assistant = useAiAssistant();
+const recordFeatures = [
+  "patient_summary",
+  "outpatient_note",
+  "record_quality",
+  "treatment_pathway",
+  "clinical_questions",
+  "guideline_qa",
+];
 const list = ref([]);
 const store = useStore();
 const canUseSpeech = computed(() =>
@@ -222,11 +247,95 @@ const signRecord = async (row) => {
   }
 };
 
+const symptomText = ref(null);
+const diagnosisText = ref(null);
+const excerpt = ref("");
+let detailVersion = 0;
+let detailTrigger = null;
+
 const viewDetail = async (row) => {
+  const current = ++detailVersion;
+  const trigger = document.activeElement;
   const res = await getMedicalRecordDetail({ medical_record_id: row.uuid });
-  detail.value = res.data || {};
+  if (current !== detailVersion) return;
+  if (res.data?.uuid !== row.uuid || res.data.patient_id !== row.patient_id) {
+    ElMessage.error("病历已变化，请刷新后重试");
+    return;
+  }
+  detailTrigger = trigger;
+  detail.value = { ...res.data, registration_uuid: row.registration_uuid };
   detailVisible.value = true;
 };
+
+function captureSelection() {
+  const selection = window.getSelection();
+  excerpt.value = "";
+  if (!selection || selection.isCollapsed || selection.rangeCount !== 1) return;
+  // Only a selection wholly inside one clinical field may become a draft.
+  const range = selection.getRangeAt(0);
+  for (const field of [symptomText.value, diagnosisText.value]) {
+    if (field?.contains(range.commonAncestorContainer)) {
+      excerpt.value = range.toString().trim();
+      break;
+    }
+  }
+}
+
+watch(detailVisible, (visible, _, onCleanup) => {
+  if (!visible) {
+    excerpt.value = "";
+    detailTrigger = null;
+    detail.value = {};
+    return;
+  }
+  document.addEventListener("selectionchange", captureSelection);
+  onCleanup(() => document.removeEventListener("selectionchange", captureSelection));
+});
+function invalidateDetail() {
+  detailVersion++;
+  detailVisible.value = false;
+}
+onDeactivated(invalidateDetail);
+watch(
+  () => [
+    store.getters["user/accessToken"],
+    store.getters["user/username"],
+    store.getters["user/permissions"],
+    store.getters["user/authorization"],
+  ],
+  invalidateDetail,
+  { deep: true, flush: "sync" }
+);
+
+function openReview(action) {
+  if (!assistant?.available.value || !detailVisible.value) return;
+  if (action === "selection" && !excerpt.value) return;
+  if (action === "selection" && excerpt.value.length > 2000) {
+    ElMessage.warning("请选择不超过 2000 字的片段");
+    return;
+  }
+  const feature = action === "timeline" ? "patient_summary" : "record_quality";
+  const prompts = {
+    selection: "请对照本次病历，核对这段原文的依据和可能的矛盾：\n" + excerpt.value,
+    timeline: "按时间梳理病程，区分既往记录和本次就诊，附上资料来源。",
+    review: "检查这份病历的缺项和前后矛盾，按优先级列出待核对的内容。",
+  };
+  const row = detail.value;
+  if (
+    assistant.open(
+      {
+        title: "病历核查与诊疗参考",
+        featureKeys: [feature],
+        initialFeature: feature,
+        patientId: row.patient_id,
+        encounterRef: row.registration_uuid || "",
+        initialInput: { record_id: row.uuid, question: prompts[action] },
+      },
+      { trigger: detailTrigger }
+    )
+  )
+    detailVisible.value = false;
+}
 
 const loadPatients = async () => {
   const res = await getPatientList(searchQuery.value);
@@ -238,3 +347,15 @@ onMounted(() => {
   loadPatients();
 });
 </script>
+
+<style scoped>
+.record-assistance {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.record-assistance :deep(.el-button + .el-button) {
+  margin: 0;
+}
+</style>

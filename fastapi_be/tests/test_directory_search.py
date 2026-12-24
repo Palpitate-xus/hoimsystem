@@ -303,3 +303,46 @@ async def test_patient_edit_preserves_omitted_fields_and_checks_permissions_befo
         db_session.delete(patient)
         db_session.delete(policy)
         db_session.commit()
+
+
+@pytest.mark.asyncio
+async def test_notice_edits_preserve_or_clear_expiry_and_validate_recipients(async_client, seed_data, auth_headers, db_session):
+    headers = auth_headers(seed_data["admin_user"].username)
+    row = seed_data["notice"]
+    original = row.expiredtime
+    payload = {"notice_id": row.notice_id, "title": "测试通知", "content": "内容", "isemergency": 0, "towho": ["护士", "医生"]}
+    response = await async_client.post("/api/notice/update", headers=headers, json=payload)
+    assert response.json()["code"] == 200
+    db_session.refresh(row)
+    assert json.loads(row.towho) == payload["towho"]
+    assert row.expiredtime == original
+    for invalid in ({"expiredtime": "2026-02-30"}, {"towho": ["small"]}, {"towho": []}, {"towho": "医生"}):
+        response = await async_client.post("/api/notice/update", headers=headers, json={**payload, **invalid})
+        assert response.status_code == 422
+    db_session.refresh(row)
+    assert row.expiredtime == original
+    response = await async_client.post("/api/notice/update", headers=headers, json={**payload, "expiredtime": ""})
+    assert response.json()["code"] == 200
+    db_session.refresh(row)
+    assert row.expiredtime is None
+
+
+def test_notice_audience_matches_whole_labels_across_storage_formats(db_session):
+    from app.notice_audience import notice_audience
+
+    values = ["all", "small", "医生", "挂号,医技", "['医生', '护士']", '["病人", "导诊"]', "外科医生"]
+    rows = [Notice(title="受众测试", towho=value) for value in values]
+    db_session.add_all(rows)
+    db_session.flush()
+
+    def visible(role):
+        return {n.towho for n in db_session.query(Notice).filter(Notice.title == "受众测试", notice_audience(role))}
+
+    assert visible("doctor") == {values[i] for i in (0, 2, 4)}
+    assert visible("patient") == {values[i] for i in (0, 5)}
+    assert visible("registrar") == visible("lab_technician") == {values[i] for i in (0, 3)}
+    assert visible("unknown") == {"all"}
+    assert visible("admin") == set(values)
+    for row in rows:
+        db_session.delete(row)
+    db_session.flush()

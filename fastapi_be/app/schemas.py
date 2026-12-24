@@ -4,6 +4,7 @@ import re
 from pydantic import BaseModel, Field, field_validator
 
 from app.clinical_observations import LabObservationInput
+from app.notice_audience import ROLE_LABELS
 
 
 class ResponseModel(BaseModel):
@@ -138,11 +139,31 @@ class NavigationEdgeDeleteRequest(BaseModel):
 
 
 class NoticeCreateRequest(BaseModel):
-    title: str
-    content: str
-    isemergency: int
-    towho: list
-    expiredtime: str
+    title: str = Field(min_length=1, max_length=12)
+    content: str = Field(min_length=1)
+    isemergency: int = Field(ge=0, le=1)
+    towho: list[str] = Field(min_length=1)
+    expiredtime: datetime.datetime | None = None
+
+    @field_validator("towho")
+    @classmethod
+    def validate_audience(cls, values: list[str]) -> list[str]:
+        if any(value != "all" and value not in ROLE_LABELS.values() for value in values):
+            raise ValueError("请选择有效的目标人群")
+        return list(dict.fromkeys(values))
+
+    @field_validator("expiredtime", mode="before")
+    @classmethod
+    def parse_expiration(cls, value):
+        if value is None or value == "":
+            return None
+        if isinstance(value, str):
+            for pattern in ("%Y-%m-%d", "%Y-%m-%d %H:%M:%S"):
+                try:
+                    return datetime.datetime.strptime(value, pattern)
+                except ValueError:
+                    continue
+        raise ValueError("过期时间无效")
 
 
 class DoctorCreateRequest(BaseModel):
@@ -505,13 +526,8 @@ class DepartmentUpdateRequest(BaseModel):
     campus_id: int | None = None
 
 
-class NoticeUpdateRequest(BaseModel):
+class NoticeUpdateRequest(NoticeCreateRequest):
     notice_id: str
-    title: str
-    content: str
-    isemergency: int
-    towho: list
-    expiredtime: str
 
 
 class NoticeDeleteRequest(BaseModel):

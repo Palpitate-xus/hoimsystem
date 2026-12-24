@@ -1,4 +1,5 @@
 import datetime
+import json
 
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session, joinedload
@@ -8,6 +9,7 @@ from app.account_authority import lock_account_management
 from app.database import get_db
 from app.dependencies import ADMIN_ROLES, NOTICE_ROLES, ROLE_PATIENT, User, get_current_user, require_roles
 from app.models import Department, Doctor, HospitalCampus, Notice, Patient
+from app.notice_audience import notice_audience
 from app.pagination import paginate
 from app.privacy import can_view_full_patient_identity, mask_identity, mask_phone
 from app.schemas import (
@@ -309,15 +311,7 @@ def delete_department(req: DepartmentDeleteRequest, current_user: User = Depends
 def get_notice_list(
     current_user: User = Depends(get_current_user), keyword: str | None = Query(None, max_length=128), page: int | None = None, page_size: int | None = None, db: Session = Depends(get_db)
 ):
-    query = db.query(Notice)
-    # 角色可见性：admin 全可见；其余按 towho（中文角色名列表）匹配
-    role_name_map = {"director": "科室主任", "doctor": "医生", "patient": "病人", "nurse": "护士", "pharmacist": "药剂师", "registration": "挂号", "cashier": "收费", "technician": "医技"}
-    role_cn = role_name_map.get(current_user.user_role)
-    if current_user.user_role not in ("admin", "super_admin"):
-        if role_cn:
-            query = query.filter(Notice.towho.like("%all%") | Notice.towho.like(f"%{role_cn}%"))
-        else:
-            query = query.filter(Notice.towho.like("%all%"))
+    query = db.query(Notice).filter(notice_audience(current_user.user_role))
     query = filter_text_search(query, keyword, [Notice.title, Notice.content])
     query = query.options(joinedload(Notice.writer).load_only(User.username)).order_by(Notice.sendtime.desc(), Notice.notice_id)
     notices, total = paginate(query, page, page_size)
@@ -341,19 +335,13 @@ def get_notice_list(
 
 @router.post("/notice/create")
 def notice_register(req: NoticeCreateRequest, current_user: User = Depends(require_roles(*NOTICE_ROLES)), db: Session = Depends(get_db)):
-    expired = None
-    if req.expiredtime:
-        try:
-            expired = datetime.datetime.strptime(req.expiredtime, "%Y-%m-%d")
-        except ValueError:
-            expired = datetime.datetime.strptime(req.expiredtime, "%Y-%m-%d %H:%M:%S")
     notice = Notice(
         title=req.title,
         content=req.content,
         isemergency=req.isemergency,
-        towho=str(req.towho),
+        towho=json.dumps(req.towho, ensure_ascii=False),
         sendtime=datetime.datetime.now(),
-        expiredtime=expired,
+        expiredtime=req.expiredtime,
         readnum=0,
         writer_id=current_user.user_id,
     )
@@ -370,13 +358,9 @@ def update_notice(req: NoticeUpdateRequest, current_user: User = Depends(require
     notice.title = req.title
     notice.content = req.content
     notice.isemergency = req.isemergency
-    notice.towho = str(req.towho)
-    if req.expiredtime:
-        try:
-            notice.expiredtime = datetime.datetime.strptime(req.expiredtime, "%Y-%m-%d")
-        except ValueError:
-            notice.expiredtime = datetime.datetime.strptime(req.expiredtime, "%Y-%m-%d %H:%M:%S")
-    db.add(notice)
+    notice.towho = json.dumps(req.towho, ensure_ascii=False)
+    if "expiredtime" in req.model_fields_set:
+        notice.expiredtime = req.expiredtime
     db.commit()
     return {"code": 200, "msg": "success"}
 

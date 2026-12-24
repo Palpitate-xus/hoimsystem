@@ -25,6 +25,7 @@ from app.models import (
     TriageRecord,
     Ward,
 )
+from app.notice_audience import notice_audience
 
 ADMIN = {"admin", "super_admin"}
 CLINICIANS = {"doctor", "director"}
@@ -253,13 +254,7 @@ def _notices(db, viewer, now):
     if not viewer.can("notice/getList"):
         return None
     filters = [or_(Notice.sendtime.is_(None), Notice.sendtime <= now), or_(Notice.expiredtime.is_(None), Notice.expiredtime > now)]
-    if viewer.role not in ADMIN:
-        # Preserve the existing announcement directory's role audience rules.
-        labels = {"director": "科室主任", "doctor": "医生", "patient": "病人", "nurse": "护士", "pharmacist": "药剂师", "cashier": "收费"}
-        audience = Notice.towho.like("%all%")
-        if viewer.role in labels:
-            audience = or_(audience, Notice.towho.like("%" + labels[viewer.role] + "%"))
-        filters.append(audience)
+    filters.append(notice_audience(viewer.role))
     total = db.query(func.count(Notice.notice_id)).filter(*filters).scalar()
     rows = (
         db.query(Notice.notice_id, Notice.title, Notice.content, Notice.sendtime, Notice.isemergency)

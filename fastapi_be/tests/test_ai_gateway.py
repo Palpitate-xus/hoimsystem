@@ -4,7 +4,7 @@ import json
 
 import httpx
 import pytest
-from pydantic import ValidationError
+from pydantic import BaseModel, ValidationError
 
 from app.ai.catalog import COMMON_SYSTEM_PROMPT, FEATURE_BY_KEY
 from app.ai.gateway import AIExecutionError, generate, validate_generation
@@ -137,7 +137,13 @@ async def test_specialist_request_preserves_full_fixed_and_task_prompts():
         {"inventory_source": {}, "supply_source": {}},
     ],
 )
-def test_mixed_source_contracts_are_rejected_before_reading_specialist_fields(sources):
+def test_mixed_source_contracts_are_rejected_before_reading_specialist_fields(sources, monkeypatch):
+    # A generic response would also fail specialist validation with INVALID_OUTPUT.
+    # Verify the gateway rejects ambiguous sources before it selects any parser.
+    def unexpected_validation(cls, *_args, **_kwargs):
+        pytest.fail(f"Mixed sources reached {cls.__name__}")
+
+    monkeypatch.setattr(BaseModel, "model_validate", classmethod(unexpected_validation))
     with pytest.raises(AIExecutionError) as error:
         validate_generation(output(), [{"source_id": "known-source"}], **sources)
     assert error.value.code == "INVALID_OUTPUT"

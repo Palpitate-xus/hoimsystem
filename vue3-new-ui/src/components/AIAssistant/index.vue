@@ -1383,6 +1383,7 @@
 </template>
 
 <script setup>
+import { useDedicatedPanel } from "./useDedicatedPanel";
 import { aiError, aiRequestKey } from "@/utils/aiError.cjs";
 import { noticeText, noticeList } from "@/utils/noticeText.cjs";
 import { featureLabel, groupFeaturesForSearch } from "@/utils/aiFeatureSearch.cjs";
@@ -1578,9 +1579,6 @@ const props = defineProps({
   rcaExpectedPatientId: { default: undefined },
   initialInput: { type: Object, default: () => ({}) },
 });
-function hasInitialReference(key) {
-  return props.initialInput != null && Object.hasOwn(props.initialInput, key);
-}
 const safeInput = computed(() =>
   props.initialInput && typeof props.initialInput === "object" && !Array.isArray(props.initialInput)
     ? props.initialInput
@@ -1588,10 +1586,6 @@ const safeInput = computed(() =>
 );
 const inputHas = (key) => Object.hasOwn(safeInput.value, key);
 const store = useStore();
-const hasInitial = (key) =>
-  props.initialInput !== null &&
-  typeof props.initialInput === "object" &&
-  Object.prototype.hasOwnProperty.call(props.initialInput, key);
 const canPreview = computed(
   () =>
     Array.isArray(store.getters["user/permissions"]) &&
@@ -1708,261 +1702,8 @@ const contextDialog = ref(false),
 const configuredFeature = computed(() =>
   features.value.find((item) => item.key === featureKey.value)
 );
-const variableWasBound = ref(false),
-  variableLifecycle = computed(
-    () =>
-      variableWasBound.value ||
-      featureKey.value === "research_extraction" ||
-      inputHas("research_variable_batch_id")
-  );
-watch(
-  [featureKey, () => inputHas("research_variable_batch_id")],
-  ([key, bound]) => {
-    if (key === "research_extraction" || bound) variableWasBound.value = true;
-  },
-  { immediate: true, flush: "sync" }
-);
-const infectionWasBound = ref(false),
-  infectionLifecycle = computed(
-    () =>
-      infectionWasBound.value ||
-      featureKey.value === "infection_cluster" ||
-      inputHas("infection_cluster_scenario_id")
-  );
-watch(
-  [featureKey, () => inputHas("infection_cluster_scenario_id")],
-  ([key, bound]) => {
-    if (key === "infection_cluster" || bound) infectionWasBound.value = true;
-  },
-  { immediate: true, flush: "sync" }
-);
-const rcaWasBound = ref(false),
-  rcaLifecycle = computed(
-    () =>
-      rcaWasBound.value || featureKey.value === "incident_rca" || hasInitial("rca_evidence_case_id")
-  );
-watch(
-  [featureKey, () => hasInitial("rca_evidence_case_id")],
-  ([key, bound]) => {
-    if (key === "incident_rca" || bound) rcaWasBound.value = true;
-  },
-  { immediate: true, flush: "sync" }
-);
-const chargeWasBound = ref(false),
-  chargeLifecycle = computed(
-    () =>
-      chargeWasBound.value ||
-      featureKey.value === "charge_reconciliation" ||
-      hasInitialReference("charge_case_id")
-  );
-watch(
-  [featureKey, () => hasInitialReference("charge_case_id")],
-  ([key, bound]) => {
-    if (key === "charge_reconciliation" || bound) chargeWasBound.value = true;
-  },
-  { immediate: true, flush: "sync" }
-);
-const documentWasBound = ref(false),
-  documentLifecycle = computed(
-    () =>
-      documentWasBound.value ||
-      featureKey.value === "guideline_ingestion" ||
-      hasInitialReference("document_original_id")
-  );
-watch(
-  [featureKey, () => hasInitialReference("document_original_id")],
-  ([key, bound]) => {
-    if (key === "guideline_ingestion" || bound) documentWasBound.value = true;
-  },
-  { immediate: true, flush: "sync" }
-);
-const satisfactionWasBound = ref(false),
-  satisfactionLifecycle = computed(
-    () =>
-      satisfactionWasBound.value ||
-      featureKey.value === "feedback_analysis" ||
-      hasInitialReference("satisfaction_case_id")
-  );
-watch(
-  [featureKey, () => hasInitialReference("satisfaction_case_id")],
-  ([key, bound]) => {
-    if (key === "feedback_analysis" || bound) satisfactionWasBound.value = true;
-  },
-  { immediate: true, flush: "sync" }
-);
-const drugLabelWasBound = ref(false),
-  drugLabelLifecycle = computed(
-    () =>
-      drugLabelWasBound.value ||
-      featureKey.value === "drug_label_extraction" ||
-      hasInitialReference("drug_label_source_binding_id")
-  );
-watch(
-  [featureKey, () => hasInitialReference("drug_label_source_binding_id")],
-  ([key, bound]) => {
-    if (key === "drug_label_extraction" || bound) drugLabelWasBound.value = true;
-  },
-  { immediate: true, flush: "sync" }
-);
-const documentChangeWasBound = ref(false),
-  documentChangeLifecycle = computed(
-    () =>
-      documentChangeWasBound.value ||
-      featureKey.value === "guideline_change_review" ||
-      hasInitialReference("document_change_scope_id")
-  );
-watch(
-  [featureKey, () => hasInitialReference("document_change_scope_id")],
-  ([key, bound]) => {
-    if (key === "guideline_change_review" || bound) documentChangeWasBound.value = true;
-  },
-  { immediate: true, flush: "sync" }
-);
-const researchWasBound = ref(false),
-  researchLifecycle = computed(
-    () =>
-      researchWasBound.value ||
-      featureKey.value === "research_cohort" ||
-      hasInitialReference("research_cohort_case_id")
-  );
-watch(
-  [featureKey, () => hasInitialReference("research_cohort_case_id")],
-  ([key, bound]) => {
-    if (key === "research_cohort" || bound) researchWasBound.value = true;
-  },
-  { immediate: true, flush: "sync" }
-);
-const trainingWasBound = ref(false),
-  trainingLifecycle = computed(
-    () =>
-      trainingWasBound.value ||
-      featureKey.value === "clinical_training" ||
-      hasInitialReference("clinical_training_submission_id")
-  );
-watch(
-  [featureKey, () => hasInitialReference("clinical_training_submission_id")],
-  ([key, bound]) => {
-    if (key === "clinical_training" || bound) trainingWasBound.value = true;
-  },
-  { immediate: true, flush: "sync" }
-);
-const operationsWasBound = ref(false),
-  operationsLifecycle = computed(
-    () =>
-      operationsWasBound.value ||
-      featureKey.value === "operations_support" ||
-      hasInitialReference("operations_case_id")
-  );
-watch(
-  [featureKey, () => hasInitialReference("operations_case_id")],
-  ([key, bound]) => {
-    if (key === "operations_support" || bound) operationsWasBound.value = true;
-  },
-  { immediate: true, flush: "sync" }
-);
-const deidentificationWasBound = ref(false),
-  deidentificationLifecycle = computed(
-    () =>
-      deidentificationWasBound.value ||
-      featureKey.value === "deidentification" ||
-      hasInitialReference("deidentification_case_id")
-  );
-watch(
-  [featureKey, () => hasInitialReference("deidentification_case_id")],
-  ([key, bound]) => {
-    if (key === "deidentification" || bound) deidentificationWasBound.value = true;
-  },
-  { immediate: true, flush: "sync" }
-);
-const dedicatedLifecycle = computed(
-  () =>
-    variableLifecycle.value ||
-    infectionLifecycle.value ||
-    rcaLifecycle.value ||
-    trainingLifecycle.value ||
-    operationsLifecycle.value ||
-    deidentificationLifecycle.value ||
-    chargeLifecycle.value ||
-    documentLifecycle.value ||
-    satisfactionLifecycle.value ||
-    drugLabelLifecycle.value ||
-    documentChangeLifecycle.value ||
-    researchLifecycle.value
-);
-const dedicatedPanel = ref(null);
-watch(
-  [
-    featureKey,
-    () => hasInitialReference("charge_case_id"),
-    () => hasInitialReference("document_original_id"),
-    () => hasInitialReference("satisfaction_case_id"),
-    () => hasInitialReference("drug_label_source_binding_id"),
-    () => hasInitialReference("document_change_scope_id"),
-    () => hasInitialReference("research_cohort_case_id"),
-    () => hasInitialReference("deidentification_case_id"),
-    () => hasInitialReference("operations_case_id"),
-    () => hasInitialReference("clinical_training_submission_id"),
-    () => hasInitialReference("rca_evidence_case_id"),
-    () => inputHas("infection_cluster_scenario_id"),
-    () => inputHas("research_variable_batch_id"),
-  ],
-  ([
-    key,
-    charge,
-    document,
-    satisfaction,
-    drugLabel,
-    documentChange,
-    research,
-    deidentification,
-    operations,
-    training,
-    rca,
-    infection,
-    variable,
-  ]) => {
-    if (
-      dedicatedPanel.value === "research_variables" ||
-      (dedicatedPanel.value === "document" && key === "research_extraction")
-    )
-      return;
-    const explicit = {
-      charge_reconciliation: "charge",
-      guideline_ingestion: "document",
-      feedback_analysis: "satisfaction",
-      drug_label_extraction: "drug_label",
-      guideline_change_review: "document_change",
-      research_cohort: "research_cohort",
-      deidentification: "deidentification",
-      operations_support: "operations",
-      clinical_training: "clinical_training",
-      incident_rca: "rca",
-      infection_cluster: "infection",
-      research_extraction: "research_variables",
-    }[key];
-    if (explicit) {
-      dedicatedPanel.value = explicit;
-      return;
-    }
-    const bound = [
-      charge ? "charge" : null,
-      document ? "document" : null,
-      satisfaction ? "satisfaction" : null,
-      drugLabel ? "drug_label" : null,
-      documentChange ? "document_change" : null,
-      research ? "research_cohort" : null,
-      deidentification ? "deidentification" : null,
-      operations ? "operations" : null,
-      training ? "clinical_training" : null,
-      rca ? "rca" : null,
-      infection ? "infection" : null,
-      variable ? "research_variables" : null,
-    ].filter(Boolean);
-    if (bound.length === 1 || (!dedicatedPanel.value && bound.length))
-      dedicatedPanel.value = bound[0];
-  },
-  { immediate: true, flush: "sync" }
-);
+const dedicatedPanel = useDedicatedPanel(featureKey, () => props.initialInput);
+const dedicatedLifecycle = computed(() => dedicatedPanel.value !== null);
 const selected = computed(() => (dedicatedLifecycle.value ? null : configuredFeature.value));
 const needsRoster = computed(
     () => featureKey.value === "roster_optimization" && selected.value?.input_mode === "roster"
@@ -2765,10 +2506,24 @@ let timer = null,
   pollVersion = 0,
   formVersion = 0,
   patientLoadVersion = 0,
+  patientSearchVersion = 0,
   historyVersion = 0,
   selectionVersion = 0,
   historyOpen = false,
   pathwayOptionsVersion = 0;
+
+function hasBoundSource() {
+  return (
+    codingLifecycle.value ||
+    supportLifecycle.value ||
+    sofaLifecycle.value ||
+    rosterLifecycle.value ||
+    bedLifecycle.value ||
+    surgeryLifecycle.value ||
+    supplyLifecycle.value ||
+    nativeInventoryLifecycle.value
+  );
+}
 
 function supportIdentity() {
   return JSON.stringify([
@@ -3225,17 +2980,7 @@ function startPolling() {
       if (busy.value) timer = setTimeout(poll, 2000);
     } catch (error) {
       if (version === pollVersion) {
-        if (
-          codingLifecycle.value ||
-          supportLifecycle.value ||
-          sofaLifecycle.value ||
-          rosterLifecycle.value ||
-          bedLifecycle.value ||
-          surgeryLifecycle.value ||
-          supplyLifecycle.value ||
-          nativeInventoryLifecycle.value
-        )
-          clearUnavailableSupport(supportTicket);
+        if (hasBoundSource()) clearUnavailableSupport(supportTicket);
         pauseQuery(error, id);
         stopPolling();
       }
@@ -3255,11 +3000,22 @@ async function searchPatients(keyword = "") {
   )
     return;
   const version = formVersion;
-  const response = await getAIPatients({ feature_key: featureKey.value, keyword });
-  if (version !== formVersion) return;
-  patients.value = response.data || [];
-  if (props.patientId && !patients.value.some((item) => item.patient_id === props.patientId))
-    patients.value.push({ patient_id: props.patientId, label: `患者 #${props.patientId}` });
+  const search = ++patientSearchVersion;
+  const current = () => version === formVersion && search === patientSearchVersion;
+  try {
+    const response = await getAIPatients({ feature_key: featureKey.value, keyword });
+    if (!current()) return false;
+    const rows = response.data || [];
+    const bound = props.patientId;
+    patients.value =
+      bound && !rows.some((item) => item.patient_id === bound)
+        ? [...rows, { patient_id: bound, label: `患者 #${bound}` }]
+        : rows;
+    return true;
+  } catch {
+    if (current()) patients.value = [];
+    return false;
+  }
 }
 watch(featureKey, async () => {
   resetRequestIssue();
@@ -3268,6 +3024,7 @@ watch(featureKey, async () => {
   run.value = null;
   contextData.value = null;
   const featureVersion = formVersion;
+  patients.value = [];
   patientId.value = null;
   encounters.value = [];
   prescriptions.value = [];
@@ -3332,10 +3089,12 @@ watch(featureKey, async () => {
       ? [safeInput.value.planning_date_from, safeInput.value.planning_date_to]
       : [];
   if (selected.value?.scope === "patient") {
-    await searchPatients();
+    const loaded = await searchPatients();
     if (featureVersion !== formVersion) return;
-    patientId.value =
-      props.patientId || (patients.value.length === 1 ? patients.value[0].patient_id : null);
+    if (loaded && patientId.value == null) {
+      patientId.value =
+        props.patientId || (patients.value.length === 1 ? patients.value[0].patient_id : null);
+    }
   }
   if (
     needsNavigation.value ||
@@ -4065,16 +3824,7 @@ async function inspectContext() {
       encounter_ref: encounterRef.value || undefined,
     });
   } catch (failure) {
-    if (
-      codingLifecycle.value ||
-      supportLifecycle.value ||
-      sofaLifecycle.value ||
-      rosterLifecycle.value ||
-      bedLifecycle.value ||
-      surgeryLifecycle.value ||
-      supplyLifecycle.value ||
-      nativeInventoryLifecycle.value
-    ) {
+    if (hasBoundSource()) {
       clearUnavailableSupport(supportTicket);
       return;
     }
@@ -4256,10 +4006,7 @@ async function inspectOperationalContext() {
   contextDialog.value = true;
 }
 function buildTaskInput() {
-  if (variableLifecycle.value) throw new Error("科研变量须在独立受审批次面板提交");
-  if (chargeLifecycle.value) throw new Error("收费核对须在独立完整账目面板提交");
-  if (documentLifecycle.value) throw new Error("原文提取须在独立原件面板提交");
-  if (satisfactionLifecycle.value) throw new Error("请在评价分析面板选择资料后提交。");
+  if (dedicatedLifecycle.value) throw new Error("请在当前功能面板提交。");
   if (needsCodingEvidence.value || codingWasBound.value || codingLifecycle.value) {
     if (!codingModeReady.value) {
       ElMessage.warning(
@@ -4612,16 +4359,7 @@ async function submit() {
       submissionBlocks.set(key, { key, runId });
     if (selection !== selectionVersion || view !== pollVersion || !supportCurrent(supportTicket))
       return;
-    if (
-      codingLifecycle.value ||
-      supportLifecycle.value ||
-      sofaLifecycle.value ||
-      rosterLifecycle.value ||
-      bedLifecycle.value ||
-      surgeryLifecycle.value ||
-      supplyLifecycle.value ||
-      nativeInventoryLifecycle.value
-    ) {
+    if (hasBoundSource()) {
       historyVersion++;
       history.value = [];
       clearUnavailableSupport(supportTicket);
@@ -4672,33 +4410,26 @@ async function refreshRun() {
   } catch (error) {
     if (selection !== selectionVersion || view !== pollVersion || !supportCurrent(supportTicket))
       return;
-    if (
-      codingLifecycle.value ||
-      supportLifecycle.value ||
-      sofaLifecycle.value ||
-      rosterLifecycle.value ||
-      bedLifecycle.value ||
-      surgeryLifecycle.value ||
-      supplyLifecycle.value ||
-      nativeInventoryLifecycle.value
-    )
-      clearUnavailableSupport(supportTicket);
+    if (hasBoundSource()) clearUnavailableSupport(supportTicket);
     pauseQuery(error, target);
   } finally {
     queryLoading.value = false;
   }
 }
-async function openRun(id) {
-  if (dedicatedLifecycle.value) return;
-  if (
+function historyScopeUnavailable() {
+  return (
     (codingLifecycle.value && (!codingAuthorized.value || !codingHistoryScopeReady.value)) ||
     (nativeInventoryLifecycle.value && !nativeInventoryAuthorized.value) ||
     (supplyLifecycle.value && !supplyAuthorized.value) ||
     (surgeryLifecycle.value && (!surgeryAuthorized.value || !surgeryCohortValid.value)) ||
     (rosterLifecycle.value && !rosterAuthorized.value) ||
     (bedLifecycle.value && !bedAuthorized.value)
-  )
-    return;
+  );
+}
+
+async function openRun(id) {
+  if (dedicatedLifecycle.value) return;
+  if (historyScopeUnavailable()) return;
   stopPolling();
   const selection = selectionVersion,
     view = pollVersion,
@@ -4720,17 +4451,7 @@ async function openRun(id) {
   } catch (error) {
     if (selection !== selectionVersion || view !== pollVersion || !supportCurrent(supportTicket))
       return;
-    if (
-      codingLifecycle.value ||
-      supportLifecycle.value ||
-      sofaLifecycle.value ||
-      rosterLifecycle.value ||
-      bedLifecycle.value ||
-      surgeryLifecycle.value ||
-      supplyLifecycle.value ||
-      nativeInventoryLifecycle.value
-    )
-      clearUnavailableSupport(supportTicket);
+    if (hasBoundSource()) clearUnavailableSupport(supportTicket);
     pauseQuery(error, id);
   }
 }
@@ -4753,15 +4474,7 @@ async function cancel() {
 async function loadHistory(activeNames) {
   if (dedicatedLifecycle.value) return;
   if (activeNames !== undefined) historyOpen = activeNames.length > 0;
-  if (
-    (codingLifecycle.value && (!codingAuthorized.value || !codingHistoryScopeReady.value)) ||
-    (nativeInventoryLifecycle.value && !nativeInventoryAuthorized.value) ||
-    (supplyLifecycle.value && !supplyAuthorized.value) ||
-    (surgeryLifecycle.value && (!surgeryAuthorized.value || !surgeryCohortValid.value)) ||
-    (rosterLifecycle.value && !rosterAuthorized.value) ||
-    (bedLifecycle.value && !bedAuthorized.value)
-  )
-    return;
+  if (historyScopeUnavailable()) return;
   if (
     (needsSurgery.value || surgeryWasBound.value || surgeryCaseCohortBound.value) &&
     (!needsSurgery.value ||
@@ -4869,16 +4582,7 @@ async function loadHistory(activeNames) {
           )
         : response.data || [];
   } catch (failure) {
-    if (
-      codingLifecycle.value ||
-      supportLifecycle.value ||
-      sofaLifecycle.value ||
-      rosterLifecycle.value ||
-      bedLifecycle.value ||
-      surgeryLifecycle.value ||
-      supplyLifecycle.value ||
-      nativeInventoryLifecycle.value
-    ) {
+    if (hasBoundSource()) {
       if (version === historyVersion && supportCurrent(ticket)) {
         history.value = [];
         stopPolling();
@@ -4900,44 +4604,7 @@ watch(
   () => {
     resetRequestIssue();
     submissionBlocks.clear();
-    stopPolling();
-    run.value = null;
-    if (
-      !documentDraft.value &&
-      !needsForecast.value &&
-      !needsRiskWindow.value &&
-      !codingLifecycle.value &&
-      !supportLifecycle.value &&
-      !sofaLifecycle.value &&
-      !rosterLifecycle.value &&
-      !bedLifecycle.value &&
-      !surgeryLifecycle.value &&
-      !supplyLifecycle.value &&
-      !nativeInventoryLifecycle.value
-    )
-      return;
-    codingSelection.value = null;
-    codingReady.value = false;
-    codingHome.value = null;
-    codingInputKey.value++;
-    nativeInventorySelection.value = null;
-    nativeInventoryReady.value = false;
-    nativeInventoryScope.value = null;
-    nativeInventoryInputKey.value++;
-    supplySelection.value = null;
-    supplyReady.value = false;
-    supplyScope.value = null;
-    supplyInputKey.value++;
-    surgerySelection.value = null;
-    surgeryReady.value = false;
-    surgeryInputKey.value++;
-    serviceSurgeryPool.value = null;
-    rosterSelection.value = null;
-    rosterReady.value = false;
-    rosterInputKey.value++;
-    bedSelection.value = null;
-    bedReady.value = false;
-    bedInputKey.value++;
+    resetSourceSelections();
     if (
       rosterLifecycle.value ||
       bedLifecycle.value ||
@@ -4948,8 +4615,6 @@ watch(
       serviceDepartment.value = null;
       serviceWard.value = null;
     }
-    sofaSelection.value = null;
-    sofaReady.value = false;
     formVersion++;
     patientLoadVersion++;
     patients.value = [];
@@ -4983,8 +4648,9 @@ watch(
     akiSelection.value = null;
     qsofaReady.value = false;
     qsofaSelection.value = null;
-    if (needsRiskWindow.value && store.state.user.accessToken) searchPatients().catch(() => {});
-  }
+    if (needsRiskWindow.value && store.state.user.accessToken) searchPatients();
+  },
+  { flush: "sync" }
 );
 const evidenceTitle = (id) =>
   run.value?.evidence?.find((item) => item.source_id === id)?.title || "来源";
@@ -5283,16 +4949,7 @@ async function submitFeedback() {
     feedback.value = { outcome: "accepted", comment: "" };
     ElMessage.success("复核反馈已保存");
   } catch (failure) {
-    if (
-      codingLifecycle.value ||
-      supportLifecycle.value ||
-      sofaLifecycle.value ||
-      rosterLifecycle.value ||
-      bedLifecycle.value ||
-      surgeryLifecycle.value ||
-      supplyLifecycle.value ||
-      nativeInventoryLifecycle.value
-    ) {
+    if (hasBoundSource()) {
       if (supportCurrent(ticket) && run.value?.run_id === id) {
         historyVersion++;
         history.value = [];
@@ -5306,27 +4963,10 @@ async function submitFeedback() {
 }
 onMounted(async () => {
   loading.value = true;
-  const initialSelection = selectionVersion,
-    initialCredentials = JSON.stringify([
-      store.state.user.accessToken,
-      store.getters["user/permissions"],
-      store.state.user.username,
-      store.getters["user/authorization"],
-    ]);
+  const initialSelection = selectionVersion;
   try {
     const response = await getAIFeatures();
-    if (
-      !viewActive.value ||
-      initialSelection !== selectionVersion ||
-      initialCredentials !==
-        JSON.stringify([
-          store.state.user.accessToken,
-          store.getters["user/permissions"],
-          store.state.user.username,
-          store.getters["user/authorization"],
-        ])
-    )
-      return;
+    if (!viewActive.value || initialSelection !== selectionVersion) return;
     features.value = (response.data || []).filter(
       (item) => !props.featureKeys.length || props.featureKeys.includes(item.key)
     );
@@ -5341,8 +4981,7 @@ onActivated(() => {
   viewActive.value = true;
   if (busy.value && !queryPaused.value) startPolling();
 });
-onDeactivated(() => {
-  viewActive.value = false;
+function resetSourceSelections() {
   codingSelection.value = null;
   codingReady.value = false;
   codingHome.value = null;
@@ -5366,18 +5005,13 @@ onDeactivated(() => {
   rosterInputKey.value++;
   sofaSelection.value = null;
   sofaReady.value = false;
+}
+onDeactivated(() => {
+  viewActive.value = false;
+  resetSourceSelections();
   selectionVersion += 1;
   stopPolling();
-  if (
-    codingLifecycle.value ||
-    supportLifecycle.value ||
-    sofaLifecycle.value ||
-    rosterLifecycle.value ||
-    bedLifecycle.value ||
-    surgeryLifecycle.value ||
-    supplyLifecycle.value ||
-    nativeInventoryLifecycle.value
-  ) {
+  if (hasBoundSource()) {
     historyVersion++;
     run.value = null;
     contextData.value = null;
@@ -5390,29 +5024,7 @@ onDeactivated(() => {
 });
 onBeforeUnmount(() => {
   viewActive.value = false;
-  codingSelection.value = null;
-  codingReady.value = false;
-  codingHome.value = null;
-  codingInputKey.value++;
-  nativeInventorySelection.value = null;
-  nativeInventoryReady.value = false;
-  nativeInventoryScope.value = null;
-  nativeInventoryInputKey.value++;
-  supplySelection.value = null;
-  supplyReady.value = false;
-  supplyScope.value = null;
-  supplyInputKey.value++;
-  surgerySelection.value = null;
-  surgeryReady.value = false;
-  surgeryInputKey.value++;
-  bedSelection.value = null;
-  bedReady.value = false;
-  bedInputKey.value++;
-  rosterSelection.value = null;
-  rosterReady.value = false;
-  rosterInputKey.value++;
-  sofaSelection.value = null;
-  sofaReady.value = false;
+  resetSourceSelections();
   selectionVersion += 1;
   historyVersion += 1;
   formVersion += 1;

@@ -60,7 +60,7 @@ function setup(page, request, permission_codes = []) {
   return new Function(
     ...Object.keys(scope),
     body +
-      `\nreturn {list,searchQuery,currentPage,total,form,fetchList,changePage,handleEdit,submit,listError,${controls}};`
+      `\nreturn {list,searchQuery,currentPage,total,form,fetchList,changePage,handleAdd:typeof handleAdd === "function" ? handleAdd : null,handleEdit,submit,listError,${controls}};`
   )(...Object.values(scope));
 }
 
@@ -213,4 +213,40 @@ test("patient edits send numeric sex and omit hidden or unrelated fields", async
   });
   await state.submit();
   assert.deepEqual(writes, [{ patient_id: 5, name: "甲", sex: 0 }]);
+});
+
+test("notice edits preserve recipient arrays and exclude directory-only fields", async () => {
+  const writes = [];
+  const page = setup("noticeManagement", async (request) => {
+    if (request.method === "post") writes.push(request);
+    return { data: [], total: 0 };
+  });
+  const values = { title: "交班", content: "交班记录", isemergency: 0 };
+  for (const stored of ["['医生', '护士']", '["医生","护士"]', "医生,护士", ["医生", "护士"]]) {
+    page.handleEdit({
+      ...values,
+      uuid: "n1",
+      towho: stored,
+      writer: "用户",
+      expiredtime: "2027-01-02 12:00:00",
+    });
+    assert.deepEqual([...page.form.value.towho], ["医生", "护士"]);
+    page.form.value.expiredtime = null;
+    await page.submit();
+    assert.deepEqual(writes.at(-1), {
+      method: "post",
+      url: "notice/update",
+      data: { ...values, notice_id: "n1", towho: ["医生", "护士"], expiredtime: "" },
+    });
+  }
+  page.handleAdd();
+  await page.submit();
+  assert.equal(writes.length, 4);
+  Object.assign(page.form.value, values, { towho: ["all"] });
+  await page.submit();
+  assert.deepEqual(writes.at(-1), {
+    method: "post",
+    url: "notice/create",
+    data: { ...values, towho: ["all"], expiredtime: "" },
+  });
 });

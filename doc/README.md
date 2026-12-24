@@ -16,6 +16,7 @@ HOIM 医院信息管理系统的使用、开发与部署文档。可按使用场
 | [AI 管理中心配置手册](ai-admin-quickstart.md) | 新增模型、评估与启用、岗位授权、Prompt 版本回退和排错 |
 | [开发与使用指南](ai-guide.md) | 41 个超管入口、知识与专用来源、接口契约及各领域验证 |
 | [模型报错与恢复](ai-error-handling.md) | 错误原因、有限重试、状态查询恢复和用量记录 |
+| [2.2.0 助手与版本检查](validation/2026-12-24-assistant.md) | 助手交互、专用流程、版本接口及发布检查 |
 | [搜索验证](validation/2026-11-16-search.md) | AI 功能与配置、用户和业务目录搜索、分页与患者上下文 |
 | [80 项能力清单](ai-capabilities.md) | 功能、资料范围、输入输出与默认角色 |
 | [完整默认 Prompt](ai-prompts.json) | 默认任务文本、目录版本和固定系统契约 |
@@ -163,7 +164,7 @@ HOIM 医院信息管理系统的使用、开发与部署文档。可按使用场
 
 | 场景 | 文档 |
 |:----|:----:|
-| 我想快速启动项目 | [README](../README.md#-快速开始) |
+| 我想快速启动项目 | [README](../README.md#快速开始) |
 | 我想搭建本地开发环境 | [dev-setup.md](dev-setup.md) |
 | 我想知道代码规范 | [coding-standards.md](coding-standards.md) |
 | 我遇到了报错 | [troubleshooting.md](troubleshooting.md) |

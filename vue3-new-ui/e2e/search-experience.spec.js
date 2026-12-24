@@ -171,8 +171,8 @@ test.afterEach(async ({ page }, info) => {
     expect(state[field], field).toEqual([]);
 });
 
-// Serve the unchanged production assets and explicit synthetic GET packets.
-// The sole additional POST is a patient-context preview, never a task or write.
+// Serve the production build with synthetic API responses.
+// Explicit handlers can accept test submissions. Unexpected writes fail the test.
 async function boot(
   page,
   { path = "/doctor/medicalRecord", role = "doctor", width = 1440, authorization, respond } = {}
@@ -999,3 +999,97 @@ for (const directory of [
       )
     ).toBe(false);
   });
+
+const patientListPath = "/api/patientManagement/getList";
+const patientUpdatePath = "/api/patientManagement/update";
+
+function patientAccess(...grants) {
+  return {
+    version: "patient-access-v1",
+    permission_codes: [`GET ${patientListPath}`, ...grants],
+    denied_route_names: [],
+    data_scope: "existing",
+  };
+}
+
+test("a read-only patient directory does not offer editing", async ({ page }) => {
+  await boot(page, {
+    path: "/admin/patientManagement",
+    role: "admin",
+    authorization: patientAccess(),
+  });
+  const row = page.getByRole("row").filter({ hasText: patients[0].label });
+  await expect(row).toBeVisible();
+  await expect(row.getByRole("button", { name: "编辑" })).toHaveCount(0);
+});
+
+test("editing a patient never submits a masked phone, hidden address or unrelated allergy", async ({
+  page,
+}) => {
+  const patient = {
+    id: 41,
+    name: "测试患者",
+    sex: "女",
+    phone: "138****0000",
+    address: "",
+    allergy_history: "",
+  };
+  const state = await boot(page, {
+    path: "/admin/patientManagement",
+    role: "admin",
+    authorization: patientAccess(`POST ${patientUpdatePath}`),
+    respond({ path, method }) {
+      if (path === patientListPath && method === "GET")
+        return { code: 200, data: [patient], total: 1 };
+      if (path === patientUpdatePath && method === "POST") return { code: 200 };
+    },
+  });
+  await page
+    .getByRole("row")
+    .filter({ hasText: patient.name })
+    .getByRole("button", { name: "编辑" })
+    .click();
+  const form = page.getByRole("dialog", { name: "编辑病人" });
+  await expect(form.getByText("手机号")).toHaveCount(0);
+  await expect(form.getByText("地址")).toHaveCount(0);
+  await form.getByRole("textbox", { name: "姓名" }).fill("修改姓名");
+  await form.getByRole("button", { name: "确定" }).click();
+  await expect(form).toBeHidden();
+  const writes = state.calls.filter((call) => call.path === patientUpdatePath);
+  expect(writes.map((call) => call.body)).toEqual([{ patient_id: 41, name: "修改姓名", sex: 0 }]);
+});
+
+for (const [path, endpoint, field, label] of [
+  ["/admin/patientManagement", patientListPath, "name", "患者"],
+  ["/admin/noticeManagement", "/api/notice/getList", "title", "公告"],
+]) {
+  test(`${path} reaches the third server page and resets the page on search`, async ({ page }) => {
+    const records = Array.from({ length: 23 }, (_, i) => ({ id: i + 1, [field]: label + (i + 1) }));
+    const state = await boot(page, {
+      path,
+      role: "super_admin",
+      respond(call) {
+        if (call.method !== "GET" || call.path !== endpoint) return;
+        const { page = 1, page_size = 20, keyword = "" } = call.query;
+        const rows = records.filter((row) => row[field].includes(keyword));
+        return {
+          code: 200,
+          data: rows.slice((page - 1) * page_size, page * page_size),
+          total: rows.length,
+        };
+      },
+    });
+    const main = page.locator(".app-main-height");
+    await main.locator(".el-pager .number").filter({ hasText: /^3$/ }).click();
+    await expect(main.getByRole("cell", { name: label + "23", exact: true })).toBeVisible();
+    const input = main.getByRole("textbox", { name: "搜索" + label });
+    await input.fill(label + "15");
+    await input.press("Enter");
+    await expect(main.getByRole("cell", { name: label + "15", exact: true })).toBeVisible();
+    expect(state.calls.filter((call) => call.path === endpoint).at(-1).query).toMatchObject({
+      page: "1",
+      page_size: "10",
+      keyword: label + "15",
+    });
+  });
+}

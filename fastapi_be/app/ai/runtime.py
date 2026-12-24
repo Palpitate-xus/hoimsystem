@@ -1359,6 +1359,29 @@ async def execute_claimed(run_id: str, lease: str, *, transport=None, research_c
         await execute_document_claimed(run_id, lease, transport=transport)
         return
 
+    await _execute_model_claim(run_id, lease, transport=transport)
+
+
+def _storage_error_message(domain: str | None, document_run: bool) -> str:
+    if document_run and domain in {None, "sofa"}:
+        return "原文摘录依据、完整结果与接收审计未能原子保存，结果未接收"
+    label = {
+        "coding": "完整编码草稿",
+        "inventory": "完整库存候选比较结果",
+        "supply": "完整物资预测结果",
+        "surgery": "完整手术结果",
+        "bed": "完整床位结果",
+        "roster": "完整排班结果",
+        "sofa": "完整SOFA结果",
+    }.get(domain, "完整结果")
+    return f"{label}与审计未能原子保存，结果未接收"
+
+
+async def _execute_model_claim(run_id: str, lease: str, *, transport=None) -> None:
+    """Run inference outside the SQL session and commit only under the original lease."""
+    from app import database
+    from app.ai.run_results import RESULT_BINDINGS
+
     started = time.monotonic()
     error = result = None
     serialized_result = None
@@ -1367,14 +1390,8 @@ async def execute_claimed(run_id: str, lease: str, *, transport=None, research_c
     audio_file = None
     ecg_files = None
     image_files = None
-    sofa_run = False
-    roster_run = False
-    bed_run = False
-    surgery_run = False
-    supply_run = False
-    inventory_run = False
+    binding = None
     document_run = False
-    coding_run = False
     phase, feature_key = "prepare", None
     try:
         with database.SessionLocal() as db:
@@ -1383,42 +1400,14 @@ async def execute_claimed(run_id: str, lease: str, *, transport=None, research_c
                 return
             feature_key = run.feature_key
             spec, provider, snapshot = _recheck_task(db, run)
-            sofa_run = spec.number == 42 and bool(snapshot["payload"]["context"].get("sofa_binding"))
-            roster_run = spec.number == 63 and bool(snapshot["payload"]["context"].get("roster_binding"))
-            bed_run = spec.number == 64 and bool(snapshot["payload"]["context"].get("bed_binding"))
-            surgery_run = spec.number == 65 and bool(snapshot["payload"]["context"].get("surgery_binding"))
-            supply_run = spec.number == 66 and bool(snapshot["payload"]["context"].get("supply_binding"))
-            inventory_run = spec.number == 67 and bool(snapshot["payload"]["context"].get("inventory_binding"))
-            document_run = any(is_document_evidence(db, item) for item in snapshot["payload"]["evidence"])
-            coding_run = spec.number == 68 and bool(snapshot["payload"]["context"].get("coding_binding"))
-            if coding_run:
-                from app.ai.coding_evidence_context import expand_context
-
-                snapshot["payload"]["context"] = expand_context(db, snapshot["payload"]["context"], user=db.get(User, run.requested_by), current=True)
-            if inventory_run:
-                from app.ai.inventory_context import expand_context
-
-                snapshot["payload"]["context"] = expand_context(db, snapshot["payload"]["context"], user=db.get(User, run.requested_by), current=True)
-            if supply_run:
-                from app.ai.supply_context import expand_context
-
-                snapshot["payload"]["context"] = expand_context(db, snapshot["payload"]["context"], user=db.get(User, run.requested_by), current=True)
-            if surgery_run:
-                from app.ai.surgery_context import expand_context
-
-                snapshot["payload"]["context"] = expand_context(db, snapshot["payload"]["context"], user=db.get(User, run.requested_by), current=True)
-            if bed_run:
-                from app.ai.bed_context import expand_context
-
-                snapshot["payload"]["context"] = expand_context(db, snapshot["payload"]["context"], user=db.get(User, run.requested_by), current=True)
-            if roster_run:
-                from app.ai.roster_context import expand_context
-
-                snapshot["payload"]["context"] = expand_context(db, snapshot["payload"]["context"], user=db.get(User, run.requested_by), current=True)
-            if sofa_run:
-                from app.ai.sofa_context import expand_context
-
-                snapshot["payload"]["context"] = expand_context(db, snapshot["payload"]["context"], user=db.get(User, run.requested_by), current=True)
+            payload = snapshot["payload"]
+            context = payload["context"]
+            candidate = RESULT_BINDINGS.get(spec.number)
+            if candidate and context.get(f"{candidate.domain}_binding"):
+                binding = candidate
+            document_run = any(is_document_evidence(db, item) for item in payload["evidence"])
+            if binding:
+                payload["context"] = binding.context.expand_context(db, context, user=db.get(User, run.requested_by), current=True)
             if spec.number == 21:
                 asset = db.get(AIAudioAsset, snapshot["payload"]["context"]["audio_source"]["asset_id"])
                 audio_file = open_verified_audio(asset)
@@ -1460,34 +1449,8 @@ async def execute_claimed(run_id: str, lease: str, *, transport=None, research_c
             result.warnings.insert(0, triage["emergency_message"])
         serialized_result = encode_json(result.model_dump())
         try:
-            if coding_run:
-                from app.ai.coding_evidence_storage import bounded_result
-
-                bounded_result(result.model_dump(mode="json"))
-            elif inventory_run:
-                from app.ai.inventory_storage import bounded_result
-
-                bounded_result(result.model_dump(mode="json"))
-            elif supply_run:
-                from app.ai.supply_storage import bounded_result
-
-                bounded_result(result.model_dump(mode="json"))
-            elif surgery_run:
-                from app.ai.surgery_storage import bounded_result
-
-                bounded_result(result.model_dump(mode="json"))
-            elif bed_run:
-                from app.ai.bed_storage import bounded_result
-
-                bounded_result(result.model_dump(mode="json"))
-            elif roster_run:
-                from app.ai.roster_storage import bounded_result
-
-                bounded_result(result.model_dump(mode="json"))
-            elif sofa_run:
-                from app.ai.sofa_storage import bounded_result
-
-                bounded_result(result.model_dump(mode="json"))
+            if binding:
+                binding.storage.bounded_result(result.model_dump(mode="json"))
             else:
                 _check_run_storage_json({"result_json": serialized_result})
         except HTTPException as exc:
@@ -1522,6 +1485,8 @@ async def execute_claimed(run_id: str, lease: str, *, transport=None, research_c
         if ecg_files is not None:
             for stream in ecg_files:
                 stream.close()
+    domain = binding.domain if binding else None
+    specialized = binding is not None or document_run
     with (
         _recover_generic_storage(
             database.SessionLocal,
@@ -1532,15 +1497,15 @@ async def execute_claimed(run_id: str, lease: str, *, transport=None, research_c
             outputs,
             started,
             retry_details,
-            specialized=any((sofa_run, roster_run, bed_run, surgery_run, supply_run, inventory_run, document_run, coding_run)),
+            specialized=specialized,
         ),
         database.SessionLocal() as db,
     ):
         # Read frozen markers before any AIRun/User row lock. A corrupted
         # feature discriminator must not bypass the surgery first-lock order.
         original = db.query(AIRun.feature_key, AIRun.input_json).filter_by(run_id=run_id).one_or_none()
-        coding_feature = coding_run or original is not None and original.feature_key == "drg_evidence_review"
-        coding_snapshot = coding_run
+        coding_feature = domain == "coding" or original is not None and original.feature_key == "drg_evidence_review"
+        coding_snapshot = domain == "coding"
         if original is not None:
             from app.ai.coding_evidence_storage import is_coding_snapshot
 
@@ -1563,7 +1528,7 @@ async def execute_claimed(run_id: str, lease: str, *, transport=None, research_c
                     error = ("TASK_NO_LONGER_AUTHORIZED", str(exc.detail))
                 except (ValueError, TypeError, RecursionError):
                     error = ("TASK_SNAPSHOT_INVALID", "任务冻结编码原件结构已经失效")
-        surgery_feature = surgery_run or original is not None and original.feature_key == "surgery_scheduling"
+        surgery_feature = domain == "surgery" or original is not None and original.feature_key == "surgery_scheduling"
         if original is not None:
             from app.ai.surgery_storage import is_surgery_snapshot
 
@@ -1578,8 +1543,8 @@ async def execute_claimed(run_id: str, lease: str, *, transport=None, research_c
 
             with db.no_autoflush:
                 lock_write_gate(db)
-        inventory_feature = inventory_run or original is not None and original.feature_key == "inventory_optimization"
-        inventory_native_snapshot = inventory_run
+        inventory_feature = domain == "inventory" or original is not None and original.feature_key == "inventory_optimization"
+        inventory_native_snapshot = domain == "inventory"
         if original is not None:
             from app.ai.inventory_storage import is_inventory_snapshot
 
@@ -1643,59 +1608,18 @@ async def execute_claimed(run_id: str, lease: str, *, transport=None, research_c
                 run.status = "failed"
                 run.error_code, run.error_message = error
             else:
-                if coding_run:
-                    from app.ai.coding_evidence_storage import stage_result
-
-                    run.result_json = stage_result(db, run, lease, result.model_dump(mode="json"))
-                elif inventory_run:
-                    from app.ai.inventory_storage import stage_result
-
-                    run.result_json = stage_result(db, run, lease, result.model_dump(mode="json"))
-                elif supply_run:
-                    from app.ai.supply_storage import stage_result
-
-                    run.result_json = stage_result(db, run, lease, result.model_dump(mode="json"))
-                elif surgery_run:
-                    from app.ai.surgery_storage import stage_result
-
-                    run.result_json = stage_result(db, run, lease, result.model_dump(mode="json"))
-                elif bed_run:
-                    from app.ai.bed_storage import stage_result
-
-                    run.result_json = stage_result(db, run, lease, result.model_dump(mode="json"))
-                elif roster_run:
-                    from app.ai.roster_storage import stage_result
-
-                    run.result_json = stage_result(db, run, lease, result.model_dump(mode="json"))
-                elif sofa_run:
-                    from app.ai.sofa_storage import stage_result
-
-                    run.result_json = stage_result(db, run, lease, result.model_dump(mode="json"))
+                if binding:
+                    run.result_json = binding.storage.stage_result(db, run, lease, result.model_dump(mode="json"))
                 else:
                     run.result_json = serialized_result
                 run.status = "succeeded"
-                if surgery_run or supply_run or inventory_run or coding_run:
-                    # Acceptance audit/blob SQL can itself expose a trigger or
-                    # same-transaction change. Recheck the current entire
-                    # source/config/care after their actual writes, still
-                    # holding Gate and the original lease/parent locks.
+                if domain in {"coding", "inventory", "supply", "surgery"}:
+                    # Recheck after actual writes while holding the gate and original lease.
                     from app.ai.native_acceptance import acceptance_state, verify_accepted_result
 
-                    acceptance = acceptance_state(
-                        db,
-                        run,
-                        "run.coding_result.accept" if coding_run else "run.inventory_result.accept" if inventory_run else "run.supply_result.accept" if supply_run else "run.surgery_result.accept",
-                    )
+                    acceptance = acceptance_state(db, run, f"run.{domain}_result.accept")
                     db.flush()
-                    if coding_run:
-                        from app.ai.coding_evidence_storage import expand_result
-                    elif inventory_run:
-                        from app.ai.inventory_storage import expand_result
-                    elif supply_run:
-                        from app.ai.supply_storage import expand_result
-                    else:
-                        from app.ai.surgery_storage import expand_result
-                    verify_accepted_result(db, run, lease, acceptance, result.model_dump(mode="json"), result_reader=expand_result)
+                    verify_accepted_result(db, run, lease, acceptance, result.model_dump(mode="json"), result_reader=binding.storage.expand_result)
                     _recheck_task(db, run)
                 if document_run:
                     from app.ai.native_acceptance import acceptance_state, verify_accepted_result
@@ -1709,18 +1633,8 @@ async def execute_claimed(run_id: str, lease: str, *, transport=None, research_c
                     )
                     acceptance = acceptance_state(db, run, "run.document_evidence.accept")
                     db.flush()
-                    if inventory_run:
-                        from app.ai.inventory_storage import expand_result as read_document_result
-                    elif supply_run:
-                        from app.ai.supply_storage import expand_result as read_document_result
-                    elif surgery_run:
-                        from app.ai.surgery_storage import expand_result as read_document_result
-                    elif bed_run:
-                        from app.ai.bed_storage import expand_result as read_document_result
-                    elif roster_run:
-                        from app.ai.roster_storage import expand_result as read_document_result
-                    elif sofa_run:
-                        from app.ai.sofa_storage import expand_result as read_document_result
+                    if binding and domain != "coding":
+                        read_document_result = binding.storage.expand_result
                     else:
 
                         def read_document_result(_db, current):
@@ -1733,7 +1647,7 @@ async def execute_claimed(run_id: str, lease: str, *, transport=None, research_c
         except Exception as exc:
             _log_execution_failure(run_id, feature_key, "store_result", exc)
             db.rollback()
-            if not sofa_run and not roster_run and not bed_run and not surgery_run and not supply_run and not inventory_run and not document_run and not coding_run:
+            if not specialized:
                 _settle_generic_storage_failure(database.SessionLocal, run_id, lease, feature_key, inputs, outputs, started, retry_details)
                 return
             # A rejected blob or audit transaction must never leave an accepted pointer.
@@ -1750,23 +1664,7 @@ async def execute_claimed(run_id: str, lease: str, *, transport=None, research_c
             if failed is not None:
                 failed.status = "failed"
                 failed.error_code = "RESULT_STORAGE_ERROR"
-                failed.error_message = (
-                    "完整编码草稿与审计未能原子保存，结果未接收"
-                    if coding_run
-                    else "完整库存候选比较结果与审计未能原子保存，结果未接收"
-                    if inventory_run
-                    else "完整物资预测结果与审计未能原子保存，结果未接收"
-                    if supply_run
-                    else "完整手术结果与审计未能原子保存，结果未接收"
-                    if surgery_run
-                    else "完整床位结果与审计未能原子保存，结果未接收"
-                    if bed_run
-                    else "完整排班结果与审计未能原子保存，结果未接收"
-                    if roster_run
-                    else "原文摘录依据、完整结果与接收审计未能原子保存，结果未接收"
-                    if document_run
-                    else "完整SOFA结果与审计未能原子保存，结果未接收"
-                )
+                failed.error_message = _storage_error_message(domain, document_run)
                 failed.input_tokens, failed.output_tokens = inputs, outputs
                 failed.latency_ms = int((time.monotonic() - started) * 1000)
                 failed.finish_time = utcnow()

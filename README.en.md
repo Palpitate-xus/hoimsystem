@@ -4,7 +4,7 @@
 
 A comprehensive hospital information management system for small and medium-sized hospitals, built with **Vue 3 + FastAPI**, covering core business flows including **outpatient, inpatient, pharmacy, lab, physical examination, and billing**.
 
-The AI platform provides [80 capabilities](doc/ai-capabilities.md): 63 text LLM tasks, plus speech, imaging, ECG, risk assessment, forecasting, optimization and fixed local statistics. Staff can submit tasks from business pages or the AI workbench. Super administrators manage models, prompts, knowledge, sources, permissions and usage in one place. The workbench groups tasks by workflow and stores favorites separately for each account and role. See the [AI usage guide](doc/ai-guide.md) for configuration and workflows.
+The AI platform provides [80 capabilities](doc/ai-capabilities.md): 63 text LLM tasks, plus speech, imaging, ECG, risk assessment, forecasting, optimization and fixed local statistics. Staff can start a task on a record or open the assistant at the bottom right. Super administrators manage models, prompts, knowledge, sources, permissions and usage in one place. The workbench groups tasks by workflow and stores favorites separately for each account and role. See the [AI usage guide](doc/ai-guide.md) for configuration and workflows.
 
 Administrators configure role and individual access to API operations, AI capabilities, patient-directory fields and clinical data scopes. Navigation and backend checks use the same effective permissions. See the [permission management guide](doc/permission-management.md) for setup and the [verification record](doc/validation/2026-10-29-permissions.md) for authorization, revocation and concurrency results.
 
@@ -89,7 +89,9 @@ See the [integration guide](doc/integration-guide.md) for configuration and the 
 
 ## AI Platform
 
-The business workbench is at `/#/ai/workbench`; super-administrator management is at `/#/ai/manage`. Medical records, prescriptions, inpatient, pharmacy, laboratory and operational pages also provide entries bound to the current business record.
+Open the assistant from the record you are reviewing. In an outpatient record, select a passage in the symptoms or diagnosis field and choose **核对选中内容**. Review the patient, encounter and editable draft before sending. Use **追问此段** to attach a single section of the answer to your next question. Minimizing preserves the draft. Closing the window or switching patients clears the conversation.
+
+For a first run, follow the [simulated walkthrough](doc/ai-assistant.md#本地试用). The local preview includes hospital data questions and two clinical tasks for super-admin evaluation. The direct task page remains at `/#/ai/workbench`. Super administrators configure services, roles and prompt versions at `/#/ai/manage`.
 
 | Area | Features |
 | --- | --- |
@@ -321,7 +323,10 @@ The 11 roles define default business qualifications. Role policies and user poli
 | [API Doc](doc/apiDoc.md) | Core definitions; [access matrix](doc/api-rbac-matrix.md) covers 1,093 RBAC route methods |
 | [Database Doc](doc/databaseDoc.md) | Core definitions; 269 ORM table definitions are maintained in model source |
 | [Permission Management](doc/permission-management.md) | Role/user policies, API and field permissions, data scopes, suspension, audit and session migration |
-| [AI Usage Guide](doc/ai-guide.md) | Workbench, super-admin configuration, sources and activation |
+| [Assistant handbook](doc/ai-assistant.md) | Workflow examples, source review, follow-ups, keyboard controls and recovery |
+| [AI administration](doc/ai-admin-quickstart.md) | Providers, access, evaluation, activation and prompt rollback |
+| [AI platform reference](doc/ai-guide.md) | Specialist workflows, sources and API contracts |
+| [Release process](doc/release-process.md) | Version checks, tags, migrations and rollback |
 | [AI Capability Catalog](doc/ai-capabilities.md) | All 80 capabilities, inputs, outputs and default roles |
 | [Default Prompts](doc/ai-prompts.json) | Task instructions, catalog version and fixed system contracts |
 | [AI Experience Verification](doc/ai-experience-verification.json) | Prompt, document, management navigation and business interface tests |

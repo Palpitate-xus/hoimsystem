@@ -4,7 +4,7 @@
 
 基于 **Vue 3 + FastAPI** 的中小型医院综合信息管理系统，覆盖 **门诊、住院、药房、检验、体检、收费** 等核心业务全流程。
 
-AI 平台提供 [80 项能力](doc/ai-capabilities.md)，包括 63 项文本 LLM 任务，以及语音、影像、心电、风险评估、预测优化和本地固定统计。医护人员从现有业务按钮或右下角非模态悬浮助手发起任务，超级管理员统一管理模型、Prompt、知识、来源、权限和用量。配置与使用方法见 [AI 使用指南](doc/ai-guide.md)。
+AI 平台提供 [80 项能力](doc/ai-capabilities.md)，包括 63 项文本 LLM 任务，以及语音、影像、心电、风险评估、预测优化和本地固定统计。医护人员从现有业务按钮或右下角非模态悬浮助手发起任务，超级管理员统一管理模型、Prompt、知识、来源、权限和用量。参阅[助手操作手册](doc/ai-assistant.md)或[管理中心配置手册](doc/ai-admin-quickstart.md)。
 
 管理员可按岗位和用户配置接口操作、AI 能力、患者列表字段及临床数据范围，前端导航与后端校验使用同一份有效权限。操作步骤见 [权限管理指南](doc/permission-management.md)，权限、撤权与并发的执行结果见 [验证记录](doc/validation/2026-10-29-permissions.md)。
 
@@ -194,6 +194,8 @@ LLM 任务按认证、限流、服务故障和响应格式等原因显示处理�
 ---
 
 ## AI 平台
+
+[本地试用](doc/ai-assistant.md#本地试用) · [核对病历](doc/ai-assistant.md#核对病历) · [引用追问](doc/ai-assistant.md#追问与复核) · [恢复任务](doc/ai-assistant.md#恢复任务) · [配置模型](doc/ai-admin-quickstart.md)
 
 门诊病历、处方、住院、药房、检验及运营等页面可以直接打开右下角助手。比如在病历详情里选中一段症状，点击「核对选中内容」，助手会带入患者、就诊和病历，生成可编辑的问题。也可以直接选择「核对缺项」或「梳理病程」。
 
@@ -541,7 +543,10 @@ python seed_default_accounts.py
 | [API 文档](doc/apiDoc.md) | 核心接口定义；当前 1,093 个 RBAC 路由方法见 [访问矩阵](doc/api-rbac-matrix.md) |
 | [数据库文档](doc/databaseDoc.md) | 核心表结构说明；当前 269 个 ORM 表定义以模型源码为准 |
 | [权限管理](doc/permission-management.md) | 岗位与用户策略、接口与字段权限、数据范围、停用、审计和会话升级 |
-| [AI 使用指南](doc/ai-guide.md) | 流程内助手、超管配置、来源准备与功能启用 |
+| [AI 助手操作手册](doc/ai-assistant.md) | 本地试用、岗位示例、快捷键、资料核对、追问与文书复制 |
+| [AI 管理中心配置手册](doc/ai-admin-quickstart.md) | 模型服务、角色权限、评估启用、Prompt 回退及排障 |
+| [AI 开发与使用指南](doc/ai-guide.md) | 接口契约、专用模型和业务来源准备 |
+| [发布与升级](doc/release-process.md) | 版本核对、标签、部署、迁移及回滚 |
 | [流程内助手验证](doc/validation/2026-11-03-floating-assistant.md) | 医疗品牌、悬浮助手、患者隔离、角色权限与生产回归 |
 | [搜索验证](doc/validation/2026-11-16-search.md) | AI 功能与配置搜索、业务目录分页、患者选择保持和真实预览 |
 | [模型报错与恢复](doc/ai-error-handling.md) | 错误分类、重试边界、查询恢复和故障排查 |

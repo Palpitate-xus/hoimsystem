@@ -1,6 +1,8 @@
 # HOIM 医院信息管理系统 - 用户操作手册
 
-> **版本**: v1.0  **日期**: 2026-07-02  **适用角色**: 11 种
+适用版本 2.2.0 · 2026-12-24 · 11 种角色
+
+[AI 助手操作手册](ai-assistant.md) · [超级管理员配置](ai-admin-quickstart.md) · [岗位与用户权限](permission-management.md)
 
 ---
 
@@ -27,7 +29,7 @@
 
 ### 1.1 系统简介
 
-HOIM(Hospital Outpatient Information Management)医院信息管理系统,覆盖 **门诊 / 住院 / 药房 / 收费 / 检验 / 体检 / 手术 / 随访** 9 大核心业务,支持 **11 种角色** 协同工作日结。
+HOIM 覆盖门诊、住院、药房、收费、检验、体检、手术和随访等业务，支持 11 种角色协同工作。
 
 ### 1.2 技术架构
 
@@ -35,7 +37,7 @@ HOIM(Hospital Outpatient Information Management)医院信息管理系统,覆盖 
 |:--|:--|
 | 前端 | Vue 3 + Element Plus + Rspack(端口 8091) |
 | 后端 | FastAPI + SQLAlchemy + SQLite/PostgreSQL(端口 8000) |
-| 安全 | JWT + bcrypt + RBAC 11 角色 × 560 个路由方法 |
+| 安全 | JWT + bcrypt + RBAC 11 角色 × 1,093 个路由方法 |
 
 ### 1.3 界面布局
 
@@ -59,13 +61,13 @@ HOIM(Hospital Outpatient Information Management)医院信息管理系统,覆盖 
 
 ### 2.1 登录系统
 
-1. 浏览器打开 http://localhost:8091
+1. 打开所在机构提供的系统地址。本地演示使用 http://localhost:51891 ，前端开发服务使用 http://localhost:8091 。
 2. 进入登录页,输入**账号**(身份证号 / 工号)和**密码**
 3. 点击"登录"
 
 | 角色 | 账号 | 密码 | 说明 |
 |:--|:--|:--|:--|
-| 管理员 | `admin` | `admin123` | 全部权限 |
+| 管理员 | `admin` | `admin123` | 普通岗位与用户管理，按策略授权 |
 | 科室主任 | `director01` | `123456` | 管理 + 本科室 |
 | 医生 | `doctor1` | `doctor123` | 诊疗工作 |
 | 药师 | `pharmacist01` | `123456` | 药房工作 |
@@ -75,7 +77,7 @@ HOIM(Hospital Outpatient Information Management)医院信息管理系统,覆盖 
 | 检验技师 | `lab01` | `123456` | 检验科 |
 | 挂号员 | `registrar01` | `123456` | 挂号服务 |
 | 患者 | `patient1` | `123456` | 自助服务 |
-| 超级管理员 | `super01` | `123456` | 全部权限(最高) |
+| 超级管理员 | `super01` | `123456` | AI 管理中心、管理员权限和策略恢复 |
 
 > 上表仅适用于执行过开发演示初始化脚本的本地数据库。生产环境没有默认账号，由实施人员通过交互式首管理员脚本创建。
 
@@ -98,6 +100,8 @@ HOIM(Hospital Outpatient Information Management)医院信息管理系统,覆盖 
 ## 三、管理员(admin)
 
 > **核心职责**:系统全局管理 + 用户/科室/药品 + 系统级配置 + 数据运维
+
+普通管理员通过「系统管理 → 权限分配」配置普通岗位和用户的权限。超级管理员还可以管理管理员账号，在「系统管理 → AI 管理中心」登记模型、审核知识、配置功能并查看任务用量。参阅[管理中心配置手册](ai-admin-quickstart.md)。
 
 ### 3.1 医生管理(`管理员 > 医生管理`)
 
@@ -243,6 +247,8 @@ HOIM(Hospital Outpatient Information Management)医院信息管理系统,覆盖 
 ---
 
 ## 五、医生(doctor)
+
+在「门诊诊疗 → 门诊病历」点「检查病历」。也可以在详情中选中症状或诊断结果，点「核对选中内容」。确认患者和就诊后再发送。收到回复后可引用单个段落追问，或逐栏核对并复制文书。详见[病历操作示例](ai-assistant.md#核对病历)。
 
 > **核心职责**:诊间诊疗全流程
 
@@ -660,11 +666,9 @@ HOIM(Hospital Outpatient Information Management)医院信息管理系统,覆盖 
 | **就诊评价** | - | - | - | - | - | - | - | - | - | RU |
 | **科研导出** | RU | RU | - | - | - | - | - | - | - | - |
 
-### 13.2 RBAC 实现方式
+### 13.2 实际生效的权限
 
-- 前端:路由 `meta.permissions` 过滤菜单(可见性)
-- 后端:FastAPI `Depends(require_roles(...))`(强校验)
-- 两道防线,绕过前端直调 API 仍会 403
+上表列出常见岗位的业务操作。系统按岗位资格、角色策略和用户策略的交集确定可用操作，后端还会核对患者范围和具体资料。管理员在「系统管理 → 权限分配」查看[当前生效范围](permission-management.md)。AI 权限按功能单独配置。
 
 ### 13.3 状态机总览
 
@@ -676,6 +680,10 @@ HOIM(Hospital Outpatient Information Management)医院信息管理系统,覆盖 
 ---
 
 ## 十四、常见问题 FAQ
+
+### AI 助手找不到任务或生成中断怎么办？
+
+展开右下角助手的功能选择框，按名称或编号查找。从业务行进入时只展示该记录适用的任务。若提交后断开连接，先查「最近任务」，具体步骤见[恢复任务](ai-assistant.md#恢复任务)。
 
 ### Q1:登录提示"账户或密码不正确"?
 - 确认账号是身份证号(患者)/工号(医生)
@@ -715,7 +723,7 @@ HOIM(Hospital Outpatient Information Management)医院信息管理系统,覆盖 
 
 ---
 
-> **附录 A**: 系统当前包含 560 个路由方法、145 张业务表，详见 `doc/api-rbac-matrix.md` 和 `fastapi_be/app/models.py`
+> **附录 A**: 系统当前包含 1,093 个路由方法、269 个 ORM 表定义，详见 `doc/api-rbac-matrix.md` 和 `fastapi_be/app/models.py`
 > **附录 B**: RBAC 矩阵详见 `doc/api-rbac-matrix.md`
 > **附录 C**: 业务逻辑测试矩阵详见 `doc/business-logic-matrix.md`
 > **技术支持**: palpitate.xus@outlook.com

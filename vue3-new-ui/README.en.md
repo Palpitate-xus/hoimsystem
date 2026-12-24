@@ -83,6 +83,8 @@ VUE_APP_MOCK_ENABLE=true npm run serve:rspack
 
 ## AI workflow actions and floating assistant
 
+[Assistant handbook](../doc/ai-assistant.md) · [AI administration](../doc/ai-admin-quickstart.md)
+
 Open AI tasks through existing workflow actions or the assistant at the bottom right. Its non-modal window keeps the business page interactive and supports minimizing and expanding.
 
 The capability picker opens with a visible search field for names, numbers, technical keys, business terms and common abbreviations. Search supports full-width input, English case differences and multiple words. It filters the capabilities authorized for the current workflow while preserving the selected task, patient and input. The management center also provides capability, model, Prompt version, knowledge and patient grant search.

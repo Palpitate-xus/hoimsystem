@@ -232,7 +232,7 @@ async function session(
             { title: "原记录", content: `PRIVATE_RESULT_${call.body.patient_id}`, source_ids: [] },
           ],
           warnings: [],
-          missing_data: [],
+          missing_data: state.missingData || [],
         },
         evidence: [],
       };
@@ -976,4 +976,57 @@ test("a reply for a different encounter is hidden and cannot be quoted", async (
   await expect(root.getByRole("alert").filter({ hasText: "任务与当前患者" })).toBeVisible();
   await expect(root.getByText("PRIVATE_RESULT_901")).toHaveCount(0);
   await expect(root.getByRole("button", { name: "追问此段" })).toHaveCount(0);
+});
+
+test("a missing item can be supplemented without forwarding the remaining reply", async ({
+  page,
+}) => {
+  const state = await session(page);
+  state.missingData = ["待核对的起始时间", "待核对的地点"];
+  const { root } = await openRecord(page);
+  await generate(root).click();
+  await root
+    .getByRole("listitem")
+    .filter({ hasText: state.missingData[0] })
+    .getByRole("button", { name: "补充", exact: true })
+    .click();
+  await expect(question(root)).toBeFocused();
+  await expect(generate(root)).toBeDisabled();
+  await question(root).fill("字".repeat(11995));
+  await expect(root.getByRole("alert").filter({ hasText: "引用和问题合计过长" })).toBeVisible();
+  await expect(generate(root)).toBeDisabled();
+  await question(root).fill("已核实为昨天上午");
+  await generate(root).click();
+  await expect.poll(() => submissions(state).length).toBe(2);
+  const prompt = submissions(state)[1].body.input.question;
+  expect(prompt).toContain(state.missingData[0]);
+  expect(prompt).toContain("已核实为昨天上午");
+  expect(prompt).not.toContain(state.missingData[1]);
+  expect(prompt).not.toContain("PRIVATE_RESULT_901");
+});
+
+test("timeline action uses only the chosen record and waits for confirmation", async ({ page }) => {
+  const state = await session(page, { width: 390 });
+  const record = records[1];
+  await page
+    .getByRole("row")
+    .filter({ hasText: record.patient_name })
+    .getByRole("button", { name: "详情", exact: true })
+    .click();
+  await page
+    .getByRole("dialog", { name: "病历详情" })
+    .getByRole("button", { name: "梳理病程" })
+    .click();
+  const root = panel(page);
+  await expect(question(root)).toHaveValue(/按时间梳理病程/);
+  await expect(generate(root)).toBeEnabled();
+  expect(submissions(state)).toHaveLength(0);
+  await generate(root).click();
+  await expect.poll(() => submissions(state).length).toBe(1);
+  expect(submissions(state)[0].body).toMatchObject({
+    feature_key: "patient_summary",
+    patient_id: record.patient_id,
+    encounter_ref: record.registration_uuid,
+    input: { record_id: record.uuid },
+  });
 });

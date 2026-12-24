@@ -92,6 +92,7 @@
           :model-value="v.extraction_instruction ?? ''"
           type="textarea"
           :aria-label="'完整抽取口径与依据 ' + (index + 1)"
+          @paste="pasteOriginalText($event, (text) => field(index, 'extraction_instruction', text))"
           @update:model-value="field(index, 'extraction_instruction', $event)"
       /></el-form-item>
       <el-button @click="remove(index)">删除变量 {{ index + 1 }}</el-button>
@@ -107,6 +108,7 @@
   </fieldset>
 </template>
 <script setup>
+import { pasteOriginalText } from "./pasteOriginalText";
 import { computed } from "vue";
 import { researchVariableFixed as fixed } from "@/api/ai/researchVariableProofs";
 const props = defineProps({

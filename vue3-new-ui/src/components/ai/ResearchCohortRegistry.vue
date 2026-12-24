@@ -298,6 +298,9 @@
             ><el-form-item label="完整提供授权原文（未提供可留空）"
               ><el-input
                 v-model="v.form.original_authority_text"
+                @paste="
+                  pasteOriginalText($event, (text) => (v.form.original_authority_text = text))
+                "
                 type="textarea"
                 aria-label="完整提供授权原文" /></el-form-item
           ></template>
@@ -321,6 +324,7 @@
   </section>
 </template>
 <script setup>
+import { pasteOriginalText } from "./pasteOriginalText";
 import { reactive } from "vue";
 import { useResearchCohortRegistry } from "./useResearchCohortRegistry";
 const props = defineProps({

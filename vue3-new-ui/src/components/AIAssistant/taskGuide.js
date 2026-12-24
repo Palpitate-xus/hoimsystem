@@ -17,6 +17,59 @@ const tasks = {
       "整理正在使用的药物和已记录的过敏史",
     ],
   },
+  differential_diagnosis: {
+    match: /鉴别诊断|鉴别要点/,
+    prompts: [
+      "分别列出各候选诊断的支持和反对证据",
+      "哪些关键表现还未查明？",
+      "整理需要进一步鉴别的问题",
+    ],
+  },
+  investigation_advice: {
+    match: /检查检验建议|需要做哪些检查|还要做什么检查/,
+    prompts: [
+      "按临床问题整理检查目的",
+      "对照近期报告，标出可能重复的检查",
+      "哪些前提条件需要先确认？",
+    ],
+  },
+  treatment_pathway: {
+    prompts: [
+      "对照已确认诊断，核对入径条件",
+      "比较不同路径的适用条件和依据",
+      "列出路径变异记录和待核对的原因",
+    ],
+  },
+  progress_note: {
+    match: /查房记录|(?:写|草拟|起草).*病程记录/,
+    prompts: [
+      "根据上次病程以来的变化起草记录",
+      "整理今天的查房要点",
+      "区分已完成的处置和待执行的计划",
+    ],
+  },
+  admission_note: {
+    match: /入院记录|入院病历/,
+    prompts: ["按入院模板起草记录", "按时间梳理入院前经过", "逐项列出入院资料中的缺项"],
+  },
+  interaction_review: {
+    prompts: ["解释本次审方提示的用药组合", "按有效成分核对重复用药", "列出需要药师复核的用药记录"],
+  },
+  allergy_review: {
+    prompts: ["比对过敏史和处方成分", "列出过敏记录之间的冲突", "哪些过敏反应还需要向患者确认？"],
+  },
+  dose_review: {
+    prompts: ["对照计算结果核对剂量和单位", "逐项查看给药频次", "哪些计算参数需要重新核对？"],
+  },
+  preconsultation: {
+    prompts: ["帮我整理就诊时要说的症状", "我该怎么描述症状的变化？", "把我的问题整理成就诊清单"],
+  },
+  appointment_assistant: {
+    prompts: ["按时间列出可预约的号源", "帮我对比可选的出诊时段", "查询所选科室最近的可约时间"],
+  },
+  hospital_navigation: {
+    prompts: ["从起点到目的地怎么走？", "列出沿途需要换楼层的位置", "按顺序整理途经地点"],
+  },
   clinical_questions: {
     match: /还要问|补充问诊|问诊提纲|需要追问/,
     prompts: ["下次问诊最需要补充哪些信息？", "按主诉整理追问清单", "哪些信息需要向患者本人核实？"],
@@ -97,7 +150,7 @@ export function taskPrompts(feature) {
 
 export function suggestTask(text, current, available, input) {
   const query = text.trim().normalize("NFKC");
-  if (!query || !current || current.engine !== "llm" || tasks[current.key]?.match.test(query))
+  if (!query || !current || current.engine !== "llm" || tasks[current.key]?.match?.test(query))
     return;
   const refs = Object.keys(input).filter((key) => key !== "question");
   const matches = available.filter(
@@ -106,7 +159,7 @@ export function suggestTask(text, current, available, input) {
       item.engine === "llm" &&
       item.scope === current.scope &&
       item.key !== current.key &&
-      tasks[item.key]?.match.test(query) &&
+      tasks[item.key]?.match?.test(query) &&
       refs.every((key) => item.source_reference_keys?.includes(key))
   );
   return matches.length === 1 ? matches[0] : undefined;

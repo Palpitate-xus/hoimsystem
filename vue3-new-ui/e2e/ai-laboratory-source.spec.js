@@ -93,7 +93,7 @@ test("护士只读已登记来源，查看0和旧clock不授予候选登记权�
 
 test("来源详情保留定性文字与null单位并转义，不用0代替定性结果", async ({ page }) => {
   const row = source(); Object.assign(row.snapshot.original.observation, { value_num: null, value_text: "合成定性结果 <img src=x onerror=alert(1)>", unit: null });
-  const state = await session(page, { sources: [row] }); await page.getByRole("button", { name: "核对原检验来源", exact: true }).click(); const dialog = page.getByRole("dialog", { name: "受控检验原来源核对", exact: true }); await expect(dialog.getByLabel("冻结原检验值", { exact: true })).toContainText("合成定性结果 <img src=x onerror=alert(1)>"); await expect(dialog.locator("img")).toHaveCount(0); await expect(dialog).toContainText("不是原报告首次可用时间"); noInference(state);
+  const state = await session(page, { sources: [row] }); await page.getByRole("button", { name: "核对原检验来源", exact: true }).click(); const dialog = page.getByRole("dialog", { name: "受控检验原来源核对", exact: true }); await expect(dialog.getByLabel("冻结原检验值", { exact: true })).toContainText("合成定性结果 <img src=x onerror=alert(1)>"); await expect(dialog.locator("img")).toHaveCount(0); await expect(dialog).toContainText(`人工核实采样UTC：${row.collected_at_utc}`); await expect(dialog).toContainText(`本次登记：${row.registered_at}`); await expect(dialog).toContainText(`本次纳入可用：${row.available_at}`); noInference(state);
 });
 
 for (const change of ["patient", "admission", "session", "role", "inactive"]) {
@@ -144,7 +144,7 @@ test("普通失效详情无冻结值时不回退到猜测原文，窗口投影�
   await dialog.getByRole("button", { name: "关闭", exact: true }).click();
   state.sources[0] = source(); state.sources[0].window_projection = "risk_lab_projection_v1";
   await page.getByRole("button", { name: "核对原检验来源", exact: true }).click();
-  await expect(dialog).toContainText("原报告全文与申请正文未作为本窗事实输入"); await expect(dialog).toContainText("人工核实说明仅用于溯源，不是测量结果"); await expect(dialog.getByLabel("冻结原检验值", { exact: true })).toHaveText("0.00000000 synthetic-unit"); noInference(state);
+  await expect(dialog).toContainText("本窗包含所选检验项的观测值"); await expect(dialog).toContainText(`采样UTC核实依据：${note}`); await expect(dialog.getByLabel("冻结原检验值", { exact: true })).not.toContainText(note); await expect(dialog.getByLabel("冻结原检验值", { exact: true })).toHaveText("0.00000000 synthetic-unit"); noInference(state);
 });
 
 test("超管撤销发布映射按版本2请求，错误版本回执不冒称完成", async ({ page }) => {

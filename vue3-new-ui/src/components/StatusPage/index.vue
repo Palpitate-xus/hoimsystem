@@ -1,17 +1,24 @@
 <template>
   <main class="status-page" aria-labelledby="status-title">
-    <div class="status-code" aria-hidden="true">{{ code }}</div>
-    <h1 id="status-title">{{ title }}</h1>
-    <p>{{ description }}</p>
-    <div class="status-actions">
-      <el-button @click="goBack">返回上一页</el-button>
-      <router-link class="home-link" to="/">返回首页</router-link>
-    </div>
+    <section class="status-panel">
+      <div class="status-code">
+        <Lock v-if="code === '401'" aria-hidden="true" />
+        <Search v-else aria-hidden="true" />
+        {{ code }}
+      </div>
+      <h1 id="status-title">{{ title }}</h1>
+      <p>{{ description }}</p>
+      <div class="status-actions">
+        <el-button v-if="hasPrevious" @click="router.back()">返回上一页</el-button>
+        <router-link class="home-link" to="/">返回首页</router-link>
+      </div>
+    </section>
   </main>
 </template>
 
 <script setup>
 import { useRouter } from "vue-router";
+import { Lock, Search } from "@element-plus/icons-vue";
 
 defineProps({
   code: { type: String, required: true },
@@ -19,55 +26,76 @@ defineProps({
   description: { type: String, required: true },
 });
 const router = useRouter();
-function goBack() {
-  if (window.history.state?.back) router.back();
-  else router.push("/");
-}
+const hasPrevious = Boolean(window.history.state?.back);
 </script>
 
 <style scoped>
 .status-page {
-  min-height: 80vh;
-  padding: 40px 24px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: 16px;
   box-sizing: border-box;
+  background: var(--ui-canvas);
+}
+.status-panel {
+  box-sizing: border-box;
+  width: min(100%, 460px);
+  padding: clamp(24px, 6vw, 40px);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-card-radius);
+  text-align: center;
+  background: var(--ui-surface);
+  box-shadow: 0 16px 48px rgb(27 58 98 / 7%);
 }
 .status-code {
-  color: var(--el-color-primary);
-  font-size: clamp(72px, 18vw, 128px);
-  font-weight: 700;
-  line-height: 1;
-  letter-spacing: 4px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: var(--ui-radius);
+  background: var(--el-color-primary-light-9);
+  color: var(--el-color-primary-dark-2);
+  font-size: 18px;
+  font-weight: 600;
+}
+.status-code svg {
+  width: 20px;
+  height: 20px;
 }
 h1 {
-  margin: 24px 0 12px;
-  font-size: 24px;
-  color: var(--el-text-color-primary);
+  margin: 20px 0 8px;
+  font-size: clamp(20px, 5vw, 24px);
+  color: var(--ui-text);
 }
 p {
-  max-width: 480px;
   margin: 0 0 28px;
-  line-height: 1.8;
-  color: var(--el-text-color-regular);
+  line-height: 1.75;
+  color: var(--ui-text-secondary);
 }
 .status-actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 16px;
+  gap: 12px;
 }
 .home-link {
-  color: var(--el-color-primary);
-  padding: 8px;
-  border-radius: 4px;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--ui-control-height);
+  padding: 0 18px;
+  border-radius: var(--ui-radius);
+  background: var(--el-color-primary);
+  color: #fff;
+  font-weight: 500;
+}
+.home-link:hover {
+  background: var(--el-color-primary-dark-2);
 }
 .home-link:focus-visible {
   outline: 2px solid var(--el-color-primary);
-  outline-offset: 2px;
+  outline-offset: 3px;
 }
 </style>

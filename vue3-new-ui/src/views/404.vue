@@ -1,5 +1,5 @@
 <template>
-  <StatusPage code="404" title="页面不存在" description="请检查页面地址，或返回首页继续操作。" />
+  <StatusPage code="404" title="页面不存在" description="请检查页面地址，或从菜单重新进入。" />
 </template>
 
 <script setup>

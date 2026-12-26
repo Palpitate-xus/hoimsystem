@@ -397,6 +397,7 @@ FUNCTION_ACTIONS = {
 
 # These endpoints need a business object more specific than their router module.
 ENDPOINT_LABELS = {
+    ("GET", "/api/surgeryNursingRecord/schedules"): "查询护理排台选项",
     ("GET", "/api/dashboard/overview"): "查看本人授权范围的首页驾驶舱",
     ("POST", "/api/mdro/release"): "解除多重耐药菌隔离",
     ("POST", "/api/insurance/drg/autoGroup"): "执行DRG自动分组",

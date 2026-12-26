@@ -9506,6 +9506,17 @@
    "nurse",
    "super_admin"
   ],
+  "function": "nursing_schedule_options",
+  "method": "GET",
+  "module": "nursing.py",
+  "path": "/api/surgeryNursingRecord/schedules"
+ },
+ {
+  "auth": [
+   "admin",
+   "nurse",
+   "super_admin"
+  ],
   "function": "create_surgery_nursing_record",
   "method": "POST",
   "module": "nursing.py",

@@ -216,6 +216,7 @@ ENDPOINTS = [
     ("GET", "/api/criticalCareRecord/list", {"admin", "super_admin", "nurse"}, None, {}),
     ("POST", "/api/criticalCareRecord/create", {"admin", "super_admin", "nurse"}, {"admission_id": "x", "patient_id": 1}, {}),
     ("GET", "/api/surgeryNursingRecord/list", {"admin", "super_admin", "nurse"}, None, {}),
+    ("GET", "/api/surgeryNursingRecord/schedules", {"admin", "super_admin", "nurse"}, None, {"surgery_date": "2026-12-26"}),
     ("POST", "/api/surgeryNursingRecord/create", {"admin", "super_admin", "nurse"}, {"schedule_id": "x", "patient_id": 1, "phase": 0, "checklist": "x"}, {}),
     ("GET", "/api/medicalRecordHome/list", {"admin", "super_admin", "director", "doctor"}, None, {}),
     ("GET", "/api/medicalRecordHome/admissions", {"admin", "super_admin", "director", "doctor"}, None, {}),

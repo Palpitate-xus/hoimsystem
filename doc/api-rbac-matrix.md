@@ -3,7 +3,7 @@
 > 由 `fastapi_be/scripts/generate_rbac_matrix.py` 从源码自动生成，请勿手改。
 > `✓`=可访问 | `PUBLIC`=无需登录 | 留空=不可访问
 
-共 **1093** 个接口（PUBLIC 18 个 / 需登录 1075 个）。
+共 **1094** 个接口（PUBLIC 18 个 / 需登录 1076 个）。
 
 
 ### `admin.py`
@@ -1441,6 +1441,7 @@
 | GET | `/api/criticalCareRecord/list` | ✓ | ✓ |  |  | ✓ |  |  |  |  |  |  |  |
 | POST | `/api/criticalCareRecord/create` | ✓ | ✓ |  |  | ✓ |  |  |  |  |  |  |  |
 | GET | `/api/surgeryNursingRecord/list` | ✓ | ✓ |  |  | ✓ |  |  |  |  |  |  |  |
+| GET | `/api/surgeryNursingRecord/schedules` | ✓ | ✓ |  |  | ✓ |  |  |  |  |  |  |  |
 | POST | `/api/surgeryNursingRecord/create` | ✓ | ✓ |  |  | ✓ |  |  |  |  |  |  |  |
 | GET | `/api/nursingRecord/getList` | ✓ | ✓ |  |  | ✓ |  |  |  |  |  |  |  |
 | POST | `/api/nursingRecord/create` | ✓ | ✓ |  |  | ✓ |  |  |  |  |  |  |  |

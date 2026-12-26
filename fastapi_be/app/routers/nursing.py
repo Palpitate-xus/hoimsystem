@@ -3,16 +3,19 @@ import re
 
 from fastapi import APIRouter, Depends, HTTPException, Response
 from fastapi.responses import JSONResponse
+from sqlalchemy import and_, or_
 from sqlalchemy.orm import Session, joinedload
 
 from app.database import get_db
-from app.dependencies import NURSING_ROLES, require_roles
+from app.dependencies import NURSING_ROLES, ROLE_NURSE, require_roles
 from app.models import (
     Admission,
     CriticalCareRecord,
     NursingAssessment,
     NursingPlan,
     NursingRecord,
+    Patient,
+    SurgeryApplication,
     SurgeryNursingRecord,
     SurgerySchedule,
     TemperatureRecord,
@@ -307,11 +310,63 @@ def list_surgery_nursing_records(schedule_id: str | None = None, current_user: U
     return {"code": 200, "msg": "success", "data": [_serialize_surgery_nursing(item) for item in query.all()]}
 
 
+def _nursing_schedule_scope(user: User):
+    schedule = SurgerySchedule
+    filters = [schedule.status != 3]
+    if user.user_role == ROLE_NURSE:
+        filters.append(
+            or_(
+                schedule.scrub_nurse_id == user.user_id,
+                schedule.circulating_nurse_id == user.user_id,
+                and_(schedule.scrub_nurse_id.is_(None), schedule.circulating_nurse_id.is_(None)),
+            )
+        )
+    return filters
+
+
+@router.get("/surgeryNursingRecord/schedules")
+def nursing_schedule_options(
+    surgery_date: datetime.date,
+    current_user: User = Depends(require_roles(*NURSING_ROLES)),
+    db: Session = Depends(get_db),
+):
+    schedule = SurgerySchedule
+    options = (
+        db.query(
+            schedule.schedule_id,
+            schedule.patient_id,
+            Patient.name.label("patient_name"),
+            SurgeryApplication.surgery_name,
+            schedule.operating_room,
+            schedule.start_time,
+        )
+        .join(Patient, Patient.patient_id == schedule.patient_id)
+        .join(SurgeryApplication, SurgeryApplication.application_id == schedule.application_id)
+        .filter(
+            schedule.surgery_date == surgery_date,
+            SurgeryApplication.patient_id == schedule.patient_id,
+            *_nursing_schedule_scope(current_user),
+        )
+        .order_by(schedule.start_time, schedule.operating_room, schedule.schedule_id)
+        .all()
+    )
+    return {"code": 200, "msg": "success", "data": [dict(row._mapping) for row in options]}
+
+
 @router.post("/surgeryNursingRecord/create")
 def create_surgery_nursing_record(req: SurgeryNursingRecordCreateRequest, current_user: User = Depends(require_roles(*NURSING_ROLES)), db: Session = Depends(get_db)):
-    schedule = db.query(SurgerySchedule).filter(SurgerySchedule.schedule_id == req.schedule_id, SurgerySchedule.patient_id == req.patient_id).first()
+    schedule = (
+        db.query(SurgerySchedule)
+        .filter(
+            SurgerySchedule.schedule_id == req.schedule_id,
+            SurgerySchedule.patient_id == req.patient_id,
+            *_nursing_schedule_scope(current_user),
+        )
+        .with_for_update()
+        .first()
+    )
     if not schedule:
-        return {"code": 500, "msg": "手术排台记录不存在或患者不匹配"}
+        return {"code": 500, "msg": "手术排台不可用或患者不匹配"}
     try:
         record_time = datetime.datetime.strptime(req.record_time, "%Y-%m-%d %H:%M:%S") if req.record_time else datetime.datetime.now()
     except ValueError:

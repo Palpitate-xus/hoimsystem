@@ -1,6 +1,6 @@
 # 医院门诊信息管理系统 API 文档
 
-> **范围说明**：本文档覆盖核心模块接口的入参/响应/错误码详解。全量 **1,093** 个路由方法及角色权限矩阵见 [api-rbac-matrix.md](api-rbac-matrix.md)（由 `fastapi_be/scripts/generate_rbac_matrix.py` 自动生成）。两文档冲突时以 RBAC 矩阵与代码为准。
+> **范围说明**：本文档覆盖核心模块接口的入参/响应/错误码详解。全量 **1,094** 个路由方法及角色权限矩阵见 [api-rbac-matrix.md](api-rbac-matrix.md)（由 `fastapi_be/scripts/generate_rbac_matrix.py` 自动生成）。两文档冲突时以 RBAC 矩阵与代码为准。
 
 baseURL：`/api`
 
@@ -20,11 +20,6 @@ baseURL：`/api`
 
 传输层不再把业务失败伪装成 HTTP 200：认证/授权/未找到/冲突分别返回 401/403/404/409，历史 `code = 500` 默认映射为 HTTP 400；未处理异常才返回 HTTP 500。客户端必须同时检查 HTTP 状态与响应体 `code`，写请求不得因超时自动重试，除非接口明确支持 `Idempotency-Key`。
 
-> **状态标识说明**：
-> - ✅ **已实现** — 代码已开发完成
-> - 🔧 **待实现** — 表结构已存在，接口待开发
-> - 📋 **规划中** — 需求已明确，待后续迭代
-
 ---
 
 ## 一、公共模块
@@ -35,9 +30,9 @@ baseURL：`/api`
 |:----:|:----------:|:------:|:-------:| -------- |
 | ✅ | /test | POST | `{ data?: string }` | `{ code, msg, data }` |
 | ✅ | /publicKey | GET | - | `{ code, msg, data: { publicKey, mockServer } }` |
-| ✅ | /login | POST | `{ username, password }` | `{ code, msg, data: { accessToken } }` |
+| ✅ | /login | POST | `{ username, password }` | `{ code, msg, data: { accesstoken } }` |
 | ✅ | /register | POST | `{ username, password, identity, address, sex, phone, birthday }` | `{ code, msg }` |
-| ✅ | /userInfo | POST | `{ accessToken }` | `{ code, msg, data: { permissions, username, avatar } }` |
+| ✅ | /userInfo | POST | `{ accesstoken }` | `{ code, msg, data: { permissions, username, avatar } }` |
 | ✅ | /logout | POST | - | `{ code, msg }` |
 
 **字段说明：**
@@ -1079,35 +1074,22 @@ baseURL：`/api`
 
 ---
 
+### 14.17 手术护理记录
+
+管理员和护士使用下列接口。路径以 `/api` 为前缀，护士可选本人参与或器械、巡回护士均未指派的排台。已取消的排台不进入选项。
+
+| 方法与路径 | 输入 | 成功时的 data |
+| --- | --- | --- |
+| GET `/surgeryNursingRecord/schedules` | 必填查询参数 `surgery_date`，格式 `YYYY-MM-DD` | 按时间、手术间、排台编号排序的列表，每项包含 `schedule_id`、`patient_id`、`patient_name`、`surgery_name`、`operating_room` 和 `start_time` |
+| POST `/surgeryNursingRecord/create` | 必填 `schedule_id`、`patient_id`、`phase`、`checklist` | 新建的手术护理记录 |
+| GET `/surgeryNursingRecord/list` | 可选查询参数 `schedule_id` | 按记录时间倒序排列的护理记录 |
+
+`phase` 为 0、1、2，分别表示术前、术中、术后。服务端保存时重新核对排台、患者和指派关系。字段长度和选填项见 [SurgeryNursingRecordCreateRequest](../fastapi_be/app/schemas.py)。[护士操作步骤](user-manual.md#810-手术护理记录)包含日期选择与改派处理。
+
+---
+
 ## 十五、接口状态汇总
 
-| 模块 | 接口总数 | ✅ 已实现 | 🔧 待实现 | 📋 规划中 |
-|:----:|:--------:|:--------:|:--------:|:--------:|
-| 公共模块 | 6 | 6 | 0 | 0 |
-| 管理员模块 | 10 | 10 | 0 | 0 |
-| 病人模块 | 17 | 17 | 0 | 0 |
-| 医生模块 | 10 | 10 | 0 | 0 |
-| 药房模块 | 9 | 9 | 0 | 0 |
-| 收费模块 | 5 | 5 | 0 | 0 |
-| 排队叫号 | 4 | 4 | 0 | 0 |
-| 报到签到 | 1 | 1 | 0 | 0 |
-| 护士预检 | 2 | 2 | 0 | 0 |
-| 检验科 | 3 | 3 | 0 | 0 |
-| 复诊随访 | 4 | 4 | 0 | 0 |
-| 报表统计 | 4 | 4 | 0 | 0 |
-| 系统管理 | 14 | 14 | 0 | 0 |
-| 支付接口 | 4 | 4 | 0 | 0 |
-| 智能导诊 | 2 | 2 | 0 | 0 |
-| 分诊台 | 3 | 3 | 0 | 0 |
-| 耗材管理 | 4 | 4 | 0 | 0 |
-| 采购管理 | 5 | 5 | 0 | 0 |
-| ADR监测 | 3 | 3 | 0 | 0 |
-| 不良事件 | 3 | 3 | 0 | 0 |
-| 数字签名 | 2 | 2 | 0 | 0 |
-| 预交金 | 3 | 3 | 0 | 0 |
-| 双向转诊 | 3 | 3 | 0 | 0 |
-| MDT会诊 | 3 | 3 | 0 | 0 |
-| 临床路径 | 4 | 4 | 0 | 0 |
-| 号源池 | 2 | 2 | 0 | 0 |
-| 医生考勤 | 3 | 3 | 0 | 0 |
-| **合计** | **143** | **143** | **0** | **0** |
+[自动生成的权限矩阵](api-rbac-matrix.md)收录 136 个模块的 1,094 个路由方法，其中 18 个标记为 PUBLIC，1,076 个要求登录。按请求方法和路径查找岗位权限，当前账号的可用操作还受具体授权及数据范围限制。
+
+[本地 API 文档入口](local-preview.md) · [真实 HTTP 测试场景](api-test-report.md) · [系统回归报告](validation/2026-12-26-full/README.md)

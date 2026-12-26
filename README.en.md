@@ -27,7 +27,7 @@ LLM tasks show specific guidance for authentication, rate limits, service failur
 | Metric | Count |
 |:------:|:-----:|
 | Backend Router Modules | **136** mounted modules |
-| API Endpoints | **1,093** RBAC route methods; see the [access matrix](doc/api-rbac-matrix.md) |
+| API Endpoints | **1,094** RBAC route methods; see the [access matrix](doc/api-rbac-matrix.md) |
 | Database Table Definitions | **269** ORM table definitions, including AI sources and governance |
 | Frontend Pages | **160** Vue page files |
 | User Roles | **11**, including super admin, lab technician, and registrar |
@@ -118,7 +118,7 @@ Super-administrator management provides 41 entries with search across four group
 
 **Configuration and use:**
 
-1. Sign in as `super_admin`, open the AI management center and choose the visible “模型配置 → 新增模型服务” buttons to configure the endpoint, model identifier and credentials.
+1. Sign in with a super administrator account (`super01` in the preview), open “系统设置 → AI 管理中心” and choose “模型配置 → 新增模型服务” to configure the endpoint, model identifier and credentials.
 2. Set allowed roles, task prompts, knowledge and sources; source content uses purpose-based access authorization.
 3. Complete the required professional reviews, service checks and validation records, then enable the feature.
 4. Submit tasks from the workbench or business pages and review sources, results and review items. Select document sections and confirm review before copying; clinicians confirm diagnosis and treatment decisions.
@@ -329,7 +329,7 @@ The 11 roles define default business qualifications. Role policies and user poli
 | [Architecture](doc/architecture.md) | System architecture & design decisions |
 | [Frontend Development](vue3-new-ui/README.en.md) | Frontend setup, API configuration, business entries and build checks |
 | [Requirements](doc/demandDoc.md) | Functional & non-functional requirements |
-| [API Doc](doc/apiDoc.md) | Core definitions; [access matrix](doc/api-rbac-matrix.md) covers 1,093 RBAC route methods |
+| [API Doc](doc/apiDoc.md) | Core definitions; [access matrix](doc/api-rbac-matrix.md) covers 1,094 RBAC route methods |
 | [Database Doc](doc/databaseDoc.md) | Core definitions; 269 ORM table definitions are maintained in model source |
 | [Permission Management](doc/permission-management.md) | Role/user policies, API and field permissions, data scopes, suspension, audit and session migration |
 | [Assistant handbook](doc/ai-assistant.md) | Workflow examples, source review, follow-ups, keyboard controls and recovery |

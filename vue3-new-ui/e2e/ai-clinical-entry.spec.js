@@ -20,7 +20,7 @@ test("从医生病历行打开AI时绑定原患者和病历，关闭后保留原
   });
   await page.goto("/#/doctor/medicalRecord");
   await page.getByRole("button", { name: "检查病历", exact: true }).click();
-  const drawer = page.getByRole("dialog");
+  const drawer = page.locator("#workflow-ai-panel");
   await expect(drawer).toContainText("病历核查与诊疗参考");
   await expect(drawer.getByRole("combobox", { name: "患者", exact: true })).toBeDisabled();
   await drawer.getByRole("button", { name: "查看本次资料", exact: true }).click();
@@ -34,7 +34,7 @@ test("从医生病历行打开AI时绑定原患者和病历，关闭后保留原
   await expect.poll(() => submissions.length).toBe(1);
   expect(submissions[0].patient_id).toBe(1);
   expect(submissions[0].input.record_id).toBe("record-01");
-  await page.keyboard.press("Escape");
+  await drawer.getByRole("button", {name:"关闭AI助手",exact:true}).click();
   await expect(drawer).not.toBeVisible();
   await expect(page.getByRole("button", { name: "签名", exact: true })).toBeVisible();
 });

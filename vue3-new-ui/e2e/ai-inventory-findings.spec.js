@@ -21,9 +21,50 @@ test('every non-null foreign findings marker is rejected',async({page})=>{await 
 for(const mutation of ['wrong_id','wrong_digest','wrong_feature','patient','unknown_status'])test('short queue receipt rejects '+mutation,async({page})=>{await open(page);const f=actual();expect(await page.evaluate(({receipt,full,mutation})=>{if(mutation==='wrong_id')receipt.run_id='00000000-0000-0000-0000-000000000001';else if(mutation==='wrong_digest')receipt.context_digest='f'.repeat(64);else if(mutation==='wrong_feature')receipt.feature_key='supply_forecast';else if(mutation==='patient')receipt.patient_id=1;else receipt.status='unknown';return window.__inventoryProbe.results.verifyInventoryReceipt(receipt,full);},{receipt:f.queued_receipt.data,full:f.full_by_status.succeeded.data,mutation})).toBe(false);});
 test('actual queued receipt allows real worker progress to accepted full result',async({page})=>{await open(page);const f=actual();expect(await page.evaluate(({a,b})=>window.__inventoryProbe.results.verifyInventoryReceipt(a,b),{a:f.queued_receipt.data,b:f.full_by_status.succeeded.data})).toBe(true);});
 test('fixed evidence resolves only after complete original and exact citation check',async({page})=>{await open(page);const run=actual().full_by_status.succeeded.data;expect(await page.evaluate(async run=>{const r=window.__inventoryProbe.results,v=run.inventory_findings,e=run.evidence[0],resolved=await r.resolveInventoryEvidence(e,v),bad=await r.resolveInventoryEvidence({...e,title:'changed'},v);return{resolved:resolved?.source_id===e.source_id&&JSON.parse(resolved.content).inventory_scenario.snapshot.scenario_id===v.inventory_binding.scenario_id,bad};},run)).toEqual({resolved:true,bad:null});});
-for(const status of ['queued','running','succeeded','failed','cancelled'])test('real Vue renders actual task '+status,async({page})=>{const errors=await open(page);await display(page,actual().full_by_status[status].data);await expect(page.getByText('声明候选 2 件',{exact:false})).toBeVisible();if(status==='succeeded')await expect(page.locator(comparison)).toBeVisible();else{await expect(page.getByText('该任务没有已接受的比较结果',{exact:false})).toBeVisible();await expect(page.locator(comparison)).toHaveCount(0);}expect(errors).toEqual([]);});
-test('real Vue preview shows original scope without an invented result',async({page})=>{await open(page);await page.evaluate(context=>Object.assign(window.__inventoryProbe.scope,{context}),actual().preview.data.context);await expect(page.getByText('声明候选 2 件',{exact:false})).toBeVisible();await expect(page.locator(comparison)).toHaveCount(0);});
-test('real Vue preserves unknown inventory and separately known costs',async({page})=>{await open(page);await display(page,unknown().detail.data);await expect(page.locator(comparison)).toBeVisible();await expect(page.getByText('候选或范围存在未知项',{exact:false})).toHaveCount(0);await expect(page.getByText('尚不能证明整个声明集合的最低成本',{exact:false})).toBeVisible();await expect(page.getByText('原库存、到货、数量或明确政策仍有未知',{exact:false})).toBeVisible();});
+async function checkCandidateSource(page, source) {
+  await page.getByText('查看院内完整原件与公开比较证明', { exact: true }).click();
+  await page.getByRole('button', { name: '展开公开库存原量', exact: true }).click();
+  const projected = JSON.parse(await page.getByLabel('公开库存原量', { exact: true }).textContent());
+  expect(projected.candidates).toHaveLength(2);
+  expect(projected).toEqual(source);
+}
+
+for (const status of ['queued', 'running', 'succeeded', 'failed', 'cancelled']) {
+  test('real Vue renders actual task ' + status, async ({ page }) => {
+    const errors = await open(page);
+    const run = actual().full_by_status[status].data;
+    await display(page, run);
+    await checkCandidateSource(page, run.inventory_findings.inventory_source);
+    if (status === 'succeeded') {
+      await expect(page.getByText(/本次核对 2 件/)).toBeVisible();
+      await expect(page.locator(comparison)).toBeVisible();
+    } else {
+      await expect(page.getByText('本次暂无比较结果。', { exact: true })).toBeVisible();
+      await expect(page.locator(comparison)).toHaveCount(0);
+    }
+    expect(errors).toEqual([]);
+  });
+}
+
+test('real Vue preview shows original scope without an invented result', async ({ page }) => {
+  await open(page);
+  const context = actual().preview.data.context;
+  await page.evaluate(context => Object.assign(window.__inventoryProbe.scope, { context }), context);
+  await checkCandidateSource(page, context.inventory_source);
+  await expect(page.locator(comparison)).toHaveCount(0);
+});
+
+test('real Vue preserves unknown inventory and separately known costs', async ({ page }) => {
+  await open(page);
+  await display(page, unknown().detail.data);
+  await expect(page.locator(comparison)).toBeVisible();
+  await expect(page.getByText(/尚不能证明整个声明集合的最低成本/)).toBeVisible();
+  await expect(page.getByText(/未知 2 件/)).toBeVisible();
+  for (const cost of [0, 10]) {
+    const row = page.getByRole('row').filter({ has: page.getByRole('cell', { name: '已核完整成本：' + cost, exact: true }) });
+    await expect(row.getByRole('cell', { name: '未知', exact: true }).first()).toBeVisible();
+  }
+});
 test('real Vue exposes private originals only after complete verification and explicit expansion',async({page})=>{await open(page);await display(page,actual().full_by_status.succeeded.data);await expect(page.locator(comparison)).toBeVisible();await expect(page.locator('[aria-label="完整院内库存原件"]')).toHaveCount(0);await page.getByText('查看院内完整原件与公开比较证明',{exact:true}).click();await page.getByRole('button',{name:'展开完整院内原件',exact:true}).click();await expect(page.locator('[aria-label="完整院内库存原件"]')).toBeVisible();await page.getByRole('button',{name:'核对本次完整库存与候选依据',exact:true}).click();expect(await page.evaluate(()=>window.__inventoryProbe.events)).toEqual([actual().full_by_status.succeeded.data.inventory_findings.inventory_source.source_id]);});
 for(const change of ['token','role','active','deactivate'])test('session lifecycle clears original and result '+change,async({page})=>{await open(page);await display(page,actual().full_by_status.succeeded.data);await expect(page.locator(comparison)).toBeVisible();await page.evaluate(change=>{const p=window.__inventoryProbe;if(change==='token')p.store.commit('user/token','changed-session');else if(change==='role')p.store.commit('user/permissions',['nurse']);else if(change==='active')p.scope.active=false;else p.scope.mounted=false;},change);await expect(page.locator(comparison)).toHaveCount(0);await page.evaluate(change=>{const p=window.__inventoryProbe;if(change==='role')p.store.commit('user/permissions',['admin']);else if(change==='active')p.scope.active=true;else if(change==='deactivate')p.scope.mounted=true;},change);await expect(page.locator(comparison)).toHaveCount(0);});
 for(const change of ['token','item'])test('held cryptographic verification cannot restore stale original '+change,async({page})=>{await open(page);await page.evaluate(()=>{const original=crypto.subtle.digest.bind(crypto.subtle);let release;const gate=new Promise(r=>{release=r;});window.__inventoryHold={release};crypto.subtle.digest=async(...a)=>{await gate;return original(...a);};});await display(page,actual().full_by_status.succeeded.data);await expect(page.getByText('正在核对完整原件',{exact:false})).toBeVisible();await page.evaluate(change=>{const p=window.__inventoryProbe;if(change==='token')p.store.commit('user/token','changed-held-session');else{p.scope.expectedItemKind='pharmaceutical';p.scope.expectedItemId=2147483647;}window.__inventoryHold.release();},change);await expect(page.getByText('正在核对完整原件',{exact:false})).toHaveCount(0);await expect(page.locator(comparison)).toHaveCount(0);});

@@ -1,10 +1,15 @@
 <template>
   <div class="app-container">
     <el-card>
-      <div class="page-toolbar"
+      <div v-if="hasDoctorProfile === true" class="page-toolbar"
         ><el-button type="primary" @click="openCreate">新建诊断模板</el-button></div
       >
-      <el-table :data="templates" v-loading="loading" border empty-text="暂无诊断模板">
+      <el-table
+        :data="templates"
+        v-loading="loading"
+        border
+        :empty-text="hasDoctorProfile !== false ? '暂无诊断模板' : '请先关联医生档案'"
+      >
         <el-table-column prop="code" label="ICD-10 编码" width="160" />
         <el-table-column prop="name" label="诊断名称" />
         <el-table-column prop="update_time" label="更新时间" width="180" />
@@ -58,10 +63,12 @@ const rules = {
   code: [{ required: true, message: "请输入编码", trigger: "blur" }],
   name: [{ required: true, message: "请输入诊断名称", trigger: "blur" }],
 };
+const hasDoctorProfile = ref(null);
 const fetchData = async () => {
   loading.value = true;
   try {
     const res = await getDiagnosisTemplates();
+    hasDoctorProfile.value = res.has_doctor_profile !== false;
     templates.value = res.data || [];
   } catch (error) {
     ElMessage.error(error?.msg || "诊断模板加载失败");

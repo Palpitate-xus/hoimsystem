@@ -291,3 +291,17 @@ class TestDoctorLabOrder:
         assert r.status_code == 200
         body = r.json()
         assert body["code"] == 200
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("kind", ["diagnosis", "prescription"])
+async def test_personal_template_directory_requires_a_linked_doctor(async_client, auth_headers, seed_data, kind):
+    endpoint = f"/api/{kind}Template/list"
+    admin = await async_client.get(endpoint, headers=auth_headers(seed_data["admin_user"].username))
+    assert admin.status_code == 200
+    assert admin.json()["has_doctor_profile"] is False
+    assert admin.json()["data"] == []
+    doctor = await async_client.get(endpoint, headers=auth_headers(seed_data["doctor_user"].username))
+    assert doctor.json()["has_doctor_profile"] is True
+    patient = await async_client.get(endpoint, headers=auth_headers(seed_data["patient_user"].username))
+    assert patient.status_code == 403

@@ -23,9 +23,9 @@ def _serialize(item: DiagnosisTemplate):
 def list_diagnosis_templates(current_user: User = Depends(require_roles(*CLINICAL_ROLES)), db: Session = Depends(get_db)):
     doctor = _doctor(current_user, db)
     if not doctor:
-        return {"code": 500, "msg": "医生信息不存在", "data": []}
+        return {"code": 200, "msg": "success", "data": [], "has_doctor_profile": False}
     items = db.query(DiagnosisTemplate).filter(DiagnosisTemplate.doctor_id == doctor.doctor_id).order_by(DiagnosisTemplate.template_id.desc()).all()
-    return {"code": 200, "msg": "success", "data": [_serialize(item) for item in items]}
+    return {"code": 200, "msg": "success", "data": [_serialize(item) for item in items], "has_doctor_profile": True}
 
 
 @router.post("/diagnosisTemplate/create")

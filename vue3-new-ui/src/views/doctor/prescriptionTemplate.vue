@@ -1,10 +1,15 @@
 <template>
   <div class="app-container">
     <el-card>
-      <div class="page-toolbar"
+      <div v-if="hasDoctorProfile === true" class="page-toolbar"
         ><el-button type="primary" @click="openCreate">新建模板</el-button></div
       >
-      <el-table :data="templates" v-loading="loading" border empty-text="暂无模板">
+      <el-table
+        :data="templates"
+        v-loading="loading"
+        border
+        :empty-text="hasDoctorProfile !== false ? '暂无模板' : '请先关联医生档案'"
+      >
         <el-table-column prop="name" label="模板名称" width="180" />
         <el-table-column label="药品明细">
           <template #default="{ row }">
@@ -87,15 +92,14 @@ const rules = {
   items: [{ required: true, message: "请至少添加一项药品", trigger: "change" }],
 };
 
+const hasDoctorProfile = ref(null);
 const fetchData = async () => {
   loading.value = true;
   try {
-    const [templateRes, drugRes] = await Promise.all([
-      getPrescriptionTemplates(),
-      getPharmaceuticalList(),
-    ]);
+    const templateRes = await getPrescriptionTemplates();
+    hasDoctorProfile.value = templateRes.has_doctor_profile !== false;
     templates.value = templateRes.data || [];
-    drugs.value = drugRes.data || [];
+    drugs.value = hasDoctorProfile.value ? (await getPharmaceuticalList()).data || [] : [];
   } catch (error) {
     ElMessage.error(error?.msg || "处方模板加载失败");
   } finally {

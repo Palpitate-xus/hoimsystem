@@ -59,9 +59,9 @@ def list_prescription_templates(
 ):
     doctor = _doctor(current_user, db)
     if not doctor:
-        return {"code": 500, "msg": "医生信息不存在", "data": []}
+        return {"code": 200, "msg": "success", "data": [], "has_doctor_profile": False}
     items = db.query(PrescriptionTemplate).filter(PrescriptionTemplate.doctor_id == doctor.doctor_id).order_by(PrescriptionTemplate.template_id.desc()).all()
-    return {"code": 200, "msg": "success", "data": [_serialize(item) for item in items]}
+    return {"code": 200, "msg": "success", "data": [_serialize(item) for item in items], "has_doctor_profile": True}
 
 
 @router.post("/prescriptionTemplate/create")

@@ -16,7 +16,12 @@ async function session(page, { role = "super_admin", stale = false } = {}) {
   await page.route("**/api/**", async route => {
     const url = new URL(route.request().url()), requestPath = url.pathname, method = route.request().method(); state.reads.push(requestPath);
     let data = [];
-    if (requestPath === "/api/userInfo") data = { username: "路径测试用户", permissions: role === "super_admin" ? ["super_admin", "admin"] : [role], avatar: "" };
+    const task = { run_id: "9bf2b946-a3ca-41b2-92e5-036f50486758", feature_name: "路径辅助", patient_id: 1,
+      feature_key: state.submissions.at(-1)?.feature_key, encounter_ref: "path-admission" };
+    if (requestPath === "/api/userInfo") data = { username: "路径测试用户", permissions: role === "super_admin" ? ["super_admin", "admin"] : [role], avatar: "",
+      authorization: { version: "test-pathway", data_scope: "existing", denied_route_names: [],
+        permission_codes: ["GET /api/pathwayEnrollment/getList", "GET /api/ai/admin/knowledge",
+          "GET /api/ai/admin/grants", "GET /api/ai/features", "POST /api/ai/runs"] } };
     if (["/api/ai/features", "/api/ai/admin/features"].includes(requestPath)) data = features;
     if (requestPath === "/api/ai/admin/knowledge") data = state.imported ? [metadata()] : [];
     if (requestPath === "/api/ai/admin/knowledge/path-doc") data = { ...metadata(), content: "原路径审核全文：原纳入条件；原排除条件；完整原路径步骤。数字原文0.123456789123456789，保留原值。" };
@@ -27,8 +32,8 @@ async function session(page, { role = "super_admin", stale = false } = {}) {
     if (requestPath === "/api/ai/encounters") data = [{ encounter_ref: "path-admission", label: "本次测试住院", kind: "inpatient" }];
     if (requestPath === "/api/ai/pathway-options") data = { items: [{ pathway_id: 7, name: path.name, reviewed_for_current_scope: url.searchParams.get("encounter_ref") === "path-admission" }], scope_note: "选择就诊后重新核对本功能和科室的审核状态" };
     if (requestPath === "/api/ai/context") { state.previews.push(route.request().postDataJSON()); data = { context: { pathway_sources: findings, missing_data: ["缺少实际治疗起止时间"] }, evidence }; }
-    if (requestPath === "/api/ai/runs" && method === "POST") { state.submissions.push(route.request().postDataJSON()); data = { run_id: "pathway-run", status: "queued", feature_name: "路径辅助", patient_id: 1 }; }
-    if (requestPath === "/api/ai/runs/pathway-run") data = { run_id: "pathway-run", status: "succeeded", feature_name: "路径辅助", patient_id: 1, pathway_findings: findings, evidence, result: { summary: "隔离测试结果，待医生核实", sections: [], warnings: [], missing_data: ["缺少实际治疗起止时间"] } };
+    if (requestPath === "/api/ai/runs" && method === "POST") { state.submissions.push(route.request().postDataJSON()); data = { ...task, status: "queued", feature_key: state.submissions.at(-1).feature_key }; }
+    if (requestPath === "/api/ai/runs/" + task.run_id) data = { ...task, status: "succeeded", pathway_findings: findings, evidence, result: { summary: "隔离测试结果，待医生核实", sections: [], warnings: [], missing_data: ["缺少实际治疗起止时间"] } };
     if (requestPath === "/api/clinicalPathway/getList") data = [path];
     if (requestPath === "/api/pathwayEnrollment/getList") data = [{ enrollment_id: 9, pathway_id: 7, pathway_name: path.name, patient_id: 1, patient_name: "测试患者", admission_id: "path-admission", status: 2, status_text: "变异", completed_items: null, total_items: 5, counter_state: "unknown", completion_rate: null, counter_note: "计数不完整" }];
     if (method === "POST" && /^\/api\/(clinicalPathway|pathwayEnrollment)\//.test(requestPath)) { const body = route.request().postDataJSON(); state.businessWrites.push({ path: requestPath, body }); if (requestPath.endsWith("/update")) Object.assign(path, body); }
@@ -44,8 +49,12 @@ test("超级管理员导入原路径快照后逐项查看全文，单独审核�
   await page.getByRole("button", { name: "从临床路径导入", exact: true }).click();
   const dialog = page.getByRole("dialog", { name: "导入临床路径待审核快照", exact: true });
   await expect(dialog.getByRole("button", { name: "保存待审核快照", exact: true })).toBeDisabled();
+  await expect(dialog.getByRole('button', { name: '刷新来源' })).toBeEnabled();
   await dialog.getByRole("combobox", { name: "待导入临床路径", exact: true }).press("ArrowDown");
-  await page.getByRole("option", { name: "院内测试路径 · #7", exact: true }).click();
+  const option = page.getByRole("option", { name: "院内测试路径 · #7", exact: true });
+  await expect(option).toBeVisible();
+  await option.click();
+  await expect(dialog.getByRole("button", { name: "保存待审核快照" })).toBeEnabled();
   await dialog.getByRole("button", { name: "保存待审核快照", exact: true }).click();
   const review = page.getByRole("dialog", { name: "院内路径 #7：院内测试路径：知识审核", exact: true });
   await expect(review).toContainText("原排除条件");
@@ -78,8 +87,8 @@ test("原入径行固定患者、住院和路径引用，未知计数不显示�
   const drawer = page.getByRole("dialog", { name: "AI 原入径记录与疗效复评", exact: true });
   await expect(drawer.getByRole("combobox", { name: "患者", exact: true })).toBeDisabled();
   await expect(drawer.getByRole("combobox", { name: "本次就诊", exact: true })).toBeDisabled();
-  await drawer.getByText("联调与预览选项", { exact: true }).click();
-  await drawer.getByPlaceholder("可选：专用适配器的结构化输入 JSON，由服务契约规定", { exact: true }).fill('{"pathway_id":"999","pathway_enrollment_id":"999"}');
+  await drawer.getByText("管理员预览", { exact: true }).click();
+  await drawer.getByPlaceholder("可选：结构化输入 JSON", { exact: true }).fill('{"pathway_id":"999","pathway_enrollment_id":"999"}');
   await drawer.getByRole("button", { name: "查看本次资料", exact: true }).click();
   const preview = page.getByRole("dialog", { name: "本次提供给 AI 的患者资料", exact: true });
   const findings = preview.locator(".pathway-findings");

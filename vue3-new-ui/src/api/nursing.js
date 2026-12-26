@@ -137,6 +137,13 @@ export function createCriticalCareRecord(data) {
     headers: { "Content-Type": "application/json" },
   });
 }
+export function getNursingSchedules(surgeryDate) {
+  return request({
+    url: "/surgeryNursingRecord/schedules",
+    method: "get",
+    params: { surgery_date: surgeryDate },
+  });
+}
 export function getSurgeryNursingRecordList(params) {
   return request({ url: "/surgeryNursingRecord/list", method: "get", params });
 }

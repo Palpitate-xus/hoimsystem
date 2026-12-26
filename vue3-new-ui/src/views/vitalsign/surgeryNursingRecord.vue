@@ -2,6 +2,14 @@
   <div class="app-container">
     <el-card v-if="canCreateRecord">
       <el-form label-position="top" class="form-grid" :model="form" @submit.prevent>
+        <el-form-item label="手术日期">
+          <el-date-picker
+            v-model="surgeryDate"
+            type="date"
+            value-format="YYYY-MM-DD"
+            :clearable="false"
+          />
+        </el-form-item>
         <el-form-item label="手术排台"
           ><el-select
             v-model="form.schedule_id"
@@ -11,7 +19,7 @@
             ><el-option
               v-for="item in schedules"
               :key="item.schedule_id"
-              :label="`${item.patient_name}｜${item.surgery_name}`"
+              :label="scheduleLabel(item)"
               :value="item.schedule_id" /></el-select
         ></el-form-item>
         <el-form-item label="阶段"
@@ -75,21 +83,37 @@
 import { computed, onMounted, ref, watch } from "vue";
 import { useStore } from "vuex";
 import { ElMessage } from "element-plus";
-import { getSurgeryScheduleList } from "@/api/surgery";
-import { createSurgeryNursingRecord, getSurgeryNursingRecordList } from "@/api/nursing";
+import dayjs from "dayjs";
+import {
+  getNursingSchedules,
+  createSurgeryNursingRecord,
+  getSurgeryNursingRecordList,
+} from "@/api/nursing";
 
 const store = useStore();
 const authorization = computed(() => store.getters["user/authorization"]);
 const canCall = (code) => authorization.value?.permission_codes?.includes(code) === true;
 const canCreateRecord = computed(
   () =>
-    canCall("POST /api/surgeryNursingRecord/create") && canCall("GET /api/surgerySchedule/getList")
+    canCall("POST /api/surgeryNursingRecord/create") &&
+    canCall("GET /api/surgeryNursingRecord/schedules")
 );
+const surgeryDate = ref(dayjs().format("YYYY-MM-DD"));
 const schedules = ref([]);
+function scheduleLabel(item) {
+  return [
+    item.start_time && dayjs(item.start_time).format("HH:mm"),
+    item.operating_room,
+    item.patient_name,
+    item.surgery_name,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+}
 const records = ref([]);
 const loading = ref(false);
 const submitting = ref(false);
-const form = ref({
+const newRecord = () => ({
   schedule_id: "",
   patient_id: null,
   phase: 0,
@@ -98,6 +122,7 @@ const form = ref({
   specimen: "",
   wound_condition: "",
 });
+const form = ref(newRecord());
 const load = async () => {
   loading.value = true;
   try {
@@ -111,7 +136,7 @@ const load = async () => {
 };
 const selectSchedule = (id) => {
   const item = schedules.value.find((entry) => entry.schedule_id === id);
-  form.value.patient_id = item?.patient_id || null;
+  form.value = { ...newRecord(), schedule_id: id, patient_id: item?.patient_id || null };
 };
 const submit = async () => {
   if (!canCreateRecord.value) return;
@@ -134,43 +159,27 @@ const submit = async () => {
     submitting.value = false;
   }
 };
-const loadSchedules = async () => {
-  const version = authorization.value?.version,
-    token = store.getters["user/accessToken"];
-  try {
-    const res = await getSurgeryScheduleList();
-    if (
-      !canCreateRecord.value ||
-      version !== authorization.value?.version ||
-      token !== store.getters["user/accessToken"]
-    )
-      return;
-    schedules.value = res.data || [];
-    if (schedules.value[0]) {
-      form.value.schedule_id = schedules.value[0].schedule_id;
-      selectSchedule(form.value.schedule_id);
-    }
-  } catch (error) {
-    if (
-      canCreateRecord.value &&
-      version === authorization.value?.version &&
-      token === store.getters["user/accessToken"]
-    )
-      ElMessage.error(error?.msg || "手术排台加载失败");
-  }
-};
 watch(
-  () =>
-    JSON.stringify([
-      store.getters["user/accessToken"],
-      authorization.value?.version,
-      canCreateRecord.value,
-    ]),
-  () => {
+  [
+    surgeryDate,
+    () => store.getters["user/accessToken"],
+    () => authorization.value?.version,
+    canCreateRecord,
+  ],
+  async ([date, , , allowed], _, onCleanup) => {
+    let current = true;
+    onCleanup(() => {
+      current = false;
+    });
     schedules.value = [];
-    form.value.schedule_id = "";
-    form.value.patient_id = null;
-    if (canCreateRecord.value) loadSchedules();
+    form.value = newRecord();
+    if (!allowed || !date) return;
+    try {
+      const res = await getNursingSchedules(date);
+      if (current) schedules.value = res.data || [];
+    } catch (error) {
+      if (current) ElMessage.error(error?.msg || "手术排台加载失败");
+    }
   },
   { immediate: true }
 );

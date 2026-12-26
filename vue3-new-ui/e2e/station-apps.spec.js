@@ -1,0 +1,220 @@
+const { test, expect } = require("@playwright/test");
+const {
+  setupEmptyPage,
+  startEmptyBackend,
+  startEmptyProductionServer,
+} = require("./fixtures/page-layout-empty.cjs");
+const { expectHealthyState, settledWorkspace } = require("./fixtures/ui-layout-measurements.cjs");
+
+test.describe.configure({ mode: "default" });
+test.setTimeout(120000);
+let server, backend;
+test.beforeAll(async () => {
+  [server, backend] = await Promise.all([startEmptyProductionServer(), startEmptyBackend()]);
+});
+test.afterAll(async () => {
+  await Promise.all([server?.close(), backend?.close()]);
+  expect(server?.unhandled).toEqual([]);
+});
+
+const patient = { patient_id: 502, patient_name: "测试姓名", create_time: "2026-12-26 08:30:00" };
+const images = [
+  {
+    ...patient,
+    imaging_order_id: "img-502",
+    accession_no: "IMG-502",
+    modality: "CT",
+    body_part: "胸部",
+    status: 2,
+    status_text: "待报告",
+  },
+];
+const reports = [
+  {
+    ...patient,
+    id: "lab-502",
+    check_name: "测试报告",
+    check_time: patient.create_time,
+    result: "合成检验结果",
+    audit_status: 1,
+  },
+];
+const rx = ["甲", "乙"].map((suffix, index) => ({
+  ...patient,
+  patient_id: 501 + index,
+  patient_name: "测试姓名" + suffix,
+  uuid: "rx-" + suffix.charCodeAt(0),
+  status: index,
+  phas: [{ name: "演示药物" + suffix, number: 1 }],
+}));
+
+async function selectApp(page, role, name, extra = {}) {
+  const state = await setupEmptyPage(page, server, backend, role, extra);
+  for (const [path, data] of [
+    ["imaging/order/list", images],
+    ["labResult/getList", reports],
+    ["pharmacy/dispenseList", rx],
+  ]) {
+    await page.route("**/api/" + path + "*", (route) => {
+      const query = new URL(route.request().url()).searchParams;
+      const matches = data.filter((row) => {
+        if (query.has("station_record_id"))
+          return (row.uuid || row.id) === query.get("station_record_id");
+        if (query.has("station_status") && Number(query.get("station_status")) !== row.status)
+          return false;
+        return JSON.stringify(row).includes(query.get("keyword") || "");
+      });
+      return route.fulfill({ json: { code: 200, data: matches, total: matches.length } });
+    });
+  }
+  await page.goto(server.origin + "/#/account");
+  await settledWorkspace(page, state);
+  const launch = page.getByRole("button", { name: "切换工作站" });
+  await launch.focus();
+  await launch.press("Enter");
+  await page.locator(".app-option").filter({ hasText: name }).click();
+  await expect(page.locator(".station-desk")).toBeVisible();
+  await settledWorkspace(page, state);
+  const labels = await page.locator(".station-tools a").allTextContents();
+  expect(labels.length).toBeGreaterThan(0);
+  expect(labels.every((label) => label.trim().length > 0)).toBe(true);
+  return state;
+}
+
+test("检验工作站从授权应用切换器进入报告并核对记录", async ({ page }) => {
+  const state = await selectApp(page, "lab_technician", "检验工作站");
+  await page.locator(".station-item").click();
+  await expect(page.locator(".station-detail")).toContainText("合成检验结果");
+  await page.getByRole("button", { name: "查看报告", exact: true }).click();
+  await expect(page.getByRole("dialog", { name: "检验报告与原始指标" })).toContainText(
+    "合成检验结果"
+  );
+  await expect(page).toHaveURL(/#\/lab\/labResult$/);
+  expectHealthyState(state);
+});
+
+test("影像工作站自动调阅指定检查，检查号和患者编号不进入地址", async ({ page }) => {
+  const state = await selectApp(page, "lab_technician", "影像工作站");
+  await page.locator(".station-item").click();
+  const reads = [];
+  await page.route("**/api/ai/image-assets?*", (route) => {
+    const params = new URL(route.request().url()).searchParams;
+    reads.push([params.get("patient_id"), params.get("imaging_order_id")]);
+    return route.fulfill({ json: { code: 200, data: { items: [], truncated: false } } });
+  });
+  await page.route("**/api/imaging/viewer/img-502", (route) =>
+    route.fulfill({ json: { code: 200, data: { viewer_url: "https://pacs.invalid/study" } } })
+  );
+  await page.getByRole("button", { name: "调阅影像" }).click();
+  await expect(page.getByRole("link", { name: /打开 PACS/ })).toHaveAttribute(
+    "href",
+    "https://pacs.invalid/study"
+  );
+  await expect(page.getByRole("dialog", { name: "影像调阅", exact: true })).toBeVisible();
+  await expect(page).toHaveURL(/#\/lab\/imaging$/);
+  await expect.poll(() => reads).toEqual([["502", "img-502"]]);
+  expectHealthyState(state);
+});
+
+test("药师在手机上筛选、返回并定位处方，未发生审核或发药", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const state = await selectApp(page, "pharmacist", "药师工作站");
+  const search = page.locator(".station-queue input");
+  await search.fill("药物乙");
+  const row = page.locator(".station-item");
+  await expect(row).toHaveCount(1);
+  await row.click();
+  await expect(page.locator(".station-detail")).toContainText("演示药物乙");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  await page.getByRole("button", { name: /返回处方队列/ }).click();
+  await expect(search).toHaveValue("药物乙");
+  await row.click();
+  await page.getByRole("button", { name: "定位处方" }).click();
+  await expect(page).toHaveURL(/#\/pharmacy\/dispense$/);
+  await expect(page.locator(".el-table__body .el-table__row")).toHaveCount(1);
+  await expect(page.locator(".el-table__body")).toContainText("演示药物乙");
+  expectHealthyState(state);
+});
+
+test("撤销工作站后隐藏入口并拒绝直接进入", async ({ page }) => {
+  const state = await setupEmptyPage(page, server, backend, "pharmacist", {
+    deniedRoutes: ["PharmacyStation"],
+  });
+  await page.goto(server.origin + "/#/account");
+  await settledWorkspace(page, state);
+  await expect(page.getByRole("button", { name: "切换工作站" })).toHaveCount(0);
+  await page.goto(server.origin + "/#/apps/pharmacy");
+  await expect(page).toHaveURL(/#\/401$/);
+  expect(state.reads.some((row) => row.path === "/api/pharmacy/dispenseList")).toBe(false);
+  expectHealthyState(state);
+});
+
+test("患者无临床应用入口，直达地址不读取临床列表", async ({ page }) => {
+  const state = await setupEmptyPage(page, server, backend, "patient");
+  await page.goto(server.origin + "/#/account");
+  await settledWorkspace(page, state);
+  await expect(page.getByRole("button", { name: "切换工作站" })).toHaveCount(0);
+  await page.goto(server.origin + "/#/apps/pharmacy");
+  await expect(page).toHaveURL(/#\/(401|404)$/, { timeout: 10000 });
+  expect(state.reads.some((row) => row.path === "/api/pharmacy/dispenseList")).toBe(false);
+  expectHealthyState(state);
+});
+
+test("影像工作站直接打开本机阅片，不调取登记影像", async ({ page }) => {
+  const state = await selectApp(page, "lab_technician", "影像工作站");
+  await page.getByRole("button", { name: "本机阅片" }).click();
+  await expect(
+    page.getByRole("dialog", { name: "本机阅片" }).getByRole("button", { name: "选择本机文件" })
+  ).toBeVisible();
+  expect(
+    state.reads.some(
+      (row) => row.path.includes("/image-assets") || row.path.includes("/imaging/viewer")
+    )
+  ).toBe(false);
+  expectHealthyState(state);
+});
+
+test("列表刷新失败清除患者，重新加载恢复工作列表", async ({ page }) => {
+  const state = await selectApp(page, "pharmacist", "药师工作站");
+  await page.locator(".station-item").first().click();
+  await expect(page.locator(".station-detail")).toContainText("演示药物甲");
+  await page.route(
+    "**/api/pharmacy/dispenseList*",
+    (route) => route.fulfill({ json: { code: 200, data: null } }),
+    { times: 1 }
+  );
+  await page.getByRole("button", { name: "刷新工作列表" }).click();
+  await expect(page.locator(".station-detail")).not.toContainText("演示药物甲");
+  await page.getByRole("button", { name: "重新加载", exact: true }).click();
+  await expect(page.locator(".station-item")).toHaveCount(2);
+  expectHealthyState(state);
+});
+
+test("检验工作站翻页后按指定报告号重新取数，不会落回首条", async ({ page }) => {
+  const state = await selectApp(page, "lab_technician", "检验工作站");
+  const rows = Array.from({ length: 41 }, (_, i) => ({
+    ...reports[0],
+    id: "lab-" + i,
+    check_name: "检查项目 " + i,
+    result: "检验原文 " + i,
+  }));
+  const path = "**/api/labResult/getList*";
+  const lookups = [];
+  await page.route(path, (route) => {
+    const query = new URL(route.request().url()).searchParams;
+    const id = query.get("station_record_id");
+    if (id) lookups.push(id);
+    const start = (Number(query.get("page") || 1) - 1) * 40;
+    const data = id ? rows.filter((row) => row.id === id) : rows.slice(start, start + 40);
+    return route.fulfill({ json: { code: 200, data, total: rows.length } });
+  });
+  await page.getByRole("button", { name: "刷新工作列表" }).click();
+  await page.getByRole("button", { name: "下一页", exact: true }).click();
+  await page.locator(".station-item").filter({ hasText: "检查项目 40" }).click();
+  await page.getByRole("button", { name: "查看报告", exact: true }).click();
+  await expect(page.getByRole("dialog", { name: "检验报告与原始指标" })).toContainText(
+    "检验原文 40"
+  );
+  expect(lookups).toEqual(["lab-40"]);
+  expectHealthyState(state);
+});

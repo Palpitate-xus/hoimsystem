@@ -20,7 +20,28 @@ test('Super正常执行入口只读ordinary完整件，H14变H7保留SKU并重�
  await expect(page.getByLabel('已绑定物资预测序列',{exact:true})).toContainText('明确预测 7 天');expect(s.reads.every(r=>!r.path.includes('/admin/')&&r.query.audit_only!=='true')).toBe(true);expect(s.errors).toEqual([]);
 });
 test('初始仅原引用时从真实完整件确定SKU，保留明确14期限而非默认首项',async({page})=>{const s=await openSupplyInput(page,harness,{business:false,initialReferences:{supply_series_id:F.published.series_id,horizon_days:14}});await bound(page);await expect(page.getByLabel('已绑定物资预测序列',{exact:true})).toContainText('明确预测 14 天');expect(s.errors).toEqual([]);});
-test('实际336根完整已发布序列及同case目录经Input全proof后选H14，不把partial件冒充完整',async({page})=>{test.setTimeout(90000);const s=await openSupplyInput(page,harness,{fixture:complete,initialReferences:{supply_series_id:complete.published.series_id,horizon_days:14}});await bound(page);expect(await page.evaluate(()=>{const r=window.__supplySeriesProbe.panel.$.setupState.chosen;return[r.snapshot.collection.source_records.length,r.public_source.observations.length,r.snapshot.request.member_reviews.length];})).toEqual([336,336,337]);expect(s.errors).toEqual([]);});
+test('实际336根完整已发布序列及同case目录经Input全proof后选H14，不把partial件冒充完整', async ({ page }) => {
+  test.setTimeout(90000);
+  const s = await openSupplyInput(page, harness, {
+    fixture: complete,
+    initialReferences: { supply_series_id: complete.published.series_id, horizon_days: 14 },
+  });
+  // Binding waits for verification of all 336 source records and their reviews.
+  const series = page.getByLabel('已绑定物资预测序列', { exact: true });
+  await expect(series).toBeVisible({ timeout: 60000 });
+  await expect(series).toContainText('完整 112 个业务日，明确预测 14 天');
+  await expect(series).toContainText(complete.published.content_hash);
+  await expect(series).toContainText(complete.published.projection_hash);
+  expect(await page.evaluate(() => {
+    const chosen = window.__supplySeriesProbe.panel.$.setupState.chosen;
+    return [
+      chosen.snapshot.collection.source_records.length,
+      chosen.public_source.observations.length,
+      chosen.snapshot.request.member_reviews.length,
+    ];
+  })).toEqual([336, 336, 337]);
+  expect(s.errors).toEqual([]);
+});
 test('清除选择保留明确14期限与SKU，再选择仍发14',async({page})=>{const s=await openSupplyInput(page,harness,{initialReferences:{supply_series_id:F.published.series_id,horizon_days:14}});await bound(page);await page.getByRole('button',{name:'清除物资预测序列',exact:true}).click();await cleared(page);await selectSeries(page);await bound(page);expect(await page.evaluate(()=>window.__supplySeriesProbe.events.filter(e=>e.type==='selection'&&e.value).at(-1).value.horizon_days)).toBe(14);expect(s.errors).toEqual([]);});
 for(const status of [403,409])test('当前重新核对目录'+status+'清除选择和整个SKU范围',async({page})=>{
  const s=await openSupplyInput(page,harness,{initialReferences:{supply_series_id:F.published.series_id,horizon_days:14}});await bound(page);s.failure=p=>p.endsWith('/options')?status:null;await page.getByRole('button',{name:'重新核对物资范围',exact:true}).click();await cleared(page);await expect(page.locator('p[role=alert]')).toContainText(String(status));expect(await page.evaluate(()=>window.__supplySeriesProbe.panel.$.setupState.selectedSku)).toBeNull();expect(s.errors).toEqual([]);

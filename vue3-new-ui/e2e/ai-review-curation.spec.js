@@ -81,7 +81,7 @@ test("超级管理员整理、对照审核、发布及停用片段，业务分�
   await expect(drawer.getByRole("button", { name: "生成辅助建议", exact: true })).toHaveCount(0);
   expect(state.previews).toEqual([]);
   expect(state.submissions).toEqual([]);
-  await drawer.locator("button.el-drawer__close-btn").click();
+  await drawer.getByRole("button", { name: "关闭AI助手", exact: true }).click();
   await page.goto("/#/ai/manage");
   await selectManagementTab(page, '反馈脱敏审核');
   await page.getByRole("button", { name: "查看并审核", exact: true }).click();

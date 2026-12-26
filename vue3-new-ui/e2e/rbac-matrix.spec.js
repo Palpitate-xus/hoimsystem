@@ -91,7 +91,7 @@ const ROLE_USERS = [
     name: "registrar",
     username: "registrar01",
     password: "123456",
-    menu: ["挂号员服务"],
+    menu: ["窗口挂号", "窗口预约处理", "就诊卡办理"],
   },
   {
     name: "super_admin",
@@ -129,14 +129,16 @@ function skipIfUserUnavailable(testInfo, roleName) {
 }
 
 async function login(page, username, password) {
-  await page.goto(`${BASE}/#/login`, { waitUntil: "networkidle" });
-  await page.evaluate(() => localStorage.clear());
-  await page.goto(`${BASE}/#/login`, { waitUntil: "networkidle" });
-  await page.waitForSelector('input[type="text"]', { timeout: 5000 });
+  // Playwright creates a new context for each case. Wait for the login control
+  // itself so background requests never delay a second navigation.
+  await page.goto(`${BASE}/#/login`, { waitUntil: "domcontentloaded" });
+  await expect(page.locator('input[type="text"]').first()).toBeEditable({ timeout: 15000 });
   await page.fill('input[type="text"]', username);
   await page.fill('input[type="password"]', password);
   await page.click('button:has-text("登录")');
-  await page.waitForTimeout(3000);
+  if (password !== "wrongpassword") {
+    await expect(page.locator(".hoim-wrapper")).toBeVisible({ timeout: 15000 });
+  }
 }
 
 test.describe("登录认证", () => {
@@ -152,10 +154,9 @@ test.describe("登录认证", () => {
   });
 
   test("未登录访问首页被重定向到登录页", async ({ page }) => {
-    await page.goto(`${BASE}/#/index`, { waitUntil: "networkidle" });
+    await page.goto(`${BASE}/#/index`, { waitUntil: "domcontentloaded" });
     await page.evaluate(() => localStorage.clear());
-    await page.goto(`${BASE}/#/admin/doctorManagement`, { waitUntil: "networkidle" });
-    await page.waitForTimeout(1500);
+    await page.goto(`${BASE}/#/admin/doctorManagement`, { waitUntil: "domcontentloaded" });
     await expect(page).toHaveURL(/#\/login(?:\?|$)/);
   });
 });
@@ -165,12 +166,11 @@ test.describe("角色菜单过滤 (RBAC)", () => {
     test(`[${role.name}] 登录后菜单符合角色权限`, async ({ page }, testInfo) => {
       skipIfUserUnavailable(testInfo, role.name);
       await login(page, role.username, role.password);
-      // 等待页面加载
-      await page.waitForTimeout(2000);
       // 验证登录成功
       await expect(page).not.toHaveURL(/#\/login(?:\?|$)/);
       // 验证至少一个期望菜单可见
       const sidebar = page.locator(".el-menu-item");
+      await expect(sidebar.first()).toBeVisible();
       const count = await sidebar.count();
       expect(count).toBeGreaterThan(0);
       const visibleTexts = await sidebar.allTextContents();
@@ -195,21 +195,11 @@ test.describe("越权访问拦截", () => {
     test(`[${role}] 越权访问 ${target} 时被拦截`, async ({ page }, testInfo) => {
       skipIfUserUnavailable(testInfo, role);
       await login(page, user.username, user.password);
-      await page.goto(`${BASE}/#${target}`, { waitUntil: "networkidle" });
-      await page.waitForTimeout(2000);
-      const url = page.url();
-      // 应该被留在原页面、404 页、或重定向到登录页,但不会正常渲染目标页面
-      // 验证:如果菜单存在,则当前页面不是目标页
-      const sidebar = page.locator(".el-menu-item");
-      const items = await sidebar.allTextContents();
-      // 期望越权后看到的菜单不包含目标页面对应标题
-      if (target.includes("doctorManagement")) {
-        expect(items.some((t) => t.includes("医生管理"))).toBeFalsy();
-      } else if (target.includes("pharmacy/dispense")) {
-        expect(items.some((t) => t.includes("处方审核与发药"))).toBeFalsy();
-      } else if (target.includes("admin/patientManagement")) {
-        expect(items.some((t) => t.includes("病人管理"))).toBeFalsy();
-      }
+      await page.evaluate((path) => {
+        window.location.hash = path;
+      }, target);
+      await expect(page).toHaveURL(/#\/(401|404)(?:\?|$)/);
+      await expect(page.locator(`.el-menu a[href="#${target}"]`)).toHaveCount(0);
     });
   }
 });
@@ -217,15 +207,13 @@ test.describe("越权访问拦截", () => {
 test.describe("业务页面渲染", () => {
   test("admin 访问医生管理页面显示表格", async ({ page }) => {
     await login(page, "admin", "admin123");
-    await page.goto(`${BASE}/#/admin/doctorManagement`, { waitUntil: "networkidle" });
-    await page.waitForTimeout(1500);
+    await page.goto(`${BASE}/#/admin/doctorManagement`, { waitUntil: "domcontentloaded" });
     await expect(page.locator(".el-table")).toBeVisible({ timeout: 5000 });
   });
 
   test("admin 访问系统监控页面显示指标", async ({ page }) => {
     await login(page, "admin", "admin123");
-    await page.goto(`${BASE}/#/system/monitor`, { waitUntil: "networkidle" });
-    await page.waitForTimeout(1000);
+    await page.goto(`${BASE}/#/system/monitor`, { waitUntil: "domcontentloaded" });
     await expect(page.getByText("系统监控").first()).toBeVisible({ timeout: 5000 });
     await expect(page.getByText("近24小时请求")).toBeVisible({ timeout: 5000 });
     await expect(page.getByText("热点接口")).toBeVisible({ timeout: 5000 });
@@ -233,15 +221,13 @@ test.describe("业务页面渲染", () => {
 
   test("doctor 访问排班页面显示排班表", async ({ page }) => {
     await login(page, "doctor1", "doctor123");
-    await page.goto(`${BASE}/#/doctor/schedule`, { waitUntil: "networkidle" });
-    await page.waitForTimeout(1500);
+    await page.goto(`${BASE}/#/doctor/schedule`, { waitUntil: "domcontentloaded" });
     await expect(page.locator(".el-table, .el-card").first()).toBeVisible({ timeout: 5000 });
   });
 
   test("doctor 访问病案首页页面显示填写入口", async ({ page }) => {
     await login(page, "doctor1", "doctor123");
-    await page.goto(`${BASE}/#/inpatient/medicalRecordHome`, { waitUntil: "networkidle" });
-    await page.waitForTimeout(1000);
+    await page.goto(`${BASE}/#/inpatient/medicalRecordHome`, { waitUntil: "domcontentloaded" });
     await expect(page.getByText("病案首页").first()).toBeVisible({ timeout: 5000 });
     await expect(page.getByText("填写病案首页")).toBeVisible({ timeout: 5000 });
     await expect(page.locator(".el-table")).toBeVisible({ timeout: 5000 });
@@ -249,8 +235,7 @@ test.describe("业务页面渲染", () => {
 
   test("doctor 访问病案归档页面显示归档入口", async ({ page }) => {
     await login(page, "doctor1", "doctor123");
-    await page.goto(`${BASE}/#/inpatient/medicalRecordArchive`, { waitUntil: "networkidle" });
-    await page.waitForTimeout(1000);
+    await page.goto(`${BASE}/#/inpatient/medicalRecordArchive`, { waitUntil: "domcontentloaded" });
     await expect(page.getByText("病案归档/借阅").first()).toBeVisible({ timeout: 5000 });
     await expect(page.getByText("建立归档记录")).toBeVisible({ timeout: 5000 });
     await expect(page.locator(".el-table")).toBeVisible({ timeout: 5000 });
@@ -258,8 +243,7 @@ test.describe("业务页面渲染", () => {
 
   test("doctor 访问 ICD-10 编码页面显示查询表格", async ({ page }) => {
     await login(page, "doctor1", "doctor123");
-    await page.goto(`${BASE}/#/inpatient/icd10`, { waitUntil: "networkidle" });
-    await page.waitForTimeout(1000);
+    await page.goto(`${BASE}/#/inpatient/icd10`, { waitUntil: "domcontentloaded" });
     await expect(page.getByText("ICD-10 编码").first()).toBeVisible({ timeout: 5000 });
     await expect(page.getByRole("tab", { name: "诊断编码" })).toBeVisible({ timeout: 5000 });
     await expect(page.locator(".el-table").first()).toBeVisible({ timeout: 5000 });
@@ -267,8 +251,7 @@ test.describe("业务页面渲染", () => {
 
   test("doctor 访问病案首页质控页面显示统计卡片", async ({ page }) => {
     await login(page, "doctor1", "doctor123");
-    await page.goto(`${BASE}/#/inpatient/medicalRecordHomeQuality`, { waitUntil: "networkidle" });
-    await page.waitForTimeout(1000);
+    await page.goto(`${BASE}/#/inpatient/medicalRecordHomeQuality`, { waitUntil: "domcontentloaded" });
     await expect(page.getByText("病案首页质控").first()).toBeVisible({ timeout: 5000 });
     await expect(page.getByText("新增质控检查")).toBeVisible({ timeout: 5000 });
     await expect(page.getByText("检查总数")).toBeVisible({ timeout: 5000 });
@@ -276,39 +259,34 @@ test.describe("业务页面渲染", () => {
 
   test("doctor 访问处方模板页面显示模板表格", async ({ page }) => {
     await login(page, "doctor1", "doctor123");
-    await page.goto(`${BASE}/#/doctor/prescriptionTemplate`, { waitUntil: "networkidle" });
-    await page.waitForTimeout(1000);
+    await page.goto(`${BASE}/#/doctor/prescriptionTemplate`, { waitUntil: "domcontentloaded" });
     await expect(page.getByText("新建模板")).toBeVisible({ timeout: 5000 });
     await expect(page.locator(".el-table")).toBeVisible({ timeout: 5000 });
   });
 
   test("doctor 访问诊断模板页面显示模板表格", async ({ page }) => {
     await login(page, "doctor1", "doctor123");
-    await page.goto(`${BASE}/#/doctor/diagnosisTemplate`, { waitUntil: "networkidle" });
-    await page.waitForTimeout(1000);
+    await page.goto(`${BASE}/#/doctor/diagnosisTemplate`, { waitUntil: "domcontentloaded" });
     await expect(page.getByText("新建诊断模板")).toBeVisible({ timeout: 5000 });
     await expect(page.locator(".el-table")).toBeVisible({ timeout: 5000 });
   });
 
   test("patient 访问预约挂号页面显示排班信息", async ({ page }) => {
     await login(page, "patient1", "123456");
-    await page.goto(`${BASE}/#/patient/appointment`, { waitUntil: "networkidle" });
-    await page.waitForTimeout(1500);
+    await page.goto(`${BASE}/#/patient/appointment`, { waitUntil: "domcontentloaded" });
     await expect(page.locator(".el-card, .el-table").first()).toBeVisible({ timeout: 5000 });
   });
 
   test("patient 访问家庭成员页面显示维护表格", async ({ page }) => {
     await login(page, "patient1", "123456");
-    await page.goto(`${BASE}/#/patient/familyMember`, { waitUntil: "networkidle" });
-    await page.waitForTimeout(1000);
+    await page.goto(`${BASE}/#/patient/familyMember`, { waitUntil: "domcontentloaded" });
     await expect(page.getByText("添加家庭成员")).toBeVisible({ timeout: 5000 });
     await expect(page.locator(".el-table")).toBeVisible({ timeout: 5000 });
   });
 
   test("patient 访问就诊导航页面显示科室卡片", async ({ page }) => {
     await login(page, "patient1", "123456");
-    await page.goto(`${BASE}/#/patient/navigation`, { waitUntil: "networkidle" });
-    await page.waitForTimeout(1000);
+    await page.goto(`${BASE}/#/patient/navigation`, { waitUntil: "domcontentloaded" });
     await expect(page.getByText("就诊导航").first()).toBeVisible({ timeout: 5000 });
     await expect(page.locator(".department-card").first()).toBeVisible({ timeout: 5000 });
     await expect(page.getByText("常见问题", { exact: true })).toBeVisible({ timeout: 5000 });
@@ -317,16 +295,14 @@ test.describe("业务页面渲染", () => {
   test("pharmacist 访问发药列表页面", async ({ page }, testInfo) => {
     skipIfUserUnavailable(testInfo, "pharmacist");
     await login(page, "pharmacist01", "123456");
-    await page.goto(`${BASE}/#/pharmacy/dispense`, { waitUntil: "networkidle" });
-    await page.waitForTimeout(1500);
+    await page.goto(`${BASE}/#/pharmacy/dispense`, { waitUntil: "domcontentloaded" });
     await expect(page.locator(".el-table, .el-card").first()).toBeVisible({ timeout: 5000 });
   });
 
   test("pharmacist 访问库存调整页面", async ({ page }, testInfo) => {
     skipIfUserUnavailable(testInfo, "pharmacist");
     await login(page, "pharmacist01", "123456");
-    await page.goto(`${BASE}/#/pharmacy/inventoryAdjustment`, { waitUntil: "networkidle" });
-    await page.waitForTimeout(1000);
+    await page.goto(`${BASE}/#/pharmacy/inventoryAdjustment`, { waitUntil: "domcontentloaded" });
     await expect(page.getByText("提交调整单")).toBeVisible({ timeout: 5000 });
     await expect(page.locator(".el-table")).toBeVisible({ timeout: 5000 });
   });
@@ -334,8 +310,7 @@ test.describe("业务页面渲染", () => {
   test("pharmacist 访问发药统计页面", async ({ page }, testInfo) => {
     skipIfUserUnavailable(testInfo, "pharmacist");
     await login(page, "pharmacist01", "123456");
-    await page.goto(`${BASE}/#/pharmacy/dispenseStats`, { waitUntil: "networkidle" });
-    await page.waitForTimeout(1000);
+    await page.goto(`${BASE}/#/pharmacy/dispenseStats`, { waitUntil: "domcontentloaded" });
     await expect(page.getByText("发药统计").first()).toBeVisible({ timeout: 5000 });
     await expect(page.locator(".el-table").first()).toBeVisible({ timeout: 5000 });
   });
@@ -343,32 +318,28 @@ test.describe("业务页面渲染", () => {
   test("cashier 访问收费管理页面", async ({ page }, testInfo) => {
     skipIfUserUnavailable(testInfo, "cashier");
     await login(page, "cashier01", "123456");
-    await page.goto(`${BASE}/#/charge/chargeList`, { waitUntil: "networkidle" });
-    await page.waitForTimeout(1500);
+    await page.goto(`${BASE}/#/charge/chargeList`, { waitUntil: "domcontentloaded" });
     await expect(page.locator(".el-table, .el-card").first()).toBeVisible({ timeout: 5000 });
   });
 
   test("registrar 访问挂号员服务页面", async ({ page }, testInfo) => {
     skipIfUserUnavailable(testInfo, "registrar");
     await login(page, "registrar01", "123456");
-    await page.goto(`${BASE}/#/charge/registrarService`, { waitUntil: "networkidle" });
-    await page.waitForTimeout(1500);
+    await page.goto(`${BASE}/#/charge/registrarService`, { waitUntil: "domcontentloaded" });
     await expect(page.locator(".el-card, .el-form").first()).toBeVisible({ timeout: 5000 });
   });
 
   test("nurse 访问生命体征录入页面", async ({ page }, testInfo) => {
     skipIfUserUnavailable(testInfo, "nurse");
     await login(page, "nurse01", "123456");
-    await page.goto(`${BASE}/#/vitalsign/vitalSign`, { waitUntil: "networkidle" });
-    await page.waitForTimeout(1500);
+    await page.goto(`${BASE}/#/vitalsign/vitalSign`, { waitUntil: "domcontentloaded" });
     await expect(page.locator(".el-card, .el-form").first()).toBeVisible({ timeout: 5000 });
   });
 
   test("nurse 访问输液管理页面", async ({ page }, testInfo) => {
     skipIfUserUnavailable(testInfo, "nurse");
     await login(page, "nurse01", "123456");
-    await page.goto(`${BASE}/#/inpatient/infusion`, { waitUntil: "networkidle" });
-    await page.waitForTimeout(1000);
+    await page.goto(`${BASE}/#/inpatient/infusion`, { waitUntil: "domcontentloaded" });
     await expect(page.getByText("输液管理").first()).toBeVisible({ timeout: 5000 });
     await expect(page.locator(".el-table")).toBeVisible({ timeout: 5000 });
   });
@@ -376,8 +347,7 @@ test.describe("业务页面渲染", () => {
   test("nurse 访问注射管理页面", async ({ page }, testInfo) => {
     skipIfUserUnavailable(testInfo, "nurse");
     await login(page, "nurse01", "123456");
-    await page.goto(`${BASE}/#/inpatient/injection`, { waitUntil: "networkidle" });
-    await page.waitForTimeout(1000);
+    await page.goto(`${BASE}/#/inpatient/injection`, { waitUntil: "domcontentloaded" });
     await expect(page.getByText("注射管理").first()).toBeVisible({ timeout: 5000 });
     await expect(page.locator(".el-table")).toBeVisible({ timeout: 5000 });
   });
@@ -385,7 +355,7 @@ test.describe("业务页面渲染", () => {
   test("nurse 访问皮试管理页面", async ({ page }, testInfo) => {
     skipIfUserUnavailable(testInfo, "nurse");
     await login(page, "nurse01", "123456");
-    await page.goto(`${BASE}/#/inpatient/skinTest`, { waitUntil: "networkidle" });
+    await page.goto(`${BASE}/#/inpatient/skinTest`, { waitUntil: "domcontentloaded" });
     await expect(page.getByText("皮试管理").first()).toBeVisible({ timeout: 5000 });
     await expect(page.locator(".el-table")).toBeVisible({ timeout: 5000 });
   });
@@ -393,7 +363,7 @@ test.describe("业务页面渲染", () => {
   test("nurse 访问过敏标识页面", async ({ page }, testInfo) => {
     skipIfUserUnavailable(testInfo, "nurse");
     await login(page, "nurse01", "123456");
-    await page.goto(`${BASE}/#/inpatient/allergy`, { waitUntil: "networkidle" });
+    await page.goto(`${BASE}/#/inpatient/allergy`, { waitUntil: "domcontentloaded" });
     await expect(page.getByText("过敏标识").first()).toBeVisible({ timeout: 5000 });
     await expect(page.getByText("新增过敏标识")).toBeVisible({ timeout: 5000 });
     await expect(page.locator(".el-table")).toBeVisible({ timeout: 5000 });
@@ -402,7 +372,7 @@ test.describe("业务页面渲染", () => {
   test("nurse 访问交接班页面", async ({ page }, testInfo) => {
     skipIfUserUnavailable(testInfo, "nurse");
     await login(page, "nurse01", "123456");
-    await page.goto(`${BASE}/#/inpatient/shiftHandover`, { waitUntil: "networkidle" });
+    await page.goto(`${BASE}/#/inpatient/shiftHandover`, { waitUntil: "domcontentloaded" });
     await expect(page.getByText("交接班记录").first()).toBeVisible({ timeout: 5000 });
     await expect(page.getByText("提交交班")).toBeVisible({ timeout: 5000 });
     await expect(page.locator(".el-table")).toBeVisible({ timeout: 5000 });
@@ -411,7 +381,7 @@ test.describe("业务页面渲染", () => {
   test("nurse 访问配药核对页面", async ({ page }, testInfo) => {
     skipIfUserUnavailable(testInfo, "nurse");
     await login(page, "nurse01", "123456");
-    await page.goto(`${BASE}/#/inpatient/dispenseVerification`, { waitUntil: "networkidle" });
+    await page.goto(`${BASE}/#/inpatient/dispenseVerification`, { waitUntil: "domcontentloaded" });
     await expect(page.getByText("配药核对").first()).toBeVisible({ timeout: 5000 });
     await expect(page.locator(".el-table")).toBeVisible({ timeout: 5000 });
   });
@@ -419,7 +389,7 @@ test.describe("业务页面渲染", () => {
   test("pharmacist 访问特殊药品页面", async ({ page }, testInfo) => {
     skipIfUserUnavailable(testInfo, "pharmacist");
     await login(page, "pharmacist01", "123456");
-    await page.goto(`${BASE}/#/pharmacy/specialDrug`, { waitUntil: "networkidle" });
+    await page.goto(`${BASE}/#/pharmacy/specialDrug`, { waitUntil: "domcontentloaded" });
     await expect(page.getByText("特殊药品").first()).toBeVisible({ timeout: 5000 });
     await expect(page.getByText("提交登记")).toBeVisible({ timeout: 5000 });
     await expect(page.locator(".el-table")).toBeVisible({ timeout: 5000 });
@@ -428,7 +398,7 @@ test.describe("业务页面渲染", () => {
   test("cashier 访问收费项目页面", async ({ page }, testInfo) => {
     skipIfUserUnavailable(testInfo, "cashier");
     await login(page, "cashier01", "123456");
-    await page.goto(`${BASE}/#/charge/chargeItem`, { waitUntil: "networkidle" });
+    await page.goto(`${BASE}/#/charge/chargeItem`, { waitUntil: "domcontentloaded" });
     await expect(page.getByText("收费项目").first()).toBeVisible({ timeout: 5000 });
     await expect(page.locator(".el-table")).toBeVisible({ timeout: 5000 });
   });
@@ -436,16 +406,17 @@ test.describe("业务页面渲染", () => {
   test("registrar 访问窗口预约处理页面", async ({ page }, testInfo) => {
     skipIfUserUnavailable(testInfo, "registrar");
     await login(page, "registrar01", "123456");
-    await page.goto(`${BASE}/#/charge/windowAppointment`, { waitUntil: "networkidle" });
+    await page.goto(`${BASE}/#/charge/windowAppointment`, { waitUntil: "domcontentloaded" });
     await expect(page.getByText("窗口预约处理").first()).toBeVisible({ timeout: 5000 });
-    await expect(page.getByText("查看全部")).toBeVisible({ timeout: 5000 });
+    await expect(page.getByPlaceholder("按身份证号查询")).toBeEditable();
+    await expect(page.getByRole("button", { name: "查询", exact: true })).toBeEnabled();
     await expect(page.locator(".el-table")).toBeVisible({ timeout: 5000 });
   });
 
   test("lab technician 访问危急值报告", async ({ page }, testInfo) => {
     skipIfUserUnavailable(testInfo, "lab_technician");
     await login(page, "lab01", "123456");
-    await page.goto(`${BASE}/#/lab/labResult`, { waitUntil: "networkidle" });
+    await page.goto(`${BASE}/#/lab/labResult`, { waitUntil: "domcontentloaded" });
     await expect(page.getByRole("tab", { name: "危急值报告" })).toBeVisible({ timeout: 5000 });
     await expect(page.locator(".el-tabs").last()).toBeVisible({ timeout: 5000 });
   });
@@ -453,7 +424,7 @@ test.describe("业务页面渲染", () => {
   test("lab technician 访问检验套餐维护页面", async ({ page }, testInfo) => {
     skipIfUserUnavailable(testInfo, "lab_technician");
     await login(page, "lab01", "123456");
-    await page.goto(`${BASE}/#/lab/labPackage`, { waitUntil: "networkidle" });
+    await page.goto(`${BASE}/#/lab/labPackage`, { waitUntil: "domcontentloaded" });
     await expect(page.getByText("检验套餐维护").first()).toBeVisible({ timeout: 5000 });
     await expect(page.getByText("新增套餐")).toBeVisible({ timeout: 5000 });
     await expect(page.locator(".el-table")).toBeVisible({ timeout: 5000 });
@@ -462,7 +433,7 @@ test.describe("业务页面渲染", () => {
   test("lab technician 访问质控管理页面显示趋势图", async ({ page }, testInfo) => {
     skipIfUserUnavailable(testInfo, "lab_technician");
     await login(page, "lab01", "123456");
-    await page.goto(`${BASE}/#/lab/labQc`, { waitUntil: "networkidle" });
+    await page.goto(`${BASE}/#/lab/labQc`, { waitUntil: "domcontentloaded" });
     await expect(page.getByText("质控趋势图")).toBeVisible({ timeout: 5000 });
     await expect(page.getByText("录入质控品")).toBeVisible({ timeout: 5000 });
   });
@@ -470,7 +441,7 @@ test.describe("业务页面渲染", () => {
   test("doctor 访问停诊加号申请页面", async ({ page }, testInfo) => {
     skipIfUserUnavailable(testInfo, "doctor");
     await login(page, "doctor1", "doctor123");
-    await page.goto(`${BASE}/#/doctor/scheduleChange`, { waitUntil: "networkidle" });
+    await page.goto(`${BASE}/#/doctor/scheduleChange`, { waitUntil: "domcontentloaded" });
     await expect(page.getByText("停诊/加号申请").first()).toBeVisible({ timeout: 5000 });
     await expect(page.getByText("提交申请")).toBeVisible({ timeout: 5000 });
     await expect(page.locator(".el-table")).toBeVisible({ timeout: 5000 });
@@ -479,7 +450,7 @@ test.describe("业务页面渲染", () => {
   test("nurse 访问急诊分诊页面", async ({ page }, testInfo) => {
     skipIfUserUnavailable(testInfo, "nurse");
     await login(page, "nurse01", "123456");
-    await page.goto(`${BASE}/#/queue/emergencyTriage`, { waitUntil: "networkidle" });
+    await page.goto(`${BASE}/#/queue/emergencyTriage`, { waitUntil: "domcontentloaded" });
     await expect(page.getByText("急诊分诊").first()).toBeVisible({ timeout: 5000 });
     await expect(page.getByText("提交分诊")).toBeVisible({ timeout: 5000 });
     await expect(page.locator(".el-table")).toBeVisible({ timeout: 5000 });
@@ -488,7 +459,7 @@ test.describe("业务页面渲染", () => {
   test("nurse 访问抢救记录页面", async ({ page }, testInfo) => {
     skipIfUserUnavailable(testInfo, "nurse");
     await login(page, "nurse01", "123456");
-    await page.goto(`${BASE}/#/queue/emergencyRescue`, { waitUntil: "networkidle" });
+    await page.goto(`${BASE}/#/queue/emergencyRescue`, { waitUntil: "domcontentloaded" });
     await expect(page.getByText("抢救记录").first()).toBeVisible({ timeout: 5000 });
     await expect(page.getByText("记录事件")).toBeVisible({ timeout: 5000 });
     await expect(page.locator(".el-table")).toBeVisible({ timeout: 5000 });
@@ -497,7 +468,7 @@ test.describe("业务页面渲染", () => {
   test("nurse 访问留观管理页面", async ({ page }, testInfo) => {
     skipIfUserUnavailable(testInfo, "nurse");
     await login(page, "nurse01", "123456");
-    await page.goto(`${BASE}/#/queue/emergencyObservation`, { waitUntil: "networkidle" });
+    await page.goto(`${BASE}/#/queue/emergencyObservation`, { waitUntil: "domcontentloaded" });
     await expect(page.getByText("留观管理").first()).toBeVisible({ timeout: 5000 });
     await expect(page.getByText("登记留观")).toBeVisible({ timeout: 5000 });
     await expect(page.locator(".el-table")).toBeVisible({ timeout: 5000 });
@@ -506,7 +477,7 @@ test.describe("业务页面渲染", () => {
   test("nurse 访问绿色通道页面", async ({ page }, testInfo) => {
     skipIfUserUnavailable(testInfo, "nurse");
     await login(page, "nurse01", "123456");
-    await page.goto(`${BASE}/#/queue/emergencyGreenChannel`, { waitUntil: "networkidle" });
+    await page.goto(`${BASE}/#/queue/emergencyGreenChannel`, { waitUntil: "domcontentloaded" });
     await expect(page.getByText("绿色通道").first()).toBeVisible({ timeout: 5000 });
     await expect(page.getByText("提交绿色通道申请")).toBeVisible({ timeout: 5000 });
     await expect(page.locator(".el-table")).toBeVisible({ timeout: 5000 });
@@ -515,7 +486,7 @@ test.describe("业务页面渲染", () => {
   test("doctor 访问急诊病历页面", async ({ page }, testInfo) => {
     skipIfUserUnavailable(testInfo, "doctor");
     await login(page, "doctor1", "doctor123");
-    await page.goto(`${BASE}/#/queue/emergencyMedicalRecord`, { waitUntil: "networkidle" });
+    await page.goto(`${BASE}/#/queue/emergencyMedicalRecord`, { waitUntil: "domcontentloaded" });
     await expect(page.getByText("急诊病历").first()).toBeVisible({ timeout: 5000 });
     await expect(page.getByText("保存急诊病历")).toBeVisible({ timeout: 5000 });
     await expect(page.locator(".el-table")).toBeVisible({ timeout: 5000 });
@@ -524,7 +495,7 @@ test.describe("业务页面渲染", () => {
   test("nurse 访问入院护理评估页面", async ({ page }, testInfo) => {
     skipIfUserUnavailable(testInfo, "nurse");
     await login(page, "nurse01", "123456");
-    await page.goto(`${BASE}/#/vitalsign/nursingAssessment`, { waitUntil: "networkidle" });
+    await page.goto(`${BASE}/#/vitalsign/nursingAssessment`, { waitUntil: "domcontentloaded" });
     await expect(page.getByText("入院护理评估").first()).toBeVisible({ timeout: 5000 });
     await expect(page.getByText("保存评估")).toBeVisible({ timeout: 5000 });
     await expect(page.locator(".el-table")).toBeVisible({ timeout: 5000 });
@@ -533,7 +504,7 @@ test.describe("业务页面渲染", () => {
   test("nurse 访问护理计划页面", async ({ page }, testInfo) => {
     skipIfUserUnavailable(testInfo, "nurse");
     await login(page, "nurse01", "123456");
-    await page.goto(`${BASE}/#/vitalsign/nursingPlan`, { waitUntil: "networkidle" });
+    await page.goto(`${BASE}/#/vitalsign/nursingPlan`, { waitUntil: "domcontentloaded" });
     await expect(page.getByText("护理计划").first()).toBeVisible({ timeout: 5000 });
     await expect(page.getByText("保存护理计划")).toBeVisible({ timeout: 5000 });
     await expect(page.locator(".el-table")).toBeVisible({ timeout: 5000 });
@@ -542,7 +513,7 @@ test.describe("业务页面渲染", () => {
   test("nurse 访问危重护理记录页面", async ({ page }, testInfo) => {
     skipIfUserUnavailable(testInfo, "nurse");
     await login(page, "nurse01", "123456");
-    await page.goto(`${BASE}/#/vitalsign/criticalCareRecord`, { waitUntil: "networkidle" });
+    await page.goto(`${BASE}/#/vitalsign/criticalCareRecord`, { waitUntil: "domcontentloaded" });
     await expect(page.getByText("危重护理记录").first()).toBeVisible({ timeout: 5000 });
     await expect(page.getByText("记录危重护理")).toBeVisible({ timeout: 5000 });
     await expect(page.locator(".el-table")).toBeVisible({ timeout: 5000 });
@@ -551,9 +522,12 @@ test.describe("业务页面渲染", () => {
   test("nurse 访问手术护理记录页面", async ({ page }, testInfo) => {
     skipIfUserUnavailable(testInfo, "nurse");
     await login(page, "nurse01", "123456");
-    await page.goto(`${BASE}/#/vitalsign/surgeryNursingRecord`, { waitUntil: "networkidle" });
+    await page.goto(`${BASE}/#/vitalsign/surgeryNursingRecord`, { waitUntil: "domcontentloaded" });
     await expect(page.getByText("手术护理记录").first()).toBeVisible({ timeout: 5000 });
+    await expect(page.getByRole("combobox", { name: "手术排台" })).toBeVisible();
     await expect(page.getByText("保存手术护理记录")).toBeVisible({ timeout: 5000 });
+    await page.getByRole("button", { name: "保存手术护理记录" }).click();
+    await expect(page.getByText("请选择手术排台并填写核查内容")).toBeVisible();
     await expect(page.locator(".el-table")).toBeVisible({ timeout: 5000 });
   });
 });
@@ -561,21 +535,22 @@ test.describe("业务页面渲染", () => {
 test.describe("UI 布局完整性", () => {
   test("admin 登录后侧栏 logo 显示", async ({ page }) => {
     await login(page, "admin", "admin123");
-    await page.waitForTimeout(2000);
     await expect(page.getByRole("link", { name: "医院门诊信息管理系统" })).toBeVisible({ timeout: 5000 });
   });
 
   test("admin 登录后顶部导航有用户信息", async ({ page }) => {
     await login(page, "admin", "admin123");
-    await page.waitForTimeout(2000);
     await expect(page.locator(".navbar, .app-bar, .user-avatar").first()).toBeVisible({ timeout: 5000 });
   });
 
   test("admin 首页快捷入口可点击", async ({ page }) => {
     await login(page, "admin", "admin123");
-    await page.waitForTimeout(2000);
-    const quickBtns = page.locator(".shortcut-item, .quick-entry, .el-card");
-    expect(await quickBtns.count()).toBeGreaterThan(0);
+    const action = page.getByRole("region", { name: "快捷入口" }).getByRole("button").first();
+    await expect(action).toBeEnabled();
+    const home = page.url();
+    await action.click();
+    await expect(page).not.toHaveURL(home);
+    await expect(page).not.toHaveURL(/#\/(401|404|login)/);
   });
 });
 
@@ -583,11 +558,10 @@ test.describe("响应式布局", () => {
   test("mobile 视口下侧边栏折叠", async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });
     await login(page, "admin", "admin123");
-    await page.waitForTimeout(2000);
-    // 移动端菜单不应全部显示为展开状态
-    const sidebar = page.locator(".el-menu-item");
-    // 至少 page 没有崩溃即可
-    await expect(page.locator("body")).toBeVisible();
+    const mobile = page.locator(".hoim-wrapper.mobile");
+    await expect(mobile.locator(".is-collapse-main")).toBeVisible();
+    await expect(mobile.locator(".mask")).toHaveCount(0);
     await page.setViewportSize({ width: 1440, height: 900 });
+    await expect(mobile).toHaveCount(0);
   });
 });

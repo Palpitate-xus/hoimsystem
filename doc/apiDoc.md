@@ -2,7 +2,9 @@
 
 > **范围说明**：本文档覆盖核心模块接口的入参/响应/错误码详解。全量 **1,098** 个路由方法及角色权限矩阵见 [api-rbac-matrix.md](api-rbac-matrix.md)（由 `fastapi_be/scripts/generate_rbac_matrix.py` 自动生成）。两文档冲突时以 RBAC 矩阵与代码为准。
 
-baseURL：`/api`
+[工作站看板和跟进](#工作站看板与协作) · [模型与任务](ai-guide.md) · [院内 Agent 与 MCP](../hospital_agent/README.md) · [外部回调](integration-guide.md)
+
+基础路径为 `/api`。开发环境可从 [Swagger](http://127.0.0.1:8000/docs) 查看请求结构。
 
 通用响应格式：
 

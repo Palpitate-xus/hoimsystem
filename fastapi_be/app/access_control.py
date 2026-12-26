@@ -28,6 +28,25 @@ ROLE_LABELS = {
 ESSENTIAL = {"POST /api/userInfo", "POST /api/logout", "GET /api/access/me"}
 
 
+# The local stdio bridge intersects these grants with the actual endpoint and
+# AI permissions on each call. A bridge grant cannot authorize an HTTP request.
+_STAFF = {"admin", "super_admin"}
+_DOCTORS = {"doctor", "director"}
+_CLINICAL = _STAFF | _DOCTORS | {"nurse"}
+_SUMMARY = _DOCTORS | {"super_admin", "nurse"}
+MCP_TOOLS = {
+    "list_outpatient_records": ("查看门诊病历清单", _DOCTORS),
+    "list_inpatient_orders": ("查看住院医嘱", _CLINICAL),
+    "list_admissions": ("查看在院患者", _CLINICAL),
+    "list_nursing_records": ("查看护理记录", _STAFF | {"nurse"}),
+    "list_imaging_orders": ("查看影像检查清单", _STAFF | _DOCTORS | {"lab_technician"}),
+    "list_lab_results": ("查看检验结果", _STAFF | {"lab_technician"}),
+    "list_pharmacy_queue": ("查看药房处方队列", _STAFF | {"pharmacist"}),
+    "propose_summary": ("发起就诊摘要草稿", _SUMMARY),
+    "read_summary": ("读取就诊摘要草稿", _SUMMARY),
+}
+
+
 def permission_code(method, path):
     return f"{method.upper()} {path}"
 
@@ -71,6 +90,18 @@ def permission_catalog():
             "path": spec.key,
             "default_roles": sorted(set(spec.default_roles) | {"super_admin"}),
             "action": "execute",
+        }
+    for name, (label, roles) in MCP_TOOLS.items():
+        code = "MCP " + name
+        items[code] = {
+            "code": code,
+            "label": label,
+            "module": "hospital_agent",
+            "module_label": "院内 Agent 工具",
+            "method": "MCP",
+            "path": name,
+            "default_roles": sorted(roles),
+            "action": "execute" if name == "propose_summary" else "read",
         }
     from app.privacy import FULL_PATIENT_IDENTITY_ROLES
 

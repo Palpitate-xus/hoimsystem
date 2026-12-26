@@ -193,3 +193,26 @@ async def test_policy_audit_is_paginated_and_records_changed_subject(async_clien
     assert data["total"] == 1 and data["list"][0]["subject"] == "role:doctor"
     detail = json.loads(data["list"][0]["detail"])
     assert detail["before"]["allowed_permissions"] is None and detail["after"]["allowed_permissions"] == []
+
+
+@pytest.mark.asyncio
+async def test_agent_tool_grants_are_independent_of_source_reads(async_client, seed_data, auth_headers):
+    administrator = auth_headers(seed_data["super_admin_user"].username)
+    doctor = auth_headers(seed_data["doctor_user"].username)
+    code = "MCP list_admissions"
+    source = "GET /api/admission/getInpatientList"
+
+    async def snapshot():
+        response = await async_client.get("/api/access/me", headers=doctor)
+        assert response.status_code == 200
+        return set(response.json()["data"]["permission_codes"])
+
+    assert {code, source}.issubset(await snapshot())
+    assert "MCP list_pharmacy_queue" not in await snapshot()
+    assert not any(code.startswith("MCP ") for code in base_permissions("patient"))
+    saved = await write(async_client, administrator, "role", "doctor", [source])
+    assert saved.status_code == 200
+    current = await snapshot()
+    assert source in current and code not in current
+    invalid = await write(async_client, administrator, "role", "doctor", ["MCP list_pharmacy_queue"], version=1)
+    assert invalid.status_code == 422

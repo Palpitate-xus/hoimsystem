@@ -1,10 +1,11 @@
 import datetime
 import math
 import traceback
+from typing import Annotated
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Query
 from sqlalchemy import or_
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload, selectinload
 from sqlalchemy.orm.attributes import set_committed_value
 
 from app.ai.inventory_write_guard import current_inventory_rows, lock_inventory_write
@@ -13,6 +14,8 @@ from app.dependencies import NURSING_ROLES, PHARMACY_ROLES, User, require_roles
 from app.medication_data import medication_fields
 from app.models import (
     DispenseVerification,
+    Doctor,
+    Patient,
     Pharmaceutical,
     PharmaceuticalBatch,
     PharmaceuticalStockLedger,
@@ -123,9 +126,36 @@ def get_batch_ledger(
 
 
 @router.get("/pharmacy/dispenseList")
-def get_dispense_list(keyword: str | None = None, page: int | None = None, page_size: int | None = None, current_user: User = Depends(require_roles(*PHARMACY_ROLES)), db: Session = Depends(get_db)):
-    query = db.query(Prescription).filter(Prescription.status.in_([0, 1, 2]))
-    prescriptions, total = paginate(query, page, page_size)
+def get_dispense_list(
+    keyword: str | None = None,
+    page: int | None = None,
+    page_size: int | None = None,
+    current_user: User = Depends(require_roles(*PHARMACY_ROLES)),
+    db: Session = Depends(get_db),
+    station_status: int | None = None,
+    station_record_id: Annotated[str | None, Query(strict=True, pattern=r"^[A-Za-z0-9_-]{1,36}$")] = None,
+):
+    query = (
+        db.query(Prescription)
+        .filter(Prescription.status.in_([0, 1, 2]))
+        .options(joinedload(Prescription.patient), joinedload(Prescription.doctor), selectinload(Prescription.pre_phas).joinedload(PrePha.pharmaceutical))
+    )
+    if station_record_id is not None:
+        query = query.filter(Prescription.prescription_id == station_record_id)
+    if station_status is not None:
+        query = query.filter(Prescription.status == station_status)
+    term = (keyword or "").strip()
+    if term:
+        # Keep pagination at prescription level even when several drugs match.
+        query = query.filter(
+            or_(
+                Prescription.prescription_id.icontains(term, autoescape=True),
+                Prescription.patient.has(Patient.name.icontains(term, autoescape=True)),
+                Prescription.doctor.has(Doctor.name.icontains(term, autoescape=True)),
+                Prescription.pre_phas.any(PrePha.pharmaceutical.has(Pharmaceutical.name.icontains(term, autoescape=True))),
+            )
+        )
+    prescriptions, total = paginate(query.order_by(Prescription.create_time.desc(), Prescription.prescription_id.desc()), page, page_size)
     data = []
     for item in prescriptions:
         phas = []
@@ -149,11 +179,8 @@ def get_dispense_list(keyword: str | None = None, page: int | None = None, page_
                 "create_time": (item.create_time.strftime("%Y-%m-%d %H:%M:%S") if item.create_time else None),
             }
         )
-    if keyword:
-        kw = keyword.lower()
-        data = [item for item in data if any(kw in str(val).lower() for val in item.values())]
     result = {"code": 200, "msg": "success", "data": data}
-    if page and page_size:
+    if page is not None or page_size is not None:
         result["total"] = total
     return result
 

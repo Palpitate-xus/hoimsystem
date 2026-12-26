@@ -1,0 +1,543 @@
+﻿套件,文件或类,用例,结果,耗时毫秒
+MCP,test_benchmark.BenchmarkTests,test_audit_requires_unique_complete_pairs_and_expected_denials,passed,
+MCP,test_benchmark.BenchmarkTests,test_nearest_rank_includes_failures_but_throughput_excludes_them,passed,
+MCP,test_bridge.ConfigurationTests,test_endpoint_validation,passed,
+MCP,test_bridge.ConfigurationTests,test_invalid_allowlist_does_not_enable_everything,passed,
+MCP,test_bridge.ConfigurationTests,test_private_regular_audit_destination_required,passed,
+MCP,test_bridge.ProtocolTests,test_deny_revoked_invalid_and_redirected_requests,passed,
+MCP,test_bridge.ProtocolTests,test_encounter_bound_summary_without_cross_run_access,passed,
+MCP,test_bridge.ProtocolTests,test_rate_limit_inconsistent_total_and_unavailable_audit,passed,
+MCP,test_bridge.ProtocolTests,test_read_only_discovery_projection_and_digest,passed,
+MCP,test_bridge.ProtocolTests,test_summary_lost_acknowledgement_does_not_repeat_submission,passed,
+MCP,test_bridge.ProtocolTests,test_watch_cli_reaps_child_when_stopped,passed,
+MCP,test_bridge.ProtocolTests,test_watch_stops_on_expired_token,passed,
+MCP,test_bridge.ProtocolTests,test_watch_suppresses_initial_and_unchanged_totals_and_exits_on_scope_change,passed,
+MCP,test_digest_cli.CLITests,test_failure_exits_and_never_prints_partial_data,passed,
+MCP,test_digest_cli.CLITests,test_single_run_unchanged,passed,
+MCP,test_digest_cli.CLITests,test_watch_bounds_and_single_run_flags,passed,
+Node,scripts/access-authorization.test.cjs,403 and access policy SSE coalesce a snapshot refresh without replaying the original request,passed,3.574
+Node,scripts/access-authorization.test.cjs,a delayed permission refresh cannot attach a previous token or user authorization,passed,5.64
+Node,scripts/access-authorization.test.cjs,an access-denied notification from a previous stream token cannot refresh a replacement login,passed,2.469
+Node,scripts/access-authorization.test.cjs,an authorization refresh from a replaced token never updates routes,passed,3.44
+Node,scripts/access-authorization.test.cjs,identity mutations and logout remove a previous authorization snapshot,passed,7.919
+Node,scripts/access-authorization.test.cjs,late userInfo and malformed authorization cannot restore an old session,passed,4.883
+Node,scripts/access-authorization.test.cjs,legacy role-only sessions do not start a new authorization transport on a denied request,passed,3.078
+Node,scripts/access-authorization.test.cjs,route store filters visible menus by the snapshot while guarded route names remain resolvable,passed,4.367
+Node,scripts/access-authorization.test.cjs,the actual router guard blocks denied registered routes and denied ancestors,passed,10.448
+Node,scripts/access-authorization.test.cjs,userInfo retains legacy role identity separately from effective API permissions,passed,8.642
+Node,scripts/ai-document-draft.test.cjs,clinical document tasks have a separate copy policy from patient answers and native extraction,passed,1.754
+Node,scripts/ai-document-draft.test.cjs,missing clinical sections never silently fall back to summaries or warning text,passed,1.361
+Node,scripts/ai-document-draft.test.cjs,"only selected clinical sections enter the clipboard, with original text and order preserved",passed,1.255
+Node,scripts/ai-document-draft.test.cjs,"review requirements remain explicit, distinct and unchanged outside the copied body",passed,0.525
+Node,scripts/clinical-events.test.cjs,a late forbidden response from a replaced token cannot stop or notify the new stream,passed,4.812
+Node,scripts/clinical-events.test.cjs,"actual stream stops on 401, notifies the snapshot refresh once and schedules no reconnect",passed,12.701
+Node,scripts/clinical-events.test.cjs,"actual stream stops on 403, notifies the snapshot refresh once and schedules no reconnect",passed,4.544
+Node,scripts/clinical-events.test.cjs,manual stop suppresses a delayed access-denied notification,passed,8.656
+Node,scripts/clinical-events.test.cjs,transient transport failure retains the existing bounded reconnect delay,passed,4.859
+Node,scripts/dependency-compatibility.test.cjs,schema-utils resolves URI references and still rejects invalid nested configuration,passed,315.242
+Node,scripts/dependency-compatibility.test.cjs,the archive command packages complete nested Unicode files and excludes its own output,passed,603.745
+Node,scripts/dependency-compatibility.test.cjs,"the installed watcher reports file creation, content changes and removal, then closes",passed,189.002
+Node,scripts/element-plus-style-entry.test.cjs,CommonJS dynamic namespace fails closed,passed,0.936
+Node,scripts/element-plus-style-entry.test.cjs,HTML template and service directives,passed,20.699
+Node,scripts/element-plus-style-entry.test.cjs,JSX and static render aliases,passed,5.682
+Node,scripts/element-plus-style-entry.test.cjs,Sass library import fails closed,passed,0.435
+Node,scripts/element-plus-style-entry.test.cjs,a library style module cannot execute code during generation,passed,6.002
+Node,scripts/element-plus-style-entry.test.cjs,current complete source scan preserves each literal el tag independently,passed,7531.218
+Node,scripts/element-plus-style-entry.test.cjs,deep component and direct CSS imports are preserved,passed,28.11
+Node,scripts/element-plus-style-entry.test.cjs,default whole install fails closed,passed,0.619
+Node,scripts/element-plus-style-entry.test.cjs,direct named component render,passed,1.345
+Node,scripts/element-plus-style-entry.test.cjs,external script fails closed,passed,1.13
+Node,scripts/element-plus-style-entry.test.cjs,external template fails closed,passed,0.336
+Node,scripts/element-plus-style-entry.test.cjs,four services and named aliases,passed,15.96
+Node,scripts/element-plus-style-entry.test.cjs,lazy component import fails closed,passed,0.55
+Node,scripts/element-plus-style-entry.test.cjs,namespace import fails closed,passed,1.06
+Node,scripts/element-plus-style-entry.test.cjs,"real installed child dependency closure includes select, tree and checkbox styles",passed,9.138
+Node,scripts/element-plus-style-entry.test.cjs,reviewed current dynamic selector cannot change its script silently,passed,24.152
+Node,scripts/element-plus-style-entry.test.cjs,script-only reexport,passed,2.224
+Node,scripts/element-plus-style-entry.test.cjs,static component selector,passed,7.369
+Node,scripts/element-plus-style-entry.test.cjs,unclassified package entry fails closed,passed,5.013
+Node,scripts/element-plus-style-entry.test.cjs,unknown dynamic render fails closed,passed,1.892
+Node,scripts/element-plus-style-entry.test.cjs,unknown dynamic template fails closed,passed,2.173
+Node,scripts/element-plus-style-entry.test.cjs,unknown installed component and path escape are refused,passed,5.635
+Node,scripts/handle-routes-regression.test.cjs,actual converter resolves ./views/index/index.vue,passed,2.345
+Node,scripts/handle-routes-regression.test.cjs,actual converter resolves /views/index/index.vue,passed,2.214
+Node,scripts/handle-routes-regression.test.cjs,actual converter resolves @/views/index/index,passed,10.007
+Node,scripts/handle-routes-regression.test.cjs,actual converter resolves @/views/inpatient/surgery.vue,passed,1.405
+Node,scripts/handle-routes-regression.test.cjs,actual converter resolves index/index,passed,1.985
+Node,scripts/handle-routes-regression.test.cjs,actual converter resolves system/aiManagement,passed,2.006
+Node,scripts/handle-routes-regression.test.cjs,actual converter resolves views/index/index,passed,7.135
+Node,scripts/handle-routes-regression.test.cjs,actual converter resolves views/system/aiManagement.vue,passed,1.655
+Node,scripts/handle-routes-regression.test.cjs,all actual mock menu strings preserve loading or their existing 404 fallback,passed,11.67
+Node,scripts/handle-routes-regression.test.cjs,an actual rejected page load awaits the original 404 fallback,passed,6.462
+Node,scripts/handle-routes-regression.test.cjs,effective policy removes denied route names and empty parent menus without mutating defaults,passed,2.06
+Node,scripts/handle-routes-regression.test.cjs,empty and nested menus retain metadata and remove null children,passed,2.843
+Node,scripts/handle-routes-regression.test.cjs,layout sentinels retain their existing imports,passed,3.687
+Node,scripts/handle-routes-regression.test.cjs,malformed components use the original parse-failure fallback,passed,3.442
+Node,scripts/handle-routes-regression.test.cjs,original role filtering remains the intersection of real ancestor/child menus,passed,18.792
+Node,scripts/public-interface-extension.test.cjs,actual production pool loader verifies build bindings and retains every runtime text while omitting only build metadata,passed,671.357
+Node,scripts/public-interface-extension.test.cjs,all extension lookups are exact and invalid indexes never coerce or fall back to another record,passed,1.505
+Node,scripts/public-interface-extension.test.cjs,an extension module uses its own actual reader and exact strings after the real Babel result hook,passed,30.856
+Node,scripts/public-interface-extension.test.cjs,both independently bounded public records retain their complete source text and original bytes,passed,5732.677
+Node,scripts/public-interface-extension.test.cjs,each record rejects another group or stale source identities before authorizing string indexes,passed,36.408
+Node,scripts/public-interface-text-pool.test.cjs,every shared runtime lookup preserves its original complete string and rejects non-indices,passed,3.195
+Node,scripts/public-interface-text-pool.test.cjs,"stale source bindings, duplicate text or unordered values fail the closed pool check",passed,67.374
+Node,scripts/public-interface-text-pool.test.cjs,the complete generated pool equals all selected public source literals with current source bindings,passed,12083.707
+Node,scripts/public-interface-text.test.cjs,API contract strings keep exact runtime values while Vue ASCII component names stay static,passed,13.667
+Node,scripts/public-interface-text.test.cjs,"ASCII API import, require resolution and bundler URL dependencies keep literal arguments",passed,8.02
+Node,scripts/public-interface-text.test.cjs,a shared pool returns complete strings without coercion and leaves unknown compiled literals intact,passed,11.557
+Node,scripts/public-interface-text.test.cjs,canonical Babel loader remains directly discoverable by existing isolated harnesses,passed,520.782
+Node,scripts/public-interface-text.test.cjs,"compiled interface strings preserve runtime value, CRLF, BOM, supplementary characters and repeated identity",passed,91.669
+Node,scripts/public-interface-text.test.cjs,"import sources, export sources and object keys retain static grammar",passed,9.195
+Node,scripts/public-interface-text.test.cjs,"module requests, URL assets and named module keys keep their static grammar",passed,8.608
+Node,scripts/public-interface-text.test.cjs,other source and clinical modules cannot use the interface loader,passed,2.128
+Node,scripts/public-interface-text.test.cjs,"public strings are inert data, including HTML and code-like quotes",passed,13.064
+Node,scripts/public-interface-text.test.cjs,shared text is callable before module initialization in a circular import,passed,20.062
+Node,scripts/schema-data-document.test.cjs,development loader remains synchronous and inlines the same complete schema data,passed,43.759
+Node,scripts/schema-data-document.test.cjs,every whole generated contract retains original UTF8 bytes and complete constraints through the inert document,passed,1376.936
+Node,scripts/schema-data-document.test.cjs,"loader and HTML plugin move data only, preserve ordinary assets and reject damaged build records",passed,78.381
+Node,scripts/schema-data-document.test.cjs,refuse the whole static registry or record on binding,passed,28.581
+Node,scripts/schema-data-document.test.cjs,refuse the whole static registry or record on duplicate,passed,31.246
+Node,scripts/schema-data-document.test.cjs,refuse the whole static registry or record on encoded_sha,passed,32.032
+Node,scripts/schema-data-document.test.cjs,refuse the whole static registry or record on missing,passed,37.67
+Node,scripts/schema-data-document.test.cjs,refuse the whole static registry or record on non_ascii,passed,28.912
+Node,scripts/schema-data-document.test.cjs,refuse the whole static registry or record on record_extra,passed,24.984
+Node,scripts/schema-data-document.test.cjs,refuse the whole static registry or record on registry_extra,passed,25.693
+Node,scripts/schema-data-document.test.cjs,refuse the whole static registry or record on short,passed,30.141
+Node,scripts/schema-data-document.test.cjs,synchronous SHA matches independent native crypto across block boundaries and the full byte cap,passed,109.708
+Node,scripts/shared-icon-components.test.cjs,"all installed named exports preserve component identity, default SVG attributes and caller attributes exactly once",passed,255.524
+Node,scripts/static-contract-data.test.cjs,arbitrary resource paths never enter the public document,passed,2.261
+Node,scripts/static-contract-data.test.cjs,complete public source bytes and its exact compiled contract survive src/api/ai/chargeReconciliationFixedPolicy.json,passed,13.755
+Node,scripts/static-contract-data.test.cjs,complete public source bytes and its exact compiled contract survive src/api/ai/chargeReconciliationUiFixed.json,passed,24.03
+Node,scripts/static-contract-data.test.cjs,complete public source bytes and its exact compiled contract survive src/api/ai/codingFixedPolicy.json,passed,16.945
+Node,scripts/static-contract-data.test.cjs,complete public source bytes and its exact compiled contract survive src/api/ai/documentChangeFixed.json,passed,28.125
+Node,scripts/static-contract-data.test.cjs,complete public source bytes and its exact compiled contract survive src/api/ai/documentExtractionFixed.json,passed,23.957
+Node,scripts/static-contract-data.test.cjs,complete public source bytes and its exact compiled contract survive src/api/ai/drugLabelSourcePolicy.json,passed,7.957
+Node,scripts/static-contract-data.test.cjs,complete public source bytes and its exact compiled contract survive src/api/ai/drugLabelTaskFixed.json,passed,24.557
+Node,scripts/static-contract-data.test.cjs,complete public source bytes and its exact compiled contract survive src/api/ai/drugLabelTaskSchemaLinks.json,passed,9.584
+Node,scripts/static-contract-data.test.cjs,complete public source bytes and its exact compiled contract survive src/api/ai/inventoryFixedPolicy.json,passed,18.334
+Node,scripts/static-contract-data.test.cjs,complete public source bytes and its exact compiled contract survive src/api/ai/rcaEvidenceFixed.json,passed,18.4
+Node,scripts/static-contract-data.test.cjs,complete public source bytes and its exact compiled contract survive src/api/ai/researchVariableSourceColumns.json,passed,13.294
+Node,scripts/static-contract-data.test.cjs,complete public source bytes and its exact compiled contract survive src/api/ai/researchVariableTaskFixed.json,passed,45.599
+Node,scripts/static-contract-data.test.cjs,complete public source bytes and its exact compiled contract survive src/api/ai/supplyFixedPolicy.json,passed,23.706
+Node,scripts/static-contract-data.test.cjs,complete public source bytes and its exact compiled contract survive src/api/ai/surgeryFixedPolicy.json,passed,31.667
+Node,scripts/static-contract-data.test.cjs,complete public source bytes and its exact compiled contract survive src/api/ai/surgeryScenarioFields.json,passed,6.786
+Node,scripts/static-contract-data.test.cjs,complete public source bytes and its exact compiled contract survive src/api/bedFixedPolicy.json,passed,811.267
+Node,scripts/static-contract-data.test.cjs,complete public source bytes and its exact compiled contract survive src/api/iconGallery.json,passed,41.465
+Node,scripts/static-contract-data.test.cjs,complete public source bytes and its exact compiled contract survive src/api/publicInterfaceExtensionTextPool.json,passed,331.717
+Node,scripts/static-contract-data.test.cjs,complete public source bytes and its exact compiled contract survive src/api/publicInterfaceTextPool.json,passed,1037.942
+Node,scripts/static-contract-data.test.cjs,schema registry contract stays closed independently of general static JSON storage,passed,9.053
+Node,scripts/static-contract-data.test.cjs,"storage rejects malformed UTF8 JSON, oversized original bytes and incomplete JSON",passed,0.801
+Node,tests/accessAudit.test.cjs,empty explicit policies still show scope and activation changes and have no permission deltas,passed,0.34
+Node,tests/accessAudit.test.cjs,large audit summaries stay bounded while complete original values and actual permission changes survive,passed,7.635
+Node,tests/accessAudit.test.cjs,legacy records retain their full raw detail even when no structured comparison exists,passed,0.817
+Node,tests/accessAudit.test.cjs,summarizing a frozen audit object does not mutate its policies or permission order,passed,3.526
+Node,tests/accessAudit.test.cjs,禁止全部业务 → 继承 preserves inherited versus explicit policies without inventing historical effective grants,passed,0.23
+Node,tests/accessAudit.test.cjs,继承 → 禁止全部业务 preserves inherited versus explicit policies without inventing historical effective grants,passed,0.646
+Node,tests/accessAudit.test.cjs,继承 → 自定义 1 项 preserves inherited versus explicit policies without inventing historical effective grants,passed,0.282
+Node,tests/accessAudit.test.cjs,自定义 1 项 → 继承 preserves inherited versus explicit policies without inventing historical effective grants,passed,0.23
+Node,tests/accessRouteMap.test.cjs,backend route map covers every actual titled route and keeps basic or public pages ungated,passed,5.738
+Node,tests/accessRouteMap.test.cjs,"every mapped permission has AST evidence in the actual page, imported API function or child component",passed,2628.322
+Node,tests/accessRouteMap.test.cjs,every route permission exists in the protected backend METHOD + path catalog,passed,2.214
+Node,tests/accessRouteMap.test.cjs,pages using public endpoints retain their original role boundaries without an ungrantable permission gate,passed,10.786
+Node,tests/accessRouteMap.test.cjs,primary business lists remain the gate when auxiliary patient and department directories are allowed,passed,0.82
+Node,tests/actionConfirmations.test.cjs,canceling an empty custom permission policy (cancel) makes no save request,passed,88.831
+Node,tests/actionConfirmations.test.cjs,canceling an empty custom permission policy (close) makes no save request,passed,11.113
+Node,tests/actionConfirmations.test.cjs,canceling spreadsheet import (cancel) makes no import request,passed,60.08
+Node,tests/actionConfirmations.test.cjs,canceling spreadsheet import (close) makes no import request,passed,7.265
+Node,tests/actionConfirmations.test.cjs,canceling unmasked handleExport (cancel) sends no export request or download,passed,5.821
+Node,tests/actionConfirmations.test.cjs,canceling unmasked handleExport (close) sends no export request or download,passed,3.743
+Node,tests/actionConfirmations.test.cjs,canceling unmasked handleExportPackage (cancel) sends no export request or download,passed,2.926
+Node,tests/actionConfirmations.test.cjs,canceling unmasked handleExportPackage (close) sends no export request or download,passed,2.423
+Node,tests/actionConfirmations.test.cjs,confirmed empty permission policy saves the exact explicit empty policy,passed,8.107
+Node,tests/actionConfirmations.test.cjs,confirmed spreadsheet import submits the selected entity and exact file,passed,7.751
+Node,tests/actionConfirmations.test.cjs,confirmed unmasked handleExport preserves its selected export payload,passed,4.783
+Node,tests/actionConfirmations.test.cjs,confirmed unmasked handleExportPackage preserves its selected export payload,passed,2.938
+Node,tests/actionConfirmations.test.cjs,inherited and nonempty policies keep their existing payloads without empty-policy confirmation,passed,16.52
+Node,tests/actionConfirmations.test.cjs,masked handleExport proceeds without the unmasked-data confirmation,passed,3.067
+Node,tests/actionConfirmations.test.cjs,masked handleExportPackage proceeds without the unmasked-data confirmation,passed,2.537
+Node,tests/adminDirectorySearch.test.cjs,departmentManagement: current failures clear stale results and old failures cannot clear newer results,passed,8.255
+Node,tests/adminDirectorySearch.test.cjs,departmentManagement: late previous search cannot replace current rows or total,passed,7.736
+Node,tests/adminDirectorySearch.test.cjs,departmentManagement: server paging and independent remote search preserve edit IDs,passed,20.01
+Node,tests/adminDirectorySearch.test.cjs,doctorManagement: current failures clear stale results and old failures cannot clear newer results,passed,9.069
+Node,tests/adminDirectorySearch.test.cjs,doctorManagement: late previous search cannot replace current rows or total,passed,7.772
+Node,tests/adminDirectorySearch.test.cjs,doctorManagement: server paging and independent remote search preserve edit IDs,passed,110.032
+Node,tests/adminDirectorySearch.test.cjs,notice edits preserve recipient arrays and exclude directory-only fields,passed,9.211
+Node,tests/adminDirectorySearch.test.cjs,noticeManagement uses the server total and resets the page on search,passed,11.326
+Node,tests/adminDirectorySearch.test.cjs,patient edits send numeric sex and omit hidden or unrelated fields,passed,5.936
+Node,tests/adminDirectorySearch.test.cjs,patientManagement uses the server total and resets the page on search,passed,11.511
+Node,tests/admissionSelection.test.cjs,leaving the page invalidates pending patient selection,passed,5.21
+Node,tests/admissionSelection.test.cjs,only an authorized directory can activate a handoff and a revoked selection is cleared immediately,passed,28.552
+Node,tests/admissionSelection.test.cjs,rapidly switching A to B to A rejects late results from both prior selections,passed,2.922
+Node,tests/admissionSelection.test.cjs,same-name patients and other admissions cannot appear in a selected execution list,passed,6.346
+Node,tests/aiAssistantSession.test.cjs,an old source owner cannot invalidate a newer patient session,passed,0.511
+Node,tests/aiAssistantSession.test.cjs,an own prototype-looking input field stays data and cannot modify object prototypes,passed,0.797
+Node,tests/aiAssistantSession.test.cjs,business context is a detached snapshot of permitted props only,passed,2.674
+Node,tests/aiAssistantSession.test.cjs,close destroys context and presentation state and a later open starts fresh,passed,0.794
+Node,tests/aiAssistantSession.test.cjs,cyclic business packets can be snapshotted and compared without retaining the caller object,passed,0.736
+Node,tests/aiAssistantSession.test.cjs,minimizing and restoring preserve the exact active generation and input snapshot,passed,0.32
+Node,tests/aiAssistantSession.test.cjs,opening another business record replaces rather than merges all previous context,passed,0.631
+Node,tests/aiAssistantSession.test.cjs,presentation controls cannot recreate a closed session,passed,0.505
+Node,tests/aiAssistantSession.test.cjs,"source comparisons distinguish missing bindings, explicit null, undefined and array types",passed,0.72
+Node,tests/aiAssistantSession.test.cjs,"source snapshots preserve explicit undefined, null, zero, false and Unicode",passed,0.361
+Node,tests/aiDedicatedPanel.test.cjs,ambiguous references keep the existing panel until a single source remains,passed,1.672
+Node,tests/aiDedicatedPanel.test.cjs,an explicit feature takes precedence over initial references,passed,6.975
+Node,tests/aiDedicatedPanel.test.cjs,research variable batches and document drafts remain in their own workflows,passed,3.361
+Node,tests/aiDirectorySearchFailure.test.cjs,"grants: reject failed searches, ignore old failures and invalidate same-role authorization",passed,46.547
+Node,tests/aiDirectorySearchFailure.test.cjs,"knowledge: reject failed searches, ignore old failures and invalidate same-role authorization",passed,235.989
+Node,tests/aiError.test.cjs,authorization failures distinguish expired login from insufficient permission,passed,3.883
+Node,tests/aiError.test.cjs,binary API failures decode only structured safe messages,passed,0.532
+Node,tests/aiError.test.cjs,known terminal failures are actionable without changing the task object,passed,0.548
+Node,tests/aiError.test.cjs,provider HTTP and attempt diagnostics remain separate from the readable failure,passed,0.808
+Node,tests/aiError.test.cjs,safe backend guidance for INCOMPLETE_RESPONSE takes priority over generic code mappings: 模型输出未完成，请管理员提高输出上限后重新提交。,passed,0.291
+Node,tests/aiError.test.cjs,safe backend guidance for INVALID_PROVIDER_RESPONSE takes priority over generic code mappings: 模型未返回合格的结构化输出，请检查结构化输出设置。,passed,0.582
+Node,tests/aiError.test.cjs,safe backend guidance for PROVIDER_HTTP_ERROR takes priority over generic code mappings: 模型服务拒绝请求（HTTP 400，已尝试 1/3 次），请检查模型参数和接口格式。,passed,0.438
+Node,tests/aiError.test.cjs,safe backend guidance for PROVIDER_HTTP_ERROR takes priority over generic code mappings: 模型服务账单异常（HTTP 402，已尝试 1/3 次），请管理员核对账单。,passed,0.431
+Node,tests/aiError.test.cjs,safe backend messages take precedence over Axios implementation text,passed,0.96
+Node,tests/aiError.test.cjs,"safe guidance is bounded, and application authentication status still takes priority",passed,0.343
+Node,tests/aiError.test.cjs,submission fingerprints retain scope and values while ignoring JSON object property order,passed,0.642
+Node,tests/aiError.test.cjs,technical exceptions and credential-bearing upstream text never become visible messages,passed,0.347
+Node,tests/aiFavorites.test.cjs,an unavailable browser store and an anonymous session are handled without exceptions,passed,0.645
+Node,tests/aiFavorites.test.cjs,favorites persist for one account and are separate across accounts and role changes,passed,5.579
+Node,tests/aiFavorites.test.cjs,invalid stored values do not become task selections,passed,1.167
+Node,tests/aiFeatureSearch.test.cjs,"Chinese names, numbers, padded numbers and literal English keys find existing features",passed,3.722
+Node,tests/aiFeatureSearch.test.cjs,common abbreviations and business synonyms cover tasks whose names omit them,passed,4.779
+Node,tests/aiFeatureSearch.test.cjs,empty and cleared searches restore every group while unmatched literal text returns none,passed,0.495
+Node,tests/aiFeatureSearch.test.cjs,"input, deliverable and category terms support AND tokens across fields",passed,0.618
+Node,tests/aiFeatureSearch.test.cjs,only supplied authorized business-entry features can be returned,passed,0.385
+Node,tests/aiFeatureSearch.test.cjs,optional metadata and future categories keep searchable labels without invented values,passed,0.398
+Node,tests/aiFeatureSearch.test.cjs,search keeps category and item order and removes empty groups,passed,0.447
+Node,tests/aiFeatureSearch.test.cjs,search never mutates source options or changes disabled-feature state,passed,0.422
+Node,tests/aiImagePixels.test.cjs,"DICOM LINEAR published endpoints and half-value offset, including threshold width one",passed,15.391
+Node,tests/aiImagePixels.test.cjs,LINEAR_EXACT supports fractional positive widths and differs from LINEAR midpoint,passed,0.383
+Node,tests/aiImagePixels.test.cjs,SIGMOID follows the four-over-width coefficient and stays finite on both tails,passed,0.313
+Node,tests/aiImagePixels.test.cjs,actual grayscale mapping agrees with the independent pinned pydicom window oracle,passed,1.936
+Node,tests/aiImagePixels.test.cjs,automatic minmax excludes padding and explicitly uses a display-only exact window,passed,1.119
+Node,tests/aiImagePixels.test.cjs,i32le pixels decode without host endian assumptions and validate signed source bounds,passed,2.189
+Node,tests/aiImagePixels.test.cjs,"invalid dimensions, multiple frames, missing calibration and unsupported windows fail explicitly",passed,1.13
+Node,tests/aiImagePixels.test.cjs,padding mask is inclusive and stays in stored space with reversed limits and negative slope,passed,0.41
+Node,tests/aiImagePixels.test.cjs,pixel statistics and all-padding records remain source-bound,passed,0.701
+Node,tests/aiImagePixels.test.cjs,private pixel digest binds actual binary bytes to the frozen source,passed,9.31
+Node,tests/aiImagePixels.test.cjs,reactive window reads stay constant per frame and a new level changes the next frame,passed,3.997
+Node,tests/aiImagePixels.test.cjs,"rescale precedes windowing, the resolved inversion applies once, and padding remains black",passed,1.72
+Node,tests/aiManagementNavigation.test.cjs,all 41 existing management panes remain findable once with their exact names and permission guards,passed,3.31
+Node,tests/aiManagementNavigation.test.cjs,"four task-oriented groups include configuration, data, tasks and access without dropping a dedicated domain",passed,0.507
+Node,tests/aiObservationWindowInput.test.cjs,a source change invalidates a held directory before it can restore an initial window,passed,48.303
+Node,tests/aiObservationWindowInput.test.cjs,a v2 member with array body never marks the actual selector ready,passed,14.042
+Node,tests/aiObservationWindowInput.test.cjs,a v2 member with broken original report chain never marks the actual selector ready,passed,8.794
+Node,tests/aiObservationWindowInput.test.cjs,a v2 member with missing body never marks the actual selector ready,passed,12.273
+Node,tests/aiObservationWindowInput.test.cjs,a v2 member with missing projection never marks the actual selector ready,passed,7.161
+Node,tests/aiObservationWindowInput.test.cjs,a v2 member with null body never marks the actual selector ready,passed,9.983
+Node,tests/aiObservationWindowInput.test.cjs,a v2 member with unsupported projection never marks the actual selector ready,passed,6.548
+Node,tests/aiObservationWindowInput.test.cjs,a v2 member with wrong nested parent patient never marks the actual selector ready,passed,6.519
+Node,tests/aiObservationWindowInput.test.cjs,an explicitly changed initial source identity permits one new deep-link check,passed,11.212
+Node,tests/aiObservationWindowInput.test.cjs,creating a new window does not automatically reselect the old initial deep link,passed,21.643
+Node,tests/aiObservationWindowInput.test.cjs,inpatient_window_v1 deep link is checked once; a manual refresh requires a fresh explicit selection,passed,21.969
+Node,tests/aiObservationWindowInput.test.cjs,inpatient_window_v2 deep link is checked once; a manual refresh requires a fresh explicit selection,passed,11.015
+Node,tests/aiObservationWindowInput.test.cjs,metadata-only source directories remain readable while full v2 windows reject missing bodies,passed,0.458
+Node,tests/aiObservationWindowInput.test.cjs,reactivating a component does not restore an initial window discarded on deactivation,passed,15.935
+Node,tests/aiObservationWindowInput.test.cjs,role changes drop the held directory and never auto-restore its initial selection,passed,8.906
+Node,tests/aiObservationWindowInput.test.cjs,session changes drop the held directory and never auto-restore its initial selection,passed,14.328
+Node,tests/aiProviderForm.test.cjs,all three configured text attempt limits survive editing and the CAS write payload,passed,1.189
+Node,tests/aiProviderForm.test.cjs,changing the service kind derives a single attempt without losing the previous text setting,passed,0.455
+Node,tests/aiProviderForm.test.cjs,"editing attempts preserves independent feature choices, zero temperature and patient transmission scope",passed,2.337
+Node,tests/aiProviderForm.test.cjs,invalid explicit text attempt values are retained for server rejection instead of silently enabling defaults,passed,0.578
+Node,tests/aiProviderForm.test.cjs,new text providers default to three total attempts with an unchanged timeout,passed,3.139
+Node,tests/aiProviderForm.test.cjs,provider reads never refill a saved API key and explicit new or cleared credentials retain their meaning,passed,0.454
+Node,tests/aiProviderForm.test.cjs,specialist adapters remain single-attempt even with a stored or edited text retry value,passed,0.709
+Node,tests/aiProviderRetrySnapshot.test.cjs,explicit null booleans strings and out-of-range attempts cannot become legacy missing-field fallback,passed,0.703
+Node,tests/aiProviderRetrySnapshot.test.cjs,generated provider contracts retain legacy frames and enforce strict retry attempts: chargeReconciliationResultSchemas.json,passed,9.625
+Node,tests/aiProviderRetrySnapshot.test.cjs,generated provider contracts retain legacy frames and enforce strict retry attempts: codingResultSchemas.json,passed,4.876
+Node,tests/aiProviderRetrySnapshot.test.cjs,generated provider contracts retain legacy frames and enforce strict retry attempts: deidentificationTaskSchemas.json,passed,8.47
+Node,tests/aiProviderRetrySnapshot.test.cjs,generated provider contracts retain legacy frames and enforce strict retry attempts: documentChangeResultSchemas.json,passed,15.581
+Node,tests/aiProviderRetrySnapshot.test.cjs,generated provider contracts retain legacy frames and enforce strict retry attempts: documentExtractionSchemas.json,passed,4.249
+Node,tests/aiProviderRetrySnapshot.test.cjs,generated provider contracts retain legacy frames and enforce strict retry attempts: drugLabelTaskSchemas.json,passed,8.624
+Node,tests/aiProviderRetrySnapshot.test.cjs,generated provider contracts retain legacy frames and enforce strict retry attempts: rcaEvidenceSchemas.json,passed,22.843
+Node,tests/aiProviderRetrySnapshot.test.cjs,generated provider contracts retain legacy frames and enforce strict retry attempts: researchVariableTaskSchemas.json,passed,9.548
+Node,tests/aiProviderRetrySnapshot.test.cjs,generated provider contracts retain legacy frames and enforce strict retry attempts: satisfactionResultSchemas.json,passed,4.647
+Node,tests/aiProviderRetrySnapshot.test.cjs,manual provider frames accept only explicit integer attempts one through three without rewriting their original fields,passed,1.044
+Node,tests/aiProviderRetrySnapshot.test.cjs,provider key closure rejects nonobjects and hidden-field substitutions,passed,0.813
+Node,tests/aiProviderRetrySnapshot.test.cjs,the optional retry field does not relax any original provider key or admit foreign content,passed,1.15
+Node,tests/aiProviderRetrySnapshot.test.cjs,the three actual legacy manual provider frames remain closed and byte-preserved without adding a retry field,passed,3.857
+Node,tests/aiRequestRecovery.test.cjs,a created but unverifiable task remains protected against identical resubmission,passed,3.619
+Node,tests/aiRequestRecovery.test.cjs,a stale polling failure cannot replace a later selected task or message,passed,3.764
+Node,tests/aiRequestRecovery.test.cjs,an explicit rejected POST is reported without falsely locking a task that was not created,passed,5.065
+Node,tests/aiRequestRecovery.test.cjs,known create acknowledgement survives follow-up read failure and continues only the accepted task,passed,2.515
+Node,tests/aiRequestRecovery.test.cjs,lost POST acknowledgement blocks identical manual resubmission and removes the old success card,passed,3.918
+Node,tests/aiRequestRecovery.test.cjs,opening a different historical task cannot reuse an unrelated unknown submission recovery target,passed,2.475
+Node,tests/aiRequestRecovery.test.cjs,"patient results, failures and feature changes respect the most recent search",passed,2.985
+Node,tests/aiRequestRecovery.test.cjs,poll failure pauses queries while preserving true running status and GET recovery never resubmits,passed,7.836
+Node,tests/aiRequestRecovery.test.cjs,protected receipt recovery rechecks the original acknowledgement instead of skipping its scope binding,passed,3.015
+Node,tests/aiRequestRecovery.test.cjs,query 401 removes inaccessible results and has a distinct reason,passed,1.987
+Node,tests/aiRequestRecovery.test.cjs,query 403 removes inaccessible results and has a distinct reason,passed,1.963
+Node,tests/aiTaskDirectory.test.cjs,"Source fields, physical zero counts and broken native identities cannot enter the technical view",passed,6.953
+Node,tests/aiTaskDirectory.test.cjs,actual Main generic/76/77 packets remain bound to current backend and keep original source traces denied,passed,33.973
+Node,tests/aiTaskDirectory.test.cjs,actual closed Main pages are admitted as independently owned metadata,passed,17.229
+Node,tests/aiTaskDirectory.test.cjs,actual67-task service pages retain full totals and disjoint first three pages,passed,18.682
+Node,tests/aiTaskDirectory.test.cjs,"duplicate, truncated and cross-page envelopes reject rather than manufacture completeness",passed,21.897
+Node,tests/aiTaskDirectory.test.cjs,lost authority rejects both before transport and after a held complete reply,passed,4.625
+Node,tests/aiTaskGuide.test.cjs,a clear intent proposes only a compatible authorized task,passed,1.415
+Node,tests/aiTaskGuide.test.cjs,"follow-ups include only the chosen excerpt, never transport or source identifiers",passed,1.086
+Node,tests/aiTaskGuide.test.cjs,task starters stay within enabled text services,passed,4.782
+Node,tests/aiUsageSummary.test.cjs,admitted replies are owned and both sides of await retain current super authority,passed,13.169
+Node,tests/aiUsageSummary.test.cjs,"closed aggregate rejects private extras, invented zero, false completeness and truncated populations",passed,11.637
+Node,tests/aiUsageSummary.test.cjs,independent partial counts keep exact known sums and unknown labels,passed,44.712
+Node,tests/aiUsageSummary.test.cjs,real zero is rendered zero only when every member has a known zero,passed,10.495
+Node,tests/aiUsageSummary.test.cjs,seven exact Main/JWT replies and separate actual local CPU service aggregate validate with current backend bindings,passed,32.664
+Node,tests/careItem.test.cjs,"/doctor/medicalRecord selects only the fresh authorized row once, with no identifiers in browser history",passed,15.166
+Node,tests/careItem.test.cjs,"/inpatient/emr selects only the fresh authorized row once, with no identifiers in browser history",passed,2.714
+Node,tests/careItem.test.cjs,"/inpatient/inpatientOrder selects only the fresh authorized row once, with no identifiers in browser history",passed,1.773
+Node,tests/careItem.test.cjs,"/inpatient/nursingStation selects only the fresh authorized row once, with no identifiers in browser history",passed,2.503
+Node,tests/careItem.test.cjs,"/lab/imaging selects only the fresh authorized row once, with no identifiers in browser history",passed,3.024
+Node,tests/careItem.test.cjs,"/lab/labResult selects only the fresh authorized row once, with no identifiers in browser history",passed,2.103
+Node,tests/careItem.test.cjs,"/pharmacy/dispense selects only the fresh authorized row once, with no identifiers in browser history",passed,6.428
+Node,tests/careItem.test.cjs,"missing, ambiguous, changed and reassigned records cannot be reopened",passed,6.625
+Node,tests/careItem.test.cjs,"redirect, grant changes, user changes and leaving a page discard outstanding requests",passed,9.992
+Node,tests/careItem.test.cjs,unknown targets or incomplete records cannot navigate,passed,1.536
+Node,tests/dashboardPresentation.test.cjs,cash amounts keep decimal precision beyond JavaScript safe integers,passed,2.045
+Node,tests/dashboardPresentation.test.cjs,"day comparison handles missing, zero and negative baselines without invented rates",passed,3.253
+Node,tests/dashboardPresentation.test.cjs,"shortcuts respect denied ancestors, exact route denies, hidden pages and parent role gates",passed,1.466
+Node,tests/dashboardPresentation.test.cjs,unknown metrics stay unknown and actual zero is visible,passed,28.099
+Node,tests/equipmentSearch.test.cjs,"each equipment tab searches only its displayed values, independently",passed,16.202
+Node,tests/equipmentSearch.test.cjs,equipment creation deduplicates submissions and permission changes clear old rows,passed,9.824
+Node,tests/examWorkflow.test.cjs,"a failed result write retains edits, stops later writes and never advances the record",passed,12.851
+Node,tests/examWorkflow.test.cjs,"appointment actions render actual check-in, registration and cancel transitions",passed,176.973
+Node,tests/examWorkflow.test.cjs,"appointment creation uses the chosen patient, package, date and note DTO",passed,22.496
+Node,tests/examWorkflow.test.cjs,"completion uses record_id, requires a conclusion in rendered controls and hides edits after completion",passed,56.107
+Node,tests/examWorkflow.test.cjs,persisted package and item identifiers select update/delete and serialize package item IDs,passed,70.959
+Node,tests/examWorkflow.test.cjs,"registration excludes unarrived, completed, canceled and previously recorded appointments",passed,16.317
+Node,tests/examWorkflow.test.cjs,report reads send a scalar record ID and saves use the actual conclusion and advice fields,passed,10.983
+Node,tests/examWorkflow.test.cjs,"result editing loads original values, preserves flags and submits one server DTO per item",passed,15.104
+Node,tests/iconGallery.test.cjs,all installed icon names and each original SVG geometry survive the static gallery,passed,160.162
+Node,tests/iconGallery.test.cjs,"gallery retains the exact locked dependency identity, complete asset digest and MIT text",passed,8.011
+Node,tests/iconResolution.test.cjs,all configured route icons resolve to their exact registered SVG component,passed,3.316
+Node,tests/iconResolution.test.cjs,canonical Element Plus names take precedence when a historical alias has the same spelling,passed,0.561
+Node,tests/iconResolution.test.cjs,"configured PascalCase names, kebab-case names and FA arrays share the same identity",passed,4.847
+Node,tests/iconResolution.test.cjs,dashboard shortcuts remain visually distinct for each role even when permission filtering replaces an entry,passed,4.171
+Node,tests/iconResolution.test.cjs,each distinct route icon and the unknown fallback actually renders SVG geometry,passed,41.75
+Node,tests/iconResolution.test.cjs,each medical component is explicitly imported and registered by its own exact name,passed,184.038
+Node,tests/iconResolution.test.cjs,historical icon names preserve the expected business/action meaning,passed,0.94
+Node,tests/iconResolution.test.cjs,"unknown, malformed and inherited names render a stable question icon",passed,4.384
+Node,tests/iconResolution.test.cjs,"visible top-level business modules use distinct, resolved icons",passed,1.142
+Node,tests/imagingViewport.test.cjs,PACS and film links require HTTPS and never accept embedded credentials,passed,6.189
+Node,tests/imagingViewport.test.cjs,"local DICOM strips unused high bits, sign extends and only returns image display fields",passed,6.467
+Node,tests/imagingViewport.test.cjs,"local reader rejects unsupported syntax, duplicate tags, multi-frame, LUTs, short pixels and trailing bytes",passed,5.477
+Node,tests/imagingViewport.test.cjs,native implicit VR and odd byte padding preserve the three actual samples,passed,0.902
+Node,tests/imagingViewport.test.cjs,raster preflight rejects oversized dimensions before decoding,passed,1.545
+Node,tests/imagingViewport.test.cjs,"unusable sources are skipped, wrong patients, wrong orders and path fragments are rejected",passed,1.569
+Node,tests/inpatientSearch.test.cjs,cleared and unmatched searches keep original record references without selecting or changing patients,passed,1.302
+Node,tests/inpatientSearch.test.cjs,optional or missing DTO values never crash or become invented search matches,passed,1.134
+Node,tests/inpatientSearch.test.cjs,"ward search matches only explicit patient, bed, room, admission, diagnosis, department and doctor fields",passed,4.884
+Node,tests/inpatientSearch.test.cjs,ward search normalizes full-width text and combines words across fields,passed,1.564
+Node,tests/medicalIcons.test.cjs,local medical SVGs use one outline system and draw distinct workflow geometry,passed,45.435
+Node,tests/medicalIcons.test.cjs,medical components forward visible and accessible caller attributes once,passed,13.636
+Node,tests/medicalIcons.test.cjs,the fifteen workflow groups use the agreed medical symbols,passed,37.609
+Node,tests/navigationWorkflow.test.cjs,"active destination and breadcrumb trail follow canonical, alias and explicit activeMenu destinations",passed,1.72
+Node,tests/navigationWorkflow.test.cjs,admin: workflow preserves exactly the authorized real leaves and original route metadata,passed,5.967
+Node,tests/navigationWorkflow.test.cjs,"ancestor role restrictions, hidden branches, empty permission sets and emptied groups fail closed",passed,1.5
+Node,tests/navigationWorkflow.test.cjs,cashier: workflow preserves exactly the authorized real leaves and original route metadata,passed,2.446
+Node,tests/navigationWorkflow.test.cjs,denied real parents and exact children remain denied after moving destinations into new groups,passed,25.169
+Node,tests/navigationWorkflow.test.cjs,director: workflow preserves exactly the authorized real leaves and original route metadata,passed,4.668
+Node,tests/navigationWorkflow.test.cjs,doctor: workflow preserves exactly the authorized real leaves and original route metadata,passed,3.729
+Node,tests/navigationWorkflow.test.cjs,entry deduplication retains each backup when its canonical destination is unavailable,passed,5.998
+Node,tests/navigationWorkflow.test.cjs,every real named-route revocation preserves ancestor restrictions for all eleven identities,passed,697.724
+Node,tests/navigationWorkflow.test.cjs,guide: workflow preserves exactly the authorized real leaves and original route metadata,passed,3.278
+Node,tests/navigationWorkflow.test.cjs,lab_technician: workflow preserves exactly the authorized real leaves and original route metadata,passed,4.063
+Node,tests/navigationWorkflow.test.cjs,nurse: workflow preserves exactly the authorized real leaves and original route metadata,passed,3.188
+Node,tests/navigationWorkflow.test.cjs,patient: workflow preserves exactly the authorized real leaves and original route metadata,passed,2.783
+Node,tests/navigationWorkflow.test.cjs,pharmacist: workflow preserves exactly the authorized real leaves and original route metadata,passed,3.006
+Node,tests/navigationWorkflow.test.cjs,registrar: workflow preserves exactly the authorized real leaves and original route metadata,passed,2.753
+Node,tests/navigationWorkflow.test.cjs,"relative, absolute, nested and external paths resolve without inheriting virtual menu group paths",passed,1.44
+Node,tests/navigationWorkflow.test.cjs,search uses only the current authorized tree and supports displayed and original Chinese titles,passed,14.97
+Node,tests/navigationWorkflow.test.cjs,super_admin: workflow preserves exactly the authorized real leaves and original route metadata,passed,11.556
+Node,tests/navigationWorkflow.test.cjs,"unknown server-defined leaves retain their original grouping, paths, titles and permissions",passed,2.211
+Node,tests/navigationWorkflow.test.cjs,"workstation order follows clinical, operational and registration workflows rather than source order",passed,8.776
+Node,tests/noticeText.test.cjs,AKI summaries retain the observed stage when removing a stock suffix,passed,4.74
+Node,tests/noticeText.test.cjs,frozen document disclaimers are omitted from notices while quoted text remains available,passed,0.45
+Node,tests/noticeText.test.cjs,historical rule explanations stay out of result notices while failures and clinical findings remain,passed,0.243
+Node,tests/noticeText.test.cjs,historical task notices use a direct statement of the missing fact,passed,0.218
+Node,tests/noticeText.test.cjs,"patient-specific risks, units and timestamps remain exact",passed,3.02
+Node,tests/noticeText.test.cjs,presentation preserves the original frozen result and numeric states,passed,0.341
+Node,tests/noticeText.test.cjs,repeated introductions are omitted while actual missing data stays visible,passed,0.443
+Node,tests/originalTextPaste.test.cjs,"leave ordinary edits, partial selections and protected controls to the browser",passed,0.784
+Node,tests/originalTextPaste.test.cjs,"whole original paste retains BOM, CRLF, emoji and combining marks",passed,3.97
+Node,tests/publicFixedData.test.cjs,fixed mode is build-only and exact path allowlisted; schema mode remains strict,passed,10.571
+Node,tests/publicFixedData.test.cjs,fixed node and depth limits reject whole input rather than returning a prefix,passed,225.193
+Node,tests/publicFixedData.test.cjs,whole actual public fixed file survives byte-for-byte: bedFixedPolicy.json,passed,63.434
+Node,tests/publicFixedData.test.cjs,whole actual public fixed file survives byte-for-byte: chargeReconciliationFixedPolicy.json,passed,15.97
+Node,tests/publicFixedData.test.cjs,whole actual public fixed file survives byte-for-byte: chargeReconciliationUiFixed.json,passed,23.012
+Node,tests/publicFixedData.test.cjs,whole actual public fixed file survives byte-for-byte: codingFixedPolicy.json,passed,21.031
+Node,tests/publicFixedData.test.cjs,whole actual public fixed file survives byte-for-byte: documentChangeFixed.json,passed,47.318
+Node,tests/publicFixedData.test.cjs,whole actual public fixed file survives byte-for-byte: documentExtractionFixed.json,passed,17.483
+Node,tests/publicFixedData.test.cjs,whole actual public fixed file survives byte-for-byte: drugLabelSourcePolicy.json,passed,5.823
+Node,tests/publicFixedData.test.cjs,whole actual public fixed file survives byte-for-byte: drugLabelTaskFixed.json,passed,20.108
+Node,tests/publicFixedData.test.cjs,whole actual public fixed file survives byte-for-byte: drugLabelTaskSchemaLinks.json,passed,10.917
+Node,tests/publicFixedData.test.cjs,whole actual public fixed file survives byte-for-byte: iconGallery.json,passed,29.07
+Node,tests/publicFixedData.test.cjs,whole actual public fixed file survives byte-for-byte: inventoryFixedPolicy.json,passed,23.084
+Node,tests/publicFixedData.test.cjs,whole actual public fixed file survives byte-for-byte: publicInterfaceExtensionTextPool.json,passed,390.502
+Node,tests/publicFixedData.test.cjs,whole actual public fixed file survives byte-for-byte: publicInterfaceTextPool.json,passed,1341.688
+Node,tests/publicFixedData.test.cjs,whole actual public fixed file survives byte-for-byte: rcaEvidenceFixed.json,passed,14.791
+Node,tests/publicFixedData.test.cjs,whole actual public fixed file survives byte-for-byte: researchVariableSourceColumns.json,passed,17.106
+Node,tests/publicFixedData.test.cjs,whole actual public fixed file survives byte-for-byte: researchVariableTaskFixed.json,passed,61.941
+Node,tests/publicFixedData.test.cjs,whole actual public fixed file survives byte-for-byte: supplyFixedPolicy.json,passed,25.16
+Node,tests/publicFixedData.test.cjs,whole actual public fixed file survives byte-for-byte: surgeryFixedPolicy.json,passed,29.591
+Node,tests/publicFixedData.test.cjs,whole actual public fixed file survives byte-for-byte: surgeryScenarioFields.json,passed,7.137
+Node,tests/publicFixedData.test.cjs,"whole public fixed UTF8 boundary retains whitespace, BOM inside values and exact numeric lexemes",passed,65.717
+Node,tests/publicFixedData.test.cjs,"wrong whole fixed shape, overflow numbers, forbidden object keys and surrogate text refuse",passed,1.465
+Node,tests/rspackExit.test.cjs,build process reports callback_error through its exit status,passed,67.903
+Node,tests/rspackExit.test.cjs,build process reports stats_error through its exit status,passed,162.893
+Node,tests/rspackExit.test.cjs,build process reports success through its exit status,passed,352.323
+Node,tests/schemaDataCodec.test.cjs,complete large source survives the bounded 16-bit lookback window,passed,1152.739
+Node,tests/schemaDataCodec.test.cjs,complete original bytes and constraints survive storage: ai/chargeReconciliationResultSchemas.json,passed,84.177
+Node,tests/schemaDataCodec.test.cjs,complete original bytes and constraints survive storage: ai/chargeReconciliationSourceSchemas.json,passed,53.002
+Node,tests/schemaDataCodec.test.cjs,complete original bytes and constraints survive storage: ai/clinicalTrainingSourceSchemas.json,passed,37.091
+Node,tests/schemaDataCodec.test.cjs,complete original bytes and constraints survive storage: ai/clinicalTrainingTaskSchemas.json,passed,53.909
+Node,tests/schemaDataCodec.test.cjs,complete original bytes and constraints survive storage: ai/codingEvidenceSchemas.json,passed,55.855
+Node,tests/schemaDataCodec.test.cjs,complete original bytes and constraints survive storage: ai/codingResultSchemas.json,passed,25.488
+Node,tests/schemaDataCodec.test.cjs,complete original bytes and constraints survive storage: ai/deidentificationSourceSchemas.json,passed,34.366
+Node,tests/schemaDataCodec.test.cjs,complete original bytes and constraints survive storage: ai/deidentificationTaskSchemas.json,passed,29.982
+Node,tests/schemaDataCodec.test.cjs,complete original bytes and constraints survive storage: ai/documentChangeResultSchemas.json,passed,73.804
+Node,tests/schemaDataCodec.test.cjs,complete original bytes and constraints survive storage: ai/documentChangeSourceSchemas.json,passed,53.454
+Node,tests/schemaDataCodec.test.cjs,complete original bytes and constraints survive storage: ai/documentEvidenceSchemas.json,passed,36.95
+Node,tests/schemaDataCodec.test.cjs,complete original bytes and constraints survive storage: ai/documentExtractionSchemas.json,passed,32.375
+Node,tests/schemaDataCodec.test.cjs,complete original bytes and constraints survive storage: ai/drugLabelSourceSchemas.json,passed,53.216
+Node,tests/schemaDataCodec.test.cjs,complete original bytes and constraints survive storage: ai/drugLabelTaskSchemas.json,passed,69.416
+Node,tests/schemaDataCodec.test.cjs,complete original bytes and constraints survive storage: ai/infectionClusterSchemas.json,passed,152.678
+Node,tests/schemaDataCodec.test.cjs,complete original bytes and constraints survive storage: ai/inventoryResultSchemas.json,passed,78.334
+Node,tests/schemaDataCodec.test.cjs,complete original bytes and constraints survive storage: ai/inventoryScenarioSchemas.json,passed,28.745
+Node,tests/schemaDataCodec.test.cjs,complete original bytes and constraints survive storage: ai/inventorySourceSchemas.json,passed,37.857
+Node,tests/schemaDataCodec.test.cjs,complete original bytes and constraints survive storage: ai/operationsSupportSchemas.json,passed,39.482
+Node,tests/schemaDataCodec.test.cjs,complete original bytes and constraints survive storage: ai/rcaEvidenceSchemas.json,passed,158.086
+Node,tests/schemaDataCodec.test.cjs,complete original bytes and constraints survive storage: ai/researchCohortResultSchemas.json,passed,11.393
+Node,tests/schemaDataCodec.test.cjs,complete original bytes and constraints survive storage: ai/researchCohortSourceSchemas.json,passed,42.789
+Node,tests/schemaDataCodec.test.cjs,complete original bytes and constraints survive storage: ai/researchVariableSourceSchemas.json,passed,19.918
+Node,tests/schemaDataCodec.test.cjs,complete original bytes and constraints survive storage: ai/researchVariableTaskSchemas.json,passed,84.373
+Node,tests/schemaDataCodec.test.cjs,complete original bytes and constraints survive storage: ai/satisfactionResultSchemas.json,passed,84.648
+Node,tests/schemaDataCodec.test.cjs,complete original bytes and constraints survive storage: ai/satisfactionSchemas.json,passed,80.564
+Node,tests/schemaDataCodec.test.cjs,complete original bytes and constraints survive storage: ai/supplyResultSchemas.json,passed,70.317
+Node,tests/schemaDataCodec.test.cjs,complete original bytes and constraints survive storage: ai/supplySeriesSchemas.json,passed,27.249
+Node,tests/schemaDataCodec.test.cjs,complete original bytes and constraints survive storage: ai/supplySourceSchemas.json,passed,36.978
+Node,tests/schemaDataCodec.test.cjs,complete original bytes and constraints survive storage: ai/surgeryProviderSchemas.json,passed,21.969
+Node,tests/schemaDataCodec.test.cjs,complete original bytes and constraints survive storage: ai/surgeryScenarioSchemas.json,passed,170.833
+Node,tests/schemaDataCodec.test.cjs,complete original bytes and constraints survive storage: ai/surgerySourceSchemas.json,passed,104.362
+Node,tests/schemaDataCodec.test.cjs,complete original bytes and constraints survive storage: bedResultSchemas.json,passed,63.266
+Node,tests/schemaDataCodec.test.cjs,complete original bytes and constraints survive storage: bedSeriesSchemas.json,passed,39.481
+Node,tests/schemaDataCodec.test.cjs,complete original bytes and constraints survive storage: bedSourceSchemas.json,passed,24.699
+Node,tests/schemaDataCodec.test.cjs,complete original bytes and constraints survive storage: rosterSchemas.json,passed,58.334
+Node,tests/schemaDataCodec.test.cjs,complete original bytes and constraints survive storage: sofaSchemas.json,passed,149.885
+Node,tests/schemaDataCodec.test.cjs,complete output cannot exceed or fall short of declared length,passed,0.443
+Node,tests/schemaDataCodec.test.cjs,fatal UTF8 decoding and JSON parsing are independently enforced,passed,1.012
+Node,tests/schemaDataCodec.test.cjs,invalid code/base64/UTF8/JSON &quot;&quot;,passed,0.564
+Node,tests/schemaDataCodec.test.cjs,invalid code/base64/UTF8/JSON &quot;/wA=&quot;,passed,0.19
+Node,tests/schemaDataCodec.test.cjs,invalid code/base64/UTF8/JSON &quot;@@@@&quot;,passed,0.172
+Node,tests/schemaDataCodec.test.cjs,invalid code/base64/UTF8/JSON &quot;AAAAAA==&quot;,passed,0.158
+Node,tests/schemaDataCodec.test.cjs,invalid code/base64/UTF8/JSON &quot;AAACAQ==&quot;,passed,0.134
+Node,tests/schemaDataCodec.test.cjs,invalid code/base64/UTF8/JSON &quot;AAE=&quot;,passed,0.13
+Node,tests/schemaDataCodec.test.cjs,invalid code/base64/UTF8/JSON &quot;eA==&quot;,passed,0.147
+Node,tests/schemaDataCodec.test.cjs,invalid code/base64/UTF8/JSON &quot;eAA=\n&quot;,passed,0.129
+Node,tests/schemaDataCodec.test.cjs,invalid declared original byte length -1,passed,0.222
+Node,tests/schemaDataCodec.test.cjs,invalid declared original byte length 0,passed,1.026
+Node,tests/schemaDataCodec.test.cjs,invalid declared original byte length 1.5,passed,0.252
+Node,tests/schemaDataCodec.test.cjs,invalid declared original byte length 12,passed,0.188
+Node,tests/schemaDataCodec.test.cjs,invalid declared original byte length 262145,passed,0.177
+Node,tests/schemaDataCodec.test.cjs,invalid declared original byte length Infinity,passed,0.13
+Node,tests/schemaDataCodec.test.cjs,invalid declared original byte length true,passed,0.135
+Node,tests/schemaDataCodec.test.cjs,"literal Unicode, line boundaries and independent decoded objects",passed,1.143
+Node,tests/schemaDataCodec.test.cjs,loader emits only data decoding; source modules and validation are retained,passed,3.316
+Node,tests/schemaDataCodec.test.cjs,overlapping matches decode forward and invalid references refuse,passed,1.186
+Node,tests/schemaDataCodec.test.cjs,whole static source boundary; malformed registry and UTF8 refuse,passed,95.482
+Node,tests/schemaDataCodec.test.cjs,wrapped complete registries retain literal metadata and reject partial or unknown wrappers,passed,20.697
+Node,tests/search.test.cjs,"matches words across name, identifier and category without depending on their order",passed,2.022
+Node,tests/search.test.cjs,"normalizes full-width text, whitespace and English case, retaining Chinese and zero",passed,0.411
+Node,tests/search.test.cjs,only indexes supplied primitive fields and does not stringify objects,passed,0.298
+Node,tests/search.test.cjs,search treats regex and wildcard characters literally,passed,0.259
+Node,tests/staticDeflate.test.cjs,every original public schema and fixed JSON retains exact UTF8 bytes through the chosen old or new codec,passed,2136.705
+Node,tests/staticDeflate.test.cjs,"exact output bounds reject short or overlong declarations, truncation, trailing bytes and expansions before producing a prefix",passed,373.257
+Node,tests/staticDeflate.test.cjs,"independent Node zlib stored, fixed and dynamic blocks restore exact bounded bytes",passed,237.201
+Node,tests/staticDeflate.test.cjs,new framing is unambiguous to the original zero-distance rule and malformed UTF8 is never replaced,passed,1.997
+Node,tests/staticDeflate.test.cjs,"reserved block/symbol/count, impossible Huffman trees and references before output fail closed",passed,2.341
+Node,tests/staticHtmlEncoding.test.cjs,"all single-byte values, word tails and block boundaries preserve exact original bytes",passed,253.617
+Node,tests/staticHtmlEncoding.test.cjs,every real public JSON retains full UTF8 and SHA in the actual inert HTML envelope,passed,2275.081
+Node,tests/staticHtmlEncoding.test.cjs,original512KiB code bound remains exact for both binary transports,passed,217.531
+Node,tests/staticHtmlEncoding.test.cjs,radix85 versioned words preserve independent fixed numeric vectors,passed,4.915
+Node,tests/staticHtmlEncoding.test.cjs,the original canonical base64 remains readable and noncanonical old padding is rejected,passed,20.138
+Node,tests/staticHtmlEncoding.test.cjs,"unknown versions, illegal words, overflow, lengths and nonzero padding fail before admission",passed,1.448
+Node,tests/tabsNavigation.test.cjs,closeLefttabs resolves the current query-bearing page and retains its navigation arguments,passed,0.697
+Node,tests/tabsNavigation.test.cjs,closeOtherstabs resolves the current query-bearing page and retains its navigation arguments,passed,4.494
+Node,tests/tabsNavigation.test.cjs,closeRighttabs resolves the current query-bearing page and retains its navigation arguments,passed,0.466
+Node,tests/tabsNavigation.test.cjs,closing all tabs from a query-bearing page navigates to the surviving affixed page,passed,0.795
+Node,tests/tabsNavigation.test.cjs,closing other tabs before the current route is recorded safely uses the actual current route,passed,0.522
+Node,tests/themeSettings.test.cjs,appearance settings retain valid values and boolean false through JSON round trips,passed,2.576
+Node,tests/themeSettings.test.cjs,"corrupt storage, primitive values and arrays produce no appearance overrides",passed,0.353
+Node,tests/themeSettings.test.cjs,legacy tab switches accept padded true/false strings and normalize them to booleans,passed,0.429
+Node,tests/themeSettings.test.cjs,only supported appearance values survive and unrelated or prototype keys are discarded,passed,0.578
+Node,tests/themeSettings.test.cjs,the settings store starts with malformed or inaccessible storage and retains a saved disabled tabs setting,passed,4.382
+Node,tests/themeSettings.test.cjs,theme application preserves unrelated body classes and forces vertical layout on mobile,passed,222.877
+benchmark,fastapi_benchmark.tests.test_benchmark_auth,test_load_tokens_marks_startup_failure_with_nonzero_exit,passed,2.0
+benchmark,fastapi_benchmark.tests.test_benchmark_auth,test_request_runtime_tokens_rejects_business_login_failure,passed,5.0
+benchmark,fastapi_benchmark.tests.test_benchmark_auth,test_request_runtime_tokens_uses_fresh_login_token,passed,2.0
+benchmark,fastapi_benchmark.tests.test_benchmark_auth,test_validate_fresh_token_rejects_stale_or_short_lived_tokens[-301-3600],passed,2.0
+benchmark,fastapi_benchmark.tests.test_benchmark_auth,test_validate_fresh_token_rejects_stale_or_short_lived_tokens[0--1],passed,1.0
+benchmark,fastapi_benchmark.tests.test_benchmark_auth,test_validate_fresh_token_rejects_stale_or_short_lived_tokens[0-299],passed,2.0
+benchmark,fastapi_benchmark.tests.test_benchmark_database,test_benchmark_connections_keep_the_installed_psycopg2_driver[postgres],passed,84.0
+benchmark,fastapi_benchmark.tests.test_benchmark_database,test_benchmark_connections_keep_the_installed_psycopg2_driver[postgresql],passed,2.0
+benchmark,fastapi_benchmark.tests.test_benchmark_database,test_benchmark_target_rejects_non_benchmark_databases[mysql://benchmark:secret@db/hoimsystem_benchmark],passed,1.0
+benchmark,fastapi_benchmark.tests.test_benchmark_database,test_benchmark_target_rejects_non_benchmark_databases[postgresql://benchmark:***@db/hoimsystem],passed,1.0
+benchmark,fastapi_benchmark.tests.test_benchmark_database,test_benchmark_target_rejects_non_benchmark_databases[sqlite:////tmp/production.db],passed,1.0
+benchmark,fastapi_benchmark.tests.test_benchmark_database,test_database_url_password_is_redacted,passed,1.0
+benchmark,fastapi_benchmark.tests.test_benchmark_database,test_load_mode_rejects_sqlite,passed,1.0
+benchmark,fastapi_benchmark.tests.test_benchmark_database,test_postgresql_target_requires_exact_database_and_reset_confirmation,passed,1.0
+benchmark,fastapi_benchmark.tests.test_benchmark_metadata,test_real_locust_keyword_events_capture_start_and_configured_load,passed,29.0
+benchmark,fastapi_benchmark.tests.test_benchmark_setup,test_discover_write_targets_uses_consistent_schedules_and_live_ids,passed,1.0
+benchmark,fastapi_benchmark.tests.test_benchmark_setup,test_discovery_keeps_each_households_authorized_token,passed,1.0
+benchmark,fastapi_benchmark.tests.test_concurrency_acceptance,test_accepts_explicit_local_benchmark_origin,passed,1.0
+benchmark,fastapi_benchmark.tests.test_concurrency_acceptance,test_business_conflicts_and_matching_database_invariants_pass,passed,1.0
+benchmark,fastapi_benchmark.tests.test_concurrency_acceptance,test_rejects_ambiguous_or_nonlocal_api_targets[file:///tmp/api],passed,1.0
+benchmark,fastapi_benchmark.tests.test_concurrency_acceptance,test_rejects_ambiguous_or_nonlocal_api_targets[http://127.0.0.1:18127#production],passed,1.0
+benchmark,fastapi_benchmark.tests.test_concurrency_acceptance,test_rejects_ambiguous_or_nonlocal_api_targets[http://127.0.0.1:18127/api],passed,1.0
+benchmark,fastapi_benchmark.tests.test_concurrency_acceptance,test_rejects_ambiguous_or_nonlocal_api_targets[http://127.0.0.1:18127?target=production],passed,1.0
+benchmark,fastapi_benchmark.tests.test_concurrency_acceptance,test_rejects_ambiguous_or_nonlocal_api_targets[http://127.0.0.1],passed,1.0
+benchmark,fastapi_benchmark.tests.test_concurrency_acceptance,test_rejects_ambiguous_or_nonlocal_api_targets[http://admin:password@127.0.0.1:18127],passed,1.0
+benchmark,fastapi_benchmark.tests.test_concurrency_acceptance,test_rejects_ambiguous_or_nonlocal_api_targets[https://hospital.example.com:443],passed,1.0
+benchmark,fastapi_benchmark.tests.test_concurrency_acceptance,test_rejects_business_databases_and_remote_targets[postgresql://benchmark:***@127.0.0.1:18427/hoimsystem],passed,1.0
+benchmark,fastapi_benchmark.tests.test_concurrency_acceptance,test_rejects_business_databases_and_remote_targets[postgresql://benchmark:***@hospital.example.com/hoimsystem_benchmark],passed,1.0
+benchmark,fastapi_benchmark.tests.test_concurrency_acceptance,test_rejects_business_databases_and_remote_targets[sqlite:///production.db],passed,1.0
+benchmark,fastapi_benchmark.tests.test_concurrency_acceptance,test_successful_http_responses_do_not_hide_duplicate_database_writes,passed,1.0
+benchmark,fastapi_benchmark.tests.test_concurrency_acceptance,test_transport_errors_do_not_count_as_expected_business_conflicts,passed,1.0
+benchmark,fastapi_benchmark.tests.test_init_benchmark_data,test_initializer_pins_and_guards_benchmark_database,passed,4586.0
+benchmark,fastapi_benchmark.tests.test_init_benchmark_data,test_initializer_rebuilds_a_stale_benchmark_schema,passed,10654.0
+benchmark,fastapi_benchmark.tests.test_llm_simulator,test_cannot_bind_all_interfaces_or_use_a_default_weak_key,passed,5.0
+benchmark,fastapi_benchmark.tests.test_llm_simulator,test_deidentification_protocol_keeps_original_unicode_spans[chat],passed,540.0
+benchmark,fastapi_benchmark.tests.test_llm_simulator,test_deidentification_protocol_keeps_original_unicode_spans[responses],passed,565.0
+benchmark,fastapi_benchmark.tests.test_llm_simulator,test_disconnect_preserves_ambiguous_delivery_as_transport_failure,passed,526.0
+benchmark,fastapi_benchmark.tests.test_llm_simulator,test_explicit_key_is_required_without_leaking_it[/_simulator/stats],passed,525.0
+benchmark,fastapi_benchmark.tests.test_llm_simulator,test_explicit_key_is_required_without_leaking_it[/v1/chat/completions],passed,528.0
+benchmark,fastapi_benchmark.tests.test_llm_simulator,test_injected_faults_are_counted_per_model_then_real_http_succeeds[429],passed,526.0
+benchmark,fastapi_benchmark.tests.test_llm_simulator,test_injected_faults_are_counted_per_model_then_real_http_succeeds[503],passed,547.0
+benchmark,fastapi_benchmark.tests.test_llm_simulator,test_real_http_envelopes_preserve_citation_and_simulation_marker[chat-/v1/chat/completions],passed,599.0
+benchmark,fastapi_benchmark.tests.test_llm_simulator,test_real_http_envelopes_preserve_citation_and_simulation_marker[responses-/v1/responses],passed,539.0
+benchmark,fastapi_benchmark.tests.test_llm_simulator,test_simulator_rejects_real_or_unknown_model_names[hoim-simulator:unknown_feature],passed,524.0
+benchmark,fastapi_benchmark.tests.test_llm_simulator,test_simulator_rejects_real_or_unknown_model_names[real-production-model],passed,531.0
+benchmark,fastapi_benchmark.tests.test_llm_simulator,test_supported_feature_names_match_current_exported_llm_catalog,passed,26.0
+benchmark,fastapi_benchmark.tests.test_locust_final,test_appointment_uses_the_target_household_token,passed,5.0
+benchmark,fastapi_benchmark.tests.test_locust_final,test_credentials_follow_bounded_households_and_allow_explicit_account,passed,2.0
+benchmark,fastapi_benchmark.tests.test_locust_final,test_exhausted_appointment_targets_stop_the_test_instead_of_changing_its_mix,passed,1.0
+benchmark,fastapi_benchmark.tests.test_locust_final,test_mark_business_result_accepts_only_business_success,passed,1.0
+benchmark,fastapi_benchmark.tests.test_locust_final,test_mark_business_result_rejects_transport_and_business_failures[response0-HTTP 500],passed,2.0
+benchmark,fastapi_benchmark.tests.test_locust_final,test_mark_business_result_rejects_transport_and_business_failures[response1-business code 500],passed,1.0
+benchmark,fastapi_benchmark.tests.test_locust_final,test_mark_business_result_rejects_transport_and_business_failures[response2-business code invalid],passed,1.0
+benchmark,fastapi_benchmark.tests.test_locust_final,test_mark_business_result_rejects_transport_and_business_failures[response3-non-JSON response],passed,2.0
+benchmark,fastapi_benchmark.tests.test_locust_final,test_write_measurement_is_captured_before_the_response_and_uses_a_timeout,passed,1.0
+benchmark,fastapi_benchmark.tests.test_locust_final,test_write_tasks_use_role_valid_tokens,passed,10.0
+benchmark,fastapi_benchmark.tests.test_loopback_healthcheck,test_actual_compose_probe_uses_local_response_and_never_the_proxy[200-docker-compose.yml],passed,680.0
+benchmark,fastapi_benchmark.tests.test_loopback_healthcheck,test_actual_compose_probe_uses_local_response_and_never_the_proxy[200-fastapi_benchmark/docker-compose.yml],passed,721.0
+benchmark,fastapi_benchmark.tests.test_loopback_healthcheck,test_actual_compose_probe_uses_local_response_and_never_the_proxy[503-docker-compose.yml],passed,711.0
+benchmark,fastapi_benchmark.tests.test_loopback_healthcheck,test_actual_compose_probe_uses_local_response_and_never_the_proxy[503-fastapi_benchmark/docker-compose.yml],passed,672.0
+benchmark,fastapi_benchmark.tests.test_run_benchmark,test_runner_uses_independent_connections_and_pinned_database,passed,22904.0
+benchmark,fastapi_benchmark.tests.test_station_load,test_environment_is_private_and_fresh,passed,11.0
+benchmark,fastapi_benchmark.tests.test_station_load,test_fair_mix_and_separate_authorization_checks,passed,6.0
+benchmark,fastapi_benchmark.tests.test_station_load,test_isolation_rejects_truncated_socket_name,passed,6.0
+benchmark,fastapi_benchmark.tests.test_station_load,test_nearest_rank_errors_and_elapsed_throughput,passed,1.0
+benchmark,fastapi_benchmark.tests.test_station_load,test_pharmacy_verifies_both_drugs_without_assuming_line_order,passed,6.0
+benchmark,fastapi_benchmark.tests.test_station_load,test_response_validation_is_not_limited_to_status_codes,passed,14.0
+benchmark,fastapi_benchmark.tests.test_station_load,test_timeout_is_counted_once_and_not_retried,passed,13.0
+benchmark,fastapi_benchmark.tests.test_station_load,test_wrong_patient_nurse_and_imaging_report_fail_validation,passed,72.0

@@ -28,7 +28,7 @@ for(const roles of [[],['admin'],'super_admin',null])test(`source selection requ
  const s=await setup(page,{initial:{roles}});await expect(page.getByText('仅当前超级管理员可以读取和选择完整原文范围',{exact:true})).toBeVisible();expect(s.calls).toEqual([]);expect(await selection(page)).toBeNull();expect(s.errors).toEqual([]);
 });
 for(const references of [{document_change_scope_id:null},{patient_id:1},{document_change_scope_id:fixture.responses.scope_published.data.snapshot.scope_id,question:'不应进入引用'}])test(`invalid reference ${JSON.stringify(references)} makes zero Source requests`,async({page})=>{
- const s=await setup(page,{initial:{references}});await expect(page.getByText('比较范围引用须仅含规范的 document_change_scope_id，不接受患者、就诊或其它输入',{exact:true})).toBeVisible();expect(s.calls).toEqual([]);expect(await selection(page)).toBeNull();
+ const s=await setup(page,{initial:{references}});await expect(page.getByText('比较范围引用无效，请重新选择。',{exact:true})).toBeVisible();expect(s.calls).toEqual([]);expect(await selection(page)).toBeNull();
 });
 for(const change of ['token','username','roles','active','deactivate','unmount'])test(`accepted private Scope immediately clears after ${change}`,async({page})=>{
  await setup(page);await choose(page);await accepted(page);await page.evaluate(change=>{const p=window.__documentChangeInputProbe;if(change==='token'||change==='username')p.store.commit('user/'+change,'new-session');else if(change==='roles')p.store.commit('user/permissions',['doctor']);else if(change==='active')p.scope.active=false;else if(change==='deactivate')p.scope.mounted=false;else p.scope.destroyed=true;},change);await empty(page);

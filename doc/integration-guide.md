@@ -85,7 +85,7 @@ PAYMENT_OUTBOUND_URL=https://payment.example.com/hoims/events
 
 出站请求包含 `Idempotency-Key`、`X-HOIM-Event-ID` 和 `X-HOIM-Event-Type`，并在配置密钥时使用 `Authorization: Bearer ...`。接收方必须按事件 ID 幂等处理，不能假设“只投递一次”。
 
-管理员可在“系统管理 → 集成发件箱”查看状态、错误和最近 HTTP 状态，通过 `/api/integration/reconciliation` 对账，并对非成功事件执行人工重放。重放前应先确认外部系统是否已经处理，避免缺少幂等实现的接收方产生重复业务。
+管理员可在“系统设置 → 集成可靠性”查看状态、错误和最近 HTTP 状态，通过 `/api/integration/reconciliation` 对账，并对非成功事件执行人工重放。重放前应先确认外部系统是否已经处理，避免缺少幂等实现的接收方产生重复业务。
 
 ## 实时院内事件
 

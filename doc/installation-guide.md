@@ -196,7 +196,7 @@ curl -fsS http://127.0.0.1:8000/metrics | head
 | 环境 | 方式 | 说明 |
 |------|------|------|
 | 生产 PostgreSQL | `pg_dump` + WAL 归档 | 每日全量；备份页面在 PG 模式返回 501 |
-| 开发 SQLite | 系统管理 > 数据备份 | 页面一键备份/恢复/下载 |
+| 开发 SQLite | 系统设置 > 数据备份恢复 | 页面一键备份/恢复/下载 |
 
 ```bash
 # 每日 02:00 备份示例（cron）
@@ -244,8 +244,8 @@ docker compose logs migrate
 | 内容 | 位置 |
 |------|------|
 | 应用日志 | `docker compose logs -f backend`（stdout） |
-| 操作审计 | 系统管理 > 操作日志（DB 持久化） |
-| 系统监控 | 系统管理 > 系统监控（CPU/内存/连接数/业务指标） |
+| 操作审计 | 系统设置 > 操作日志（DB 持久化） |
+| 系统监控 | 系统设置 > 系统监控（CPU/内存/连接数/业务指标） |
 | Nginx 访问日志 | `docker compose logs frontend` |
 
 告警接入与 Runbook 见 `doc/monitoring.md`。

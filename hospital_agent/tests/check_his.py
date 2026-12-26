@@ -10,6 +10,7 @@ import sys
 import tempfile
 import threading
 import time
+from contextlib import chdir, contextmanager
 from datetime import datetime, timedelta
 from pathlib import Path
 
@@ -191,9 +192,10 @@ def verify(base: str, temp: str):
         print(f"{role} passed", flush=True)
 
 
-def main():
-    with socket.socket() as sock, tempfile.TemporaryDirectory() as temp:
-        os.chdir(temp)
+@contextmanager
+def isolated_his():
+    """Use once per test process. The backend binds settings and database at import time."""
+    with socket.socket() as sock, tempfile.TemporaryDirectory() as temp, chdir(temp):
         sock.bind(("127.0.0.1", 0))
         base = f"http://127.0.0.1:{sock.getsockname()[1]}"
         os.environ.update(
@@ -227,7 +229,7 @@ def main():
                 time.sleep(0.1)
             if not server.started:
                 raise RuntimeError("server startup timeout")
-            verify(base + "/api", temp)
+            yield base + "/api", temp
         finally:
             server.should_exit = True
             thread.join(7)
@@ -235,4 +237,5 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    with isolated_his() as (base, temp):
+        verify(base, temp)

@@ -1,5 +1,5 @@
 const path = require("path");
-const { Configuration, CopyRspackPlugin, DefinePlugin, CssExtractRspackPlugin, SwcJsMinimizerRspackPlugin, LightningCssMinimizerRspackPlugin } = require("@rspack/core");
+const { Configuration, ContextReplacementPlugin, CopyRspackPlugin, DefinePlugin, CssExtractRspackPlugin, SwcJsMinimizerRspackPlugin, LightningCssMinimizerRspackPlugin } = require("@rspack/core");
 const HtmlRspackPlugin = require("html-rspack-plugin");
 const { VueLoaderPlugin } = require("vue-loader");
 const {PUBLIC_CONTRACTS} = require("./scripts/static-contract-data-loader.cjs");
@@ -8,6 +8,7 @@ const Components = require("unplugin-vue-components/rspack");
 const { ElementPlusResolver } = require("unplugin-vue-components/resolvers");
 const {
   publicPath,
+  authentication,
   assetsDir,
   outputDir,
   title,
@@ -182,6 +183,11 @@ module.exports = {
     },
   },
   plugins: [
+    // Server-provided menus can resolve the VAB demos only in "all" mode.
+    // Static hospital routes (including the editor) keep their explicit imports.
+    ...(mode === "production" && authentication === "intelligence" && process.env.VUE_APP_MOCK_ENABLE !== "true"
+      ? [new ContextReplacementPlugin(/[\\/]src[\\/]views$/, /^\.\/(?!vab\/)/)]
+      : []),
     ...(mode === "production" ? [new SchemaHtmlDataPlugin()] : []),
     ...(mode === "production" ? [new CssExtractRspackPlugin({
       filename: "css/[name].[contenthash:8].css",
@@ -376,11 +382,10 @@ module.exports = {
           reuseExistingChunk: true,
           priority: 15,
         },
-        // Both list controls are below the default split threshold. Load
-        // them once on demand across the lazy business pages.
+        // List controls, handoffs and search helpers are shared by lazy views.
         listControlsShared: {
           name: "list-controls-shared",
-          test: /[\\/]src[\\/]components[\\/](?:PageSearch|RecordTable)\.vue(?:\?.*)?$/,
+          test: /[\\/]src[\\/](?:components[\\/](?:PageSearch|RecordTable)\.vue(?:\?.*)?|apps[\\/]shared[\\/].+\.(?:js|vue)(?:\?.*)?|composables[\\/]useDirectory\.js|utils[\\/](?:inpatientSearch|search)\.cjs)$/,
           chunks: "async",
           minChunks: 2,
           minSize: 0,

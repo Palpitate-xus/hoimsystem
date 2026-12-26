@@ -4,6 +4,7 @@ import argparse
 import asyncio
 import json
 import os
+import signal
 import sys
 from collections import Counter
 from datetime import UTC, datetime
@@ -11,15 +12,8 @@ from pathlib import Path
 
 from mcp import Client, StdioServerParameters
 
-from .worklists import WORKLISTS
+from .worklists import PRIMARY, WORKLISTS
 
-PRIMARY = (
-    "list_outpatient_records",
-    "list_admissions",
-    "list_imaging_orders",
-    "list_lab_results",
-    "list_pharmacy_queue",
-)
 DETAILS = ("list_inpatient_orders", "list_nursing_records")
 
 
@@ -78,31 +72,103 @@ async def snapshot(client: Client, limit: int = 5, admissions: int = 2) -> dict:
     }
 
 
-async def collect(limit: int, admissions: int) -> dict:
+def connection(*, watch: bool = False) -> Client:
     env = {
         key: os.environ[key]
         for key in ("HOIM_API_BASE", "HOIM_ACCESS_TOKEN", "HOIM_AUDIT_FILE", "HOIM_TOOLS")
         if key in os.environ
     }
+    if watch:
+        env["HOIM_WATCH"] = "1"
     config = StdioServerParameters(
         command=sys.executable,
         args=["-m", "hoim_agent"],
         cwd=Path(__file__).resolve().parents[1],
         env=env,
     )
-    async with Client(config, read_timeout_seconds=30) as client:
+    return Client(config, read_timeout_seconds=30)
+
+
+async def collect(limit: int, admissions: int) -> dict:
+    async with connection() as client:
         return await snapshot(client, limit, admissions)
+
+
+async def counts(client: Client) -> dict[str, int]:
+    async def discover() -> set[str]:
+        available = {tool.name for tool in (await client.list_tools(cache_mode="bypass")).tools}
+        if not available or not available.issubset(PRIMARY):
+            raise RuntimeError("no_worklists")
+        return available
+
+    available = await discover()
+    result = {}
+    for name in sorted(available):
+        response = await client.call_tool(name, {"page_size": 1})
+        if response.is_error:
+            raise RuntimeError("query_failed")
+        total = response.structured_content["total"]
+        if type(total) is not int or total < 0:
+            raise RuntimeError("invalid_total")
+        result[name] = total
+    # Revalidate after the last read so interrupted cycles cannot publish partial changes.
+    if available != await discover():
+        raise RuntimeError("permissions_changed")
+    return result
+
+
+async def monitor(client: Client, seconds: int) -> None:
+    previous = await counts(client)
+    while True:
+        await asyncio.sleep(seconds)
+        current = await counts(client)
+        if current.keys() != previous.keys():
+            raise RuntimeError("permissions_changed")
+        changes = {
+            name: {"previous": previous[name], "current": total}
+            for name, total in current.items()
+            if total != previous[name]
+        }
+        if changes:
+            print(json.dumps({"changes": changes}), flush=True)
+        previous = current
+
+
+async def watch(seconds: int) -> None:
+    # A single child serves every cycle. Cancellation closes both stdio pipes and reaps the child.
+    loop = asyncio.get_running_loop()
+    task = asyncio.current_task()
+    for sig in (signal.SIGTERM, signal.SIGINT):
+        loop.add_signal_handler(sig, task.cancel)
+    try:
+        async with connection(watch=True) as client:
+            await monitor(client, seconds)
+    except asyncio.CancelledError:
+        return
+    finally:
+        for sig in (signal.SIGTERM, signal.SIGINT):
+            loop.remove_signal_handler(sig)
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="生成当前岗位的只读工作单概览")
-    parser.add_argument("--limit", type=int, choices=range(1, 26), default=5, metavar="1..25")
-    parser.add_argument("--admissions", type=int, choices=range(0, 6), default=2, metavar="0..5")
+    parser.add_argument("--limit", type=int, choices=range(1, 26), metavar="1..25")
+    parser.add_argument("--admissions", type=int, choices=range(0, 6), metavar="0..5")
+    parser.add_argument("--watch", type=int, metavar="SECONDS", help="每轮完成后等待 30 到 86400 秒，仅输出数量变化")
     options = parser.parse_args()
+    if options.watch is not None:
+        if not 30 <= options.watch <= 86400:
+            parser.error("--watch 必须为 30 到 86400 之间的整数")
+        if options.limit is not None or options.admissions is not None:
+            parser.error("--limit 和 --admissions 只用于单次概览")
     try:
-        result = asyncio.run(collect(options.limit, options.admissions))
+        if options.watch is not None:
+            asyncio.run(watch(options.watch))
+            return 0
+        result = asyncio.run(collect(options.limit or 5, options.admissions if options.admissions is not None else 2))
     except Exception:
-        print("工作单概览生成失败，请检查宿主配置、访问令牌、工具授权和审计日志。", file=sys.stderr)
+        reason = "值班已停止" if options.watch is not None else "工作单概览生成失败"
+        print(f"{reason}，请检查宿主配置、访问令牌、工具授权和审计日志。", file=sys.stderr)
         return 1
     print(json.dumps(result, ensure_ascii=False, indent=2))
     return 0

@@ -41,6 +41,7 @@ class Settings:
     audit_path: Path
     allowed: frozenset[str]
     encounter: tuple[int, str] | None = None
+    watch: bool = False
 
     @classmethod
     def load(cls, tools: set[str]) -> "Settings":
@@ -60,7 +61,7 @@ class Settings:
             if patient <= 0 or not re.fullmatch(IDENTIFIER, ref):
                 raise ValueError
             encounter = (patient, ref)
-        return cls(base, token, audit, allowed, encounter)
+        return cls(base, token, audit, allowed, encounter, watch=os.environ.get("HOIM_WATCH") == "1")
 
 
 def audit(path: Path, request_id: str, tool: str, outcome: str) -> None:
@@ -132,9 +133,14 @@ class Gateway:
         check_status(data["code"])
         return data
 
-    async def permissions(self) -> set[str]:
+    async def permissions(self) -> tuple[frozenset[str], str, str]:
         data = (await self.request("/access/me")).get("data")
         codes = data.get("permission_codes") if isinstance(data, dict) else None
         if not isinstance(codes, list) or any(not isinstance(code, str) for code in codes):
             raise Rejected("access_denied")
-        return set(codes)
+        version, scope = data.get("version", ""), data.get("data_scope", "")
+        if self.settings.watch and (
+            not isinstance(version, str) or not version or scope not in ("existing", "assigned")
+        ):
+            raise Rejected("access_denied")
+        return frozenset(codes), version, scope

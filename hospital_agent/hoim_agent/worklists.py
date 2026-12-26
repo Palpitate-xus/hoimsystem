@@ -54,6 +54,9 @@ class Worklist:
             total = len(rows)
             start = (args.page - 1) * args.page_size
             rows = rows[start : start + args.page_size]
+        if api.settings.watch:
+            # Keep identifiers and clinical fields inside the bridge during a count-only watch.
+            return {"total": total}
         items = []
         for row in rows:
             if not isinstance(row, dict):
@@ -143,3 +146,6 @@ WORKLISTS = {
         ("uuid", "patient_id", "create_time", "status"),
     ),
 }
+
+# Per-admission counts have no stable denominator as the ward changes.
+PRIMARY = tuple(name for name, entry in WORKLISTS.items() if entry.inputs is not AdmissionPage)

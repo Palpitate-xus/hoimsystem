@@ -59,6 +59,7 @@
       ref="launcher"
       type="button"
       class="ai-floating-launcher"
+      :class="{ 'is-idle': !session.context }"
       :aria-label="session.context && session.minimized ? '恢复AI助手' : '打开AI助手'"
       aria-controls="workflow-ai-panel"
       :aria-expanded="!!session.context && !session.minimized"
@@ -316,6 +317,13 @@ watch(
   .ai-floating-launcher {
     right: 16px;
     bottom: max(16px, env(safe-area-inset-bottom));
+    &.is-idle {
+      width: 48px;
+      padding: 0;
+      > span {
+        display: none;
+      }
+    }
   }
 }
 </style>

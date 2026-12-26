@@ -24,10 +24,10 @@
       </el-tab-pane>
     </el-tabs>
 
-    <el-dropdown @command="handleCommand">
+    <el-dropdown @command="handleCommand" trigger="click">
       <button type="button" class="tabs-more-trigger" aria-label="更多操作">
-        更多操作
-        <el-icon class="el-icon--right"><arrow-down /></el-icon>
+        <span>更多操作</span>
+        <el-icon><arrow-down /></el-icon>
       </button>
       <template #dropdown>
         <el-dropdown-menu class="tabs-more">
@@ -236,28 +236,28 @@ export default {
 .tabs-container {
   display: flex;
   align-items: center;
-  gap: 16px;
-  height: 54px;
+  gap: 12px;
+  height: var(--nav-tabs-height);
   box-sizing: border-box;
-  padding: 0 $base-padding;
+  padding: 0 var(--page-gutter);
   border-bottom: 1px solid var(--ui-border);
   background: var(--ui-surface);
 }
 .tabs-content {
   flex: 1;
   min-width: 0;
-  height: $base-tag-item-height;
+  height: 100%;
 }
 .tab-label {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 7px;
   min-width: 0;
   vertical-align: middle;
 }
 .tab-icon {
   flex: none;
-  font-size: 15px;
+  font-size: 16px;
 }
 .tab-title {
   overflow: hidden;
@@ -267,69 +267,94 @@ export default {
 .tabs-more-trigger {
   display: inline-flex;
   align-items: center;
-  flex: none;
-  gap: 4px;
-  padding: 6px 0;
+  justify-content: center;
+  gap: 6px;
+  min-width: 36px;
+  height: 34px;
+  padding: 0 6px;
   border: 0;
+  border-radius: var(--ui-radius);
   background: transparent;
   color: var(--ui-text-secondary);
   font: inherit;
+  font-size: 13px;
   cursor: pointer;
+  &:hover {
+    background: var(--el-color-primary-light-9);
+    color: var(--el-color-primary);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--el-color-primary);
+    outline-offset: 2px;
+  }
 }
-.tabs-more-trigger:hover {
-  color: var(--el-color-primary);
-}
-.tabs-more-trigger:focus-visible {
-  outline: 2px solid var(--el-color-primary);
-  outline-offset: 3px;
-}
-.tabs-content :deep(.el-tabs__header) {
-  margin: 0;
-  border: 0;
-}
-.tabs-content :deep(.el-tabs__nav) {
-  border: 0;
-}
-.tabs-content :deep(.el-tabs__item) {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  box-sizing: border-box;
-  height: $base-tag-item-height;
-  margin-right: 8px;
-  padding: 0 12px;
-  border: 1px solid var(--ui-border);
-  border-radius: var(--ui-radius);
-  background: var(--ui-surface);
-  color: var(--ui-text-secondary);
-}
-.tabs-content :deep(.el-tabs__item:hover),
-.tabs-content :deep(.el-tabs__item.is-active) {
-  border-color: var(--el-color-primary-light-5);
-  background: var(--el-color-primary-light-9);
-  color: var(--el-color-primary);
-}
-.tabs-content :deep(.el-tabs__item .is-icon-close) {
-  flex: none;
-  margin-left: 0;
-  color: inherit;
-}
-.tabs-content :deep(.el-tabs__item .is-icon-close:hover) {
-  background: var(--el-color-primary-light-8);
-  color: var(--el-color-primary);
-}
-.tabs-content :deep(.el-tabs__nav-next),
-.tabs-content :deep(.el-tabs__nav-prev) {
-  line-height: $base-tag-item-height;
-  color: var(--ui-text-secondary);
+
+.tabs-content.el-tabs--card :deep() {
+  .el-tabs__header {
+    margin: 0;
+    border: none;
+  }
+  .el-tabs__nav {
+    border: none;
+    border-radius: 0;
+  }
+  .el-tabs__item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    box-sizing: border-box;
+    height: calc(var(--nav-tabs-height) - 1px);
+    padding: 0 13px;
+    border: none;
+    color: var(--ui-text-secondary);
+    font-size: 13px;
+    font-weight: 500;
+    transition: background-color 120ms;
+    &:hover {
+      color: var(--el-color-primary);
+      background: var(--el-fill-color-light);
+    }
+    &.is-active {
+      color: var(--el-color-primary);
+      box-shadow: inset 0 -2px currentColor;
+      font-weight: 600;
+    }
+    &:focus-visible {
+      outline: 2px solid var(--el-color-primary);
+      outline-offset: -2px;
+    }
+    .is-icon-close {
+      flex: none;
+      margin: 0;
+      width: 18px;
+      height: 18px;
+      color: inherit;
+      &:hover {
+        background: var(--el-color-primary-light-8);
+        color: var(--el-color-primary-dark-2);
+      }
+    }
+  }
+  .el-tabs__nav-next,
+  .el-tabs__nav-prev {
+    line-height: var(--nav-tabs-height);
+    color: var(--ui-text-secondary);
+  }
 }
 @media (max-width: 767px) {
   .tabs-container {
-    gap: 12px;
-    padding: 0 12px;
+    gap: 6px;
   }
-  .tabs-content :deep(.el-tabs__item) {
-    padding: 0 10px;
+  .tabs-more-trigger span {
+    display: none;
+  }
+  .tabs-content.el-tabs--card :deep(.el-tabs__item) {
+    gap: 4px;
+    padding: 0 8px;
+    .is-icon-close {
+      width: 24px;
+      height: 26px;
+    }
   }
 }
 </style>

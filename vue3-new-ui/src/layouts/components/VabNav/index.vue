@@ -12,10 +12,10 @@
       >
         <component :is="collapse ? DArrowRight : DArrowLeft" aria-hidden="true" />
       </button>
-      <vab-breadcrumb class="hidden-xs-only" />
+      <vab-breadcrumb />
     </div>
     <div class="right-panel">
-      <vab-full-screen @refresh="refreshRoute" />
+      <vab-full-screen />
       <vab-theme class="hidden-xs-only" />
       <button
         type="button"
@@ -61,27 +61,39 @@ const refreshRoute = () => {
   gap: 16px;
   height: $base-nav-bar-height;
   padding: 0 $base-padding;
-  border-bottom: 1px solid var(--ui-border);
+  border-bottom: 1px solid var(--ui-border-soft);
   background: var(--ui-surface);
 }
 .left-panel,
 .right-panel {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   min-width: 0;
 }
 .left-panel {
   flex: 1;
   overflow: hidden;
+  padding: 4px;
+  margin-left: -4px;
 }
 .right-panel {
   flex: none;
+  :deep(.avatar-container) {
+    margin-left: 8px;
+    padding-right: 0;
+  }
 }
 @media (max-width: 767px) {
   .nav-container {
     gap: 8px;
-    padding: 0 12px;
+    padding: 0 10px;
+  }
+  .right-panel {
+    gap: 2px;
+    :deep(.avatar-container) {
+      margin-left: 2px;
+    }
   }
 }
 </style>

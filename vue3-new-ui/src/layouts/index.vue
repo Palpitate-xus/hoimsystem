@@ -125,31 +125,28 @@ handleResize();
 }
 
 .hoim-wrapper {
-  --page-chrome-height: 115px;
+  --nav-tabs-height: 44px;
+  --page-chrome-height: calc(#{$base-nav-bar-height} + var(--nav-tabs-height));
   --page-gutter: 20px;
   position: relative;
   width: 100%;
   height: 100%;
 
   .layout-container-horizontal {
-    --page-chrome-height: 120px;
+    --page-chrome-height: calc(#{$base-top-bar-height} + var(--nav-tabs-height));
     position: relative;
 
     &.no-tabs-bar {
-      --page-chrome-height: 65px;
+      --page-chrome-height: #{$base-top-bar-height};
     }
 
     &.fixed {
-      padding-top: calc(#{$base-top-bar-height} + #{$base-tabs-bar-height});
-    }
-
-    &.fixed.no-tabs-bar {
-      padding-top: $base-top-bar-height;
+      padding-top: var(--page-chrome-height);
     }
 
     :deep() {
       .vab-main {
-        width: 88%;
+        width: calc(100% - 2 * var(--page-gutter));
         margin: auto;
       }
 
@@ -182,7 +179,7 @@ handleResize();
     position: relative;
 
     &.no-tabs-bar {
-      --page-chrome-height: 60px;
+      --page-chrome-height: #{$base-nav-bar-height};
     }
 
     .mask {
@@ -199,11 +196,7 @@ handleResize();
     }
 
     &.fixed {
-      padding-top: calc(#{$base-nav-bar-height} + #{$base-tabs-bar-height});
-    }
-
-    &.fixed.no-tabs-bar {
-      padding-top: $base-nav-bar-height;
+      padding-top: var(--page-chrome-height);
     }
 
     .vab-main {
@@ -211,7 +204,7 @@ handleResize();
       min-height: 100%;
       margin-left: $base-left-menu-width;
       background: var(--ui-canvas);
-      transition: $base-transition;
+      transition: margin-left $base-transition-time;
 
       :deep() {
         .fixed-header {
@@ -220,7 +213,9 @@ handleResize();
           left: $base-left-menu-width;
           width: $base-right-content-width;
           box-shadow: none;
-          transition: $base-transition;
+          transition:
+            left $base-transition-time,
+            width $base-transition-time;
         }
 
         .nav-container {

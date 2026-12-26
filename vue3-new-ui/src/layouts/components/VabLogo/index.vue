@@ -36,7 +36,7 @@ export default {
 .logo-container-horizontal {
   flex: none;
   min-width: 0;
-  height: $base-logo-height;
+  height: 68px;
 }
 
 .brand-link {
@@ -59,10 +59,10 @@ export default {
 
 .title {
   flex: none;
-  font-size: 20px;
+  font-size: 21px;
   font-weight: 700;
   line-height: 1;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
   white-space: nowrap;
 }
 

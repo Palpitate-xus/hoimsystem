@@ -2,7 +2,7 @@
   <div
     v-if="routerView"
     class="app-main-container"
-    :style="{ '--page-footer-height': footerCopyright ? '55px' : '0px' }"
+    :style="{ '--page-footer-height': footerCopyright ? '40px' : '0px' }"
   >
     <transition mode="out-in" name="fade-transform">
       <keep-alive :include="cachedRoutes" :max="keepAliveMaxNum">
@@ -10,12 +10,8 @@
       </keep-alive>
     </transition>
     <footer v-show="footerCopyright" class="footer-copyright">
-      <a
-        href="https://github.com/Palpitate-xus"
-        target="_blank"
-        style="color: rgba(0, 0, 0, 0.45); text-decoration: none"
-      >
-        Copyright <el-icon><CopyDocument /></el-icon> Palpitate-xus {{ fullYear }}
+      <a href="https://github.com/Palpitate-xus" target="_blank" rel="noopener noreferrer">
+        © {{ fullYear }} {{ copyright }}
       </a>
     </footer>
   </div>
@@ -23,21 +19,15 @@
 
 <script>
 import { mapActions, mapGetters } from "vuex";
-import { copyright, footerCopyright, keepAliveMaxNum, title } from "@/config";
-import { CopyDocument } from "@element-plus/icons-vue";
+import { copyright, footerCopyright, keepAliveMaxNum } from "@/config";
 import eventBus from "@/utils/eventBus";
 
 export default {
   name: "VabAppMain",
-  components: {
-    CopyDocument,
-  },
   data() {
     return {
-      show: false,
       fullYear: new Date().getFullYear(),
       copyright,
-      title,
       keepAliveMaxNum,
       routerView: true,
       footerCopyright,
@@ -77,7 +67,6 @@ export default {
     // 组件销毁前移除事件监听
     eventBus.off("reload-router-view", this.reloadRouterView);
   },
-  mounted() {},
   methods: {
     ...mapActions({
       foldSideBar: "settings/foldSideBar",
@@ -100,15 +89,15 @@ export default {
   flex-direction: column;
   --page-viewport-height: 100vh;
   --page-min-height: calc(
-    var(--page-viewport-height) - var(--page-chrome-height, 115px) - var(
+    var(--page-viewport-height) - var(--page-chrome-height, 104px) - var(
         --page-footer-height,
-        55px
+        40px
       ) - var(--page-gutter, 20px) *
       2
   );
   width: 100%;
   min-width: 0;
-  min-height: calc(var(--page-min-height) + var(--page-footer-height, 55px));
+  min-height: calc(var(--page-min-height) + var(--page-footer-height, 40px));
 
   @supports (height: 100dvh) {
     --page-viewport-height: 100dvh;
@@ -126,12 +115,21 @@ export default {
 
   .footer-copyright {
     flex: none;
-    min-height: 55px;
-    margin-top: auto;
-    line-height: 55px;
-    color: rgba(0, 0, 0, 0.45);
-    text-align: center;
-    border-top: 1px dashed $base-border-color;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: var(--page-footer-height);
+    color: var(--ui-text-secondary);
+    font-size: 12px;
+    a {
+      color: inherit;
+    }
+    a:hover {
+      color: var(--el-color-primary);
+    }
+    @media (max-width: 480px) {
+      justify-content: flex-start;
+    }
   }
 }
 </style>

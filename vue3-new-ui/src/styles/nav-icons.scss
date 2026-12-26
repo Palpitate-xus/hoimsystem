@@ -2,15 +2,21 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  flex: 0 0 32px;
-  width: 32px;
-  height: 32px;
+  flex: 0 0 36px;
+  width: 36px;
+  height: 36px;
   padding: 0;
-  color: #475569;
+  color: var(--ui-text-secondary);
   background: transparent;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--ui-radius);
   cursor: pointer;
+
+  @media (pointer: coarse) {
+    height: 42px;
+    width: 40px;
+    flex-basis: 40px;
+  }
 
   > svg {
     width: 20px;

@@ -26,10 +26,10 @@ const AUDITED_DYNAMIC = /* AUDITED_DYNAMIC */ {
   "src/views/vab/campaign.vue|template|getCampaignIcon(row.type)": "375d7b1c498a6abb29305c0adb3fd8b749cb4022d5f31b0322e1918a135c98da",
   "src/views/vab/campaign.vue|template|getCampaignIcon(detailCampaign.type)": "375d7b1c498a6abb29305c0adb3fd8b749cb4022d5f31b0322e1918a135c98da",
   "src/views/vab/knowledge.vue|template|faToElIcon(data.icon)": "7566368253011b39898d799e17709003ca3f96e67419d50614bef6fa17ec42ec",
-  "src/views/index/index.vue|template|item.destination ? 'button' : 'article'": "395420475e092bb4e687d443f3a788cdc35890e1d50f27742e769b286fe00dce",
-  "src/views/index/index.vue|template|item.icon": "395420475e092bb4e687d443f3a788cdc35890e1d50f27742e769b286fe00dce",
-  "src/views/index/index.vue|template|item.destination ? 'button' : 'div'": "395420475e092bb4e687d443f3a788cdc35890e1d50f27742e769b286fe00dce",
-  "src/views/index/index.vue|template|routeIcon(entry.name)": "395420475e092bb4e687d443f3a788cdc35890e1d50f27742e769b286fe00dce"
+  "src/views/index/index.vue|template|item.destination ? 'button' : 'article'": "362e0d883330f044f899d4823e48de70eba54e641ed513511f5c6b0f71e48ebe",
+  "src/views/index/index.vue|template|item.icon": "362e0d883330f044f899d4823e48de70eba54e641ed513511f5c6b0f71e48ebe",
+  "src/views/index/index.vue|template|item.destination ? 'button' : 'div'": "362e0d883330f044f899d4823e48de70eba54e641ed513511f5c6b0f71e48ebe",
+  "src/views/index/index.vue|template|entry.icon": "362e0d883330f044f899d4823e48de70eba54e641ed513511f5c6b0f71e48ebe"
 };
 const AUDITED_HELPERS = /* AUDITED_HELPERS */ {
   "src/utils/vab.js": "7c13bac0b52308b060d50bfbf14fefe663f5572bcb73af7883cd6a9cced644e8",

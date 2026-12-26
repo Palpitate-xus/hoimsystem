@@ -47,7 +47,7 @@ test("超管核对实际统计算法和范围后仅填入待保存模型，不�
   await expect(page.getByRole("row").filter({ hasText: "普通文本服务" }).getByRole("button", { name: "检查本地统计服务", exact: true })).toHaveCount(0);
   await openCheck(page);
   const report = page.getByRole("dialog", { name: "本地统计预测服务核对", exact: true });
-  for (const text of [model(1), "weekday_mean_4w", "112–366", "7 / 14", "28 个滚动起点", "90% 经验区间", "不保证未来覆盖", "Python 3.12.13", "fastapi 0.136.1", "not_provided", "不改变固定统计数值", "不是实际到诊人数", "不发送日序列", "不修改验证状态", "b".repeat(64), "c".repeat(64)]) await expect(report).toContainText(text);
+  for (const text of [model(1), "weekday_mean_4w", "112–366", "7 / 14", "28 个滚动起点", "90%经验误差区间", "每日挂号记录数，包含已取消记录", "Python 3.12.13", "fastapi 0.136.1", "not_provided", "记录本次统计版本", "未提供独立运营效果验证", "最大 131072 字节", "b".repeat(64), "c".repeat(64)]) await expect(report).toContainText(text);
   await expect(report).toContainText("<img src=x onerror=alert('不应执行')>"); await expect(report.locator("img")).toHaveCount(0);
   expect(state.checks).toEqual([{ id: 1, method: "POST", expected_revision: 3 }]);
   expect(state.writes).toEqual([]); expect(state.features).toEqual([]); expect(state.runs).toEqual([]);

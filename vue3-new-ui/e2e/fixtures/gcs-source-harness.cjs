@@ -34,7 +34,7 @@ createApp({render:()=>scope.mode==="window"?h(WindowPanel,{patientId:scope.patie
       context: root, mode: "development", target: "web", devtool: false,
       entry: path.join(directory, "entry.js"), output: { path: directory, filename: "probe.js" },
       resolve: { modules: [path.join(root, "node_modules"), "node_modules"], alias: { "@/store$": path.join(directory, "store.js"), "@/router$": path.join(directory, "router.js"), "@": path.join(root, "src") } },
-      module: { rules: [{ test: /\.vue$/, loader: require.resolve("vue-loader") }, { test: /\.css$/, use: [require.resolve("style-loader"), require.resolve("css-loader")] }] },
+      module: { rules: [{ test: /\.vue$/, loader: require.resolve("vue-loader") }, { test: /\.css$/, use: [require.resolve("style-loader"), require.resolve("css-loader")] }, { test: /\.scss$/, use: [require.resolve("style-loader"), require.resolve("css-loader"), require.resolve("sass-loader")] }] },
       plugins: [new VueLoaderPlugin(), new rspack.DefinePlugin({ __VUE_OPTIONS_API__: "true", __VUE_PROD_DEVTOOLS__: "false", __VUE_PROD_HYDRATION_MISMATCH_DETAILS__: "false" })],
       optimization: { minimize: false },
     });

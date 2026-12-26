@@ -31,13 +31,24 @@ async function session(page, overrides = {}) {
   await page.route("**/api/**", async route => {
     const url = new URL(route.request().url()), path = url.pathname, method = route.request().method();
     let data = [];
-    if (path === "/api/userInfo") data = { username: "合成护理用户", permissions: overrides.role ? [overrides.role] : ["super_admin", "admin"], avatar: "" };
+    if (path === "/api/userInfo") {
+      data = { username: "合成护理用户", permissions: overrides.role ? [overrides.role] : ["super_admin", "admin"], avatar: "" };
+      if (overrides.scores) {
+        const codes = ["GET /api/icuScore/getList"];
+        if (overrides.createScore) codes.push("POST /api/icuScore/create");
+        if (overrides.scoreAssistant) {
+          codes.push("GET /api/ai/features", "GET /api/ai/patients", "GET /api/ai/encounters",
+            "POST /api/ai/context", "POST /api/ai/runs", "AI handover_summary");
+        }
+        data.authorization = { version: "icu-scores", data_scope: "existing", permission_codes: codes, denied_route_names: [] };
+      }
+    }
     if (path === "/api/admission/getList") data = admissions;
     if (path === "/api/ai/features") data = features;
     if (path === "/api/ai/patients") data = admissions.map(a => ({ patient_id: a.patient_id, label: a.patient_name }));
     if (path === "/api/ai/encounters") data = [{ encounter_ref: "nursing-a", label: "本次合成住院", kind: "inpatient" }];
     if (path === "/api/ai/context") { const body = route.request().postDataJSON(); state.previews.push(body); data = { context: { nursing_source_review: sourceReview(body.source_refs), missing_data: ["尚缺逐项量表答案"] }, evidence }; }
-    if (path === "/api/ai/runs" && method === "POST") { state.runs.push(route.request().postDataJSON()); data = { run_id: "nursing-run", status: "succeeded", feature_name: "护理辅助", patient_id: 11, nursing_findings: sourceReview(state.runs.at(-1).input), evidence, result: { summary: "合成辅助结果，待核实", sections: [], warnings: [], missing_data: ["逐项答案未记录"] } }; }
+    if (path === "/api/ai/runs" && method === "POST") { state.runs.push(route.request().postDataJSON()); data = { run_id: "nursing-run", status: "succeeded", feature_key: state.runs.at(-1).feature_key, feature_name: "护理辅助", patient_id: 11, encounter_ref: "nursing-a", nursing_findings: sourceReview(state.runs.at(-1).input), evidence, result: { summary: "合成辅助结果，待核实", sections: [], warnings: [], missing_data: ["逐项答案未记录"] } }; }
     const listKeys = { "/api/nursingAssessment/list": "assessments", "/api/criticalCareRecord/list": "critical", "/api/nursingPlan/list": "plans", "/api/icuScore/getList": "scores" };
     if (listKeys[path]) {
       const selected = url.searchParams.get("admission_id");
@@ -141,7 +152,7 @@ test("危重表单不预设清醒或GCS，保留真实零值并拒绝无时区�
 });
 
 test("五类人工评分须显式全部填写，0分不是默认；切换患者清空分项与时点", async ({ page }) => {
-  const state = await session(page, { scores: [score({ calculation_version: "legacy_unverified", scene: "", interpretation: "旧自动解释原文", assessed_at: null })] });
+  const state = await session(page, { createScore: true, scores: [score({ calculation_version: "legacy_unverified", scene: "", interpretation: "旧自动解释原文", assessed_at: null })] });
   await page.goto("/#/inpatient/opsExtension"); await page.getByRole("tab", { name: "ICU/PACU 评分", exact: true }).click();
   await expect(page.locator(".el-table__body-wrapper:visible")).toContainText("原记录说明（未核实）：旧自动解释原文");
   await expect(page.locator(".el-table__body-wrapper:visible")).toContainText("未记录/未知");
@@ -173,15 +184,18 @@ for (const entry of [
   { route: "vitalsign/nursingAssessment", label: "AI 护理辅助", title: "AI 原护理评估辅助", ref: "nursing_assessment_id", id: "502", feature: "nursing_risk_assessment", fixtures: { assessments: [assessment({ assessment_id: "501", status: 0, status_text: "草稿" }), assessment()] } },
   { route: "vitalsign/criticalCareRecord", label: "AI 危重护理辅助", title: "AI 原危重护理记录辅助", ref: "critical_care_record_id", id: "601", feature: "handover_summary", fixtures: { critical: [critical()] } },
   { route: "vitalsign/nursingPlan", label: "AI 护理计划辅助", title: "AI 原护理计划辅助", ref: "nursing_plan_id", id: "801", feature: "nursing_plan", fixtures: { plans: [{ plan_id: "801", admission_id: "nursing-a", patient_id: 11, patient_name: "测试甲", nursing_diagnosis: "原护理诊断", goal: "原目标", measures: "原措施", status: 0, status_text: "进行中" }] } },
-  { route: "inpatient/opsExtension", label: "AI 评分资料辅助", title: "AI 原人工评分资料辅助", ref: "icu_score_id", id: "701", feature: "handover_summary", fixtures: { scores: [score(), score({ score_id: 702, admission_id: null })] } },
+  { route: "inpatient/opsExtension", label: "AI 评分资料辅助", title: "AI 原人工评分资料辅助", ref: "icu_score_id", id: "701", feature: "handover_summary", fixtures: { scoreAssistant: true, scores: [score(), score({ score_id: 702, admission_id: null })] } },
 ]) test(`${entry.label}固定原患者、住院和字符串来源标识，预览与生成不写护理记录`, async ({ page }) => {
   const state = await session(page, entry.fixtures); await page.goto(`/#/${entry.route}`);
-  if (entry.route.includes("opsExtension")) await page.getByRole("tab", { name: "ICU/PACU 评分", exact: true }).click();
+  if (entry.route.includes("opsExtension")) {
+    await page.getByRole("tab", { name: "ICU/PACU 评分", exact: true }).click();
+    await expect(page.getByRole("button", { name: "新建评分", exact: true })).toHaveCount(0);
+  }
   await expect(page.getByRole("button", { name: entry.label, exact: true })).toHaveCount(1);
   await page.getByRole("button", { name: entry.label, exact: true }).click();
   const drawer = page.getByRole("dialog", { name: entry.title, exact: true });
   await expect(drawer.getByRole("combobox", { name: "患者", exact: true })).toBeDisabled(); await expect(drawer.getByRole("combobox", { name: "本次就诊", exact: true })).toBeDisabled();
-  await drawer.getByText("联调与预览选项", { exact: true }).click(); await drawer.getByPlaceholder("可选：专用适配器的结构化输入 JSON，由服务契约规定", { exact: true }).fill(JSON.stringify({ [entry.ref]: "999" }));
+  await drawer.getByText("管理员预览", { exact: true }).click(); await drawer.getByPlaceholder("可选：结构化输入 JSON", { exact: true }).fill(JSON.stringify({ [entry.ref]: "999" }));
   await drawer.getByRole("button", { name: "查看本次资料", exact: true }).click();
   const preview = page.getByRole("dialog", { name: "本次提供给 AI 的患者资料", exact: true });
   await expect(preview.locator(".nursing-findings")).toBeVisible(); await preview.locator(".nursing-findings .el-collapse-item__header").filter({ hasText: "已完成护理评估" }).first().click();

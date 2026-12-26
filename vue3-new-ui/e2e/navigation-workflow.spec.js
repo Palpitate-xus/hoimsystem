@@ -108,12 +108,14 @@ function assertSafety(state) {
   expect(navigationSafety(state)).toEqual({ errors: [], console_errors: [], asset_failures: [], external: [], writes: [], failures: [] });
 }
 
-test('真实125页原始路由均保留，隐藏页与错误页不能成为菜单叶入口', () => {
+test('原有 125 个业务页面及六个工作站均保留，隐藏页与错误页不进入侧栏', () => {
   const all = [];
   const visit = nodes => { for (const node of nodes) { if (node.children?.length) visit(node.children); else if (node.name && node.meta?.title) all.push(node); } };
   visit(routerInventory());
-  expect(all.filter(item => !['Error401', 'Error404'].includes(item.name))).toHaveLength(125);
-  expect(all.filter(item => item.hidden).map(item => item.name).sort()).toEqual(['AIWorkbench', 'Account', 'HtmlEditor']);
+  const stations = ['ImagingStation', 'InpatientStation', 'LaboratoryStation', 'NursingStationApp', 'OutpatientStation', 'PharmacyStation'];
+  expect(all.filter(item => !['Error401', 'Error404', ...stations].includes(item.name))).toHaveLength(125);
+  expect(all.filter(item => stations.includes(item.name)).map(item => item.name).sort()).toEqual(stations);
+  expect(all.filter(item => item.hidden).map(item => item.name).sort()).toEqual(['AIWorkbench', 'Account', 'HtmlEditor', ...stations]);
 });
 
 for (const role of roles) {

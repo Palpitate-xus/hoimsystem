@@ -27,6 +27,7 @@
 
         <div class="right-panel">
           <div class="right-menu">
+            <station-switcher />
             <vab-full-screen />
             <vab-theme />
             <button
@@ -47,6 +48,7 @@
 </template>
 
 <script setup>
+import StationSwitcher from "@/apps/shared/StationSwitcher.vue";
 import { ref, computed, onBeforeUnmount } from "vue";
 import { useStore } from "vuex";
 import { useRoute } from "vue-router";

@@ -88,6 +88,78 @@ export const asyncRoutes = [
     redirect: "/index",
     children: [
       {
+        path: "apps/outpatient",
+        name: "OutpatientStation",
+        hidden: true,
+        component: () => import("@/apps/outpatient/index.js"),
+        meta: {
+          title: "门诊医师工作站",
+          station: "outpatient",
+          icon: "HoimStethoscope",
+          permissions: ["doctor", "director"],
+        },
+      },
+      {
+        path: "apps/inpatient",
+        name: "InpatientStation",
+        hidden: true,
+        component: () => import("@/apps/inpatient/index.js"),
+        meta: {
+          title: "住院医师工作站",
+          station: "inpatient",
+          icon: "HoimHospital",
+          permissions: ["doctor", "director", "admin"],
+        },
+      },
+      {
+        path: "apps/nursing",
+        name: "NursingStationApp",
+        hidden: true,
+        component: () => import("@/apps/nursing/index.js"),
+        meta: {
+          title: "病区护士工作站",
+          station: "nursing",
+          icon: "HoimNursing",
+          permissions: ["nurse", "admin"],
+        },
+      },
+      {
+        path: "apps/imaging",
+        name: "ImagingStation",
+        hidden: true,
+        component: () => import("@/apps/imaging/index.vue"),
+        meta: {
+          title: "影像工作站",
+          station: "imaging",
+          icon: "HoimImaging",
+          permissions: ["admin", "doctor", "director", "lab_technician"],
+        },
+      },
+      {
+        path: "apps/laboratory",
+        name: "LaboratoryStation",
+        hidden: true,
+        component: () => import("@/apps/laboratory/index.js"),
+        meta: {
+          title: "检验工作站",
+          station: "laboratory",
+          icon: "HoimLab",
+          permissions: ["admin", "lab_technician"],
+        },
+      },
+      {
+        path: "apps/pharmacy",
+        name: "PharmacyStation",
+        hidden: true,
+        component: () => import("@/apps/pharmacy/index.js"),
+        meta: {
+          title: "药师工作站",
+          station: "pharmacy",
+          icon: "HoimPharmacy",
+          permissions: ["admin", "pharmacist"],
+        },
+      },
+      {
         path: "account",
         alias: "/personalCenter/personalCenter",
         name: "Account",

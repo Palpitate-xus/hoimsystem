@@ -6,6 +6,12 @@
   "AIManagement": [
     "GET /api/ai/admin/features"
   ],
+  "OutpatientStation": ["GET /api/medicalRecord/getList"],
+  "InpatientStation": ["GET /api/admission/getInpatientList"],
+  "NursingStationApp": ["GET /api/admission/getInpatientList"],
+  "ImagingStation": ["GET /api/imaging/order/list"],
+  "LaboratoryStation": ["GET /api/labResult/getList"],
+  "PharmacyStation": ["GET /api/pharmacy/dispenseList"],
   "Account": [],
   "Index": ["GET /api/dashboard/overview"],
   "Admin": [],

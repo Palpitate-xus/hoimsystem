@@ -100,7 +100,7 @@ const publicPages = {
   CheckInPage: { code: 'GET /api/checkIn/getAppointments', roles: ['admin', 'patient'] },
 };
 test('backend route map covers every actual titled route and keeps basic or public pages ungated', () => {
-  assert.equal(routes.length, 144);
+  assert.equal(routes.length, 150);
   assert.deepEqual(Object.keys(mapping).sort(), routes.map(route => route.name).sort());
   for (const route of routes) {
     assert.ok(Array.isArray(mapping[route.name]), route.name);

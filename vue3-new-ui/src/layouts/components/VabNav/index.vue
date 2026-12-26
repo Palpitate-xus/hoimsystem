@@ -15,6 +15,7 @@
       <vab-breadcrumb />
     </div>
     <div class="right-panel">
+      <station-switcher />
       <vab-full-screen />
       <vab-theme class="hidden-xs-only" />
       <button
@@ -32,6 +33,7 @@
 </template>
 
 <script setup>
+import StationSwitcher from "@/apps/shared/StationSwitcher.vue";
 import { computed } from "vue";
 import { useStore } from "vuex";
 import { Refresh, DArrowLeft, DArrowRight } from "@element-plus/icons-vue";

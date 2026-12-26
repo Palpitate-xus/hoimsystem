@@ -224,11 +224,26 @@ for (const [kind, expected] of [
 test("仅有申请列表权限时不发起原图或外链读取", async ({ page }) => {
   const state = await open(page, { denied: true });
   await expect(page.getByRole("button", { name: "AI 原影像复核" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "书写报告" })).toHaveCount(0);
+  await expect(page.getByRole("tab", { name: "报告书写" })).toHaveCount(0);
+  expect(state.reads.filter((path) => path.startsWith("/api/imaging/"))).toEqual([
+    "/api/imaging/order/list",
+  ]);
   await page.getByRole("button", { name: "调阅", exact: true }).click();
   const dialog = page.getByRole("dialog", { name: "影像调阅" });
   await expect(dialog.getByText("当前没有可调阅的原图")).toBeVisible();
   expect(
     state.reads.some((path) => path.includes("/image-assets") || path.includes("/imaging/viewer"))
   ).toBe(false);
+  healthy(state);
+});
+
+test("完成检查后可以直接起草首份报告，取消时不写入", async ({ page }) => {
+  const state = await open(page);
+  await page.getByRole("button", { name: "书写报告", exact: true }).click();
+  const report = page.getByRole("dialog", { name: "影像报告书写" });
+  await expect(report.getByRole("textbox", { name: "影像所见" })).toHaveValue("");
+  await report.getByRole("button", { name: "取消" }).click();
+  await expect(report).toBeHidden();
   healthy(state);
 });

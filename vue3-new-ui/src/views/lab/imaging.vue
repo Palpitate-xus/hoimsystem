@@ -1,7 +1,7 @@
 <template>
   <div class="app-container">
     <el-tabs v-model="activeTab">
-      <el-tab-pane label="检查申请" name="orders">
+      <el-tab-pane label="检查申请" name="orders" v-if="tabs.includes('orders')">
         <div class="page-toolbar">
           <div class="page-filter-row">
             <el-input
@@ -17,7 +17,10 @@
           <div class="page-actions">
             <el-button @click="openViewer(null)">本机阅片</el-button>
             <el-button
-              v-if="permitted('POST /api/imaging/order/create')"
+              v-if="
+                permitted('POST /api/imaging/order/create') &&
+                permitted('GET /api/patientManagement/getList')
+              "
               class="create-action"
               type="primary"
               @click="openOrderDialog"
@@ -39,11 +42,28 @@
           <el-table-column prop="create_time" label="申请时间" width="170" />
           <el-table-column label="操作" min-width="180">
             <template #default="{ row }">
-              <el-button v-if="row.status === 0" size="small" @click="changeStatus(row, 1)"
+              <el-button
+                v-if="row.status === 0 && permitted('POST /api/imaging/order/status')"
+                size="small"
+                @click="changeStatus(row, 1)"
                 >开始检查</el-button
               >
-              <el-button v-if="row.status === 1" size="small" @click="changeStatus(row, 2)"
+              <el-button
+                v-if="row.status === 1 && permitted('POST /api/imaging/order/status')"
+                size="small"
+                @click="changeStatus(row, 2)"
                 >完成检查</el-button
+              >
+              <el-button
+                v-if="
+                  row.status === 2 &&
+                  !row.report &&
+                  tabs.includes('reports') &&
+                  permitted('POST /api/imaging/report/save')
+                "
+                size="small"
+                @click="openReport(row)"
+                >书写报告</el-button
               >
               <el-button size="small" type="info" @click="openViewer(row)">调阅</el-button>
               <el-button
@@ -56,7 +76,7 @@
           </el-table-column>
         </record-table>
       </el-tab-pane>
-      <el-tab-pane label="报告书写" name="reports">
+      <el-tab-pane label="报告书写" name="reports" v-if="tabs.includes('reports')">
         <record-table :data="reports" v-loading="loading" border empty-text="暂无影像报告">
           <el-table-column prop="accession_no" label="检查号" width="210" />
           <el-table-column prop="patient_name" label="患者" width="120" />
@@ -71,14 +91,22 @@
           <el-table-column label="操作" width="180">
             <template #default="{ row }">
               <el-button
-                v-if="row.report && [0, 3].includes(row.report.status)"
+                v-if="
+                  row.report &&
+                  [0, 3].includes(row.report.status) &&
+                  permitted('POST /api/imaging/report/save')
+                "
                 size="small"
                 type="primary"
                 @click="openReport(row)"
                 >书写</el-button
               >
               <el-button
-                v-if="row.report && row.report.status === 0"
+                v-if="
+                  row.report &&
+                  [0, 3].includes(row.report.status) &&
+                  permitted('POST /api/imaging/report/submit')
+                "
                 size="small"
                 type="success"
                 @click="submitReport(row)"
@@ -88,8 +116,8 @@
           </el-table-column>
         </record-table>
       </el-tab-pane>
-      <el-tab-pane label="报告模板" name="templates">
-        <div class="page-toolbar"
+      <el-tab-pane label="报告模板" name="templates" v-if="tabs.includes('templates')">
+        <div class="page-toolbar" v-if="permitted('POST /api/imaging/template/save')"
           ><el-button type="primary" @click="templateDialog = true">新增模板</el-button></div
         >
         <el-table :data="templates" border empty-text="暂无模板">
@@ -98,9 +126,13 @@
           <el-table-column prop="content" label="模板内容" show-overflow-tooltip />
         </el-table>
       </el-tab-pane>
-      <el-tab-pane label="胶片管理" name="films">
+      <el-tab-pane label="胶片管理" name="films" v-if="tabs.includes('films')">
         <div class="page-toolbar"
-          ><el-button type="primary" @click="openFilmDialog">新建胶片申请</el-button
+          ><el-button
+            v-if="tabs.includes('orders') && permitted('POST /api/imaging/film/create')"
+            type="primary"
+            @click="openFilmDialog"
+            >新建胶片申请</el-button
           ><el-button @click="loadFilms">刷新</el-button></div
         >
         <record-table :data="films" v-loading="loading" border empty-text="暂无胶片申请">
@@ -120,7 +152,7 @@
           <el-table-column label="操作" width="150"
             ><template #default="{ row }"
               ><el-button
-                v-if="row.status === 0"
+                v-if="row.status === 0 && permitted('POST /api/imaging/film/status')"
                 size="small"
                 type="success"
                 @click="completeFilm(row)"
@@ -370,7 +402,16 @@ function openFilm(value) {
 }
 
 const modalities = ["DR", "CT", "MRI", "超声", "内镜"];
-const activeTab = ref("orders");
+const tabEndpoints = {
+  orders: "GET /api/imaging/order/list",
+  reports: "GET /api/imaging/report/list",
+  templates: "GET /api/imaging/template/list",
+  films: "GET /api/imaging/film/list",
+};
+const tabs = computed(() =>
+  Object.keys(tabEndpoints).filter((name) => permitted(tabEndpoints[name]))
+);
+const activeTab = ref(tabs.value[0]);
 const loading = ref(false);
 const orders = ref([]);
 const search = ref("");
@@ -399,6 +440,7 @@ const templateForm = ref({ name: "", modality: "DR", content: "" });
 const filmForm = ref({ imaging_order_id: "", delivery_type: "print", copies: 1 });
 
 const loadOrders = async () => {
+  if (!tabs.value.includes("orders")) return;
   loading.value = true;
   try {
     const response = await getImagingOrders();
@@ -464,10 +506,10 @@ const changeStatus = async (row, status) => {
 };
 const openReport = (row) => {
   reportForm.value = {
-    report_id: row.report.report_id,
+    report_id: row.report?.report_id || "",
     imaging_order_id: row.imaging_order_id,
-    findings: row.report.findings || "",
-    impression: row.report.impression || "",
+    findings: row.report?.findings || "",
+    impression: row.report?.impression || "",
   };
   reportDialog.value = true;
 };
@@ -477,17 +519,17 @@ const saveReport = async () => {
     reportForm.value.report_id = response.data.report_id;
     ElMessage.success("草稿已保存");
     reportDialog.value = false;
-    await loadReports();
+    await Promise.all([loadReports(), loadOrders()]);
   } catch (e) {
     ElMessage.error(e.msg || "保存失败");
   }
 };
 const submitReport = async (row) => {
   try {
-    await ElMessageBox.confirm("提交后将进入审核流程，确认提交？", "提示");
+    await ElMessageBox.confirm("提交检查 " + row.accession_no + " 的影像报告？", "提交审核");
     await submitImagingReport({ report_id: row.report.report_id });
     ElMessage.success("已提交审核");
-    await loadReports();
+    await Promise.all([loadReports(), loadOrders()]);
   } catch (e) {
     if (e !== "cancel" && e !== "close") ElMessage.error(e.msg || "提交失败");
   }
@@ -535,8 +577,8 @@ onMounted(() => {
     const row = takeCareItem("/lab/imaging", orders.value);
     if (row) openViewer(row);
   });
-  loadReports();
-  loadTemplates();
-  loadFilms();
+  if (tabs.value.includes("reports")) loadReports();
+  if (tabs.value.includes("templates")) loadTemplates();
+  if (tabs.value.includes("films")) loadFilms();
 });
 </script>

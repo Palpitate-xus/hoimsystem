@@ -1,6 +1,11 @@
 """Exercise the public stdio protocol against a controlled, loopback-only HIS."""
 
+import asyncio
+import io
 import json
+import signal
+from contextlib import redirect_stdout
+from types import SimpleNamespace
 import os
 import sys
 import tempfile
@@ -13,7 +18,7 @@ from urllib.parse import parse_qs, urlsplit
 
 from mcp import Client, StdioServerParameters
 
-from hoim_agent.digest import snapshot
+from hoim_agent.digest import counts, monitor, snapshot
 from hoim_agent.gateway import Rejected, Settings, api_base, audit
 from hoim_agent.server import DESCRIPTIONS, REQUIREMENTS
 from hoim_agent.worklists import WORKLISTS
@@ -63,7 +68,17 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/access/me":
             if state.denied:
                 return self.respond(state.denied, {"detail": LEAK})
-            return self.respond(200, {"code": 200, "data": {"permission_codes": sorted(state.codes)}})
+            return self.respond(
+                200,
+                {
+                    "code": 200,
+                    "data": {
+                        "permission_codes": sorted(state.codes),
+                        "version": state.version,
+                        "data_scope": "existing",
+                    },
+                },
+            )
         if state.error:
             return self.respond(state.error, {"code": state.error, "msg": LEAK})
         if path in DATA:
@@ -77,7 +92,7 @@ class Handler(BaseHTTPRequestHandler):
                 **DATA[path],
                 **state.override,
             }
-            return self.respond(200, {"code": 200, "data": [row], "total": 1})
+            return self.respond(200, {"code": 200, "data": [row], "total": state.totals.get(path, 1)})
         if path == "/ai/features":
             data = [
                 {
@@ -160,6 +175,8 @@ class ProtocolTests(unittest.IsolatedAsyncioTestCase):
         self.http = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
         self.http.codes = {f"MCP {name}" for name in DESCRIPTIONS} | set.union(*REQUIREMENTS.values())
         self.http.calls, self.http.posts, self.http.override = [], [], {}
+        self.http.version = "initial"
+        self.http.totals = {}
         self.http.denied = self.http.error = 0
         self.http.validation = "validated"
         thread = threading.Thread(target=self.http.serve_forever, kwargs={"poll_interval": 0.025}, daemon=True)
@@ -184,6 +201,74 @@ class ProtocolTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(result.is_error, result)
         self.assertEqual(json.loads(result.content[0].text)["error"], code)
         self.assertNotIn(LEAK, str(result))
+
+    async def test_watch_suppresses_initial_and_unchanged_totals_and_exits_on_scope_change(self):
+        intervals = []
+
+        async def tick(seconds):
+            intervals.append(seconds)
+            if len(intervals) == 2:
+                self.http.totals["/pharmacy/dispenseList"] = 3
+            if len(intervals) == 3:
+                self.http.version = "narrower-scope"
+            if len(intervals) > 3:
+                self.fail("continued after a policy change")
+
+        output = io.StringIO()
+        async with self.client(HOIM_WATCH="1") as client:
+            result = await client.call_tool("list_admissions", {"page_size": 1})
+            self.assertEqual(set(result.structured_content), {"request_id", "total"})
+            with patch("hoim_agent.digest.asyncio", SimpleNamespace(sleep=tick)), redirect_stdout(output):
+                with self.assertRaises(RuntimeError):
+                    await monitor(client, 60)
+        self.assertEqual(intervals, [60, 60, 60])
+        self.assertEqual(
+            json.loads(output.getvalue()), {"changes": {"list_pharmacy_queue": {"previous": 1, "current": 3}}}
+        )
+        self.assertFalse(self.http.posts)
+        self.assertIn("permissions_changed", self.audit.read_text())
+        self.assertFalse(any(path.startswith(("/inpatientOrder", "/nursingRecord")) for path, _, _ in self.http.calls))
+
+    async def test_watch_stops_on_expired_token(self):
+        async with self.client(HOIM_WATCH="1", HOIM_TOOLS="list_admissions") as client:
+            self.assertEqual(await counts(client), {"list_admissions": 1})
+            self.http.denied = 401
+            with self.assertRaises(RuntimeError):
+                await counts(client)
+        self.assertIn("login_required", self.audit.read_text())
+
+    async def test_watch_cli_reaps_child_when_stopped(self):
+        process = await asyncio.create_subprocess_exec(
+            sys.executable,
+            "-m",
+            "hoim_agent.digest",
+            "--watch",
+            "30",
+            env={
+                "HOIM_API_BASE": f"http://127.0.0.1:{self.http.server_port}/api",
+                "HOIM_ACCESS_TOKEN": TOKEN,
+                "HOIM_AUDIT_FILE": str(self.audit),
+                "HOIM_TOOLS": "list_admissions",
+            },
+            stdout=asyncio.subprocess.PIPE,
+            stderr=asyncio.subprocess.PIPE,
+        )
+        try:
+            async with asyncio.timeout(40):
+                while not self.audit.exists() or self.audit.read_text().count('"outcome": "ok"') < 3:
+                    if process.returncode is not None:
+                        self.fail("watch stopped unexpectedly")
+                    await asyncio.sleep(0.1)
+            children = Path(f"/proc/{process.pid}/task/{process.pid}/children").read_text().split()
+            self.assertEqual(len(children), 1)
+            process.send_signal(signal.SIGTERM)
+            stdout, stderr = await asyncio.wait_for(process.communicate(), timeout=15)
+            self.assertEqual((process.returncode, stdout, stderr), (0, b"", b""))
+            self.assertFalse(Path("/proc", children[0]).exists())
+        finally:
+            if process.returncode is None:
+                process.kill()
+                await process.wait()
 
     async def test_read_only_discovery_projection_and_digest(self):
         async with self.client() as client:

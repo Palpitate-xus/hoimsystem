@@ -23,10 +23,21 @@ for (const [screen, count, seriesTypes] of [
 ]) {
   test(`${screen} renders its original chart families and disposes every instance on unmount`, async ({ page }) => {
     const errors = await open(page, screen);
+    if (screen === 'labqc') {
+      await expect(page.getByRole('textbox', { name: '搜索质控品' })).toBeVisible();
+      await expect(page.getByRole('row').filter({ hasText: 'synthetic' })).toHaveCount(2);
+      await expect(page.locator('.qc-chart')).toBeVisible();
+    }
     await expect.poll(() => page.evaluate(() => window.__chartProbe.instances().length)).toBe(count);
     await expect.poll(() => page.evaluate(() => Array.from(document.querySelectorAll('canvas')).filter(canvas => { const image = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data; for (let i = 3; i < image.length; i += 4) if (image[i]) return true; return false; }).length)).toBe(count);
     const actual = await page.evaluate(() => window.__chartProbe.instances().flatMap(chart => chart.getOption().series.map(item => item.type)));
     expect(actual).toEqual(seriesTypes);
+    if (screen === 'labqc') {
+      const readings = await page.evaluate(() =>
+        window.__chartProbe.instances()[0].getOption().series.map(series => series.data)
+      );
+      expect(readings).toEqual([[100, 100], [101, 99]]);
+    }
     if (screen === 'gallery' || screen === 'statistics' || screen === 'labqc') {
       const selected = await page.evaluate(() => { const chart = window.__chartProbe.instances().find(item => item.getOption().legend?.length); const name = chart.getOption().legend[0].data?.[0] ?? chart.getOption().series[0].data[0].name; const key = typeof name === 'string' ? name : name.name; chart.dispatchAction({ type: 'legendToggleSelect', name: key }); return chart.getOption().legend[0].selected[key]; });
       expect(selected).toBe(false);

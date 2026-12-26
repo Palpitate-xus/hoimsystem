@@ -19,7 +19,7 @@ function encodeHtmlCodeBytes(bytes) {
   return encoded;
 }
 
-function embedSchemaData(compilation, html) {
+function embedSchemaData(compilation, html, external = false) {
   let entries = snapshots.get(compilation);
   if (!entries) {
     entries = {};
@@ -42,13 +42,23 @@ function embedSchemaData(compilation, html) {
   }
   const data = JSON.stringify({schema_version: 'hoim_static_schema_document_v1', entries});
   if (data.length > 8388608 || /[^\x20-\x7e]/.test(data) || data.includes('<') || html.includes('id="hoim-schema-data"') || html.includes('id=hoim-schema-data') || !html.includes('</head>')) throw new Error('Invalid static schema HTML data envelope');
+  // Keep a single, immutable copy for the six station documents. The main
+  // portal retains its inline registry for existing deployments.
+  if (external) {
+    const digest = crypto.createHash('sha256').update(data).digest('hex');
+    const name = `static/station-${digest}.json`;
+    if (!compilation.getAsset(name)) {
+      compilation.emitAsset(name, new compilation.compiler.webpack.sources.RawSource(data));
+    }
+    return html.replace('</head>', `<script id="hoim-schema-data" type="application/json" data-path="/${name}"></script></head>`);
+  }
   return html.replace('</head>', () => `<script id="hoim-schema-data" type="application/json">${data}</script></head>`);
 }
 
 class SchemaHtmlDataPlugin {
   apply(compiler) {
     compiler.hooks.compilation.tap('HoimStaticSchemaData', compilation => {
-      HtmlRspackPlugin.getCompilationHooks(compilation).beforeEmit.tap('HoimStaticSchemaData', data => ({...data, html: embedSchemaData(compilation, data.html)}));
+      HtmlRspackPlugin.getCompilationHooks(compilation).beforeEmit.tap('HoimStaticSchemaData', data => ({...data, html: embedSchemaData(compilation, data.html, data.outputName.startsWith("apps/"))}));
     });
   }
 }

@@ -1,6 +1,7 @@
 <template>
   <span class="station-mark" :class="type" aria-hidden="true">
     <svg
+      ref="icon"
       viewBox="0 0 32 32"
       fill="none"
       stroke="currentColor"
@@ -40,7 +41,19 @@
   </span>
 </template>
 <script setup>
-defineProps({ type: { type: String, required: true } });
+import { onMounted, ref } from "vue";
+
+const props = defineProps({ type: { type: String, required: true }, favicon: Boolean });
+const icon = ref(null);
+onMounted(() => {
+  if (!props.favicon) return;
+  const link = document.querySelector('link[rel="icon"]');
+  if (!link) return;
+  const svg = icon.value.cloneNode(true);
+  svg.setAttribute("stroke", getComputedStyle(icon.value).color);
+  const data = new XMLSerializer().serializeToString(svg);
+  link.href = "data:image/svg+xml," + encodeURIComponent(data);
+});
 </script>
 <style scoped>
 .station-mark {

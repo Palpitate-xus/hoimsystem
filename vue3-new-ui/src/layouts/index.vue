@@ -50,7 +50,6 @@
 <script setup>
 import { ref, computed, onBeforeMount, onBeforeUnmount } from "vue";
 import { useStore } from "vuex";
-import { tokenName } from "@/config";
 import AiFloatingAssistant from "@/components/AIFloatingAssistant/index.vue";
 import { provideAiAssistant } from "@/composables/useAiAssistant";
 
@@ -100,13 +99,6 @@ const handleResize = () => {
 
 onBeforeMount(() => {
   window.addEventListener("resize", handleResize, { signal: controller.value.signal });
-  window.addEventListener(
-    "storage",
-    (event) => {
-      if (event.key === tokenName || event.key === null) window.location.reload();
-    },
-    { signal: controller.value.signal }
-  );
 });
 
 onBeforeUnmount(() => controller.value.abort());

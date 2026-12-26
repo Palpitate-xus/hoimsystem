@@ -47,7 +47,7 @@ test('late userInfo and malformed authorization cannot restore an old session', 
   assert.equal(await loading, false); assert.equal(user.state.username, '');
   for (const value of [{}, { ...snapshot(), permission_codes: 'admin' }, { ...snapshot(), denied_route_names: [null] }, { ...snapshot(), data_scope: 'all' }]) assert.throws(() => user.commit('setAuthorization', value), /权限数据格式错误/);
 });
-function guardHarness({ roles = ['doctor'], authorization = snapshot(), pendingRefresh } = {}) {
+function guardHarness({ roles = ['doctor'], authorization = snapshot(), pendingRefresh, currentSite = '' } = {}) {
   const callbacks = new Map(), nexts = [], dispatches = [], added = [], redirects = [];
   const state = { token: 'synthetic-token', roles, authorization };
   const getters = {};
@@ -56,7 +56,10 @@ function guardHarness({ roles = ['doctor'], authorization = snapshot(), pendingR
   const router = { currentRoute: { value: { name: 'MedicalRecord' } }, beforeEach(fn) { this.before = fn; }, afterEach() {}, addRoute(value) { added.push(value); }, resolve() { return { name: 'MedicalRecord' }; }, async replace(value) { redirects.push(value); } };
   const eventBus = { on(name, fn) { callbacks.set(name, fn); } };
   const source = fs.readFileSync(path.join(root, 'src/config/permission.js'), 'utf8').replace(/^import[\s\S]*?;\r?\n/gm, '');
-  new vm.Script(source).runInContext(vm.createContext({ router, store, eventBus, VabProgress: { configure() {}, start() {}, done() {} }, getPageTitle: value => value, authentication: 'intelligence', loginInterception: true, progressBar: false, recordRoute: true, routesWhiteList: ['/login', '/401'], document: {} }));
+  new vm.Script(source).runInContext(vm.createContext({
+    currentSite, siteUrl: require('../src/apps/sites.cjs').siteUrl,
+    asyncRoutes: [{ path: '/', children: [{ name: 'OutpatientStation', meta: { station: 'outpatient' } }] }],
+    router, store, eventBus, VabProgress: { configure() {}, start() {}, done() {} }, getPageTitle: value => value, authentication: 'intelligence', loginInterception: true, progressBar: false, recordRoute: true, routesWhiteList: ['/login', '/401'], document: {} }));
   return { state, callbacks, nexts, dispatches, added, redirects, navigate: to => router.before({ path: '/medicalRecord', fullPath: '/medicalRecord', meta: {}, matched: [], ...to }, {}, value => nexts.push(value)) };
 }
 test('the actual router guard blocks denied registered routes and denied ancestors', async () => {
@@ -107,4 +110,14 @@ test('an access-denied notification from a previous stream token cannot refresh 
   const guard = guardHarness();
   assert.equal(guard.callbacks.get('access-denied')({ token: 'stale-stream-token', status: 403 }), undefined);
   assert.deepEqual(guard.dispatches, []);
+});
+
+test('station detail routes obey both the station permission and the original menu permission', async () => {
+  for (const name of ['OutpatientStation', 'RecordGroup']) {
+    const guard = guardHarness({ currentSite: 'outpatient', authorization: snapshot('2', [name]) });
+    await guard.navigate({ name: 'DoctorMedicalRecord', meta: { stationParent: 'RecordGroup' } });
+    assert.equal(guard.nexts.pop(), '/401');
+    await guard.navigate({ path: '/401' });
+    assert.equal(guard.nexts.pop(), undefined);
+  }
 });

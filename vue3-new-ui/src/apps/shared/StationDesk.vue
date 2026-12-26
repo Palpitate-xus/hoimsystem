@@ -165,6 +165,7 @@ import { Refresh, Search } from "@element-plus/icons-vue";
 import { useAiAssistant, useAiWorkflowContext } from "@/composables/useAiAssistant";
 import { useStationQueue } from "./useStationQueue";
 import { openCareItem } from "./careItem.js";
+import { sites } from "../sites.cjs";
 import StationMark from "./StationMark.vue";
 
 const { station } = defineProps({ station: { type: Object, required: true } });
@@ -181,7 +182,7 @@ const destinations = computed(() => {
   );
 });
 const links = computed(() =>
-  station.links.map((name) => destinations.value.get(name)).filter(Boolean)
+  sites[route.meta.station].map((name) => destinations.value.get(name)).filter(Boolean)
 );
 const actions = computed(() =>
   station.actions.flatMap(([name, label, code]) => {

@@ -10,13 +10,15 @@
       <p>{{ description }}</p>
       <div class="status-actions">
         <el-button v-if="hasPrevious" @click="router.back()">返回上一页</el-button>
-        <router-link class="home-link" to="/">返回首页</router-link>
+        <a v-if="currentSite" class="home-link" href="/">返回主系统</a>
+        <router-link v-else class="home-link" to="/">返回首页</router-link>
       </div>
     </section>
   </main>
 </template>
 
 <script setup>
+import { currentSite } from "@/apps/siteRoutes";
 import { useRouter } from "vue-router";
 import { Lock, Search } from "@element-plus/icons-vue";
 

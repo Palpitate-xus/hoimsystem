@@ -14,6 +14,15 @@ const {
   title,
   devPort,
 } = require("./src/config");
+const { sites } = require("./src/apps/sites.cjs");
+const stationPages = Object.keys(sites).map((station) => new HtmlRspackPlugin({
+  template: "./public/station.html",
+  filename: `apps/${station}/index.html`,
+  publicPath: "/",
+  chunks: ["platform", "station"],
+  inject: "body",
+  templateParameters: { station, stationTitle: "临床工作站" },
+}));
 const dayjs = require("dayjs");
 const time = dayjs().format("YYYY-M-D HH:mm:ss");
 
@@ -41,7 +50,9 @@ module.exports = {
   context: __dirname,
   entry: {
     // One library stylesheet fixes its order across independently loaded pages.
-    app: mode === "production" ? ["./src/elementPlusUsedStyles.js", "./src/main.js"] : "./src/main.js",
+    platform: mode === "production" ? ["./src/elementPlusUsedStyles.js", "./src/platform.js"] : "./src/platform.js",
+    app: { import: "./src/main.js", dependOn: "platform" },
+    station: { import: "./src/apps/main.js", dependOn: "platform" },
   },
   output: {
     path: resolve(outputDir),
@@ -222,6 +233,7 @@ module.exports = {
     new HtmlRspackPlugin({
       template: "./public/index.html",
       filename: "index.html",
+      chunks: ["platform", "app"],
       title: title || "HOIM",
       inject: "body",
       templateParameters: {
@@ -240,6 +252,7 @@ module.exports = {
             }
           : false,
     }),
+    ...stationPages,
     new CopyRspackPlugin({
       patterns: [
         { from: "public/manifest.webmanifest", to: "manifest.webmanifest" },

@@ -3,8 +3,9 @@
     <section class="auth-panel" :aria-label="heading">
       <header class="auth-heading">
         <div class="auth-brand">
-          <BrandMark />
-          <span>{{ title }}</span>
+          <StationMark v-if="site" :type="site.station" favicon />
+          <BrandMark v-else />
+          <span>{{ site?.title || title }}</span>
           <svg class="pulse" viewBox="0 0 92 40" fill="none" aria-hidden="true">
             <path d="M1 23h21l5-6 7 12 7-25 8 32 6-19 5 6h30" />
           </svg>
@@ -18,9 +19,12 @@
 </template>
 
 <script setup>
+import { inject } from "vue";
+import StationMark from "@/apps/shared/StationMark.vue";
 import BrandMark from "@/components/BrandMark/index.vue";
 import { title } from "@/config";
 
+const site = inject("stationMeta", null);
 defineProps({ heading: { type: String, required: true } });
 </script>
 

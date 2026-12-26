@@ -4,7 +4,6 @@ import { ward } from "../shared/ward.js";
 
 export default defineStation({
   ...ward,
-  links: ["NursingStation", "Emar", "VitalSignPage", "ShiftHandover"],
   actions: [["NursingStation", "查看执行单与护理记录"]],
   activity: {
     permission: "GET /api/inpatientOrder/getExecutionList",

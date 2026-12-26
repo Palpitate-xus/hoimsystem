@@ -9,7 +9,6 @@ export default defineStation({
   search: "搜索患者、主诉或诊断",
   empty: "暂无接诊病历",
   groups: ["草稿", "已签名"],
-  links: ["DoctorMedicalRecord", "QueueList", "DoctorPrescription", "LabOrder"],
   actions: [["DoctorMedicalRecord", "查看病历", "POST /api/medicalRecord/detail"]],
   describe: (row) => ({
     key: row.uuid,

@@ -4,7 +4,6 @@ import { ward } from "../shared/ward.js";
 
 export default defineStation({
   ...ward,
-  links: ["Emr", "InpatientOrderPage", "Surgery", "PatientAllergy"],
   actions: [
     ["Emr", "打开住院病历"],
     ["InpatientOrderPage", "查看医嘱"],

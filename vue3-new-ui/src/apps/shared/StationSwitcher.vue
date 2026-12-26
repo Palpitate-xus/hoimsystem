@@ -1,5 +1,11 @@
 <template>
-  <el-dropdown v-if="stations.length" placement="bottom-end" trigger="click" @command="navigate">
+  <el-dropdown
+    ref="dropdown"
+    v-if="stations.length"
+    placement="bottom-end"
+    trigger="click"
+    @command="navigate"
+  >
     <button type="button" class="stations" aria-label="切换工作站" title="切换工作站">
       <svg
         aria-hidden="true"
@@ -18,34 +24,60 @@
     <template #dropdown>
       <el-dropdown-menu aria-label="工作站">
         <el-dropdown-item v-for="item in stations" :key="item.name" :command="item.name">
-          <div class="app-option" :aria-current="item.name === route.name ? 'page' : undefined">
+          <a
+            class="app-option"
+            :href="siteUrl(item.meta.station)"
+            target="_blank"
+            rel="noopener noreferrer"
+            @click.stop="dropdown.handleClose()"
+            :aria-label="item.meta.title + '，在新标签页打开'"
+          >
             <station-mark :type="item.meta.station" />
             <span>{{ item.meta.title }}</span>
-          </div>
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 20 20"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.6"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path
+                d="M8 4H4a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1v-4M11 3h6v6M17 3l-9 9"
+              />
+            </svg>
+          </a>
         </el-dropdown-item>
       </el-dropdown-menu>
     </template>
   </el-dropdown>
 </template>
 <script setup>
-import { computed } from "vue";
-import { useRoute, useRouter } from "vue-router";
+import { computed, ref } from "vue";
+import { siteUrl } from "../sites.cjs";
+import { currentSite } from "../siteRoutes";
 import { useStore } from "vuex";
 import StationMark from "./StationMark.vue";
 
+const dropdown = ref(null);
 const store = useStore();
-const route = useRoute();
-const router = useRouter();
+
 const stations = computed(() => {
   const access = store.getters["user/authorization"];
   if (!access) return [];
   const root = store.getters["routes/routes"].find((record) => record.path === "/");
   return (root?.children || []).filter(
-    (item) => item.meta?.station && !access.denied_route_names.includes(item.name)
+    (item) =>
+      item.meta?.station &&
+      item.meta.station !== currentSite &&
+      !access.denied_route_names.includes(item.name)
   );
 });
 function navigate(name) {
-  if (stations.value.some((item) => item.name === name)) router.push({ name });
+  const station = stations.value.find((item) => item.name === name);
+  const url = siteUrl(station?.meta.station);
+  if (url) window.open(url, "_blank", "noopener,noreferrer");
 }
 </script>
 <style scoped>
@@ -74,13 +106,17 @@ function navigate(name) {
   height: 19px;
 }
 .app-option {
+  color: inherit;
   min-width: 175px;
   gap: 12px;
   line-height: 1.4;
   padding: 5px 0;
 }
-.app-option[aria-current] {
-  color: var(--el-color-primary);
+.app-option > svg {
+  width: 15px;
+  height: 15px;
+  margin-left: auto;
+  color: var(--ui-text-secondary);
 }
 @media (max-width: 767px) {
   .stations {

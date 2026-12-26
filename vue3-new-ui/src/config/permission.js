@@ -1,5 +1,7 @@
-import router from "@/router";
+import router, { asyncRoutes } from "@/router";
+import { siteUrl } from "@/apps/sites.cjs";
 import store from "@/store";
+import { currentSite, siteRoutes } from "@/apps/siteRoutes";
 import eventBus from "@/utils/eventBus";
 import VabProgress from "nprogress";
 import "nprogress/nprogress.css";
@@ -14,15 +16,27 @@ import {
 
 VabProgress.configure({ easing: "ease", speed: 500, trickleSpeed: 200, showSpinner: false });
 const denied = (route) => {
+  if (routesWhiteList.includes(route.path)) return false;
   const names = store.getters["user/authorization"]?.denied_route_names || [];
-  return [route, ...(route.matched || [])].some((item) => item.name && names.includes(item.name));
+  return (
+    [route, ...(route.matched || [])].some(
+      (item) => (item.name && names.includes(item.name)) || names.includes(item.meta?.stationParent)
+    ) ||
+    (currentSite && names.includes(stationHome?.name))
+  );
 };
+const stationHome =
+  currentSite &&
+  asyncRoutes
+    .find((route) => route.path === "/")
+    .children.find((route) => route.meta?.station === currentSite);
 async function updateRoutes() {
   const routes =
     authentication === "all"
       ? await store.dispatch("routes/setAllRoutes")
       : await store.dispatch("routes/setRoutes", store.getters["user/permissions"]);
-  (routes || []).forEach((route) => router.addRoute(route));
+  const registered = currentSite ? siteRoutes(routes || [], currentSite) : routes || [];
+  registered.forEach((route) => router.addRoute(route));
 }
 let refreshing;
 function refreshAccess(event) {
@@ -49,6 +63,14 @@ eventBus.on("clinical-event", (event) => {
 });
 
 router.beforeEach(async (to, from, next) => {
+  // An old bookmark may have been opened in this tab or pasted after login.
+  // Resolve only known sites. Never carry query parameters to another document.
+  const oldSite = !currentSite && /^\/apps\/([a-z]+)\/?$/.exec(to.path);
+  const destination = oldSite && siteUrl(oldSite[1]);
+  if (destination) {
+    window.location.replace(destination);
+    return;
+  }
   if (progressBar) VabProgress.start();
   document.title = getPageTitle(to.meta.title);
   const hasToken = !loginInterception || store.getters["user/accessToken"];
@@ -80,6 +102,13 @@ router.beforeEach(async (to, from, next) => {
   }
   if (progressBar) VabProgress.done();
 });
-router.afterEach(() => {
+router.afterEach((to, from, failure) => {
+  if (currentSite && !failure) {
+    const name = stationHome?.meta?.title || "临床工作站";
+    document.title = to.meta.title && to.meta.title !== name ? to.meta.title + " · " + name : name;
+    if (to.path === "/" && location.hash === "#/") {
+      history.replaceState(history.state, "", location.pathname + location.search);
+    }
+  }
   if (progressBar) VabProgress.done();
 });

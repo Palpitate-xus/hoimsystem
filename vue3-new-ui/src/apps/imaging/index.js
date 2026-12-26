@@ -6,7 +6,6 @@ export default {
   queue: "影像检查",
   search: "患者、检查号、类型或部位",
   empty: "暂无影像申请",
-  links: ["Imaging"],
   actions: [["Imaging", "调阅影像"]],
   describe: (row) => ({
     key: row.imaging_order_id,

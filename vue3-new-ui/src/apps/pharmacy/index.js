@@ -9,7 +9,6 @@ export default defineStation({
   search: "搜索患者、医生或药品",
   empty: "暂无待处理处方",
   groups: ["待审核", "已审核", "已发药"],
-  links: ["Dispense", "PrescriptionReview", "StockAlert"],
   actions: [["Dispense", "定位处方"]],
   describe: (row) => ({
     key: row.uuid,

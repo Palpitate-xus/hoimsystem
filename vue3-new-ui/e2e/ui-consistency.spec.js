@@ -281,3 +281,60 @@ test('空目录保留搜索和新增入口，隐藏无记录的翻页控件', as
   await expect(main.getByRole('button', { name: '新增医生', exact: true })).toBeEnabled();
   expectHealthyState(state);
 });
+
+for (const width of [390, 1440]) {
+  for (const [code, title] of [['401', '当前账号没有访问权限'], ['404', '页面不存在']]) {
+    test(`${width}px 直接打开 ${code} 错误页只提供可用的返回入口`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 844 });
+      const state = await setupEmptyPage(page, server, backend, 'doctor');
+      await page.goto(server.origin + '/#/' + code);
+      await expect(page.getByRole('heading', { name: title })).toBeVisible();
+      await expect(page.getByRole('button', { name: '返回上一页' })).toHaveCount(0);
+      const home = page.getByRole('link', { name: '返回首页' });
+      await expect(home).toBeInViewport();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+      await home.click();
+      await expect(page.locator('.dashboard-cockpit')).toBeVisible();
+      await settledWorkspace(page, state);
+      expectHealthyState(state);
+    });
+  }
+}
+
+test('设备台账保留各页签搜索，必填项错误时阻止写入', async ({ page }) => {
+  await page.setViewportSize({ width: 768, height: 1024 });
+  const state = await setupEmptyPage(page, server, backend, 'director');
+  const data = [
+    { asset_no: 'A-01', name: '监护仪', location: '观察室' },
+    { asset_no: 'B-02', name: '输液泵', location: '输液室' },
+  ];
+  await page.route('**/api/equipment/list*', route => route.fulfill({ json: { code: 200, data } }));
+  await page.goto(server.origin + '/#' + routes.get('EquipmentIndex').path);
+  await settledWorkspace(page, state);
+  const main = page.locator('.app-main-height');
+  const search = main.getByRole('textbox', { name: '搜索设备台账' });
+  await search.fill('a-01 观察');
+  await expect(main.getByRole('cell', { name: '监护仪' })).toBeVisible();
+  await expect(main.getByRole('cell', { name: '输液泵' })).toHaveCount(0);
+  await main.getByRole('tab', { name: '维修记录' }).click();
+  await expect(main.getByRole('textbox', { name: '搜索维修记录' })).toHaveValue('');
+  await main.getByRole('tab', { name: '设备台账' }).click();
+  await expect(search).toHaveValue('a-01 观察');
+  await main.getByRole('button', { name: '新增设备' }).click();
+  const dialog = page.getByRole('dialog', { name: '新增设备' });
+  await dialog.getByRole('button', { name: '保存' }).click();
+  await expect(dialog.getByText('请输入资产编号')).toBeVisible();
+  await expect(dialog.getByText('请输入设备名称')).toBeVisible();
+  await dialog.getByRole('button', { name: '取消' }).click();
+  await expect(dialog).toBeHidden();
+  expectHealthyState(state);
+});
+
+test('药师查阅设备台账时不显示新增设备', async ({ page }) => {
+  const state = await setupEmptyPage(page, server, backend, 'pharmacist');
+  await page.goto(server.origin + '/#' + routes.get('EquipmentIndex').path);
+  await settledWorkspace(page, state);
+  await expect(page.getByRole('textbox', { name: '搜索设备台账' })).toBeVisible();
+  await expect(page.getByRole('button', { name: '新增设备' })).toHaveCount(0);
+  expectHealthyState(state);
+});

@@ -193,6 +193,7 @@
 
 <script setup>
 import { ref, onMounted, computed } from "vue";
+import { takeCareItem } from "@/apps/shared/careItem";
 import { ElMessage, ElMessageBox } from "element-plus";
 import AiAction from "@/components/AIAction/index.vue";
 import LabObservationEditor from "@/components/LabObservationEditor/index.vue";
@@ -350,7 +351,13 @@ const viewTracking = async (row) => {
 
 onMounted(() => {
   fetchPending();
-  fetchResults();
+  fetchResults().then(() => {
+    const row = takeCareItem("/lab/labResult", resultList.value);
+    if (!row) return;
+    activeTab.value = "results";
+    currentPage.value = Math.floor(resultList.value.indexOf(row) / pageSize.value) + 1;
+    viewResult(row);
+  });
   fetchCritical();
 });
 </script>

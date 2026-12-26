@@ -101,6 +101,7 @@
 
 <script setup>
 import { ref, onMounted, computed } from "vue";
+import { takeCareItem } from "@/apps/shared/careItem";
 import AiAction from "@/components/AIAction/index.vue";
 import { ElMessage } from "element-plus";
 import {
@@ -170,5 +171,12 @@ const submitReturn = async () => {
   }
 };
 
-onMounted(fetchList);
+onMounted(async () => {
+  await fetchList();
+  const row = takeCareItem("/pharmacy/dispense", list.value);
+  if (!row) return;
+  searchQuery.value = row.uuid;
+  list.value = [row];
+  total.value = 1;
+});
 </script>

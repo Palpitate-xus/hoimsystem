@@ -140,6 +140,7 @@ function serve(assets) {
   let current;
   const types = {
     js: "text/javascript",
+    json: "application/json",
     css: "text/css",
     html: "text/html",
     svg: "image/svg+xml",
@@ -155,7 +156,7 @@ function serve(assets) {
       res.writeHead(404).end();
     };
     if (!pathname.startsWith("/api/")) {
-      const key = pathname === "/" ? "/index.html" : pathname;
+      const key = pathname.endsWith("/") ? pathname + "index.html" : pathname;
       const body = assets.get(key);
       if (!body || req.method !== "GET") return fail();
       res.writeHead(200, {
@@ -235,7 +236,9 @@ function serve(assets) {
 // Keep clocks in the page, not in the Node client. Wait for a rendered frame
 // after the target state. Includes queue debounce and router transitions.
 function instrumentation() {
+  if (window !== window.top || location.protocol !== "http:") return;
   localStorage.setItem("hoim-token", "local-synthetic-browser-test");
+  if (!location.pathname.startsWith("/apps/")) return;
   const frame = () => new Promise((resolve) => requestAnimationFrame(resolve));
   const text = (selector) => document.querySelector(selector)?.textContent.trim();
   async function until(predicate, desc) {
@@ -265,36 +268,15 @@ function instrumentation() {
   window.probe = { first, listReady, timed, until, visible, text };
 }
 
-async function measureQueue({ title, target, app, size }) {
-  const { first, listReady, timed, until, visible, text } = window.probe;
-  const cold = await first;
+async function measureQueue({ target, app, size, cold, launch }) {
+  const { timed, visible, text } = window.probe;
   if (text(".station-queue .count") !== String(size)) throw new Error("Wrong initial total");
   const transfer =
     performance.getEntriesByType("resource").reduce((sum, item) => sum + item.encodedBodySize, 0) +
     performance.getEntriesByType("navigation")[0].encodedBodySize;
-  location.hash = "/account";
-  await until(
-    () =>
-      visible(".account-overview") &&
-      !document.querySelector(".account-page[class*='-enter-active']"),
-    "account"
-  );
-  document.querySelector(".stations").click();
-  const option = () =>
-    [...document.querySelectorAll(".app-option")].find(
-      (item) => item.textContent.trim() === title && item.getBoundingClientRect().width > 0
-    );
-  await until(option, "switcher " + title);
-  let start = performance.now();
-  option().click();
-  const launch = await timed(
-    start,
-    () => location.hash === "#/apps/" + app && listReady(),
-    "switch"
-  );
   const input = document.querySelector(".station-queue input");
   input.focus();
-  start = performance.now();
+  let start = performance.now();
   input.value = target;
   input.dispatchEvent(
     new InputEvent("input", { bubbles: true, data: target, inputType: "insertText" })
@@ -504,14 +486,36 @@ async function main() {
             serviceWorkers: "block",
           });
           try {
-            const page = await context.newPage();
-            page.on("pageerror", (err) => state.errors.push(err.message));
-            await page.addInitScript(instrumentation);
+            context.on("page", (tab) =>
+              tab.on("pageerror", (err) => state.errors.push(err.message))
+            );
+            await context.addInitScript(instrumentation);
             const { app, title } = entry;
-            await page.goto(origin + "/#/apps/" + app, { waitUntil: "domcontentloaded" });
+            const siteUrl = origin + "/apps/" + app + "/";
+            const portal = await context.newPage();
+            await portal.goto(siteUrl, { waitUntil: "domcontentloaded" });
+            const cold = await portal.evaluate(() => window.probe.first);
+            await portal.goto(origin + "/#/account", { waitUntil: "domcontentloaded" });
+            await portal.locator(".stations").click();
+            const link = portal.locator(".app-option").filter({ hasText: title });
+            await link.waitFor();
+            const opened = context.waitForEvent("page", { timeout: 20000 });
+            const started = await link.evaluate((element) => {
+              const now = performance.timeOrigin + performance.now();
+              element.click();
+              return now;
+            });
+            const page = await opened;
+            await page.waitForLoadState("domcontentloaded");
+            const ready = await page.evaluate(
+              async () => performance.timeOrigin + (await window.probe.first)
+            );
+            assert.equal(page.url(), siteUrl);
+            assert.equal(portal.url(), origin + "/#/account");
             const timings = await page.evaluate(measureQueue, {
               app,
-              title,
+              cold,
+              launch: Math.round((ready - started) * 10) / 10,
               target: label(size),
               size,
             });

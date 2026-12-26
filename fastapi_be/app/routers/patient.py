@@ -1,6 +1,8 @@
 import datetime
+from typing import Annotated
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Query
+from sqlalchemy import or_
 from sqlalchemy.orm import Session, joinedload
 
 from app.database import get_db
@@ -22,6 +24,7 @@ from app.models import (
     Review,
     User,
 )
+from app.pagination import paginate
 from app.registration import allocate_registration_id, restore_schedule_slot
 from app.schemas import (
     AppointmentCreateRequest,
@@ -437,63 +440,62 @@ def patient_registration_cancel(req: UuidRequest, current_user: User = Depends(g
 
 
 @router.get("/medicalRecord/getList")
-def get_medical_record_list(current_user: User = Depends(get_current_user), keyword: str | None = None, page: int | None = None, page_size: int | None = None, db: Session = Depends(get_db)):
-    from app.pagination import paginate
-
-    data = []
-    total = 0
-    if current_user.user_role == "patient":
-        patient_obj = db.query(Patient).filter(Patient.identity == current_user.username).first()
-        if not patient_obj:
-            return {"code": 200, "msg": "success", "data": []}
-        query = (
-            db.query(MedicalRecord)
-            .filter(
-                MedicalRecord.patient_id == patient_obj.patient_id,
-                MedicalRecord.status == 1,
-            )
-            .order_by(MedicalRecord.consultation_time.desc())
-        )
-        records, total = paginate(query, page, page_size)
-        for item in records:
-            data.append(
-                {
-                    "uuid": str(item.medical_record_id),
-                    "consultation_time": (item.consultation_time.strftime("%Y-%m-%d %H:%M:%S") if item.consultation_time else None),
-                    "doctor_name": item.doctor.name if item.doctor else "",
-                    "symptom": item.symptom,
-                    "result": item.result,
-                    "status": item.status,
-                    "status_text": "已签名" if item.status else "草稿",
-                }
-            )
-    elif current_user.user_role in ("doctor", "director"):
-        doctor_obj = db.query(Doctor).filter(Doctor.user_id == current_user.user_id).first()
-        if not doctor_obj:
-            return {"code": 200, "msg": "success", "data": []}
-        query = db.query(MedicalRecord).filter(MedicalRecord.doctor_id == doctor_obj.doctor_id).order_by(MedicalRecord.consultation_time.desc())
-        records, total = paginate(query, page, page_size)
-        for item in records:
-            data.append(
-                {
-                    "uuid": str(item.medical_record_id),
-                    "consultation_time": (item.consultation_time.strftime("%Y-%m-%d %H:%M:%S") if item.consultation_time else None),
-                    "patient_id": item.patient_id,
-                    "registration_uuid": item.registration_uuid,
-                    "patient_name": item.patient.name if item.patient else "",
-                    "symptom": item.symptom,
-                    "result": item.result,
-                    "status": item.status,
-                    "status_text": "已签名" if item.status else "草稿",
-                }
-            )
+def get_medical_record_list(
+    current_user: User = Depends(get_current_user),
+    keyword: str | None = None,
+    page: int | None = None,
+    page_size: int | None = None,
+    db: Session = Depends(get_db),
+    station_status: int | None = None,
+    station_record_id: Annotated[str | None, Query(strict=True, pattern=r"^[A-Za-z0-9_-]{1,36}$")] = None,
+):
+    query = db.query(MedicalRecord)
+    patient_view = current_user.user_role == ROLE_PATIENT
+    if patient_view:
+        query = query.join(MedicalRecord.patient).filter(Patient.identity == current_user.username, MedicalRecord.status == 1).options(joinedload(MedicalRecord.doctor))
+    elif current_user.user_role in {ROLE_DOCTOR, ROLE_DIRECTOR}:
+        query = query.join(MedicalRecord.doctor).filter(Doctor.user_id == current_user.user_id).options(joinedload(MedicalRecord.patient))
     else:
-        return {"code": 200, "msg": "success", "data": []}
-    if keyword:
-        kw = keyword.lower()
-        data = [item for item in data if any(kw in str(val).lower() for val in item.values())]
+        query = query.filter(False)
+
+    if station_record_id is not None:
+        query = query.filter(MedicalRecord.medical_record_id == station_record_id)
+    if station_status is not None:
+        query = query.filter(MedicalRecord.status == station_status)
+    term = (keyword or "").strip()
+    if term:
+        matches = [
+            MedicalRecord.medical_record_id.icontains(term, autoescape=True),
+            MedicalRecord.symptom.icontains(term, autoescape=True),
+            MedicalRecord.result.icontains(term, autoescape=True),
+        ]
+        if patient_view:
+            matches.append(MedicalRecord.doctor.has(Doctor.name.icontains(term, autoescape=True)))
+        else:
+            matches.append(MedicalRecord.patient.has(Patient.name.icontains(term, autoescape=True)))
+            matches.append(MedicalRecord.registration_uuid.icontains(term, autoescape=True))
+        query = query.filter(or_(*matches))
+
+    records, total = paginate(query.order_by(MedicalRecord.consultation_time.desc(), MedicalRecord.medical_record_id.desc()), page, page_size)
+    data = []
+    for item in records:
+        row = {
+            "uuid": str(item.medical_record_id),
+            "consultation_time": item.consultation_time.strftime("%Y-%m-%d %H:%M:%S") if item.consultation_time else None,
+            "symptom": item.symptom,
+            "result": item.result,
+            "status": item.status,
+            "status_text": "已签名" if item.status else "草稿",
+        }
+        if patient_view:
+            row["doctor_name"] = item.doctor.name if item.doctor else ""
+        else:
+            row["patient_id"] = item.patient_id
+            row["registration_uuid"] = item.registration_uuid
+            row["patient_name"] = item.patient.name if item.patient else ""
+        data.append(row)
     result = {"code": 200, "msg": "success", "data": data}
-    if page and page_size:
+    if page is not None or page_size is not None:
         result["total"] = total
     return result
 

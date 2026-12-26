@@ -86,7 +86,7 @@ function collectRouteIcons(routes, parentPath = '') {
     }
     if (icon) {
       assert.equal(icon.type, 'StringLiteral', `${fullPath} icon must be a static name`);
-      routeIcons.push({ path: fullPath, name: icon.value });
+      routeIcons.push({ path: fullPath, route: property(route, 'name')?.value, name: icon.value });
     }
     const children = property(route, 'children');
     if (children) {
@@ -103,6 +103,21 @@ test('all configured route icons resolve to their exact registered SVG component
   for (const route of routeIcons) {
     assert.ok(Object.hasOwn(configuredIcons, route.name), `${route.path}: unknown icon ${route.name}`);
     assert.equal(resolveIcon(route.name), configuredIcons[route.name], `${route.path}: ${route.name} must not fall back`);
+  }
+});
+
+test('dashboard shortcuts remain visually distinct for each role even when permission filtering replaces an entry', () => {
+  const source = fs.readFileSync(path.join(root, 'src/views/index/dashboardPresentation.js'), 'utf8');
+  const shortcutsByRole = vm.runInNewContext(source.replace(/^export /gm, '') + '\nshortcutsByRole');
+  const iconsByRoute = new Map(routeIcons.map(item => [item.route, item.name]));
+  for (const [role, routes] of Object.entries(shortcutsByRole)) {
+    const used = new Map();
+    for (const route of routes) {
+      const icon = iconsByRoute.get(route);
+      assert.ok(icon, `${role}: missing icon for ${route}`);
+      assert.ok(!used.has(icon), `${role}: ${route} shares ${icon} with ${used.get(icon)}`);
+      used.set(icon, route);
+    }
   }
 });
 

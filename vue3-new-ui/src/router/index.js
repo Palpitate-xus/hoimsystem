@@ -409,7 +409,7 @@ export const asyncRoutes = [
         component: () => import("@/views/pharmacy/pharmaceutical.vue"),
         meta: {
           title: "药品管理",
-          icon: "HoimPharmacy",
+          icon: "HoimDatabase",
           permissions: ["admin", "pharmacist", "director"],
         },
       },
@@ -447,7 +447,7 @@ export const asyncRoutes = [
         path: "stockAlert",
         name: "StockAlert",
         component: () => import("@/views/pharmacy/stockAlert.vue"),
-        meta: { title: "库存预警", icon: "HoimPackage", permissions: ["admin", "pharmacist"] },
+        meta: { title: "库存预警", icon: "HoimAlert", permissions: ["admin", "pharmacist"] },
       },
       {
         path: "stockCheck",
@@ -596,7 +596,7 @@ export const asyncRoutes = [
         path: "dailySettlement",
         name: "DailySettlement",
         component: () => import("@/views/charge/dailySettlement.vue"),
-        meta: { title: "日结对账", icon: "HoimInvoice", permissions: ["admin", "cashier"] },
+        meta: { title: "日结对账", icon: "HoimCheckIn", permissions: ["admin", "cashier"] },
       },
     ],
   },
@@ -901,7 +901,7 @@ export const asyncRoutes = [
         path: "operations",
         name: "OperationalAnalytics",
         component: () => import("@/views/report/operations.vue"),
-        meta: { title: "运营趋势", icon: "HoimChart", permissions: ["admin", "director"] },
+        meta: { title: "运营趋势", icon: "HoimMonitor", permissions: ["admin", "director"] },
       },
     ],
   },
@@ -1088,7 +1088,7 @@ export const asyncRoutes = [
         component: () => import("@/views/inpatient/inpatientOrder.vue"),
         meta: {
           title: "住院医嘱",
-          icon: "HoimPrescription",
+          icon: "HoimClipboard",
           permissions: ["admin", "doctor", "director"],
         },
       },
@@ -1148,7 +1148,7 @@ export const asyncRoutes = [
         path: "shiftHandover",
         name: "ShiftHandover",
         component: () => import("@/views/inpatient/shiftHandover.vue"),
-        meta: { title: "交接班记录", icon: "HoimNursing", permissions: ["admin", "nurse"] },
+        meta: { title: "交接班记录", icon: "HoimTransfer", permissions: ["admin", "nurse"] },
       },
       {
         path: "dispenseVerification",
@@ -1178,7 +1178,7 @@ export const asyncRoutes = [
         component: () => import("@/views/inpatient/emr.vue"),
         meta: {
           title: "电子病历",
-          icon: "HoimDocument",
+          icon: "HoimRecords",
           permissions: ["admin", "doctor", "director"],
         },
       },

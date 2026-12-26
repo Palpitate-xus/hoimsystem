@@ -87,7 +87,7 @@ for (const item of [
 test('390px护理菜单使用护理手托十字图形，抽屉反复打开与关闭不产生悬浮菜单', async ({ page }, info) => {
   const state = await setupNavigationPage(page, server, backend, 'nurse', { viewport: { width: 390, height: 844 } });
   await page.goto(server.origin + '/#/inpatient/nursingStation');
-  await expect(page.locator('.app-main-height').getByPlaceholder('搜索患者', { exact: true })).toBeVisible();
+  await expect(page.locator('.app-main-height').getByRole('textbox', { name: '搜索在院患者', exact: true })).toBeVisible();
   await settledNavigation(page, state);
   const side = page.locator('.side-container');
   await expect(side).toHaveAttribute('aria-hidden', 'true');

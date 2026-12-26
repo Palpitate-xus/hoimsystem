@@ -29,7 +29,8 @@ for (const objective of ['required', 'optional']) test(`真实母页${objective}
   await generate(page);
   const findings = page.getByRole('region', { name: '完整手术排程候选核对', exact: true });
   await expect(findings).toContainText(objective === 'required' ? '满足全部必排声明后最小化明确惩罚' : '先最大化可选病例排入数量，再最小化明确惩罚');
-  await expect(findings).toContainText('惩罚 0'); await expect(findings).toContainText('不自动预约');
+  await expect(findings).toContainText('惩罚 0');
+  expect(s.writes.map(request => request.path)).toEqual(['/api/ai/operational-context', '/api/ai/runs']);
   const assignments = page.getByLabel('手术候选逐病例排程', { exact: true });
   await expect(assignments).toContainText(local.cases[0].application_id);
   await expect(assignments).toContainText(local.resources.find(r => r.resource_kind === 'room').label);
@@ -48,7 +49,8 @@ test('院内证据按原场景展开完整原件，反馈仍只绑定原任务�
   const f = page.getByRole('dialog', { name: '人工复核反馈', exact: true });
   await f.getByPlaceholder('说明核查结果或修改内容；反馈不会自动写入病历、处方或医嘱', { exact: true }).fill('隔离合成工程人工核对，不代表实际人员资格或运营效果验证。');
   await f.getByRole('button', { name: '保存反馈', exact: true }).click();
-  expect(s.writes.at(-1)).toEqual({ path: `/api/ai/runs/${s.packet.run_detail.run_id}/feedback`, body: { outcome: 'accepted', comment: '隔离合成工程人工核对，不代表实际人员资格或运营效果验证。' } });
+  await expect(f).toHaveCount(0);
+  expect(s.writes).toEqual([{ path: `/api/ai/runs/${s.packet.run_detail.run_id}/feedback`, body: { outcome: 'accepted', comment: '隔离合成工程人工核对，不代表实际人员资格或运营效果验证。' } }]);
   expect(s.errors).toEqual([]);
 });
 
@@ -68,7 +70,7 @@ test('同资源池科室但原病例cohort不同，真实合法场景仍拒选�
 
 test('绑定原病例队列的入口禁止配置退回外部手术模式', async ({ page }) => {
   const s = await setupSurgeryNative(page, harness, { inputMode: 'external_surgery', initialInput: { surgery_application_ids: packets.required.scenario_detail.snapshot.request.cases.map(c => c.application_id) } });
-  await expect(page.getByRole('alert').filter({ hasText: '此入口绑定原病例队列或完整受审场景' })).toBeVisible();
+  await expect(page.getByRole('alert').filter({ hasText: '所选资料不适用于当前功能，请重新选择。' })).toBeVisible();
   await expect(page.getByRole('button', { name: '生成辅助建议', exact: true })).toBeDisabled();
   expect(s.writes.some(r => r.path === '/api/ai/runs')).toBe(false);
 });

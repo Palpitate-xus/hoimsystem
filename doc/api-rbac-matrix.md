@@ -3,7 +3,7 @@
 > 由 `fastapi_be/scripts/generate_rbac_matrix.py` 从源码自动生成，请勿手改。
 > `✓`=可访问 | `PUBLIC`=无需登录 | 留空=不可访问
 
-共 **1094** 个接口（PUBLIC 18 个 / 需登录 1076 个）。
+共 **1098** 个接口（PUBLIC 18 个 / 需登录 1080 个）。
 
 
 ### `admin.py`
@@ -1669,6 +1669,15 @@
 | GET | `/api/specialDrug/list` | ✓ | ✓ |  |  |  |  | ✓ |  |  |  |  |  |
 | POST | `/api/specialDrug/approve` | ✓ | ✓ |  |  |  |  |  |  |  |  |  |  |
 | POST | `/api/specialDrug/reject` | ✓ | ✓ |  |  |  |  |  |  |  |  |  |  |
+
+### `station.py`
+
+| 方法 | 路径 | admin | super_admin | director | doctor | nurse | cashier | pharmacist | guide | patient | lab_technician | registrar | PUBLIC |
+|------|------|------|------|------|------|------|------|------|------|------|------|------|------|
+| GET | `/api/station/board` | ✓ | ✓ | ✓ | ✓ | ✓ |  | ✓ |  |  | ✓ |  |  |
+| POST | `/api/station/context` | ✓ | ✓ | ✓ | ✓ | ✓ |  | ✓ |  |  | ✓ |  |  |
+| POST | `/api/station/task/create` | ✓ | ✓ | ✓ | ✓ | ✓ |  | ✓ |  |  | ✓ |  |  |
+| POST | `/api/station/task/transition` | ✓ | ✓ | ✓ | ✓ | ✓ |  | ✓ |  |  | ✓ |  |  |
 
 ### `surgery.py`
 

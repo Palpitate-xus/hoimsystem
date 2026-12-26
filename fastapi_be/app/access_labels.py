@@ -2,6 +2,7 @@
 
 MODULE_LABELS = {
     "dashboard": "首页驾驶舱",
+    "station": "工作站协作",
     "user": "账号",
     "admin": "基础资料",
     "system": "系统",
@@ -398,6 +399,10 @@ FUNCTION_ACTIONS = {
 # These endpoints need a business object more specific than their router module.
 ENDPOINT_LABELS = {
     ("GET", "/api/surgeryNursingRecord/schedules"): "查询护理排台选项",
+    ("GET", "/api/station/board"): "查看岗位分组和待办队列",
+    ("POST", "/api/station/context"): "查看跟进事项、操作记录和相关病史",
+    ("POST", "/api/station/task/create"): "创建跟进事项",
+    ("POST", "/api/station/task/transition"): "认领、交回、完成或取消跟进事项",
     ("GET", "/api/dashboard/overview"): "查看本人授权范围的首页驾驶舱",
     ("POST", "/api/mdro/release"): "解除多重耐药菌隔离",
     ("POST", "/api/insurance/drg/autoGroup"): "执行DRG自动分组",

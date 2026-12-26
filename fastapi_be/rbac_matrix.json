@@ -10878,6 +10878,66 @@
    "admin",
    "director",
    "doctor",
+   "lab_technician",
+   "nurse",
+   "pharmacist",
+   "super_admin"
+  ],
+  "function": "get_board",
+  "method": "GET",
+  "module": "station.py",
+  "path": "/api/station/board"
+ },
+ {
+  "auth": [
+   "admin",
+   "director",
+   "doctor",
+   "lab_technician",
+   "nurse",
+   "pharmacist",
+   "super_admin"
+  ],
+  "function": "get_context",
+  "method": "POST",
+  "module": "station.py",
+  "path": "/api/station/context"
+ },
+ {
+  "auth": [
+   "admin",
+   "director",
+   "doctor",
+   "lab_technician",
+   "nurse",
+   "pharmacist",
+   "super_admin"
+  ],
+  "function": "create_task",
+  "method": "POST",
+  "module": "station.py",
+  "path": "/api/station/task/create"
+ },
+ {
+  "auth": [
+   "admin",
+   "director",
+   "doctor",
+   "lab_technician",
+   "nurse",
+   "pharmacist",
+   "super_admin"
+  ],
+  "function": "change_task",
+  "method": "POST",
+  "module": "station.py",
+  "path": "/api/station/task/transition"
+ },
+ {
+  "auth": [
+   "admin",
+   "director",
+   "doctor",
    "super_admin"
   ],
   "function": "get_perioperative_antibiotic_list",

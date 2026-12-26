@@ -511,6 +511,7 @@ from app.routers import (
     shift_handover,
     skin_test,
     special_drug,
+    station,
     surgery,
     system,
     triage,
@@ -655,6 +656,7 @@ app.include_router(referral.router, prefix="/api")
 app.include_router(mdt.router, prefix="/api")
 app.include_router(monitor.router, prefix="/api")
 app.include_router(dashboard.router, prefix="/api")
+app.include_router(station.router, prefix="/api")
 app.include_router(navigation.router, prefix="/api")
 app.include_router(clinical_pathway.router, prefix="/api")
 app.include_router(ward.router, prefix="/api")

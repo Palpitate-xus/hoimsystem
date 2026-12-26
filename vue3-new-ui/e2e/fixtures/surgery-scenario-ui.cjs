@@ -48,7 +48,12 @@ async function fieldInfo(field) {
 }
 async function directField(field, key) {
   const children = field.locator(':scope > fieldset > .surgery-field');
-  for (let i = 0; i < await children.count(); i++) { const child = children.nth(i); if ((await fieldInfo(child)).key === key) return child; }
+  // One browser lookup per key keeps the full 162-value form practical on shared runners.
+  const index = await children.evaluateAll(
+    (nodes, wanted) => nodes.findIndex(node => node.__vueParentComponent.props.fieldKey === wanted),
+    key
+  );
+  if (index >= 0) return children.nth(index);
   throw new Error('No rendered original field ' + key + ' under ' + (await fieldInfo(field)).label);
 }
 async function fillField(page, field, value) {
@@ -76,13 +81,13 @@ async function fillField(page, field, value) {
 async function openCapture(page) {
   await page.getByRole('button', { name: '按业务明确病例捕获新场景', exact: true }).click();
   const dialog = page.getByRole('dialog', { name: '明确完整排程问题与全部原件用途', exact: true });
-  const period = dialog.locator('.surgery-field').filter({ has: page.locator('legend').filter({ hasText: /^明确规划时区、日期与资料截止$/ }) }).first();
+  const period = dialog.locator('.el-dialog__body > .surgery-field').filter({ has: page.getByText('明确规划时区、日期与资料截止', { exact: true }) });
   await fillField(page, period, F.ui_extras.capture_request.period);
   return dialog;
 }
 async function capture(page) { const dialog = await openCapture(page); await dialog.getByRole('button', { name: '读取全部当前相关原件与物理资源', exact: true }).click(); await expect(dialog.getByText('本件完整有限域与逐件审阅', { exact: true })).toBeVisible(); return dialog; }
 async function completeForm(page, dialog) {
-  const form = dialog.locator('.surgery-field').filter({ has: page.locator('legend').filter({ hasText: /^本件完整有限域与逐件审阅$/ }) }).first();
+  const form = dialog.locator('.el-dialog__body > .surgery-field').filter({ has: page.getByText('本件完整有限域与逐件审阅', { exact: true }) });
   await fillField(page, form, F.scenario_create_request);
 }
 async function cleared(page) { expect(await page.evaluate(() => { const s = window.__surgeryProbe.component.$.setupState; return { selected: s.selected, preview: s.preview, form: s.form, action: s.action }; })).toEqual({ selected: null, preview: null, form: null, action: null }); }

@@ -15,6 +15,7 @@
             />
           </div>
           <el-table
+            ref="patientTable"
             v-if="canReadInpatients"
             :data="filteredInpatients"
             size="small"
@@ -325,8 +326,11 @@ import { useStore } from "vuex";
 import { ElMessage, ElMessageBox } from "element-plus";
 import DiagnosisReview from "@/components/DiagnosisReview/index.vue";
 import AiAction from "@/components/AIAction/index.vue";
-import { getInpatientList } from "@/api/admission";
-import { filterInpatients } from "@/utils/inpatientSearch.cjs";
+import {
+  belongsToAdmission,
+  useAdmissionRows,
+  useAdmissionSelection,
+} from "@/apps/shared/useAdmission";
 import { useAiWorkflowContext } from "@/composables/useAiAssistant";
 import {
   getStructuredRecordList,
@@ -341,22 +345,20 @@ import {
   deleteWardRound,
 } from "@/api/emr";
 
-const inpatients = ref([]);
 const store = useStore();
-const authorization = computed(() => store.getters["user/authorization"]);
-const canReadInpatients = computed(
-  () =>
-    authorization.value?.permission_codes?.includes("GET /api/admission/getInpatientList") === true
-);
-const inpatientSessionKey = () =>
-  JSON.stringify([store.getters["user/accessToken"], authorization.value?.version]);
+const {
+  patientTable,
+  patientKeyword,
+  currentPatient,
+  canReadInpatients,
+  filteredInpatients,
+  onPatientSelect,
+} = useAdmissionSelection("/inpatient/emr");
 const canUseSpeech = computed(() =>
   store.getters["user/permissions"].some((role) =>
     ["super_admin", "doctor", "director"].includes(role)
   )
 );
-const patientKeyword = ref("");
-const currentPatient = ref(null);
 
 useAiWorkflowContext(
   computed(() => {
@@ -383,10 +385,19 @@ useAiWorkflowContext(
 
 const activeTab = ref("records");
 
-const recordList = ref([]);
-const recordLoading = ref(false);
-const progressNotes = ref([]);
-const wardRounds = ref([]);
+const {
+  rows: recordList,
+  loading: recordLoading,
+  load: loadRecords,
+} = useAdmissionRows(currentPatient, getStructuredRecordList);
+const { rows: progressNotes, load: loadProgressNotes } = useAdmissionRows(
+  currentPatient,
+  getProgressNoteList
+);
+const { rows: wardRounds, load: loadWardRounds } = useAdmissionRows(
+  currentPatient,
+  getWardRoundList
+);
 
 const recordDialogVisible = ref(false);
 const recordForm = ref({ record_type: 0 });
@@ -396,51 +407,6 @@ const progressDialogVisible = ref(false);
 const progressForm = ref({ note_date: "" });
 const roundDialogVisible = ref(false);
 const roundForm = ref({ round_type: 2 });
-
-const filteredInpatients = computed(() => filterInpatients(inpatients.value, patientKeyword.value));
-
-const loadInpatients = async () => {
-  if (!canReadInpatients.value) return;
-  const session = inpatientSessionKey();
-  try {
-    const res = await getInpatientList({});
-    if (session === inpatientSessionKey() && canReadInpatients.value)
-      inpatients.value = res.data || [];
-  } catch (error) {
-    if (session === inpatientSessionKey() && canReadInpatients.value)
-      ElMessage.error(error?.msg || "在院患者加载失败");
-  }
-};
-
-const onPatientSelect = async (row) => {
-  if (!row || !canReadInpatients.value) return;
-  currentPatient.value = row;
-  await loadAllData();
-};
-
-const loadAllData = async () => {
-  if (!currentPatient.value) return;
-  await loadRecords();
-  await loadProgressNotes();
-  await loadWardRounds();
-};
-
-const loadRecords = async () => {
-  recordLoading.value = true;
-  const res = await getStructuredRecordList({ admission_id: currentPatient.value.admission_id });
-  recordList.value = res.data || [];
-  recordLoading.value = false;
-};
-
-const loadProgressNotes = async () => {
-  const res = await getProgressNoteList({ admission_id: currentPatient.value.admission_id });
-  progressNotes.value = res.data || [];
-};
-
-const loadWardRounds = async () => {
-  const res = await getWardRoundList({ admission_id: currentPatient.value.admission_id });
-  wardRounds.value = res.data || [];
-};
 
 const openRecordDialog = () => {
   recordForm.value = { record_type: 0 };
@@ -464,8 +430,19 @@ const submitRecord = async () => {
   }
 };
 
+let detailVersion = 0;
 const showRecordDetail = async (row) => {
-  const res = await getStructuredRecordDetail({ record_id: row.record_id });
+  if (!belongsToAdmission(row, currentPatient.value)) return;
+  const version = ++detailVersion;
+  const res = await getStructuredRecordDetail({ record_id: row.record_id }).catch(() => null);
+  if (!res || version !== detailVersion) return;
+  if (
+    res.data?.record_id !== row.record_id ||
+    !belongsToAdmission(res.data, currentPatient.value)
+  ) {
+    ElMessage.warning("病历已变化，请刷新后重试");
+    return;
+  }
   currentRecordDetail.value = res.data;
   detailDialogVisible.value = true;
 };
@@ -473,6 +450,7 @@ const showRecordDetail = async (row) => {
 const signRecord = async (row) => {
   try {
     await ElMessageBox.confirm("确定签名？签名后病历不可修改。", "提示", { type: "warning" });
+    if (!belongsToAdmission(row, currentPatient.value)) return;
     await signMedicalRecord({ record_id: row.record_id });
     ElMessage.success("签名成功");
     loadRecords();
@@ -506,6 +484,7 @@ const submitProgress = async () => {
 const deleteProgress = async (row) => {
   try {
     await ElMessageBox.confirm("确定删除该病程记录？", "提示", { type: "warning" });
+    if (!belongsToAdmission(row, currentPatient.value)) return;
     await deleteProgressNote({ note_id: row.note_id });
     ElMessage.success("删除成功");
     loadProgressNotes();
@@ -539,6 +518,7 @@ const submitRound = async () => {
 const deleteRound = async (row) => {
   try {
     await ElMessageBox.confirm("确定删除该查房记录？", "提示", { type: "warning" });
+    if (!belongsToAdmission(row, currentPatient.value)) return;
     await deleteWardRound({ round_id: row.round_id });
     ElMessage.success("删除成功");
     loadWardRounds();
@@ -548,15 +528,15 @@ const deleteRound = async (row) => {
 };
 
 watch(
-  inpatientSessionKey,
+  currentPatient,
   () => {
-    inpatients.value = [];
-    currentPatient.value = null;
-    recordList.value = [];
-    progressNotes.value = [];
-    wardRounds.value = [];
-    if (canReadInpatients.value) loadInpatients();
+    detailVersion++;
+    currentRecordDetail.value = null;
+    detailDialogVisible.value = false;
+    recordDialogVisible.value = false;
+    progressDialogVisible.value = false;
+    roundDialogVisible.value = false;
   },
-  { immediate: true }
+  { flush: "sync" }
 );
 </script>

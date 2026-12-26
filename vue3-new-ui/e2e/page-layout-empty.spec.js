@@ -273,7 +273,7 @@ test('住院医嘱展开的一条明细保持紧凑，外层工作台正常容�
   await page.setViewportSize({ width: 1440, height: 1000 });
   const state = await setupEmptyPage(page, server, backend, 'admin');
   const patient = { admission_id: 'isolated-layout-admission', patient_id: 901, doctor_id: 73, patient_name: '隔离展开布局', bed_no: 'A01', admission_no: 'LAYOUT-001', admission_diagnosis: '仅布局回归' };
-  const order = { order_id: 'isolated-layout-order', order_type: 0, category_text: '治疗', priority_text: '常规', start_time: '2026-10-29 09:00:00', status: 1, status_text: '已审核', note: '仅布局回归', items: [{ item_name: '隔离布局明细', dose: '1', frequency: 'qd', route: '口服', days: 1, total_price: '0.00' }] };
+  const order = { admission_id: patient.admission_id, patient_id: patient.patient_id, order_id: 'isolated-layout-order', order_type: 0, category_text: '治疗', priority_text: '常规', start_time: '2026-10-29 09:00:00', status: 1, status_text: '已审核', note: '仅布局回归', items: [{ item_name: '隔离布局明细', dose: '1', frequency: 'qd', route: '口服', days: 1, total_price: '0.00' }] };
   const reads = [];
   await page.route('**/api/admission/getInpatientList*', route => { reads.push(new URL(route.request().url()).pathname); return route.fulfill({ json: { code: 200, data: [patient] } }); });
   await page.route('**/api/inpatientOrder/getList*', route => { const url = new URL(route.request().url()); reads.push(url.pathname); expect(url.searchParams.get('admission_id')).toBe(patient.admission_id); return route.fulfill({ json: { code: 200, data: [order] } }); });

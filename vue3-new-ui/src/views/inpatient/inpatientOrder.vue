@@ -17,6 +17,7 @@
             />
           </div>
           <el-table
+            ref="patientTable"
             v-if="canReadInpatients"
             :data="filteredInpatients"
             size="small"
@@ -239,10 +240,12 @@
 
 <script setup>
 import { ref, computed, watch } from "vue";
-import { useStore } from "vuex";
 import { ElMessage, ElMessageBox } from "element-plus";
-import { getInpatientList } from "@/api/admission";
-import { filterInpatients } from "@/utils/inpatientSearch.cjs";
+import {
+  belongsToAdmission,
+  useAdmissionRows,
+  useAdmissionSelection,
+} from "@/apps/shared/useAdmission";
 import { useAiWorkflowContext } from "@/composables/useAiAssistant";
 import {
   getInpatientOrderList,
@@ -252,17 +255,14 @@ import {
   cancelInpatientOrder,
 } from "@/api/inpatientOrder";
 
-const store = useStore();
-const authorization = computed(() => store.getters["user/authorization"]);
-const canReadInpatients = computed(
-  () =>
-    authorization.value?.permission_codes?.includes("GET /api/admission/getInpatientList") === true
-);
-const inpatientSessionKey = () =>
-  JSON.stringify([store.getters["user/accessToken"], authorization.value?.version]);
-const inpatients = ref([]);
-const patientKeyword = ref("");
-const currentPatient = ref(null);
+const {
+  patientTable,
+  patientKeyword,
+  currentPatient,
+  canReadInpatients,
+  filteredInpatients,
+  onPatientSelect,
+} = useAdmissionSelection("/inpatient/inpatientOrder");
 
 useAiWorkflowContext(
   computed(() => {
@@ -279,8 +279,11 @@ useAiWorkflowContext(
   })
 );
 
-const orders = ref([]);
-const orderLoading = ref(false);
+const {
+  rows: orders,
+  loading: orderLoading,
+  load: loadOrders,
+} = useAdmissionRows(currentPatient, getInpatientOrderList);
 const orderFilterType = ref("");
 
 const orderDialogVisible = ref(false);
@@ -298,8 +301,6 @@ const orderItems = ref([
   },
 ]);
 
-const filteredInpatients = computed(() => filterInpatients(inpatients.value, patientKeyword.value));
-
 const filteredOrders = computed(() => {
   if (
     orderFilterType.value === "" ||
@@ -309,32 +310,6 @@ const filteredOrders = computed(() => {
     return orders.value;
   return orders.value.filter((o) => o.order_type === orderFilterType.value);
 });
-
-const loadInpatients = async () => {
-  if (!canReadInpatients.value) return;
-  const session = inpatientSessionKey();
-  try {
-    const res = await getInpatientList({});
-    if (session === inpatientSessionKey() && canReadInpatients.value)
-      inpatients.value = res.data || [];
-  } catch (error) {
-    if (session === inpatientSessionKey() && canReadInpatients.value)
-      ElMessage.error(error?.msg || "在院患者加载失败");
-  }
-};
-
-const onPatientSelect = async (row) => {
-  if (!row || !canReadInpatients.value) return;
-  currentPatient.value = row;
-  await loadOrders(row.admission_id);
-};
-
-const loadOrders = async (admissionId) => {
-  orderLoading.value = true;
-  const res = await getInpatientOrderList({ admission_id: admissionId });
-  orders.value = res.data || [];
-  orderLoading.value = false;
-};
 
 const openOrderDialog = () => {
   orderForm.value = { order_type: 0, category: "drug", priority: 0 };
@@ -393,7 +368,7 @@ const submitOrder = async () => {
     });
     ElMessage.success("医嘱开立成功");
     orderDialogVisible.value = false;
-    loadOrders(currentPatient.value.admission_id);
+    loadOrders();
   } catch (e) {
     ElMessage.error(e.msg || "操作失败");
   }
@@ -401,9 +376,10 @@ const submitOrder = async () => {
 
 const auditOrder = async (row) => {
   try {
+    if (!belongsToAdmission(row, currentPatient.value)) return;
     await auditInpatientOrder({ order_id: row.order_id });
     ElMessage.success("审核成功");
-    loadOrders(currentPatient.value.admission_id);
+    loadOrders();
   } catch (e) {
     ElMessage.error(e.msg || "操作失败");
   }
@@ -412,9 +388,10 @@ const auditOrder = async (row) => {
 const stopOrder = async (row) => {
   try {
     await ElMessageBox.confirm("确定停止该医嘱？", "提示", { type: "warning" });
+    if (!belongsToAdmission(row, currentPatient.value)) return;
     await stopInpatientOrder({ order_id: row.order_id });
     ElMessage.success("停止成功");
-    loadOrders(currentPatient.value.admission_id);
+    loadOrders();
   } catch (e) {
     if (e !== "cancel") ElMessage.error(e.msg || "操作失败");
   }
@@ -423,24 +400,19 @@ const stopOrder = async (row) => {
 const cancelOrder = async (row) => {
   try {
     await ElMessageBox.confirm("确定撤销该医嘱？", "提示", { type: "warning" });
+    if (!belongsToAdmission(row, currentPatient.value)) return;
     await cancelInpatientOrder({ order_id: row.order_id });
     ElMessage.success("撤销成功");
-    loadOrders(currentPatient.value.admission_id);
+    loadOrders();
   } catch (e) {
     if (e !== "cancel") ElMessage.error(e.msg || "操作失败");
   }
 };
 
-watch(
-  inpatientSessionKey,
-  () => {
-    inpatients.value = [];
-    currentPatient.value = null;
-    orders.value = [];
-    if (canReadInpatients.value) loadInpatients();
-  },
-  { immediate: true }
-);
+watch(currentPatient, () => {
+  orderDialogVisible.value = false;
+  orderFilterType.value = "";
+});
 </script>
 
 <style scoped>

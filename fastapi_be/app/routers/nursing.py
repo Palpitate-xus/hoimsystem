@@ -3,7 +3,7 @@ import re
 
 from fastapi import APIRouter, Depends, HTTPException, Response
 from fastapi.responses import JSONResponse
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload
 
 from app.database import get_db
 from app.dependencies import NURSING_ROLES, require_roles
@@ -340,7 +340,7 @@ def get_nursing_record_list(
     current_user: User = Depends(require_roles(*NURSING_ROLES)),
     db: Session = Depends(get_db),
 ):
-    query = db.query(NursingRecord).order_by(NursingRecord.record_time.desc())
+    query = db.query(NursingRecord).options(joinedload(NursingRecord.patient), joinedload(NursingRecord.nurse)).order_by(NursingRecord.record_time.desc(), NursingRecord.record_id.desc())
     if admission_id:
         query = query.filter(NursingRecord.admission_id == admission_id)
     if patient_id:
@@ -355,7 +355,7 @@ def get_nursing_record_list(
                 "patient_id": item.patient_id,
                 "patient_name": item.patient.name if item.patient else "",
                 "nurse_id": item.nurse_id,
-                "nurse_name": item.nurse.name if item.nurse else "",
+                "nurse_name": item.nurse.username if item.nurse else "",
                 "record_time": (item.record_time.strftime("%Y-%m-%d %H:%M:%S") if item.record_time else None) if item.record_time else "",
                 "consciousness": item.consciousness or "",
                 "temperature": item.temperature,

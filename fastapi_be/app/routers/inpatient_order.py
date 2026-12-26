@@ -455,7 +455,7 @@ def get_execution_list(
                 "execution_time": (item.execution_time.strftime("%Y-%m-%d %H:%M:%S") if item.execution_time else None) if item.execution_time else "",
                 "status": item.status,
                 "status_text": status_map[item.status] if item.status is not None and item.status < len(status_map) else "",
-                "nurse_name": item.nurse.name if item.nurse else "",
+                "nurse_name": item.nurse.username if item.nurse else "",
                 "note": item.note or "",
             }
         )

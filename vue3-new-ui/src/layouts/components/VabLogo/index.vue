@@ -1,6 +1,6 @@
 <template>
   <div :class="[`logo-container-${layout}`, { 'is-compact': compact, 'is-text-only': !logo }]">
-    <router-link to="/" :aria-label="`HOIM · ${title}`" :title="title" class="brand-link">
+    <router-link to="/" :aria-label="title" :title="title" class="brand-link">
       <brand-mark v-if="logo" class="logo" />
       <span class="title">HOIM</span>
     </router-link>
@@ -15,7 +15,7 @@ export default {
   name: "VabLogo",
   components: { BrandMark },
   data() {
-    return { title: this.$baseTitle || "医院门诊信息管理系统" };
+    return { title: this.$baseTitle };
   },
   computed: {
     ...mapGetters({

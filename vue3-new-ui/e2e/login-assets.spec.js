@@ -35,6 +35,8 @@ for (const width of [1440, 390]) {
       await page.goto(server.origin + '/#' + scenario.path);
       const panel = page.getByRole('region', { name: scenario.heading, exact: true });
       await expect(panel).toBeVisible();
+      await expect(page).toHaveTitle('HOIM 医院信息系统');
+      await expect(panel.locator('.auth-brand')).toHaveText('HOIM 医院信息系统');
       await expect(panel.getByRole('heading', { name: scenario.heading, exact: true })).toBeVisible();
       await expect(panel.getByRole('button', { name: scenario.submit, exact: true })).toBeVisible();
       await expect(panel.getByRole('link', { name: scenario.link, exact: true })).toBeVisible();
@@ -96,3 +98,10 @@ for (const width of [1440, 390]) {
     });
   }
 }
+
+test('主系统初始标题和安装名称一致', async ({ request }) => {
+  const html = await request.get(server.origin + '/');
+  expect(await html.text()).toContain('<title>HOIM 医院信息系统</title>');
+  const manifest = await request.get(server.origin + '/manifest.webmanifest');
+  expect(await manifest.json()).toMatchObject({ name: 'HOIM 医院信息系统', short_name: 'HOIM' });
+});

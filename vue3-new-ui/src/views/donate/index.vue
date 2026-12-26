@@ -11,7 +11,7 @@
         <h3>系统版本信息</h3>
         <div style="text-align: left; padding: 20px">
           <p><strong>当前版本：</strong>v1.0.0</p>
-          <p><strong>系统名称：</strong>医院门诊信息管理系统</p>
+          <p><strong>系统名称：</strong>{{ $baseTitle }}</p>
           <p><strong>技术栈：</strong>Vue 3 + Element Plus + FastAPI</p>
           <p><strong>更新日期：</strong>2025年</p>
           <div style="margin-top: 15px; padding-top: 15px; border-top: 1px solid #e8e8e8">

@@ -114,6 +114,7 @@
 </template>
 
 <script>
+import { title } from "@/config";
 import { Plus } from "@element-plus/icons-vue";
 
 export default {
@@ -125,8 +126,8 @@ export default {
     return {
       activeTab: "basic",
       basicForm: {
-        siteName: "医院门诊信息管理系统",
-        description: "智慧医疗服务平台，提供便捷的门诊就医体验",
+        siteName: title,
+        description: "门诊、住院、护理、影像、检验和药房业务平台",
         logo: "",
         maintenanceMode: false,
       },

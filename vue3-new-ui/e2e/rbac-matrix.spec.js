@@ -535,7 +535,7 @@ test.describe("业务页面渲染", () => {
 test.describe("UI 布局完整性", () => {
   test("admin 登录后侧栏 logo 显示", async ({ page }) => {
     await login(page, "admin", "admin123");
-    await expect(page.getByRole("link", { name: "医院门诊信息管理系统" })).toBeVisible({ timeout: 5000 });
+    await expect(page.getByRole("link", { name: "HOIM 医院信息系统" })).toBeVisible({ timeout: 5000 });
   });
 
   test("admin 登录后顶部导航有用户信息", async ({ page }) => {

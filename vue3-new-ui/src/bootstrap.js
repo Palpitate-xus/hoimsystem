@@ -12,7 +12,7 @@ import { clinicalEventStream } from "@/utils/clinicalEvents";
 import { title } from "@/config";
 
 /**
- * @description 医院门诊信息管理系统前端入口
+ * @description HOIM 医院信息系统前端入口
  */
 
 export function mount(App) {

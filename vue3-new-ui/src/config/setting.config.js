@@ -10,8 +10,8 @@ const setting = {
   lintOnSave: true,
   // 进行编译的依赖
   transpileDependencies: [],
-  //标题 （包括初次加载雪花屏的标题 页面的标题 浏览器的标题）
-  title: "医院门诊信息管理系统",
+  // 主系统名称，供登录页、浏览器标题和站点元数据共用
+  title: "HOIM 医院信息系统",
   //简写
   abbreviation: "hoim",
   //开发环境端口号

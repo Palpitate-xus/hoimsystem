@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 1020" width="960" height="1020" role="img" aria-labelledby="title desc" lang="zh-CN">
+  <title id="title">HOIM 医院信息系统 · 患者就医流程</title>
+  <desc id="desc">核对身份后挂号候诊。门诊接诊后按需检验或影像检查，医生查看报告并确定去向。患者可离院、取药或入院。入院后由住院医师和护士接续处理，出院后按计划随访。</desc>
+  <defs>
+    <style>
+      text { font: 17px "Noto Sans CJK SC","Microsoft YaHei",sans-serif; text-anchor: middle; fill: #415873 }
+      .name { font-size: 21px; font-weight: 700; fill: #142e53 }
+      .header { font-size: 28px; font-weight: 700; fill: #102b50 }
+      .brand { fill: #225fc2; font-weight: 700 }
+      .node { fill: white; stroke: #c7d6e8; stroke-width: 1.5 }
+      .main { fill: #e9f1ff; stroke: #8bb4f5 }
+      .care { fill: #e7f8f6; stroke: #76c9c1 }
+      .line { fill: none; stroke: #58779d; stroke-width: 2; marker-end: url(#arrow) }
+      .label { fill: #275da5; font-size: 16px }
+    </style>
+    <marker id="arrow" markerWidth="7" markerHeight="8" refX="6" refY="4" orient="auto">
+      <path d="M0 0 7 4 0 8Z" fill="#58779d"/>
+    </marker>
+  </defs>
+  <rect width="960" height="1020" fill="#f6f9fd"/>
+  <text x="480" y="42" class="brand">HOIM 医院信息系统</text>
+  <text x="480" y="83" class="header">患者就医流程</text>
+
+  <g class="line">
+    <path d="M310 163H348"/>
+    <path d="M610 163H648"/>
+    <path d="M780 206V236H480V262"/>
+    <path d="M350 307H180V410"/>
+    <path d="M610 307H780V410"/>
+    <path d="M480 350V562"/>
+    <path d="M180 498V607H348"/>
+    <path d="M780 498V607H612"/>
+    <path d="M480 650V681H180V710"/>
+    <path d="M480 650V710"/>
+    <path d="M480 681H780V710"/>
+    <path d="M180 798V868H348"/>
+    <path d="M480 798V824"/>
+    <path d="M780 798V824"/>
+    <path d="M780 912V962H612"/>
+    <path d="M480 912V934"/>
+  </g>
+
+  <g transform="translate(180 163)">
+    <rect class="node" x="-130" y="-43" width="260" height="86" rx="14"/>
+    <text class="name" y="-4">核对身份</text>
+    <text y="24">初诊建档或查找就诊卡</text>
+  </g>
+  <g transform="translate(480 163)">
+    <rect class="node" x="-130" y="-43" width="260" height="86" rx="14"/>
+    <text class="name" y="-4">挂号报到</text>
+    <text y="24">预约报到或窗口挂号</text>
+  </g>
+  <g transform="translate(780 163)">
+    <rect class="node" x="-130" y="-43" width="260" height="86" rx="14"/>
+    <text class="name" y="-4">分诊候诊</text>
+    <text y="24">排队、叫号</text>
+  </g>
+  <g transform="translate(480 307)">
+    <rect class="node main" x="-130" y="-43" width="260" height="86" rx="14"/>
+    <text class="name" y="-4">门诊医师接诊</text>
+    <text y="24">记录病历，按需开申请</text>
+  </g>
+  <text class="label" x="240" y="365">申请检验</text>
+  <text class="label" x="700" y="365">申请影像检查</text>
+  <text class="label" x="551" y="460">无需检查检验</text>
+  <g transform="translate(180 455)">
+    <rect class="node" x="-130" y="-43" width="260" height="86" rx="14"/>
+    <text class="name" y="-4">检验工作站</text>
+    <text y="24">标本接收、检验、审核</text>
+  </g>
+  <g transform="translate(780 455)">
+    <rect class="node" x="-130" y="-43" width="260" height="86" rx="14"/>
+    <text class="name" y="-4">影像工作站</text>
+    <text y="24">排期、检查、报告审核</text>
+  </g>
+  <text class="label" x="259" y="596">检验报告</text>
+  <text class="label" x="701" y="596">影像报告</text>
+  <g transform="translate(480 607)">
+    <rect class="node main" x="-130" y="-43" width="260" height="86" rx="14"/>
+    <text class="name" y="-4">门诊医师复核</text>
+    <text y="24">按需开方或安排住院</text>
+  </g>
+  <g transform="translate(180 755)">
+    <rect class="node" x="-130" y="-43" width="260" height="86" rx="14"/>
+    <text class="name" y="-4">无需取药</text>
+    <text y="24">核对门诊费用</text>
+  </g>
+  <g transform="translate(480 755)">
+    <rect class="node" x="-130" y="-43" width="260" height="86" rx="14"/>
+    <text class="name" y="-4">药师工作站</text>
+    <text y="24">核对处方与缴费，发药</text>
+  </g>
+  <g transform="translate(780 755)">
+    <rect class="node care" x="-130" y="-43" width="260" height="86" rx="14"/>
+    <text class="name" y="-4">入院登记</text>
+    <text y="24">分配病区与床位</text>
+  </g>
+  <g transform="translate(480 869)">
+    <rect class="node" x="-130" y="-43" width="260" height="86" rx="14"/>
+    <text class="name" y="-4">门诊离院</text>
+    <text y="24">查看就诊记录与复诊安排</text>
+  </g>
+  <g transform="translate(780 869)">
+    <rect class="node care" x="-130" y="-43" width="260" height="86" rx="14"/>
+    <text class="name" y="-4">住院医师与病区护士</text>
+    <text y="24">查房、开立医嘱、执行与交班</text>
+  </g>
+  <text class="label" x="701" y="950">出院结算</text>
+  <rect x="350" y="936" width="260" height="52" rx="26" fill="#1f5fc8"/>
+  <text x="480" y="969" style="fill:white;font-weight:700">按需复诊或随访</text>
+</svg>

@@ -414,7 +414,7 @@ The screenshots use sample data.
 |:---:|:---:|:---:|
 | <img src="doc_assets/ui-doctors-mobile.png" width="260" alt="Doctor cards"> | <img src="doc_assets/ui-empty-mobile.png" width="260" alt="Empty directory"> | <img src="doc_assets/ui-login.png" width="260" alt="Login page"> |
 
-[Patient access flow](doc_assets/PatientAccessFlow.png) · [More screenshots](doc_assets/)
+[Outpatient and inpatient care pathways](doc_assets/PatientAccessFlow.png) · [More screenshots](doc_assets/)
 
 ---
 

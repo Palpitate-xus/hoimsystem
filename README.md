@@ -648,7 +648,7 @@ docker compose down -v
 |:---:|:---:|:---:|
 | <img src="doc_assets/ui-doctors-mobile.png" width="260" alt="医生列表的手机卡片视图"> | <img src="doc_assets/ui-empty-mobile.png" width="260" alt="空列表保留查询和新增操作"> | <img src="doc_assets/ui-login.png" width="260" alt="登录页"> |
 
-[病人就医流程](doc_assets/PatientAccessFlow.png) · [更多截图](doc_assets/)
+[门诊与住院就医流程](doc_assets/PatientAccessFlow.png) · [更多截图](doc_assets/)
 
 ---
 

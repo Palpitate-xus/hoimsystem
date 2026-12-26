@@ -844,7 +844,7 @@ HOIM 面向中小型医院，为门诊、住院、护理、医技、药房和运
 
 ### 7.1 业务流程图
 
-![病人就医流程](../doc_assets/PatientAccessFlow.png)
+![患者从挂号、接诊、检查检验到取药离院或住院护理的流程](../doc_assets/PatientAccessFlow.png)
 
 ### 7.2 需求实现状态跟踪
 

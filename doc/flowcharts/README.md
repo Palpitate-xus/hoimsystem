@@ -1,5 +1,7 @@
 # 业务流程图总览
 
+[患者就医流程](../../doc_assets/PatientAccessFlow.png) · [可编辑矢量图](../../doc_assets/PatientAccessFlow.svg) · [工作站操作手册](../hospital-apps.md)
+
 > 全部 9 组流程图基于 2026-08 后端代码实况绘制（AST/逐行核对），Mermaid 格式可在 GitLab/GitHub/Typora/VS Code 直接渲染。
 
 | # | 文档 | 覆盖业务域 | 流程图数 |

@@ -382,16 +382,21 @@ hoimsystem/
 
 ### 本地演示
 
-安装 Docker Compose 和下表中的 Python、Node.js 环境后，从仓库根目录执行：
+已启动演示时，打开 **[http://localhost:51891](http://localhost:51891)**。从其他电脑访问请使用开发机 IP。登录页预填超级管理员 `super01 / 123456`。使用 `doctor1 / doctor123` 进入门诊和住院医师工作站，使用 `nurse01 / 123456` 进入病区护士工作站。
+
+| 环境 | API 文档 | 状态与启停 |
+| --- | --- | --- |
+| 已配置的本机实例 | [51891/docs](http://localhost:51891/docs) | [用户级服务管理](doc/local-preview.md#管理本机实例) |
+| 新建 Docker Compose 演示 | [51800/docs](http://localhost:51800/docs) | [Compose 管理](doc/local-preview.md#启动-compose-演示) |
+
+新检出仓库时，安装 Docker Compose、Python 和 Node.js，在仓库根目录执行以下命令。已运行本机实例时，先释放页面端口 `51891`。
 
 ```bash
 npm --prefix vue3-new-ui ci --legacy-peer-deps
 python scripts/local_preview.py start
 ```
 
-页面地址为 **http://localhost:51891**，API 文档为 **http://localhost:51800/docs**。两者默认监听 `0.0.0.0`，局域网访问时将 localhost 换为开发机 IP。使用 `super01 / 123456` 查看超级管理员管理中心，使用 `doctor1 / doctor123` 查看医生工作站。
-
-演示自动创建独立数据库、账号和合成病历，配置患者摘要、门诊病历草稿及运营问答的模拟模型服务。临床任务使用超级管理员预览，保留原有审核与启用要求。查看状态、停止服务和远程端口转发见 [本地演示指南](doc/local-preview.md)。
+从顶部「工作站」切换[六个临床工作站](doc/hospital-apps.md)。右下角助手可直接试用「医院数据问答」，超级管理员可预览「患者全景摘要」和「门诊病历草稿」。三项均使用模拟回复。账号、可信来源和端口转发见[本地演示指南](doc/local-preview.md)。
 
 以下步骤用于分别运行前后端开发服务。
 

@@ -1,6 +1,6 @@
 # 部署文档
 
-本机查看完整界面可直接使用 [本地演示](local-preview.md)：从仓库根目录运行 `python scripts/local_preview.py start`，页面端口为 `51891`、API 文档端口为 `51800`。下文说明分别部署开发服务与生产服务的配置。
+[本地演示](local-preview.md)的页面端口为 `51891`。已配置的本机实例通过 `51891/docs` 查看 API 文档，Docker Compose 演示通过 `51800/docs` 查看。下文说明开发与生产服务的部署。
 
 ## 一、环境要求
 

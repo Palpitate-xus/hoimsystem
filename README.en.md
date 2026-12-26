@@ -161,16 +161,21 @@ See the [capability catalog](doc/ai-capabilities.md) for inputs, outputs and def
 
 ### Local Preview
 
-With Docker Compose, Python and Node.js installed, run from the repository root:
+Open **[http://localhost:51891](http://localhost:51891)** on the host or use the host IP from another computer. The preview pre-fills `super01 / 123456`. Use `doctor1 / doctor123` for outpatient and inpatient care or `nurse01 / 123456` for ward nursing.
+
+| Environment | API docs | Service controls |
+| --- | --- | --- |
+| Preconfigured host instance | [51891/docs](http://localhost:51891/docs) | [User services](doc/local-preview.md#管理本机实例) |
+| Docker Compose | [51800/docs](http://localhost:51800/docs) | [Compose commands](doc/local-preview.md#启动-compose-演示) |
+
+For a fresh checkout, install Docker Compose, Python and Node.js. Both modes use port `51891`. Stop any existing preview on this port before running these commands from the repository root.
 
 ```bash
 npm --prefix vue3-new-ui ci --legacy-peer-deps
 python scripts/local_preview.py start
 ```
 
-Open **http://localhost:51891**. API documentation is at **http://localhost:51800/docs**. Both listen on `0.0.0.0`; use the host IP for local network access. Sign in as `super01 / 123456` for AI administration, or `doctor1 / doctor123` for the doctor workstation.
-
-The preview uses its own database and synthetic records. It configures simulated patient summaries, outpatient note drafts and operations Q&A. Clinical tasks retain their approval requirements and use super-admin preview. See the [local preview guide](doc/local-preview.md) for status, shutdown and SSH forwarding.
+Use the workstation switcher to open the [six clinical workstations](doc/hospital-apps.md). The floating assistant supports simulated hospital data questions. Super administrators can preview patient summaries and outpatient note drafts. See the [local preview guide](doc/local-preview.md) for test accounts, trusted origins and SSH forwarding.
 
 The following steps run the frontend and backend separately for development.
 

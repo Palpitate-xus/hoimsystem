@@ -61,7 +61,7 @@ git push --atomic origin master "refs/tags/v$(cat VERSION)"
 
 ## 部署与回滚
 
-安装步骤见[部署手册](installation-guide.md#六升级发布)。本地演示使用 `python scripts/local_preview.py start`，监听 `0.0.0.0:51891`，API 监听 `51800`。部署前备份独立数据库、Redis 数据和私有环境文件，保持数据库主版本与数据卷一致。
+安装步骤见[部署手册](installation-guide.md#六升级发布)。[本地演示](local-preview.md)的页面端口为 `51891`，本机实例使用同端口的 API，Compose 演示单独发布 API 端口 `51800`。部署前备份独立数据库、Redis 数据和私有环境文件，保持数据库主版本与数据卷一致。
 
 生产部署先构建并记录镜像 ID，再运行迁移、API、worker、调度器和前端。以就绪探针、版本接口、角色登录和关键业务写入核对实际运行版本。镜像安全审计结果与业务验收分开归档。
 

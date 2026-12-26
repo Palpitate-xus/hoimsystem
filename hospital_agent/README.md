@@ -23,7 +23,7 @@ export HOIM_AUDIT_FILE="$HOME/.local/state/hoim/mcp.jsonl"
 | --- | --- |
 | `HOIM_ACCESS_TOKEN` | 宿主凭据管理器注入当前登录会话的 `accesstoken`。令牌过期后，使用新的登录会话启动进程 |
 | `HOIM_AUDIT_FILE` | 必填，私有目录内的绝对路径。进程新建权限为 0600 的 JSONL 文件 |
-| `HOIM_API_BASE` | 必填，例如本机测试可用 `http://127.0.0.1:51800/api` |
+| `HOIM_API_BASE` | 必填。[本地演示](../doc/local-preview.md)在同机运行时，本机实例使用 `http://127.0.0.1:51891/api`，Compose 使用 `http://127.0.0.1:51800/api` |
 | `HOIM_TOOLS` | 可选，逗号分隔的白名单，例如 `list_admissions,list_nursing_records`。省略时按账号授权发现工具 |
 | `HOIM_SUMMARY_PATIENT_ID` 和 `HOIM_SUMMARY_ENCOUNTER_REF` | 仅在宿主确认本次摘要的患者 ID 和就诊标识后成对注入，见下文 |
 

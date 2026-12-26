@@ -63,7 +63,7 @@
 - UTC 02:39:47–02:41:43 执行旧版对照，02:42:17–02:49:32 执行新版。共享主机有并行回归任务，采样时的 1 分钟系统平均负载旧版为 72.96–89.75，新版为 77.88–109.87。
 - 新版隔离构建通过 `npm run check:bundle`，全部 JavaScript 5,508,234 字节，最大单个脚本 513,178 字节，全部静态产物 6,351,334 字节。
 - [图像像素](../../vue3-new-ui/tests/aiImagePixels.test.cjs)和[阅片组件](../../vue3-new-ui/tests/imagingViewport.test.cjs)单测 18/18 通过，包含独立 pydicom 结果、代理读取次数、填充、反转、像素摘要和非法文件。样式与公开文案索引 25/25 通过。重新生成的索引与原文件一致。
-- @@E2E@@
+- 隔离构建的 Playwright 复验 27/27 通过，耗时 200.014 秒，单 worker，无重试、跳过或不稳定用例。其中[影像调阅](../../vue3-new-ui/e2e/imaging-viewport.spec.js) 7 项，[工作站导航与权限](../../vue3-new-ui/e2e/station-apps.spec.js) 8 项，[助手上下文](../../vue3-new-ui/e2e/station-context.spec.js) 6 项，[患者与记录交接](../../vue3-new-ui/e2e/station-handoff.spec.js) 6 项。
 
 产物指纹为按相对 URL 升序依次拼接路径和文件内容的 SHA-256。
 

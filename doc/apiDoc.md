@@ -1,6 +1,6 @@
 # 医院门诊信息管理系统 API 文档
 
-> **范围说明**：本文档覆盖核心模块接口的入参/响应/错误码详解。全量 **1,094** 个路由方法及角色权限矩阵见 [api-rbac-matrix.md](api-rbac-matrix.md)（由 `fastapi_be/scripts/generate_rbac_matrix.py` 自动生成）。两文档冲突时以 RBAC 矩阵与代码为准。
+> **范围说明**：本文档覆盖核心模块接口的入参/响应/错误码详解。全量 **1,098** 个路由方法及角色权限矩阵见 [api-rbac-matrix.md](api-rbac-matrix.md)（由 `fastapi_be/scripts/generate_rbac_matrix.py` 自动生成）。两文档冲突时以 RBAC 矩阵与代码为准。
 
 baseURL：`/api`
 
@@ -1090,6 +1090,22 @@ baseURL：`/api`
 
 ## 十五、接口状态汇总
 
-[自动生成的权限矩阵](api-rbac-matrix.md)收录 136 个模块的 1,094 个路由方法，其中 18 个标记为 PUBLIC，1,076 个要求登录。按请求方法和路径查找岗位权限，当前账号的可用操作还受具体授权及数据范围限制。
+[自动生成的权限矩阵](api-rbac-matrix.md)收录 137 个模块的 1,098 个路由方法，其中 18 个标记为 PUBLIC，1,080 个要求登录。按请求方法和路径查找岗位权限，当前账号的可用操作还受具体授权及数据范围限制。
 
 [本地 API 文档入口](local-preview.md) · [真实 HTTP 测试场景](api-test-report.md) · [系统回归报告](validation/2026-12-26-full/README.md)
+
+
+## 工作站看板与协作
+
+沿用 `accesstoken` 请求头。站点名取值为 `outpatient`、`inpatient`、`nursing`、`imaging`、`laboratory`、`pharmacy`。管理员在「工作站协作」分别配置以下四项权限。
+
+| 方法和路径 | 请求参数 | 返回数据 |
+| --- | --- | --- |
+| GET `/api/station/board` | station，lane 默认 auto，page 从 1 开始 | lanes、lane、page、items、as_of。每页 8 条 |
+| POST `/api/station/context` | station、record_id、patient_id | kinds 为可新增事项，tasks 为未结束事项及本人可执行操作，events 为最近 20 次操作，history 为授权的相关记录 |
+| POST `/api/station/task/create` | 同上，另传 kind、priority、minutes、可选 note | id、version |
+| POST `/api/station/task/transition` | 同上三个来源字段，另传 task_id、version、action、note | id、更新后的 version |
+
+看板用返回的 lanes[].id 切换分组，open、mine、late 分别筛选跟进中、本人认领、已超时。岗位分组按原记录统计，跟进分组按事项统计。同一条记录可能有多个不同的跟进事项。
+
+写操作使用 JSON。priority 取 0 或 1，minutes 可选 15、30、60、120、240、480、1440、4320、10080。action 可选 claim、release、finish、cancel，后两项要求填写结果或原因。note 最多 300 字。无权限返回 403，记录与患者不匹配返回 404，重复创建或状态已变化返回 409，参数不符合要求返回 422。遇到版本冲突应重新读取当前事项和允许的操作。

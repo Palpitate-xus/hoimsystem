@@ -231,7 +231,7 @@ docker compose logs migrate
 ```
 
 4. 确认一次性 `migrate` 服务成功退出，`alembic current` 与当前代码的 `alembic heads` 一致，`/health/ready` 返回 200。迁移失败时保留停止状态，按日志排查，不手工跳过版本。
-5. 通过 `curl -fsS http://127.0.0.1:8000/api/version` 确认 `data.version` 为 `2.2.0`。核对迁移头 `20261029_session_binding`，重新登录并验证挂号、收费和[岗位权限](permission-management.md)。
+5. 通过 `curl -fsS http://127.0.0.1:8000/api/version` 确认 `data.version` 为 `2.2.0`。核对迁移头 `20261226_station_tasks`，重新登录并验证挂号、收费和[岗位权限](permission-management.md)。
 6. 检查 `docker compose ps backend ai-worker`。在已授权的测试环境提交一条已配置任务，确认从排队到返回结果的流程。核对模型配置、当前 Prompt 和使用角色，详见[管理中心配置手册](ai-admin-quickstart.md)。
 7. 回滚时切回旧发布版本。若迁移不可向后兼容，按发布方案恢复备份。
 

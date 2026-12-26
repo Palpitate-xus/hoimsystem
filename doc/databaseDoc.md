@@ -1,5 +1,39 @@
 # 医院门诊信息管理系统数据库文档
 
+## 临床工作站协作
+
+迁移 [20261226_station_tasks](../fastapi_be/alembic/versions/20261226_station_tasks.py) 新增两张表。六站看板从原业务表实时汇总。全库共 271 个 ORM 表定义。
+
+| 工作站 | 业务来源 | 每条看板记录的标识 |
+| --- | --- | --- |
+| 门诊 | MedicalRecord、Doctor | medical_record_id，限定接诊医生 |
+| 住院 | Admission、InpatientOrder | admission_id，按住院与患者匹配有效医嘱 |
+| 护理 | Admission、InpatientOrder、OrderExecution | admission_id，按最近待执行计划分组 |
+| 影像 | ImagingOrder、ImagingReport | imaging_order_id |
+| 检验 | LabOrder、LabResult、LabObservation | lab_result_id，通过申请单核对患者 |
+| 药房 | Prescription、PrePha、DispenseVerification | prescription_id |
+
+### hoimsystem_station_task
+
+| 字段 | 用途 |
+| --- | --- |
+| id | 32 位事项主键 |
+| station、record_id、patient_id | 岗位、原记录 ID、患者外键。多种来源共用 record_id，接口每次重新校验原记录和患者 |
+| kind、priority、note | 岗位事项类型、优先级、创建备注 |
+| creator、owner、owner_name | 创建人和认领人保存账号唯一标识 auth_subject，认领人名称用于展示 |
+| created_at、due_at、closed_at | 创建、截止、结束时间，由服务端计算 |
+| active、version | 未结束为 1，结束后为 NULL。版本从 1 起，每次变更递增 |
+
+唯一约束 `uq_station_open_kind` 限制同站、同记录、同类型只能有一条未结束事项。结束后释放该位置，历史继续保留。两个索引分别支持按站点、按认领人查找待办和期限。
+
+### hoimsystem_station_event
+
+每次新建、认领、交回、完成、取消都追加事件。字段包括自增主键 id、事项外键 task_id、版本 version、操作 action、操作者唯一标识 actor、名称快照 actor_name、备注 note 和发生时间 happened_at。唯一约束 `uq_station_event_version` 防止重复记同一个版本。
+
+状态更新以版本号为条件，同一事务写入对应事件。重复创建或版本冲突返回 409。申请、病历、医嘱、处方等原业务状态保持独立。操作历史不写入浏览器存储。
+
+升级前备份数据库，在 `fastapi_be/` 运行 `python -m app.db_migrate`。降级到 `20261029_session_binding` 会先删事件表再删事项表，需要保留协作记录时先导出这两张表。
+
 ## 概述
 
 本系统使用 PostgreSQL / SQLite 数据库，通过 SQLAlchemy ORM 进行数据建模。所有表名均以 `hoimsystem_` 为前缀。

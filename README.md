@@ -4,7 +4,7 @@
 
 基于 **Vue 3 + FastAPI** 的中小型医院综合信息管理系统，覆盖 **门诊、住院、药房、检验、体检、收费** 等核心业务全流程。
 
-门诊医师、住院医师、病区护士、影像、检验和药师各有[独立站点](doc/hospital-apps.md)。从顶部「工作站」选择已授权的站点，在新标签页打开。也可以收藏站点网址，直接登录。选择患者或报告后即可打开对应记录和助手任务。影像工作站支持本机 DICOM 预览、已登记原图及院内 PACS 链接。见[工作站操作与截图](doc/hospital-apps.md)。
+门诊医师、住院医师、病区护士、影像、检验和药师各有[独立站点](doc/hospital-apps.md)。从顶部「工作站」选择已授权的站点，在新标签页打开。也可以收藏站点网址，直接登录。岗位看板按接诊进度、医嘱优先级、执行时间、检查或审核状态分组。选择记录可查阅相关病史、认领跟进、填写交班备注和调用助手。影像工作站支持本机 DICOM 预览、已登记原图及院内 PACS 链接。见[工作站操作与截图](doc/hospital-apps.md)。
 
 [院内 Agent](hospital_agent/README.md) 通过 MCP 访问授权工作清单，支持单次交班概览、持续监测数量变化和限定到一次就诊的摘要草稿。管理员可逐项分配 9 个工具。
 
@@ -27,8 +27,8 @@ LLM 任务按认证、限流、服务故障和响应格式等原因显示处理�
 | 维度 | 数量 |
 |:----:|:----:|
 | 后端路由模块 | **136** 个已挂载模块 |
-| API 接口 | **1,094** 个 RBAC 路由方法（见 [访问矩阵](doc/api-rbac-matrix.md)） |
-| 数据库表定义 | **269** 个 ORM 表定义（含 AI 来源与治理表） |
+| API 接口 | **1,098** 个 RBAC 路由方法（见 [访问矩阵](doc/api-rbac-matrix.md)） |
+| 数据库表定义 | **271** 个 ORM 表定义（含 AI 来源与治理表） |
 | 前端页面 | **160** 个 Vue 页面文件 |
 | 用户角色 | **11** 种（含超级管理员、检验技师和挂号员） |
 | AI 能力目录 | **80** 项，其中 **63** 项使用文本 LLM |
@@ -442,7 +442,7 @@ python -m app.db_migrate
 python -m uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 ```
 
-启动后访问 http://localhost:8000/docs 查看自动生成的 Swagger 文档。当前迁移头为 `20261029_session_binding`；从旧版本升级后重新登录一次，登录令牌绑定用户编号与账号唯一标识。
+启动后访问 http://localhost:8000/docs 查看自动生成的 Swagger 文档。当前迁移头为 `20261226_station_tasks`。本次新增[跟进事项与操作历史](doc/databaseDoc.md#临床工作站协作)。
 
 需要处理 AI 排队任务时，从仓库根目录另开终端，使用相同虚拟环境和数据库配置运行：
 
@@ -549,8 +549,8 @@ python seed_default_accounts.py
 | [架构文档](doc/architecture.md) | 系统架构、技术选型、设计原则 |
 | [前端开发](vue3-new-ui/README.md) | 前端启动、API 配置、业务入口与构建检查 |
 | [需求文档](doc/demandDoc.md) | 功能需求、业务流程、非功能需求 |
-| [API 文档](doc/apiDoc.md) | 核心接口定义；当前 1,094 个 RBAC 路由方法见 [访问矩阵](doc/api-rbac-matrix.md) |
-| [数据库文档](doc/databaseDoc.md) | 核心表结构说明；当前 269 个 ORM 表定义以模型源码为准 |
+| [API 文档](doc/apiDoc.md) | 核心接口定义；当前 1,098 个 RBAC 路由方法见 [访问矩阵](doc/api-rbac-matrix.md) |
+| [数据库文档](doc/databaseDoc.md) | 核心表结构说明；当前 271 个 ORM 表定义以模型源码为准 |
 | [权限管理](doc/permission-management.md) | 岗位与用户策略、接口与字段权限、数据范围、停用、审计和会话升级 |
 | [AI 助手操作手册](doc/ai-assistant.md) | 本地试用、岗位示例、快捷键、资料核对、追问与文书复制 |
 | [AI 管理中心配置手册](doc/ai-admin-quickstart.md) | 模型服务、角色权限、评估启用、Prompt 回退及排障 |

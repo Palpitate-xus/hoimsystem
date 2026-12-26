@@ -4,7 +4,7 @@
 
 A comprehensive hospital information management system for small and medium-sized hospitals, built with **Vue 3 + FastAPI**, covering core business flows including **outpatient, inpatient, pharmacy, lab, physical examination, and billing**.
 
-Outpatient care, inpatient care, ward nursing, imaging, laboratory work and pharmacy each have a [dedicated site](doc/hospital-apps.md). Open an authorized site in a new tab from the workstation menu or bookmark its URL and sign in directly. The sites share the portal session and API. Select a record to open the matching workflow or start a contextual assistant task. The viewer supports local DICOM previews, registered images and links to the hospital PACS.
+Outpatient care, inpatient care, ward nursing, imaging, laboratory work and pharmacy each have a [dedicated site](doc/hospital-apps.md). Open an authorized site in a new tab from the workstation menu or bookmark its URL and sign in directly. The sites share the portal session and API. Each site groups records by workflow stage or priority. Open a record to compare prior results, claim follow-ups, hand work back to the team or start a contextual assistant task. The viewer supports local DICOM previews, registered images and links to the hospital PACS.
 
 The [hospital agent](hospital_agent/README.md) exposes seven read-only worklist tools and two optional encounter-bound summary tools over MCP. Run a one-time handoff digest or watch authorized queue totals. Each tool has a separate administrator grant.
 
@@ -27,8 +27,8 @@ LLM tasks show specific guidance for authentication, rate limits, service failur
 | Metric | Count |
 |:------:|:-----:|
 | Backend Router Modules | **136** mounted modules |
-| API Endpoints | **1,094** RBAC route methods; see the [access matrix](doc/api-rbac-matrix.md) |
-| Database Table Definitions | **269** ORM table definitions, including AI sources and governance |
+| API Endpoints | **1,098** RBAC route methods; see the [access matrix](doc/api-rbac-matrix.md) |
+| Database Table Definitions | **271** ORM table definitions, including AI sources and governance |
 | Frontend Pages | **160** Vue page files |
 | User Roles | **11**, including super admin, lab technician, and registrar |
 | AI Capability Catalog | **80** capabilities, including **63** text LLM tasks |
@@ -221,7 +221,7 @@ python -m app.db_migrate
 python -m uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 ```
 
-Visit http://localhost:8000/docs for the auto-generated Swagger UI. The current migration head is `20261029_session_binding`. Sign in again once after upgrading: JWT sessions bind the user ID and a unique account identity.
+Visit http://localhost:8000/docs for the auto-generated Swagger UI. The current migration head is `20261226_station_tasks`. The migration adds [station follow-ups and action history](doc/databaseDoc.md#临床工作站协作).
 
 To process queued AI tasks, open another terminal at the repository root and use the same virtual environment and database configuration:
 
@@ -329,8 +329,8 @@ The 11 roles define default business qualifications. Role policies and user poli
 | [Architecture](doc/architecture.md) | System architecture & design decisions |
 | [Frontend Development](vue3-new-ui/README.en.md) | Frontend setup, API configuration, business entries and build checks |
 | [Requirements](doc/demandDoc.md) | Functional & non-functional requirements |
-| [API Doc](doc/apiDoc.md) | Core definitions; [access matrix](doc/api-rbac-matrix.md) covers 1,094 RBAC route methods |
-| [Database Doc](doc/databaseDoc.md) | Core definitions; 269 ORM table definitions are maintained in model source |
+| [API Doc](doc/apiDoc.md) | Core definitions; [access matrix](doc/api-rbac-matrix.md) covers 1,098 RBAC route methods |
+| [Database Doc](doc/databaseDoc.md) | Core definitions; 271 ORM table definitions are maintained in model source |
 | [Permission Management](doc/permission-management.md) | Role/user policies, API and field permissions, data scopes, suspension, audit and session migration |
 | [Assistant handbook](doc/ai-assistant.md) | Workflow examples, source review, follow-ups, keyboard controls and recovery |
 | [AI administration](doc/ai-admin-quickstart.md) | Providers, access, evaluation, activation and prompt rollback |

@@ -33,8 +33,8 @@ HOIM（Hospital Information Management System）医院信息管理系统是一�
 | 软件类型 | B/S 架构医院信息管理系统（HIS） |
 | 版本 | v2.2.0 |
 | 用户规模 | 11 种角色，支持多院区 |
-| 接口规模 | 1,094 个路由方法（全量权限以自动生成 RBAC 矩阵为准） |
-| 数据规模 | 269 个 ORM 表定义 |
+| 接口规模 | 1,098 个路由方法（全量权限以自动生成 RBAC 矩阵为准） |
+| 数据规模 | 271 个 ORM 表定义 |
 | 前端页面 | 160 个 Vue 页面文件 |
 
 ### 1.2 软件著作权特性
@@ -351,7 +351,7 @@ AI 平台收录 80 项能力，包含 63 项文本任务。业务人员从记录
 
 ### 7.1 数据库概览
 
-- **269 个 ORM 表定义**，命名前缀 `hoimsystem_`；核心表说明见 `doc/databaseDoc.md`，全量以 `app/models.py` 为准
+- **271 个 ORM 表定义**，命名前缀 `hoimsystem_`；核心表说明见 `doc/databaseDoc.md`，全量以 `app/models.py` 为准
 - 状态码/枚举字典见 `doc/data-dictionary.md`
 - 数据库迁移：Alembic（`fastapi_be/alembic/`）；当前 head 以 `alembic heads` 输出为准，就绪探针会拒绝落后版本
 - 业务收费标准（管理员可配，`系统配置` 模块或 `/api/config/*` 维护）：
@@ -417,7 +417,7 @@ erDiagram
 
 ### 8.2 访问控制
 
-- RBAC 11 角色 × 角色组常量，1,094 个路由方法由生成脚本维护权限矩阵并在提交前检查漂移
+- RBAC 11 角色 × 角色组常量，1,098 个路由方法由生成脚本维护权限矩阵并在提交前检查漂移
 - 矩阵文档由脚本自动生成 + 本地漂移检测（`tests/test_rbac_drift.py`）
 - 患者数据强制本人过滤（IDOR 防护）
 

@@ -82,6 +82,7 @@ def get_inpatient_order_list(
     patient_id: int | None = None,
     status: int | None = None,
     order_type: int | None = None,
+    active_only: bool = False,
     page: int | None = None,
     page_size: int | None = None,
     db: Session = Depends(get_db),
@@ -94,7 +95,7 @@ def get_inpatient_order_list(
             joinedload(InpatientOrder.doctor),
             selectinload(InpatientOrder.items),
         )
-        .order_by(InpatientOrder.create_time.desc())
+        .order_by(InpatientOrder.create_time.desc(), InpatientOrder.order_id)
     )
     if admission_id:
         query = query.filter(InpatientOrder.admission_id == admission_id)
@@ -102,6 +103,8 @@ def get_inpatient_order_list(
         query = query.filter(InpatientOrder.patient_id == patient_id)
     if status is not None:
         query = query.filter(InpatientOrder.status == status)
+    if active_only:
+        query = query.filter(InpatientOrder.status.in_([0, 1, 2]))
     if order_type is not None:
         query = query.filter(InpatientOrder.order_type == order_type)
     if current_user.user_role not in ADMIN_ROLES and current_user.user_role not in NURSING_ROLES:
@@ -417,7 +420,7 @@ def get_execution_list(
             joinedload(OrderExecution.order).joinedload(InpatientOrder.patient),
             joinedload(OrderExecution.order).selectinload(InpatientOrder.items),
         )
-        .order_by(OrderExecution.planned_time)
+        .order_by(OrderExecution.planned_time, OrderExecution.execution_id)
     )
     if admission_id is not None:
         query = query.filter(OrderExecution.order.has(InpatientOrder.admission_id == admission_id))

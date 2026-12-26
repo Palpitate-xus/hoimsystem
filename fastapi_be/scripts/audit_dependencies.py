@@ -7,6 +7,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tomllib
 from collections import defaultdict
 from pathlib import Path
 
@@ -64,7 +65,26 @@ def npm_report_errors(data):
     return []
 
 
+def agent_pins(path):
+    """Audit the entire uv lock, including packages for other supported platforms."""
+    packages = tomllib.loads(path.read_text(encoding="utf-8"))["package"]
+    entries = {}
+    for item in packages:
+        name, version, source = item["name"], item["version"], item["source"]
+        if name == "hoim-hospital-agent" and source == {"virtual": "."}:
+            continue
+        if source != {"registry": "https://pypi.org/simple"} or not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9._-]*", name) or not re.fullmatch(r"[0-9][a-zA-Z0-9.!+_-]*", version) or _name(name) in entries:
+            raise ValueError(f"Unsupported or duplicate uv package in {path.name}; refusing a partial audit")
+        entries[_name(name)] = f"{name}=={version}"
+    if not entries:
+        raise ValueError(f"No package pins in {path.name}")
+    return list(entries.values()), []
+
+
 def pins(path):
+    if path.name == "uv.lock":
+        return agent_pins(path)
+
     entries, aliases = [], []
     for line in path.read_text().splitlines():
         value = line.strip()
@@ -95,7 +115,7 @@ def main():
     if not shutil.which(auditor[0]):
         raise SystemExit("Install pip-audit or uv before running the audit")
     groups = defaultdict(list)
-    for path in sorted(ROOT.glob("requirements*.lock")):
+    for path in [*sorted(ROOT.glob("requirements*.lock")), ROOT.parent / "hospital_agent" / "uv.lock"]:
         groups[hashlib.sha256(path.read_bytes()).hexdigest()].append(path)
     results = []
     for digest, group in groups.items():
@@ -105,20 +125,37 @@ def main():
         request.write_text("\n".join(entries) + "\n")
         report = args.output / (path.name + ".json")
         with (args.output / (path.name + ".log")).open("w") as log:
-            completed = subprocess.run([*auditor, "-r", str(request), "--no-deps", "--disable-pip", "--progress-spinner", "off", "--format", "json", "--output", str(report)], stdout=log, stderr=subprocess.STDOUT)
+            completed = subprocess.run(
+                [*auditor, "-r", str(request), "--no-deps", "--disable-pip", "--progress-spinner", "off", "--format", "json", "--output", str(report)], stdout=log, stderr=subprocess.STDOUT
+            )
         data = read_report(report)
         errors = python_report_errors(entries, data)
         dependencies = data.get("dependencies", []) if type(data) is dict else []
         dependencies = dependencies if type(dependencies) is list else []
         skips = [item for item in dependencies if type(item) is dict and item.get("skip_reason")]
-        results.append({"locks": [item.name for item in group], "lock_sha256": digest, "packages": len(entries),
-                        "advisory_aliases": aliases, "exit_code": completed.returncode, "skipped": skips, "report_errors": errors,
-                        "vulnerabilities": sum(len(item["vulns"]) for item in dependencies if type(item) is dict and type(item.get("vulns")) is list)})
+        results.append(
+            {
+                "locks": [item.name for item in group],
+                "lock_sha256": digest,
+                "packages": len(entries),
+                "advisory_aliases": aliases,
+                "exit_code": completed.returncode,
+                "skipped": skips,
+                "report_errors": errors,
+                "vulnerabilities": sum(len(item["vulns"]) for item in dependencies if type(item) is dict and type(item.get("vulns")) is list),
+            }
+        )
     with (args.output / "npm-audit.json").open("w") as stream:
         npm = subprocess.run(["npm", "audit", "--json"], cwd=ROOT.parent / "vue3-new-ui", stdout=stream, stderr=subprocess.PIPE, text=True)
     npm_errors = npm_report_errors(read_report(args.output / "npm-audit.json"))
     failed = npm.returncode != 0 or bool(npm_errors) or any(row["exit_code"] or row["report_errors"] or row["skipped"] or row["vulnerabilities"] for row in results)
-    summary = {"status": "failed" if failed else "passed", "python_locks": sum(len(row["locks"]) for row in results), "python": results, "npm_exit_code": npm.returncode, "npm_report_errors": npm_errors}
+    summary = {
+        "status": "failed" if failed else "passed",
+        "python_locks": sum(len(row["locks"]) for row in results),
+        "python": results,
+        "npm_exit_code": npm.returncode,
+        "npm_report_errors": npm_errors,
+    }
     (args.output / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")
     print(f"{summary['status']}: {summary['python_locks']} Python locks and npm; evidence: {args.output}")
     raise SystemExit(int(failed))

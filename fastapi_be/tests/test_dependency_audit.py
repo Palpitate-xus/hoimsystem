@@ -22,6 +22,39 @@ audit = load_script("audit_dependencies")
 locks = load_script("lock_dependencies")
 
 
+AGENT_LOCK = """
+[[package]]
+name = "hoim-hospital-agent"
+version = "0.1.0"
+source = { virtual = "." }
+
+[[package]]
+name = "typing-extensions"
+version = "4.16.0"
+source = { registry = "https://pypi.org/simple" }
+
+[[package]]
+name = "torch"
+version = "2.14.1"
+source = { registry = "https://pypi.org/simple" }
+resolution-markers = ["sys_platform == 'win32'"]
+"""
+
+
+def test_agent_lock_includes_other_platforms_and_only_omits_the_local_project(tmp_path):
+    path = tmp_path / "uv.lock"
+    path.write_text(AGENT_LOCK)
+    assert audit.pins(path) == (["typing-extensions==4.16.0", "torch==2.14.1"], [])
+
+
+@pytest.mark.parametrize("invalid", [AGENT_LOCK * 2, AGENT_LOCK.replace("pypi.org", "invalid.example"), "package = []"])
+def test_agent_lock_cannot_silently_drop_an_unsupported_record(tmp_path, invalid):
+    path = tmp_path / "uv.lock"
+    path.write_text(invalid)
+    with pytest.raises(ValueError):
+        audit.pins(path)
+
+
 def python_report():
     return {"dependencies": [{"name": "typing-extensions", "version": "4.16.0", "vulns": []}, {"name": "torch", "version": "2.14.1", "vulns": []}]}
 
@@ -139,6 +172,9 @@ def test_manifest_cannot_omit_or_invent_an_environment_with_valid_input_hashes(t
 def test_command_exit_and_saved_summary_follow_real_report_coverage_even_when_scanner_exits_zero(tmp_path, monkeypatch, outcome):
     directory = tmp_path / "backend"
     directory.mkdir()
+    agent = tmp_path / "hospital_agent"
+    agent.mkdir()
+    (agent / "uv.lock").write_text(AGENT_LOCK)
     (directory / "requirements.lock").write_text("typing_extensions==4.16.0\ntorch==2.14.1\n")
     output = tmp_path / "evidence"
     monkeypatch.setattr(audit, "ROOT", directory)
@@ -171,7 +207,8 @@ def test_command_exit_and_saved_summary_follow_real_report_coverage_even_when_sc
     assert caught.value.code == expected
     saved = json.loads((output / "summary.json").read_text())
     assert saved["status"] == ("passed" if outcome == "clean" else "failed")
-    assert saved["python_locks"] == 1
+    assert saved["python_locks"] == 2
+    assert saved["python"][-1]["locks"] == ["uv.lock"]
 
 
 def test_upgrade_without_explicit_write_mode_cannot_modify_locks(monkeypatch):

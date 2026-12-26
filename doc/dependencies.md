@@ -24,7 +24,7 @@ python scripts/audit_dependencies.py --output /tmp/hoim-dependency-audit-001
 
 当前模型组合为 Torch 2.15.0+cpu、NumPy 2.5.4、Safetensors 0.8.0；语音使用 Faster Whisper 1.2.1、CTranslate2 4.8.4、ONNX Runtime 1.31.1、PyAV 18.1.0。PyAV 19 移除了 Faster Whisper 1.2.1 解码所用的参数，因此保留兼容的 18.x；SymPy 1.14.0 要求 `mpmath<1.4`，使用 mpmath 1.3.0。新任务使用新引擎身份，历史结果按其记录的旧组合读取。
 
-审计器检查全部锁文件，保留失败和跳过原因。官方 CPU wheel 的 `+cpu` 属于本地版本标记，安全公告查询使用对应的 PyTorch 公共版本；安装版本和哈希保持原样。审计目录必须是新目录，避免覆盖旧证据。
+院内 Agent 的依赖由 `hospital_agent/uv.lock` 单独锁定。进入该目录执行 `uv lock --check` 检查一致性。审计器会同时核对 uv 锁文件中所有平台的第三方包，保留失败和跳过原因。官方 CPU wheel 的 `+cpu` 属于本地版本标记，安全公告查询使用对应的 PyTorch 公共版本；安装版本和哈希保持原样。审计目录必须是新目录，避免覆盖旧证据。
 
 前端 Vue 与 SFC 编译器均固定为 3.5.44，构建使用 Node.js 24.22.2 与 Babel 8。拖拽组件使用 Vue 3 对应的 vuedraggable 4.1.0。安装运行 `npm ci --legacy-peer-deps`；升级后运行 `npm run test:unit`、`npm run audit`、`npm run build` 和 `npm run check:bundle`。全局 Sass 使用 `@use`，Element Plus 样式与公开文本池由正式生成器核对。
 

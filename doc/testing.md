@@ -18,7 +18,7 @@
 
 ## 依赖安全
 
-GitHub Actions 在 PR、`master` 推送、每周及手动触发时校验 18 份 Python 锁文件并运行 Python/npm 审计。依赖包无需安装，独立模型权重也不参与下载。报告缺失、包版本不匹配或跳过包会使检查失败。
+GitHub Actions 在 PR、`master` 推送、每周及手动触发时检查 18 份后端锁文件及院内 Agent 的 uv 锁文件，运行 Python/npm 审计。依赖包无需安装，独立模型权重也不参与下载。报告缺失、包版本不匹配或跳过包会使检查失败。
 
 ```bash
 python fastapi_be/scripts/audit_dependencies.py --output dependency-audit

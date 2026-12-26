@@ -160,7 +160,8 @@
 </template>
 
 <script setup>
-import { ref, onMounted, computed, watch, onDeactivated } from "vue";
+import { ref, onMounted, computed, watch, onActivated, onDeactivated, onBeforeUnmount } from "vue";
+import { takeCareItem } from "@/apps/shared/careItem";
 import { ChatDotRound, DocumentChecked, Calendar } from "@element-plus/icons-vue";
 import { useAiAssistant } from "@/composables/useAiAssistant";
 import { useStore } from "vuex";
@@ -209,18 +210,31 @@ const form = ref({});
 const detail = ref({});
 const patientOptions = ref([]);
 
+let listVersion = 0;
 const fetchList = async () => {
+  const version = ++listVersion;
   loading.value = true;
-  const res = await getMedicalRecordList(searchQuery.value);
-  list.value = res.data || [];
-  total.value = list.value.length;
-  loading.value = false;
+  try {
+    const res = await getMedicalRecordList(searchQuery.value);
+    if (version !== listVersion) return;
+    list.value = res.data || [];
+    total.value = list.value.length;
+    return list.value;
+  } catch {
+    if (version === listVersion) {
+      list.value = [];
+      total.value = 0;
+    }
+  } finally {
+    if (version === listVersion) loading.value = false;
+  }
 };
 
 const handleAdd = () => {
   isEdit.value = false;
   form.value = { patient_id: null, symptom: "", result: "" };
   dialogVisible.value = true;
+  loadPatients();
 };
 
 const handleEdit = (row) => {
@@ -231,6 +245,7 @@ const handleEdit = (row) => {
   isEdit.value = true;
   form.value = { ...row, medical_record_id: row.uuid };
   dialogVisible.value = true;
+  loadPatients();
 };
 
 const submit = async () => {
@@ -274,8 +289,8 @@ let detailTrigger = null;
 const viewDetail = async (row) => {
   const current = ++detailVersion;
   const trigger = document.activeElement;
-  const res = await getMedicalRecordDetail({ medical_record_id: row.uuid });
-  if (current !== detailVersion) return;
+  const res = await getMedicalRecordDetail({ medical_record_id: row.uuid }).catch(() => null);
+  if (!res || current !== detailVersion || dialogVisible.value) return;
   if (res.data?.uuid !== row.uuid || res.data.patient_id !== row.patient_id) {
     ElMessage.error("病历已变化，请刷新后重试");
     return;
@@ -313,7 +328,22 @@ function invalidateDetail() {
   detailVersion++;
   detailVisible.value = false;
 }
-onDeactivated(invalidateDetail);
+function resetWorkspace() {
+  listVersion++;
+  invalidateDetail();
+  dialogVisible.value = false;
+  form.value = {};
+  patientOptions.value = [];
+  list.value = [];
+  total.value = 0;
+}
+let active = false;
+function leaveWorkspace() {
+  active = false;
+  resetWorkspace();
+}
+onBeforeUnmount(leaveWorkspace);
+onDeactivated(leaveWorkspace);
 watch(
   () => [
     store.getters["user/accessToken"],
@@ -321,7 +351,7 @@ watch(
     store.getters["user/permissions"],
     store.getters["user/authorization"],
   ],
-  invalidateDetail,
+  resetWorkspace,
   { deep: true, flush: "sync" }
 );
 
@@ -356,14 +386,26 @@ function openReview(action) {
 }
 
 const loadPatients = async () => {
-  const res = await getPatientList(searchQuery.value);
-  patientOptions.value = res.data || [];
+  const draft = form.value;
+  patientOptions.value = [];
+  const res = await getPatientList().catch(() => null);
+  if (dialogVisible.value && form.value === draft) patientOptions.value = res?.data || [];
 };
 
-onMounted(() => {
-  fetchList();
-  loadPatients();
-});
+async function enterWorkspace() {
+  if (active) return;
+  active = true;
+  currentPage.value = 1;
+  searchQuery.value = "";
+  const records = await fetchList();
+  if (!records || !active || dialogVisible.value) return;
+  const record = takeCareItem("/doctor/medicalRecord", records);
+  if (!record) return;
+  currentPage.value = Math.floor(records.indexOf(record) / pageSize.value) + 1;
+  await viewDetail(record);
+}
+onMounted(enterWorkspace);
+onActivated(enterWorkspace);
 </script>
 
 <style scoped>

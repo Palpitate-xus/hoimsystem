@@ -41,11 +41,11 @@ Navigation keeps Home first, then prioritizes each role’s work: outpatient car
 
 Business entries use consistent rounded line icons: a stethoscope, bed, caring hand, microscope and capsule distinguish clinical care, inpatient care, nursing, diagnostics and pharmacy. The sidebar, tabs and home shortcuts share icon configuration. See the [medical icon verification](doc/validation/2026-10-29-medical-icons.md).
 
-Business pages share a consistent workspace: cards extend with the viewport, empty lists retain headers, a centered illustration and pagination, and inpatient workspaces stack on phones. Selection and permission states use specific messages. See the [page layout verification](doc/validation/2026-10-29-page-layout.md).
+Press `Ctrl / ⌘ + K` outside a text field to search the sidebar. Use the arrow keys and Enter to open a result. Common lists support Enter to search and hide pagination when empty. On phones, switch between labeled cards for individual records and tables for sorting and comparison. See the [user guide](doc/user-manual.md).
 
 Pages use shared colors, spacing, radii and control sizes, with consistent filters, actions, forms and dialogs. Appearance settings support blue, green and purple themes. Source formatting checks script syntax trees before writing changes; see the [UI and code conventions](doc/ui-design.md).
 
-Desktop, mobile, empty-state, dialog, appearance and role-page results are recorded in the [UI and source verification](doc/validation/2026-11-03-ui-refinement.md).
+The [workspace verification report](doc/validation/2026-12-26-ui-workspace.md) covers desktop and mobile layouts for 125 business pages, 11 roles, search, dialogs and keyboard navigation.
 
 ### Core Business (9 Domains / 40+ Modules)
 
@@ -379,11 +379,15 @@ Every Locust request validates both the HTTP status and response-body `code == 2
 
 ## Screenshots
 
-![Operations cockpit](doc_assets/ui-cockpit.png)
+The screenshots use sample data.
 
-| Mobile workspace | Login |
-|:---:|:---:|
-| <img src="doc_assets/ui-mobile.png" width="260" alt="Mobile workspace"> | <img src="doc_assets/ui-login.png" width="260" alt="Login page"> |
+![Operations cockpit](doc_assets/ui-workspace.png)
+
+![Doctor directory](doc_assets/ui-doctors.png)
+
+| Mobile list | Empty list | Login |
+|:---:|:---:|:---:|
+| <img src="doc_assets/ui-doctors-mobile.png" width="260" alt="Doctor cards"> | <img src="doc_assets/ui-empty-mobile.png" width="260" alt="Empty directory"> | <img src="doc_assets/ui-login.png" width="260" alt="Login page"> |
 
 [Patient access flow](doc_assets/PatientAccessFlow.png) · [More screenshots](doc_assets/)
 

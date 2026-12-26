@@ -112,6 +112,7 @@ HOIM 医院信息管理系统的使用、开发与部署文档。可按使用场
 | [testing.md](testing.md) | 测试指南 | 所有开发者 |
 | [troubleshooting.md](troubleshooting.md) | 常见问题 FAQ | 所有人 |
 | [user-manual.md](user-manual.md) | 用户操作手册 | 业务方、测试 |
+| [工作区与移动端验证](validation/2026-12-26-ui-workspace.md) | 页面布局、导航、键盘和表单回归 | 开发、测试 |
 
 ### 架构与设计
 

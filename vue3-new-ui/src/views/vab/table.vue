@@ -29,6 +29,7 @@
       </el-table>
       <div class="pagination-container">
         <el-pagination
+          v-if="totalCount > 0"
           v-model:currentPage="listQuery.pageNo"
           background
           layout="total, sizes, prev, pager, next, jumper"

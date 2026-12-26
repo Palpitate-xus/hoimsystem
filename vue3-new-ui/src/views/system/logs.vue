@@ -40,6 +40,7 @@
         <el-table-column prop="create_time" label="操作时间" sortable />
       </record-table>
       <el-pagination
+        v-if="total > 0"
         v-model:current-page="queryForm.page"
         v-model:page-size="queryForm.page_size"
         :total="total"

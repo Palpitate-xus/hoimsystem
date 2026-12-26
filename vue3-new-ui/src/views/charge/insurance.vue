@@ -99,6 +99,7 @@
           >
         </el-table>
         <el-pagination
+          v-if="ruleTotal > 0"
           class="pagination-wrapper"
           v-model:current-page="ruleQuery.page"
           v-model:page-size="ruleQuery.page_size"

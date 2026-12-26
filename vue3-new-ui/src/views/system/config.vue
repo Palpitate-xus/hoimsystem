@@ -25,6 +25,7 @@
         </el-table-column>
       </record-table>
       <el-pagination
+        v-if="total > 0"
         v-model:current-page="currentPage"
         v-model:page-size="pageSize"
         :page-sizes="[10, 20, 50, 100]"

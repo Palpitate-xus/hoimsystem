@@ -40,6 +40,7 @@
             <el-table-column prop="note" label="备注" />
           </record-table>
           <el-pagination
+            v-if="total > 0"
             class="pagination-wrapper"
             v-model:current-page="page"
             :page-size="20"

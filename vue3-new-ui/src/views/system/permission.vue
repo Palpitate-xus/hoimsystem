@@ -89,6 +89,7 @@
             >
           </record-table>
           <el-pagination
+            v-if="userTotal > 0"
             class="pagination-wrapper"
             v-model:current-page="userPage"
             :page-size="20"
@@ -133,6 +134,7 @@
             >
           </el-table>
           <el-pagination
+            v-if="auditTotal > 0"
             class="pagination-wrapper"
             v-model:current-page="auditPage"
             :page-size="20"
@@ -306,6 +308,7 @@
             </el-checkbox>
           </el-checkbox-group>
           <el-pagination
+            v-if="filteredPermissions.length > 0"
             class="pagination-wrapper"
             v-model:current-page="permissionPage"
             :page-size="40"

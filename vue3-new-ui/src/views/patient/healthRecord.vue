@@ -38,6 +38,7 @@
         <el-table-column prop="diagnosis" label="诊断" sortable />
       </record-table>
       <el-pagination
+        v-if="visits.length > 0"
         v-model:current-page="currentPage"
         v-model:page-size="pageSize"
         :page-sizes="[10, 20, 50, 100]"

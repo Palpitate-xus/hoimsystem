@@ -151,6 +151,7 @@
             >
           </el-table>
           <el-pagination
+            v-if="filteredFeatures.length > 0"
             v-model:current-page="page"
             :page-size="15"
             :total="filteredFeatures.length"
@@ -397,6 +398,7 @@
             >
           </el-table>
           <el-pagination
+            v-if="knowledgeTotal > 0"
             :current-page="knowledgePage"
             :page-size="20"
             :total="knowledgeTotal"
@@ -654,6 +656,7 @@
             >
           </el-table>
           <el-pagination
+            v-if="grantTotal > 0"
             :current-page="grantPage"
             :page-size="20"
             :total="grantTotal"

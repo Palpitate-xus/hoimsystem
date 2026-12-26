@@ -1,5 +1,5 @@
 <template>
-  <div ref="list" class="record-list">
+  <div ref="list" class="record-list" :class="{ 'is-empty': !data?.length }">
     <div v-if="data?.length" class="record-view" role="group" aria-label="显示方式">
       <button type="button" :aria-pressed="cards" @click="cards = true">
         <svg viewBox="0 0 20 20" aria-hidden="true">
@@ -75,6 +75,13 @@ function fieldClass({ column }) {
 }
 
 @media (max-width: 767px) {
+  .record-list.is-empty {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    justify-content: center;
+  }
+
   .record-view {
     display: flex;
     margin: 0 0 12px auto;

@@ -46,6 +46,7 @@
             <el-table-column prop="value" label="人次" />
           </el-table>
           <el-pagination
+            v-if="(outpatientResult.details || []).length > 0"
             v-model:current-page="currentPage"
             v-model:page-size="pageSize"
             :page-sizes="[10, 20, 50, 100]"
@@ -120,6 +121,7 @@
             <el-table-column prop="total_number" label="消耗数量" sortable />
           </el-table>
           <el-pagination
+            v-if="(pharmaResult || []).length > 0"
             v-model:current-page="currentPage"
             v-model:page-size="pageSize"
             :page-sizes="[10, 20, 50, 100]"
@@ -172,6 +174,7 @@
             <el-table-column prop="lab_order_count" label="检查申请数" />
           </record-table>
           <el-pagination
+            v-if="(workloadResult || []).length > 0"
             v-model:current-page="currentPage"
             v-model:page-size="pageSize"
             :page-sizes="[10, 20, 50, 100]"

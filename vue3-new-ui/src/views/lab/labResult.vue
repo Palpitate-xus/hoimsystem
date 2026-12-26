@@ -50,6 +50,7 @@
           </el-table-column>
         </record-table>
         <el-pagination
+          v-if="pendingList.length > 0"
           v-model:current-page="currentPage"
           v-model:page-size="pageSize"
           :page-sizes="[10, 20, 50, 100]"
@@ -134,6 +135,7 @@
           ></el-table-column>
         </record-table>
         <el-pagination
+          v-if="resultList.length > 0"
           v-model:current-page="currentPage"
           v-model:page-size="pageSize"
           :page-sizes="[10, 20, 50, 100]"

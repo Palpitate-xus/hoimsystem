@@ -47,6 +47,7 @@
           </el-table-column>
         </record-table>
         <el-pagination
+          v-if="packageList.length > 0"
           v-model:current-page="packagePage"
           v-model:page-size="packagePageSize"
           :page-sizes="[10, 20, 50, 100]"
@@ -102,6 +103,7 @@
           </el-table-column>
         </record-table>
         <el-pagination
+          v-if="itemList.length > 0"
           v-model:current-page="itemPage"
           v-model:page-size="itemPageSize"
           :page-sizes="[10, 20, 50, 100]"
@@ -181,6 +183,7 @@
           </el-table-column>
         </record-table>
         <el-pagination
+          v-if="appointmentList.length > 0"
           v-model:current-page="appointmentPage"
           v-model:page-size="appointmentPageSize"
           :page-sizes="[10, 20, 50, 100]"
@@ -241,6 +244,7 @@
           </el-table-column>
         </record-table>
         <el-pagination
+          v-if="recordList.length > 0"
           v-model:current-page="recordPage"
           v-model:page-size="recordPageSize"
           :page-sizes="[10, 20, 50, 100]"

@@ -50,11 +50,11 @@ assignees: ''
 ## 🔗 关联
 
 - 相关 Issue / PR：#xxx
-- 相关代码位置：[file_path:line](url)
+- 相关代码位置：`文件路径:行号`
 
 ---
 
 > 提交前请确认：
-> - [ ] 已阅读 [troubleshooting.md](../doc/troubleshooting.md) 仍未解决
+> - [ ] 已阅读 [troubleshooting.md](../../doc/troubleshooting.md) 仍未解决
 > - [ ] 已搜索 Issues 没有重复
 > - [ ] 已提供足够的复现信息

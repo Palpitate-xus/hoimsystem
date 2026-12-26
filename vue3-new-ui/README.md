@@ -6,15 +6,15 @@ HOIM 医院信息系统的 Web 前端，位于 [hoimsystem](https://github.com/P
 
 页面覆盖门诊挂号与医生工作站、住院与护理、药房药库、检查检验、体检、收费、患者服务、运营报表和系统管理。菜单与操作根据登录角色和业务权限展示。
 
-左侧菜单首页置顶，业务分组按岗位调整顺序，系统设置集中在后部。支持中文菜单搜索、深链分组展开、重复入口合并和手机选页后收起。导航投影位于 `src/navigation/`，输入为当前授权路由；旧地址继续使用原路由与权限守卫。完整岗位顺序和测试见[导航验证](../doc/validation/2026-10-29-navigation.md)。
+左侧菜单首页置顶，业务分组按岗位调整顺序，系统设置集中在后部。支持中文菜单搜索、深链分组展开、重复入口合并和手机选页后收起。导航投影位于 `src/navigation/`，输入为当前授权路由；旧地址继续使用原路由与权限守卫。
 
-医疗业务图标位于 `src/components/medicalIcons.js`，统一使用 24px 网格、1.75px 圆角描边；`src/utils/icons.js` 显式注册，供路由、分组、页签及驾驶舱共用。相关检查见[医疗图标验证](../doc/validation/2026-10-29-medical-icons.md)。
+医疗业务图标位于 `src/components/medicalIcons.js`，统一使用 24px 网格、1.75px 圆角描边；`src/utils/icons.js` 显式注册，供路由、分组、页签及驾驶舱共用。
 
 左上角 HOIM 医疗标记和浏览器 favicon 共用 `public/medical-cross.svg`，标记随蓝、绿、紫主题配色，折叠侧栏保留图形。
 
 页面共用配色、间距、控件尺寸和响应式布局；查询与操作分组、表单标签置顶、弹窗和空列表使用统一样式。开发时复用 `page-toolbar`、`form-grid` 等公共类，规则见[界面与代码约定](../doc/ui-design.md)。
 
-314 项浏览器回归、源码检查和本地预览结果见[界面与源码验证](../doc/validation/2026-11-03-ui-refinement.md)。
+[工作站操作](../doc/hospital-apps.md) · [浏览器验收用例](../doc/validation/2026-12-26-full/cases.md)
 
 ## 技术栈与目录
 
@@ -31,6 +31,7 @@ HOIM 医院信息系统的 Web 前端，位于 [hoimsystem](https://github.com/P
 ```text
 vue3-new-ui/
 ├── src/
+│   ├── apps/           # 六个工作站、共享工作台与站点路由
 │   ├── views/          # 按业务划分的页面、AI 任务页与管理中心
 │   ├── components/     # 业务组件、共享助手及各领域 AI 面板
 │   ├── api/            # 接口封装与来源、结果契约

@@ -14,6 +14,30 @@
 
 界面与源码约定见[界面与代码约定](ui-design.md)。修改前端后执行 `npm run format:check`、`npm run test:unit`、`npm run build` 与 `npm run check:bundle`；共享布局改动还需运行 `e2e/page-layout-empty.spec.js` 和 `e2e/ui-consistency.spec.js`，检查桌面、手机、实际控件对齐及外观设置持久化。
 
+## 维护回归 · 2026-12-26
+
+本轮核对模板清理、建库入口和全新检出后的构建。前端从 Git 导出源码，使用 Node.js 24 和锁文件重新安装。测试后端使用 Python 3.12 与隔离数据库。
+
+| 检查 | 结果 | 复测范围 |
+| --- | --- | --- |
+| 后端 | 673 项通过 | 工作站、迁移、RBAC 授权矩阵 |
+| 前端单测 | 458 项通过 | 路由、组件样式、权限、工作站、助手与其余单测 |
+| Chromium | 54 项通过 | 各角色导航、工作站入口、患者上下文、业务跳转、图表和拖拽 |
+| 构建 | 通过 | 主站和六个站点、静态资源体积限制 |
+
+首次干净构建发现布局加载器引用了空主题目录，已清除。测试后端曾依赖本机临时环境，现使用显式解释器或项目环境。编译型浏览器测试退出时出现过 `ObjectRef is not unref` 警告，复测断言均通过。完整系统与压力测试的测量日期和范围见上方报告。
+
+从仓库根目录激活已安装测试依赖的 Python 环境后复测。
+
+```bash
+(cd fastapi_be && DATABASE_URL=sqlite:///:memory: python -m pytest -q tests/test_station_*.py tests/test_db_migrate.py tests/test_rbac_matrix.py)
+cd vue3-new-ui
+npm run test:unit
+npm run build
+npm run check:bundle
+npx playwright test e2e/navigation-workflow.spec.js e2e/station-*.spec.js e2e/chart-rendering.spec.js e2e/workflow-dragging.spec.js --workers=3 --reporter=list
+```
+
 ## 依赖安全
 
 GitHub Actions 在 PR、`master` 推送、每周及手动触发时检查 18 份后端锁文件及院内 Agent 的 uv 锁文件，运行 Python/npm 审计。依赖包无需安装，独立模型权重也不参与下载。报告缺失、包版本不匹配或跳过包会使检查失败。

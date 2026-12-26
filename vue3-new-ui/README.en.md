@@ -6,15 +6,15 @@ The Web frontend for the HOIM Hospital Information System. It lives in `vue3-new
 
 The application covers outpatient registration and doctor workstations, inpatient and nursing workflows, pharmacy and inventory, laboratory and imaging, health examinations, billing, patient services, operational reports, and administration. Menus and actions follow the signed-in user's role and business permissions.
 
-The sidebar keeps Home first and orders workflow groups by role, with system settings near the end. It supports title search, deep-link expansion, duplicate-entry consolidation, and closing the mobile drawer after selection. The projection in `src/navigation/` uses the current authorized route tree; existing URLs retain their router guards. See the [navigation verification](../doc/validation/2026-10-29-navigation.md).
+The sidebar keeps Home first and orders workflow groups by role, with system settings near the end. It supports title search, deep-link expansion, duplicate-entry consolidation, and closing the mobile drawer after selection. The projection in `src/navigation/` uses the current authorized route tree; existing URLs retain their router guards.
 
-Medical business icons live in `src/components/medicalIcons.js` on a shared 24px grid with rounded 1.75px strokes. They are explicitly registered in `src/utils/icons.js` and shared by routes, workflow groups, tabs and dashboard entries. See the [medical icon verification](../doc/validation/2026-10-29-medical-icons.md).
+Medical business icons live in `src/components/medicalIcons.js` on a shared 24px grid with rounded 1.75px strokes. They are explicitly registered in `src/utils/icons.js` and shared by routes, workflow groups, tabs and dashboard entries.
 
 The HOIM medical mark in the header and the browser favicon share `public/medical-cross.svg`. The header mark follows the blue, green and purple themes and remains visible in the collapsed sidebar.
 
 Pages share design tokens, control sizes and responsive layouts for filters, actions, forms, dialogs and empty lists. Reuse classes such as `page-toolbar` and `form-grid`; see the [UI and code conventions](../doc/ui-design.md).
 
-Results from 314 browser cases, source checks and the local preview are recorded in the [UI and source verification](../doc/validation/2026-11-03-ui-refinement.md).
+[Workstations](../doc/hospital-apps.md) · [Browser test cases](../doc/validation/2026-12-26-full/cases.md)
 
 ## Stack and structure
 
@@ -31,6 +31,7 @@ See [package.json](package.json) for dependency ranges and commands, and [packag
 ```text
 vue3-new-ui/
 ├── src/
+│   ├── apps/           # Six workstation sites, shared workspace and site routes
 │   ├── views/          # Business pages, AI task page and management center
 │   ├── components/     # Business components, shared assistant and domain AI panels
 │   ├── api/            # API clients and source/result contracts

@@ -35,7 +35,7 @@ assignees: ''
 ## 🔗 参考资料
 
 - 其他系统如何实现的：[链接]
-- 相关需求文档：[doc/demandDoc.md](../doc/demandDoc.md)
+- 相关需求文档：[doc/demandDoc.md](../../doc/demandDoc.md)
 - 相关 Issue：#xxx
 
 ## 🎨 优先级建议
@@ -47,6 +47,6 @@ assignees: ''
 ---
 
 > 提交前请确认：
-> - [ ] 已阅读 [todos.md](../doc/todos.md) 确认未规划
+> - [ ] 已核对[当前功能](../../doc/software-manual.md)和已提交的需求
 > - [ ] 已搜索 Issues 没有重复
 > - [ ] 业务场景清晰可执行

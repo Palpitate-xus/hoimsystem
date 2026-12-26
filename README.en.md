@@ -10,7 +10,7 @@ The [hospital agent](hospital_agent/README.md) exposes seven read-only worklist 
 
 The AI platform provides [80 capabilities](doc/ai-capabilities.md): 63 text LLM tasks, plus speech, imaging, ECG, risk assessment, forecasting, optimization and fixed local statistics. Staff can start a task on a record or open the assistant at the bottom right. Super administrators manage models, prompts, knowledge, sources, permissions and usage in one place. The workbench groups tasks by workflow and stores favorites separately for each account and role. See the [AI usage guide](doc/ai-guide.md) for configuration and workflows.
 
-Administrators configure role and individual access to API operations, AI capabilities, patient-directory fields and clinical data scopes. Navigation and backend checks use the same effective permissions. See the [permission management guide](doc/permission-management.md) for setup and the [verification record](doc/validation/2026-10-29-permissions.md) for authorization, revocation and concurrency results.
+Administrators configure role and individual access to API operations, AI capabilities, patient-directory fields and clinical data scopes. Navigation and backend checks use the same effective permissions. See the [permission management guide](doc/permission-management.md) for setup and the [verification record](doc/validation/2026-12-26-full/README.md) for authorization, revocation and concurrency results.
 
 LLM tasks show specific guidance for authentication, rate limits, service failures and malformed responses. Bounded retries, status-query recovery, interrupted-task handling and usage audits follow the [error handling guide](doc/ai-error-handling.md).
 
@@ -26,10 +26,10 @@ LLM tasks show specific guidance for authentication, rate limits, service failur
 
 | Metric | Count |
 |:------:|:-----:|
-| Backend Router Modules | **136** mounted modules |
+| Backend Router Modules | **137** modules in the access matrix |
 | API Endpoints | **1,098** RBAC route methods; see the [access matrix](doc/api-rbac-matrix.md) |
 | Database Table Definitions | **271** ORM table definitions, including AI sources and governance |
-| Frontend Pages | **160** Vue page files |
+| Frontend Pages | **134** Vue page files |
 | User Roles | **11**, including super admin, lab technician, and registrar |
 | AI Capability Catalog | **80** capabilities, including **63** text LLM tasks |
 
@@ -41,9 +41,9 @@ Source inventory: routes are checked against the RBAC matrix, tables are counted
 
 The home dashboard combines key metrics, 7/30-day trends, department activity, beds, daily receipts, work queues and notices within the current account’s permissions. It supports minute-by-minute updates, manual refresh, full screen and mobile layouts. Clinicians see their own care scope; patients see their own records and linked family appointments and registrations.
 
-Navigation keeps Home first, then prioritizes each role’s work: outpatient care for doctors, wards and nursing for nurses, pharmacy for pharmacists, billing for cashiers, and operational analysis for super administrators. It supports menu search, automatic expansion of the current group, and closing the mobile drawer after selection. Duplicate registration and patient-payment entries are consolidated. See the [navigation verification](doc/validation/2026-10-29-navigation.md).
+Navigation keeps Home first, then prioritizes each role’s work: outpatient care for doctors, wards and nursing for nurses, pharmacy for pharmacists, billing for cashiers, and operational analysis for super administrators. It supports menu search, automatic expansion of the current group, and closing the mobile drawer after selection. Duplicate registration and patient-payment entries are consolidated.
 
-Business entries use consistent rounded line icons: a stethoscope, bed, caring hand, microscope and capsule distinguish clinical care, inpatient care, nursing, diagnostics and pharmacy. The sidebar, tabs and home shortcuts share icon configuration. See the [medical icon verification](doc/validation/2026-10-29-medical-icons.md).
+Business entries use consistent rounded line icons: a stethoscope, bed, caring hand, microscope and capsule distinguish clinical care, inpatient care, nursing, diagnostics and pharmacy. The sidebar, tabs and home shortcuts share icon configuration.
 
 Press `Ctrl / ⌘ + K` outside a text field to search the sidebar. Use the arrow keys and Enter to open a result. Common lists support Enter to search and hide pagination when empty. On phones, switch between labeled cards for individual records and tables for sorting and comparison. See the [user guide](doc/user-manual.md).
 
@@ -123,7 +123,7 @@ Super-administrator management provides 41 entries with search across four group
 3. Complete the required professional reviews, service checks and validation records, then enable the feature.
 4. Submit tasks from the workbench or business pages and review sources, results and review items. Select document sections and confirm review before copying; clinicians confirm diagnosis and treatment decisions.
 
-See the [capability catalog](doc/ai-capabilities.md) for inputs, outputs and default roles, the [usage guide](doc/ai-guide.md) for configuration, and the [integration](doc/ai-final-integration-verification.json) and [experience](doc/ai-experience-verification.json) records for tests and builds.
+See the [capability catalog](doc/ai-capabilities.md), [configuration guide](doc/ai-guide.md) and [system test report](doc/validation/2026-12-26-full/README.md).
 
 ---
 
@@ -233,7 +233,6 @@ python -m app.ai.worker
 
 See the [deployment manual](doc/installation-guide.md#34-数据库初始化) for backup, schema review, migration and adoption of existing databases, and the [AI usage guide](doc/ai-guide.md) for provider and feature configuration.
 
-
 ### 3. Start Frontend
 
 Open another terminal at the repository root:
@@ -271,7 +270,7 @@ export ALLOWED_ORIGINS='https://his.example.com'
 docker compose up -d
 ```
 
-See [doc/deployDoc.md](doc/deployDoc.md) for detailed deployment instructions (Nginx, HTTPS, Systemd).
+See [doc/installation-guide.md](doc/installation-guide.md) for detailed deployment instructions (Nginx, HTTPS, Systemd).
 
 ---
 
@@ -338,10 +337,8 @@ The 11 roles define default business qualifications. Role policies and user poli
 | [Release process](doc/release-process.md) | Version checks, tags, migrations and rollback |
 | [AI Capability Catalog](doc/ai-capabilities.md) | All 80 capabilities, inputs, outputs and default roles |
 | [Default Prompts](doc/ai-prompts.json) | Task instructions, catalog version and fixed system contracts |
-| [AI Experience Verification](doc/ai-experience-verification.json) | Prompt, document, management navigation and business interface tests |
-| [Deployment](doc/deployDoc.md) | Dev/prod/Docker deployment guide |
+| [Deployment](doc/installation-guide.md) | Production deployment, backups and upgrades |
 | [User Manual](doc/user-manual.md) | Role-based operation guide |
-| [Roadmap](doc/todos.md) | Feature inventory and project planning |
 | [Security](SECURITY.md) | Security policy |
 | [Contributing](CONTRIBUTING.md) | Code style & PR workflow |
 | [Changelog](CHANGELOG.md) | Version history |
@@ -430,4 +427,4 @@ Issues and Pull Requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for
 
 **Contact**: palpitate.xus@outlook.com
 
-Dependency locks, audit commands and image maintenance are documented in [dependency maintenance](doc/dependencies.md), with current versions and results in the [dependency upgrade record](doc/validation/2026-10-29-dependency-refresh.md). Release checks and local version management are in the [release process](doc/release-process.md).
+[Dependency maintenance](doc/dependencies.md) · [Release checks](doc/release-process.md)

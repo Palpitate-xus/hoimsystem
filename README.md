@@ -10,7 +10,7 @@ HOIM 面向中小型医院，覆盖 **门诊、住院、护理、影像、检验
 
 AI 平台提供 [80 项能力](doc/ai-capabilities.md)，包括 63 项文本 LLM 任务，以及语音、影像、心电、风险评估、预测优化和本地固定统计。医护人员从现有业务按钮或右下角非模态悬浮助手发起任务，超级管理员统一管理模型、Prompt、知识、来源、权限和用量。参阅[助手操作手册](doc/ai-assistant.md)或[管理中心配置手册](doc/ai-admin-quickstart.md)。
 
-管理员可按岗位和用户配置接口操作、AI 能力、患者列表字段及临床数据范围，前端导航与后端校验使用同一份有效权限。操作步骤见 [权限管理指南](doc/permission-management.md)，权限、撤权与并发的执行结果见 [验证记录](doc/validation/2026-10-29-permissions.md)。
+管理员可按岗位和用户配置接口操作、AI 能力、患者列表字段及临床数据范围，前端导航与后端校验使用同一份有效权限。操作步骤见 [权限管理指南](doc/permission-management.md)，权限、撤权与并发的执行结果见 [验证记录](doc/validation/2026-12-26-full/README.md)。
 
 LLM 任务按认证、限流、服务故障和响应格式等原因显示处理建议，支持有界重试、状态查询恢复、执行中断与用量审计。处理规则见 [模型报错与恢复](doc/ai-error-handling.md)。
 
@@ -26,10 +26,10 @@ LLM 任务按认证、限流、服务故障和响应格式等原因显示处理�
 
 | 维度 | 数量 |
 |:----:|:----:|
-| 后端路由模块 | **136** 个已挂载模块 |
+| 后端路由模块 | **137** 个权限矩阵模块 |
 | API 接口 | **1,098** 个 RBAC 路由方法（见 [访问矩阵](doc/api-rbac-matrix.md)） |
 | 数据库表定义 | **271** 个 ORM 表定义（含 AI 来源与治理表） |
-| 前端页面 | **160** 个 Vue 页面文件 |
+| 前端页面 | **134** 个 Vue 页面文件 |
 | 用户角色 | **11** 种（含超级管理员、检验技师和挂号员） |
 | AI 能力目录 | **80** 项，其中 **63** 项使用文本 LLM |
 
@@ -41,9 +41,9 @@ LLM 任务按认证、限流、服务故障和响应格式等原因显示处理�
 
 首页采用运营驾驶舱：关键指标、7/30 天业务趋势、科室业务量、床位、当日收支、待办和公告按当前账号权限展示。支持每分钟更新、手动刷新、全屏与手机布局；医生查看本人接诊范围，患者查看本人业务及已绑定家属的预约、挂号。
 
-导航首页置顶，随后按岗位排列常用业务：医生优先门诊诊疗，护士优先护理病区，药师优先药事管理，收费员优先收费财务，超级管理员优先运营分析。首页快捷入口随岗位和权限变化。用 `Ctrl / ⌘ + K` 搜索侧栏菜单，方向键选中后按回车打开。手机选页后菜单自动收起。分组与验证见[导航验证](doc/validation/2026-10-29-navigation.md)。
+导航首页置顶，随后按岗位排列常用业务：医生优先门诊诊疗，护士优先护理病区，药师优先药事管理，收费员优先收费财务，超级管理员优先运营分析。首页快捷入口随岗位和权限变化。用 `Ctrl / ⌘ + K` 搜索侧栏菜单，方向键选中后按回车打开。
 
-业务入口使用统一圆角描边图标，以听诊器、病床、托手十字、显微镜和胶囊区分诊疗、住院、护理、医技与药事；侧栏、页签和首页快捷入口共用图标配置。样式与检查见[医疗图标验证](doc/validation/2026-10-29-medical-icons.md)。
+业务入口使用统一圆角描边图标，以听诊器、病床、托手十字、显微镜和胶囊区分诊疗、住院、护理、医技与药事；侧栏、页签和首页快捷入口共用图标配置。
 
 左上角使用 HOIM 医疗标记，浏览器页签与应用图标共用同一份医疗标记资源，适配蓝、绿、紫主题和折叠菜单。
 
@@ -52,8 +52,6 @@ LLM 任务按认证、限流、服务故障和响应格式等原因显示处理�
 页面采用统一配色、间距、圆角和控件尺寸；查询、操作、表单与弹窗共用布局规则，支持蓝、绿、紫主题。前端源码使用统一格式，并在格式化时核对脚本语法树；开发约定与命令见[界面与代码约定](doc/ui-design.md)。
 
 [工作区验证记录](doc/validation/2026-12-26-ui-workspace.md)涵盖 125 个业务页面的桌面和手机布局、11 个岗位的导航、搜索与弹窗操作。
-
-页面以操作和数据为主，输入限制由控件与校验体现，敏感操作在执行时确认。文案与交互检查见[页面任务文案验证](doc/validation/2026-11-03-task-copy.md)。
 
 ### 核心业务（9 大领域 / 40+ 模块）
 
@@ -209,8 +207,6 @@ LLM 任务按认证、限流、服务故障和响应格式等原因显示处理�
 
 功能选择框展开后可按名称、编号、英文标识或常用业务简称搜索，例如 `AKI`、`ECG`、`审方`；多个词可组合查找。管理中心提供能力、模型、Prompt 版本、知识和患者授权搜索。权限用户、医生及科室目录使用服务端搜索和分页；病区列表可按姓名、床号、住院号等字段查找。
 
-搜索、分页、权限与患者上下文的执行结果见[搜索验证](doc/validation/2026-11-16-search.md)。
-
 <img src="doc_assets/assistant-search.png" width="534" alt="在病历助手中搜索 AI 功能">
 
 | 入口 | 用途 |
@@ -245,7 +241,7 @@ LLM 任务按认证、限流、服务故障和响应格式等原因显示处理�
 3. 按功能要求完成专业复核、服务核对及验证登记，再启用功能。
 4. 使用者从业务按钮或右下角助手提交任务，核对来源、结果与复核事项；文书选择栏目并确认复核后复制，诊疗决策由医护人员确认。
 
-各功能的输入、输出和默认角色见 [能力清单](doc/ai-capabilities.md)，配置步骤见 [使用指南](doc/ai-guide.md)。功能、AI、事务并发及性能的执行结果见 [系统验证](doc/validation/2026-10-27/README.md)，复现步骤见 [测试指南](doc/testing.md)。
+各功能的输入、输出和默认角色见 [能力清单](doc/ai-capabilities.md)，配置步骤见 [使用指南](doc/ai-guide.md)。功能、AI、事务并发及性能的执行结果见 [系统验证](doc/validation/2026-12-26-full/README.md)，复现步骤见 [测试指南](doc/testing.md)。
 
 ---
 
@@ -281,102 +277,15 @@ LLM 任务按认证、限流、服务故障和响应格式等原因显示处理�
 
 ## 项目结构
 
-```
-hoimsystem/
-├── hospital_agent/             # 院内 Agent、MCP 工具、只读值班与提示词
-├── vue3-new-ui/                # Vue 3 前端
-│   ├── src/
-│   │   ├── apps/               # 六个工作站及共享布局、记录定位、影像调阅
-│   │   ├── views/              # 页面组件，按业务模块分目录
-│   │   │   ├── admin/          # 管理员模块
-│   │   │   ├── patient/        # 患者服务
-│   │   │   ├── doctor/         # 医生工作站
-│   │   │   ├── pharmacy/       # 药房
-│   │   │   ├── charge/         # 收费
-│   │   │   ├── queue/          # 排队叫号
-│   │   │   ├── checkin/        # 报到签到
-│   │   │   ├── inpatient/      # 住院管理
-│   │   │   ├── lab/            # 检验科
-│   │   │   ├── exam/           # 体检中心
-│   │   │   ├── followup/       # 随访
-│   │   │   ├── report/         # 报表统计
-│   │   │   └── system/         # 系统管理
-│   │   ├── api/                # 接口封装
-│   │   ├── router/             # 路由配置
-│   │   ├── store/              # Vuex 状态管理
-│   │   └── styles/             # 全局样式
-│   ├── public/index.html
-│   └── rspack.config.js
-│
-├── fastapi_be/                 # FastAPI 后端
-│   ├── app/
-│   │   ├── routers/            # 业务及 AI 路由模块
-│   │   │   ├── user.py            # 登录认证
-│   │   │   ├── admin.py           # 管理员（医生/病人/科室）
-│   │   │   ├── patient.py         # 患者服务
-│   │   │   ├── doctor.py          # 医生工作站
-│   │   │   ├── pharmacy.py        # 药房
-│   │   │   ├── purchase.py        # 药品采购
-│   │   │   ├── consumable.py      # 耗材管理
-│   │   │   ├── adverse_reaction.py # 药品ADR
-│   │   │   ├── charge.py          # 收费
-│   │   │   ├── queue.py           # 排队叫号
-│   │   │   ├── triage.py          # 智能导诊
-│   │   │   ├── triage_desk.py     # 分诊台
-│   │   │   ├── checkin.py         # 报到签到
-│   │   │   ├── vitalsign.py       # 生命体征
-│   │   │   ├── lab.py             # 检验科
-│   │   │   ├── exam.py            # 体检
-│   │   │   ├── ward.py            # 病区床位
-│   │   │   ├── admission.py       # 入院登记
-│   │   │   ├── inpatient_order.py # 住院医嘱
-│   │   │   ├── nursing.py         # 护士工作站
-│   │   │   ├── inpatient_charge.py # 住院费用
-│   │   │   ├── discharge.py       # 出院结算
-│   │   │   ├── surgery.py         # 手术管理
-│   │   │   ├── emr.py             # 电子病历
-│   │   │   ├── clinical_pathway.py # 临床路径
-│   │   │   ├── mdt.py             # 多学科会诊
-│   │   │   ├── followup.py        # 随访
-│   │   │   ├── referral.py        # 双向转诊
-│   │   │   ├── digital_signature.py # CA签名
-│   │   │   ├── adverse_event.py   # 不良事件
-│   │   │   ├── report.py          # 报表统计
-│   │   │   ├── system.py          # 操作日志/字典/配置
-│   │   │   ├── backup.py          # 数据备份
-│   │   │   └── upload.py          # 文件上传
-│   │   ├── ai/                 # AI 目录、Prompt、来源、任务及 worker
-│   │   ├── models.py           # ORM 模型入口，注册业务及 AI 模型
-│   │   ├── schemas.py          # Pydantic 请求/响应模型
-│   │   ├── dependencies.py     # JWT 解析、权限校验
-│   │   ├── database.py         # 数据库连接
-│   │   ├── config.py           # 配置加载
-│   │   ├── pagination.py       # 分页工具
-│   │   └── main.py             # 应用入口（CORS、中间件、路由注册）
-│   ├── tests/                  # pytest 测试用例
-│   └── requirements.txt
-│
-├── doc/                        # 项目文档
-│   ├── README.md               # 文档索引
-│   ├── architecture.md         # 架构与技术选型
-│   ├── demandDoc.md            # 需求文档
-│   ├── apiDoc.md               # API 接口文档
-│   ├── databaseDoc.md          # 数据库文档
-│   ├── deployDoc.md            # 部署文档
-│   ├── user-manual.md          # 用户操作手册
-│   └── todos.md                # 路线图与待办
-│
-├── doc_assets/                 # 文档资源（截图、流程图、SQL）
-│
-├── docker-compose.yml          # Docker Compose 编排
-├── SECURITY.md                 # 安全策略
-├── CONTRIBUTING.md             # 贡献指南
-├── CHANGELOG.md                # 变更日志
-├── LICENSE                     # MIT 许可证
-└── README.md                   # 本文件
-```
-
----
+| 目录 | 内容 |
+| --- | --- |
+| [vue3-new-ui](vue3-new-ui/) | 主站、[六个工作站](vue3-new-ui/src/apps/)、共享组件、浏览器测试 |
+| [fastapi_be](fastapi_be/) | API、AI worker、定时任务、数据库模型与迁移 |
+| [hospital_agent](hospital_agent/) | 院内 Agent、MCP 工具、值班与审计 |
+| [fastapi_benchmark](fastapi_benchmark/) | 独立压测环境和模拟模型服务 |
+| [tests](tests/) | 真实 HTTP 场景、分岗位页面巡检 |
+| [scripts](scripts/) · [deploy](deploy/) | 演示、发布检查和部署配置 |
+| [doc](doc/) · [doc_assets](doc_assets/) | 操作手册、流程图、截图与测试报告 |
 
 ## 快速开始
 
@@ -491,7 +400,7 @@ export ALLOWED_ORIGINS='https://his.example.com'
 docker compose up -d
 ```
 
-详细部署配置（Nginx、HTTPS、Systemd）见 [doc/deployDoc.md](doc/deployDoc.md)。
+生产部署、HTTPS 和备份见 [doc/installation-guide.md](doc/installation-guide.md)。
 
 ---
 
@@ -556,15 +465,11 @@ python seed_default_accounts.py
 | [AI 管理中心配置手册](doc/ai-admin-quickstart.md) | 模型服务、角色权限、评估启用、Prompt 回退及排障 |
 | [AI 开发与使用指南](doc/ai-guide.md) | 接口契约、专用模型和业务来源准备 |
 | [发布与升级](doc/release-process.md) | 版本核对、标签、部署、迁移及回滚 |
-| [流程内助手验证](doc/validation/2026-11-03-floating-assistant.md) | 医疗品牌、悬浮助手、患者隔离、角色权限与生产回归 |
-| [搜索验证](doc/validation/2026-11-16-search.md) | AI 功能与配置搜索、业务目录分页、患者选择保持和真实预览 |
 | [模型报错与恢复](doc/ai-error-handling.md) | 错误分类、重试边界、查询恢复和故障排查 |
 | [AI 能力清单](doc/ai-capabilities.md) | 全部 80 项功能、输入、产出及默认角色 |
 | [默认 Prompt](doc/ai-prompts.json) | 任务文本、目录版本及固定系统契约 |
-| [AI 体验验证](doc/ai-experience-verification.json) | Prompt、文书、管理导航与业务界面的测试记录 |
-| [部署文档](doc/deployDoc.md) | 开发/生产/Docker 部署指南 |
+| [部署文档](doc/installation-guide.md) | 开发/生产/Docker 部署指南 |
 | [用户手册](doc/user-manual.md) | 按角色分组的用户操作指南 |
-| [路线图](doc/todos.md) | 功能清单与项目规划 |
 | [安全策略](SECURITY.md) | 安全漏洞上报与处理流程 |
 | [贡献指南](CONTRIBUTING.md) | 代码规范、提交流程 |
 | [变更日志](CHANGELOG.md) | 历史版本变更记录 |
@@ -664,4 +569,4 @@ docker compose down -v
 
 **联系方式**：palpitate.xus@outlook.com
 
-依赖锁定、审计与镜像维护见 [依赖维护](doc/dependencies.md)，当前版本与执行结果见 [依赖升级验证](doc/validation/2026-10-29-dependency-refresh.md)；版本校验与本地发布步骤见 [发布流程](doc/release-process.md)。
+[依赖与镜像维护](doc/dependencies.md) · [版本发布](doc/release-process.md)

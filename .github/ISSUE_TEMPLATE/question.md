@@ -12,9 +12,9 @@ assignees: ''
 
 ## 📋 我尝试过的
 
-- [ ] 我已经阅读 [README.md](../README.md)
-- [ ] 我已经阅读 [doc/](../doc/) 下的相关文档
-- [ ] 我已经查看 [troubleshooting.md](../doc/troubleshooting.md) FAQ
+- [ ] 我已经阅读 [README.md](../../README.md)
+- [ ] 我已经阅读 [doc/](../../doc/) 下的相关文档
+- [ ] 我已经查看 [troubleshooting.md](../../doc/troubleshooting.md) FAQ
 - [ ] 我已经在 Issues 中搜索过类似问题
 
 ## 🌐 我的环境

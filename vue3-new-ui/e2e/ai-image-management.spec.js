@@ -58,7 +58,7 @@ test("超管按患者过滤原图，核对授权时不自动读取像素，显�
   await expect(detail.locator("img")).toHaveCount(0); expect(state.pixels).toEqual([]);
   await detail.getByRole("button", { name: "加载原始影像像素", exact: true }).click();
   await expect(detail.getByRole("img", { name: "原始行列灰阶影像", exact: true })).toBeVisible();
-  await expect(detail).toContainText("标签不证明像素已匿名化");
+  await expect(detail.getByText("像素内是否含文字标识：unknown。请核对像素中的身份信息。", { exact: true })).toBeVisible();
   expect(state.pixels).toEqual([{ token: "isolated-image-admin-test", query: "" }]);
   expect(state.runs).toEqual([]); expect(state.writes).toEqual([]);
 });
@@ -90,6 +90,7 @@ test("超管查看冻结任务原版本与实际裁剪，当前原图已撤回�
   const trace = page.getByRole("dialog", { name: "AI 任务执行溯源", exact: true });
   await expect(trace).toContainText("任务当时原版本 1"); await expect(trace).toContainText("原坐标 x=1，y=0，宽2，高2");
   await expect(trace).toContainText("图像级，未提供病灶定位");
-  await expect(trace.getByRole("row").filter({ hasText: "历史整图候选" }).getByRole("cell", { name: "0 非患病概率", exact: true })).toBeVisible();
+  await expect(trace.getByRole("columnheader", { name: "模型原始分数", exact: true })).toBeVisible();
+  await expect(trace.getByRole("row").filter({ hasText: "历史整图候选" }).getByRole("cell", { name: "0", exact: true })).toBeVisible();
   expect(state.revision).toBe(2); expect(state.pixels).toEqual([]); expect(state.runs).toEqual([]); expect(state.writes).toEqual([]);
 });

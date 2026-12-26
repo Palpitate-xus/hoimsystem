@@ -50,13 +50,26 @@ async function openCheck(page, name = "本地影像甲") {
   await page.getByRole("row").filter({ hasText: name }).getByRole("button", { name: "检查本地影像服务", exact: true }).click();
 }
 
+async function checkPreprocessing(report) {
+  const declaration = report.locator("pre").filter({ hasText: '"training_distribution_equivalence"' });
+  await expect(declaration).toBeVisible();
+  expect(JSON.parse(await declaration.innerText())).toMatchObject({
+    voi_window_policy: "ignored_for_research_input_not_diagnostic_display",
+    image_minmax_normalization: false,
+    rotation: false,
+    training_distribution_equivalence: "not_established",
+    spatial_localization: false,
+  });
+}
+
 test("超管仅获取影像服务实际能力和研究预处理，明确填表保存后才更新配置", async ({ page }) => {
   const state = await session(page);
   await page.goto("/#/ai/manage"); await selectManagementTab(page, '模型服务');
   await expect(page.getByRole("row").filter({ hasText: "普通文本服务" }).getByRole("button", { name: "检查本地影像服务", exact: true })).toHaveCount(0);
   await openCheck(page);
   const report = page.getByRole("dialog", { name: "本地影像服务核对", exact: true });
-  for (const text of [model(1), "torchxrayvision/densenet121-res224-all", "588eadcc6a744da71f8dce768bc974ec629443f5", "torch 2.14.1+cpu", "v4 · imaging_detection", "xrv_stored_range_v1", labels.join("、"), "pixels_only：仅原始像素参与分类", "not_verified：未核实", "not_provided：未提供临床验证", "不应用DICOM VOI显示窗、不自动minmax或旋转", "不声称与原训练数据预处理等价", "单图分类原始分数，不提供病灶框", "不发送患者资料或原始像素"]) await expect(report).toContainText(text);
+  for (const text of [model(1), "torchxrayvision/densenet121-res224-all", "588eadcc6a744da71f8dce768bc974ec629443f5", "torch 2.14.1+cpu", "v4 · imaging_detection", "xrv_stored_range_v1", labels.join("、"), "pixels_only：仅原始像素参与分类", "not_verified：未核实", "not_provided：未提供临床验证"]) await expect(report).toContainText(text);
+  await checkPreprocessing(report);
   for (const digest of ["b", "c", "d"]) await expect(report).toContainText(digest.repeat(64));
   await expect(report).toContainText("<img src=x onerror=alert('不应执行')>"); await expect(report.locator("img")).toHaveCount(0);
   expect(state.checks).toEqual([{ id: 1, method: "POST", expected_revision: 3 }]);
@@ -104,8 +117,9 @@ test("影像模型标识匹配只说明配置一致，保留未验证状态并�
   const state = await session(page, { configuredMatching: true });
   await page.goto("/#/ai/manage"); await selectManagementTab(page, '模型服务'); await openCheck(page);
   const report = page.getByRole("dialog", { name: "本地影像服务核对", exact: true });
-  await expect(report).toContainText("服务声明与登记配置匹配；临床质量仍待验证");
-  await expect(report).toContainText("未提供临床验证"); await expect(report).toContainText("不声称与原训练数据预处理等价");
+  await expect(report.getByText("服务配置匹配", { exact: true })).toBeVisible();
+  await expect(report).toContainText("not_provided：未提供临床验证");
+  await checkPreprocessing(report);
   await expect(report.getByRole("button", { name: "填写实际模型，待保存", exact: true })).toHaveCount(0);
   expect(state.writes).toEqual([]); expect(state.featureWrites).toEqual([]); expect(state.runs).toEqual([]);
 });

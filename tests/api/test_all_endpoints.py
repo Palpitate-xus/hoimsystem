@@ -1,16 +1,4 @@
-"""
-HIS-OP 后端 API 全量测试脚本（已校准字段）
-
-设计原则：
-- 已根据 app/schemas.py 校准了 payload 字段名
-- 系统业务码约定：200=成功，500=失败（含"未找到"，非HTTP 404）
-- 大部分 GET 接口未强制认证
-- 覆盖场景：正常路径、错误参数、不存在ID、空数据、边界值
-
-输出：
-- tests/api/test_results.json
-- doc/api-test-report.md
-"""
+"""Run the PostgreSQL HTTP cases against the disposable seed in seed_cases.py."""
 
 from __future__ import annotations
 
@@ -18,17 +6,18 @@ import json
 import os
 import sys
 import time
-from collections import defaultdict
+from pathlib import Path
+from urllib.parse import urlsplit
 from dataclasses import asdict, dataclass
 from typing import Any
 
 import requests
 
-BASE_URL = os.getenv("HOIM_API_BASE", "http://localhost:8000")
+BASE_URL = os.getenv("HOIM_API_BASE", "").rstrip("/")
 ADMIN_USER = "admin"
 ADMIN_PASS = "admin123"
 
-# 来自 test.db 的真实数据
+# Synthetic identifiers created in a fresh test database by seed_cases.py.
 P_ID = 2
 D_ID = 1
 DEPT_ID = 1
@@ -38,7 +27,7 @@ PH_ID = 1
 ADM_ID = "2f79ae7c-35b3-4731-8bd8-23f2004bc8ca"
 PR_ID = "52c8fb09-c503-4ca3-883b-498950db368f"
 MR_ID = "b2f1a903-0002-4504-b15b-613c73b5027d"
-IDENTITY = "510101200210157483"
+IDENTITY = "000000199001010001"
 
 
 @dataclass
@@ -79,6 +68,7 @@ def T(m, p, s, d, body=None, q=None, tok=True, exp_h=None, exp_b=None):
 
 def get_cases():
     ts = int(time.time())
+    identity = f"370101{ts % 10**12:012d}"
     return [
         # --- 认证 ---
         T("POST", "/api/login", "正常登录", "admin账号登录",
@@ -90,12 +80,12 @@ def get_cases():
         T("POST", "/api/login", "缺少密码字段", "缺少必填字段",
           body={"username": "admin"}, tok=False, exp_h=422),
         T("POST", "/api/register", "正常注册", "新患者注册",
-          body={"username": f"test_user_{ts}", "password": "test123",
-                "identity": f"37010119900101{ts%1000:03d}X", "address": "测试地址",
+          body={"username": f"u{ts % 10**10}", "password": "test123",
+                "identity": identity, "address": "测试地址",
                 "sex": 1, "phone": "13800138000", "birthday": "1990-01-01"},
           tok=False, exp_b=200),
-        T("POST", "/api/register", "重复用户名", "用户名已存在",
-          body={"username": "admin", "password": "test123", "identity": "37010119900101123X",
+        T("POST", "/api/register", "重复证件号", "同一证件已注册",
+          body={"username": "同一证件", "password": "test123", "identity": identity,
                 "address": "addr", "sex": 1, "phone": "13800138000", "birthday": "1990-01-01"},
           tok=False, exp_b=500),
         T("POST", "/api/register", "无效手机号", "手机号格式不对",
@@ -115,11 +105,11 @@ def get_cases():
           q={"role": "doctor"}, exp_b=200),
         T("GET", "/api/user/getList", "用户列表-关键字", "按关键字搜索",
           q={"keyword": "admin"}, exp_b=200),
-        T("POST", "/api/user/updateRole", "修改用户角色", "修改 patient2 为 patient",
+        T("POST", "/api/user/updateRole", "修改用户角色", "将合成用户 9 的角色改为 patient",
           body={"user_id": 9, "user_role": "patient"}, exp_b=200),
         T("POST", "/api/user/updateRole", "修改角色-不存在", "不存在的user_id",
           body={"user_id": 999999, "role": "doctor"}, exp_b=500),
-        T("POST", "/api/user/resetPassword", "重置密码", "重置 patient2 密码",
+        T("POST", "/api/user/resetPassword", "重置密码", "重置合成用户 9 的密码",
           body={"user_id": 9, "new_password": "newpass123"}, exp_b=200),
         T("POST", "/api/user/resetPassword", "重置密码-不存在", "不存在的user_id",
           body={"user_id": 999999, "new_password": "any"}, exp_b=500),
@@ -163,8 +153,8 @@ def get_cases():
                 "doctor_id": D_ID, "time": "09:00", "specialist": 0}, exp_b=500),
         T("POST", "/api/appointmentManagement/create", "创建预约-缺字段", "缺少必填字段",
           body={"id": P_ID}, exp_h=422),
-        T("POST", "/api/appointmentManagement/cancel", "取消预约-不存在", "系统不报错返回200",
-          body={"uuid": "non-existent"}, exp_b=200),
+        T("POST", "/api/appointmentManagement/cancel", "取消预约-不存在", "记录不存在",
+          body={"uuid": "non-existent"}, exp_h=400, exp_b=500),
 
         # --- 挂号 ---
         T("GET", "/api/registrationManagement/getList", "挂号列表", "默认查询", exp_b=200),
@@ -172,10 +162,10 @@ def get_cases():
           q={"id": P_ID}, exp_b=200),
         T("POST", "/api/registrationManagement/create", "创建挂号", "admin非患者返回500",
           body={"id": P_ID, "doctor_id": D_ID, "department_id": DEPT_ID, "specialist": 0}, exp_b=500),
-        T("POST", "/api/registrationManagement/cancel", "取消挂号-不存在", "uuid不存在（系统返回200）",
-          body={"uuid": "non-existent"}, exp_b=200),
+        T("POST", "/api/registrationManagement/cancel", "取消挂号-不存在", "uuid不存在",
+          body={"uuid": "non-existent"}, exp_h=400, exp_b=500),
         T("POST", "/api/windowRegistration/create", "窗口挂号", "前台代挂号",
-          body={"identity": IDENTITY, "doctor_id": D_ID, "department_id": DEPT_ID, "specialist": 0},
+          body={"identity": IDENTITY, "schedule_id": 1, "doctor_id": D_ID, "department_id": DEPT_ID, "specialist": 0},
           exp_b=200),
 
         # --- 医生 ---
@@ -244,8 +234,8 @@ def get_cases():
         # --- 处方 ---
         T("GET", "/api/prescriptionManagement/getList", "处方列表", "默认查询", exp_b=200),
         T("POST", "/api/prescriptionManagement/create", "创建处方", "医生开处方",
-          body={"patient": P_ID, "phas": [{"pharmaceutical_id": PH_ID, "quantity": 2,
-                                              "usage": "口服", "frequency": "tid", "dosage": "1片"}]},
+          body={"patient": P_ID, "phas": [{"id": PH_ID, "number": 2, "route": "口服",
+                                              "frequency": "tid", "dosage": 1, "dose_unit": "片"}]},
           exp_b=200),
         T("POST", "/api/prescriptionManagement/cancel", "取消处方-不存在", "prescription_id不存在",
           body={"prescription_id": "non-existent"}, exp_b=500),
@@ -300,8 +290,8 @@ def get_cases():
 
         # --- 收费 ---
         T("GET", "/api/chargeManagement/getList", "收费列表", "默认查询", exp_b=200),
-        T("POST", "/api/chargeManagement/charge", "缴费-不存在", "系统不报错返回200",
-          body={"id": "non-existent"}, exp_b=200),
+        T("POST", "/api/chargeManagement/charge", "缴费-不存在", "记录不存在",
+          body={"id": "non-existent"}, exp_h=400, exp_b=500),
         T("POST", "/api/chargeManagement/refund", "退费-不存在", "charge_id不存在",
           body={"charge_id": "non-existent", "reason": "测试"}, exp_b=500),
         T("GET", "/api/invoice/getList", "发票列表", "默认查询", exp_b=200),
@@ -327,8 +317,10 @@ def get_cases():
         T("GET", "/api/patrol/getList", "巡视记录", "默认查询", exp_b=200),
 
         # --- 签到 ---
-        T("GET", "/api/checkIn/getAppointments", "可签到预约", "按身份证号查询",
-          q={"identity": IDENTITY}, exp_b=200),
+        T("GET", "/api/checkIn/getAppointments", "可签到预约", "证件与预留手机尾号一致",
+          q={"identity": IDENTITY, "phone": "8000"}, exp_b=200),
+        T("GET", "/api/checkIn/getAppointments", "签到缺少手机尾号", "单独证件不能读取预约",
+          q={"identity": IDENTITY}, exp_h=400, exp_b=500),
         T("POST", "/api/checkIn/checkIn", "签到-不存在", "appointment_uuid不存在",
           body={"appointment_uuid": "non-existent", "identity": IDENTITY}, exp_b=500),
         T("GET", "/api/breach/getList", "违约记录", "默认查询", exp_b=200),
@@ -390,7 +382,7 @@ def get_cases():
         T("POST", "/api/message/send", "发送消息", "给用户发站内信",
           body={"to_user_id": 9, "title": "测试", "content": "测试内容", "msg_type": "app"},
           exp_b=200),
-        T("POST", "/api/message/read", "标记已读-不存在", "系统不报错返回200",
+        T("POST", "/api/message/read", "标记已读-不存在", "未找到消息也返回幂等成功",
           body={"message_id": 999999}, exp_b=200),
 
         # --- 导诊 ---
@@ -402,12 +394,12 @@ def get_cases():
 
         # --- 备份 ---
         T("GET", "/api/backup/getList", "备份列表", "默认查询", exp_b=200),
-        T("POST", "/api/backup/create", "创建备份", "执行备份",
-          body={}, exp_b=200),
+        T("POST", "/api/backup/create", "创建备份", "PostgreSQL 拒绝 SQLite 备份",
+          body={}, exp_h=501, exp_b=501),
         T("POST", "/api/backup/delete", "删除备份-不存在", "filename不存在",
           body={"filename": "non_existent.db"}, exp_b=500),
-        T("POST", "/api/backup/restore", "还原-不存在", "filename不存在",
-          body={"filename": "non_existent.db"}, exp_b=500),
+        T("POST", "/api/backup/restore", "还原-不支持", "PostgreSQL 拒绝 SQLite 文件恢复",
+          body={"filename": "non_existent.db"}, exp_h=501, exp_b=501),
 
         # --- 分诊台 ---
         T("GET", "/api/triageDesk/getList", "分诊台列表", "默认查询", exp_b=200),
@@ -430,7 +422,9 @@ def get_cases():
                 "items": [{"pharmaceutical_id": PH_ID, "quantity": 100, "price": 10.0}]},
           exp_b=200),
         T("POST", "/api/purchase/approve", "审批-不存在", "purchase_id不存在",
-          body={"purchase_id": "non-existent"}, exp_b=500),
+          body={"purchase_id": 999999}, exp_h=400, exp_b=500),
+        T("POST", "/api/purchase/approve", "审批-非法编号", "错误类型不会提交 SQL",
+          body={"purchase_id": "non-existent"}, exp_h=422),
 
         # --- 不良反应/事件 ---
         T("GET", "/api/adverseReaction/getList", "ADR列表", "默认查询", exp_b=200),
@@ -533,8 +527,8 @@ def get_cases():
         # --- 数字签名 ---
         T("POST", "/api/digitalSignature/sign", "数字签名", "对内容签名",
           body={"content": "测试内容"}, exp_b=200),
-        T("POST", "/api/digitalSignature/verify", "验签-无效", "签名错误",
-          body={"content": "测试", "signature": "invalid"}, exp_b=200),
+        T("POST", "/api/digitalSignature/verify", "验签-缺字段", "未提供签名编号",
+          body={"content": "测试", "signature": "invalid"}, exp_h=400, exp_b=400),
 
         # --- 未授权访问 ---
         T("POST", "/api/notice/create", "未授权-发公告", "无token发公告",
@@ -556,6 +550,7 @@ class APITester:
         self.session = requests.Session()
         self.token: str | None = None
         self.results: list[TR] = []
+        self.doctor_token = None
 
     def login(self) -> bool:
         try:
@@ -567,9 +562,9 @@ class APITester:
             data = r.json()
             if data.get("code") == 200:
                 self.token = data["data"]["accesstoken"]
-                print(f"[OK] Login OK, token: {self.token[:30]}...")
+                print("[OK] Login succeeded")
                 return True
-            print(f"[FAIL] Login: {data}")
+            print(f"[FAIL] Login HTTP {r.status_code}")
             return False
         except Exception as e:
             print(f"[FAIL] Login error: {e}")
@@ -588,12 +583,24 @@ class APITester:
         if tc.tok and self.token:
             headers["accesstoken"] = self.token
 
+        if tc.p in {"/api/medicalRecord/create", "/api/medicalRecord/update",
+                    "/api/prescriptionManagement/create", "/api/labOrder/create"}:
+            if not self.doctor_token:
+                response = self.session.post(
+                    f"{self.base_url}/api/login",
+                    json={"username": "doctor1", "password": "doctor123"},
+                    timeout=15,
+                )
+                response.raise_for_status()
+                self.doctor_token = response.json()["data"]["accesstoken"]
+            headers["accesstoken"] = self.doctor_token
+
         body = tc.body
         if isinstance(body, dict) and body.get("accesstoken") == "PLACEHOLDER":
             body = {**body, "accesstoken": self.token}
 
         url = f"{self.base_url}{tc.p}"
-        t0 = time.time()
+        t0 = time.monotonic()
         try:
             if tc.m == "GET":
                 resp = self.session.get(url, headers=headers, params=tc.q, timeout=15)
@@ -604,14 +611,14 @@ class APITester:
                 r.err = f"Unsupported: {tc.m}"
                 return r
 
-            r.ms = int((time.time() - t0) * 1000)
+            r.ms = int((time.monotonic() - t0) * 1000)
             r.status = resp.status_code
             try:
                 data = resp.json()
                 r.biz = data.get("code") if isinstance(data, dict) else None
-                r.excerpt = json.dumps(data, ensure_ascii=False)[:300]
+                r.excerpt = str(data.get("msg", ""))[:120] if isinstance(data, dict) else ""
             except Exception:
-                r.excerpt = resp.text[:300]
+                r.excerpt = "Non-JSON response"
 
             ok = True
             if tc.exp_h is not None and resp.status_code != tc.exp_h:
@@ -620,7 +627,7 @@ class APITester:
                 ok = False
             r.ok = ok
         except Exception as e:
-            r.ms = int((time.time() - t0) * 1000)
+            r.ms = int((time.monotonic() - t0) * 1000)
             r.err = str(e)
             r.ok = False
         return r
@@ -629,6 +636,8 @@ class APITester:
         for tc in cases:
             result = self.run(tc)
             self.results.append(result)
+            if tc.p == "/api/logout" and not self.login():
+                raise RuntimeError("Cannot start a new session after logout")
             st = "PASS" if result.ok else "FAIL"
             print(f"  [{st}] {tc.m} {tc.p} | {tc.s} "
                   f"(http={result.status}, biz={result.biz}, {result.ms}ms)")
@@ -639,174 +648,28 @@ class APITester:
                       ensure_ascii=False, indent=2)
 
         total = len(self.results)
-        passed = sum(1 for r in self.results if r.ok)
-        failed = total - passed
-        rate = passed * 100 / total if total else 0
-
-        by_mod: dict[str, list[TR]] = defaultdict(list)
-        for r in self.results:
-            parts = r.p.strip("/").split("/")
-            mod = parts[1] if len(parts) > 1 else parts[0]
-            by_mod[mod].append(r)
-
-        lines = []
-        lines.append("# HIS-OP 后端 API 测试报告\n")
-        lines.append(f"> **生成时间**：{time.strftime('%Y-%m-%d %H:%M:%S')}")
-        lines.append(f"> **测试环境**：{self.base_url}")
-        lines.append(f"> **测试账号**：{ADMIN_USER}")
-        lines.append(f"> **测试脚本**：[tests/api/test_all_endpoints.py](../tests/api/test_all_endpoints.py)\n")
-        lines.append("---\n")
-
-        lines.append("## 一、测试总览\n")
-        lines.append(f"- **测试用例总数**：{total}")
-        lines.append(f"- **通过**：{passed} ({rate:.1f}%)")
-        lines.append(f"- **失败**：{failed} ({100-rate:.1f}%)")
-        lines.append(f"- **覆盖模块**：{len(by_mod)}")
-        lines.append(f"- **接口端点**：248（OpenAPI 统计）\n")
-
-        lines.append("### 分模块统计\n")
-        lines.append("| 模块 | 用例数 | 通过 | 失败 | 通过率 |")
-        lines.append("|:----|:----:|:----:|:----:|:----:|")
-        for mod, items in sorted(by_mod.items()):
-            tt = len(items)
-            pp = sum(1 for x in items if x.ok)
-            ff = tt - pp
-            rt = pp * 100 / tt if tt else 0
-            em = "✅" if ff == 0 else ("⚠️" if rt >= 60 else "❌")
-            lines.append(f"| {em} {mod} | {tt} | {pp} | {ff} | {rt:.0f}% |")
-        lines.append("")
-
-        lines.append("### 业务码约定\n")
-        lines.append("| 业务码 | 含义 | 何时出现 |")
-        lines.append("|:----:|:----|:----|")
-        lines.append("| 200 | 成功 | 正常调用，含返回数据 |")
-        lines.append("| 401 | 未授权 | 部分敏感接口未携带有效 token |")
-        lines.append("| 500 | 业务失败 | 资源不存在、参数不合法、业务规则不满足 |")
-        lines.append("| 422 | 参数校验失败 | Pydantic 校验失败，body 中给出 detail |")
-        lines.append("")
-        lines.append("> ⚠️ 注意：本系统未严格遵循 RESTful HTTP 状态码约定，"
-                     "大量\"未找到\"等业务错误以 HTTP 200 + biz=500 的形式返回，"
-                     "而不是 HTTP 404。这是历史设计选择。\n")
-
-        lines.append("---\n")
-        lines.append("## 二、详细测试用例与结果\n")
-        for mod, items in sorted(by_mod.items()):
-            mp = sum(1 for x in items if x.ok)
-            lines.append(f"### {mod}（{mp}/{len(items)} 通过）\n")
-            lines.append("| 方法 | 路径 | 场景 | 描述 | HTTP | 业务码 | 期望 | 耗时 | 结果 |")
-            lines.append("|:----|:----|:----|:----|:----:|:----:|:----:|:----:|:----:|")
-            for rr in items:
-                em = "✅" if rr.ok else "❌"
-                desc = (rr.d or "").replace("|", "\\|")
-                lines.append(
-                    f"| {rr.m} | `{rr.p}` | {rr.s} | {desc} | "
-                    f"{rr.status} | {rr.biz} | {rr.expected} | {rr.ms}ms | {em} |"
-                )
-            lines.append("")
-
-        failures = [r for r in self.results if not r.ok]
-        if failures:
-            lines.append("---\n")
-            lines.append("## 三、失败用例详情\n")
-            lines.append(f"共 **{len(failures)}** 个用例未达预期：\n")
-            for i, rr in enumerate(failures, 1):
-                lines.append(f"### {i}. {rr.m} {rr.p} - {rr.s}\n")
-                lines.append(f"- **描述**：{rr.d}")
-                lines.append(f"- **期望**：{rr.expected}")
-                lines.append(f"- **实际**：HTTP={rr.status}, biz={rr.biz}")
-                lines.append(f"- **响应**：`{rr.excerpt}`")
-                if rr.err:
-                    lines.append(f"- **错误**：{rr.err}")
-                lines.append("")
-
-        lines.append("---\n")
-        lines.append("## 四、性能统计\n")
-        ds = [r.ms for r in self.results if r.ms > 0]
-        if ds:
-            ds.sort()
-            avg = sum(ds) // len(ds)
-            p50 = ds[len(ds) // 2]
-            p95 = ds[int(len(ds) * 0.95)]
-            p99_idx = int(len(ds) * 0.99)
-            p99 = ds[p99_idx] if p99_idx < len(ds) else ds[-1]
-            lines.append("| 指标 | 数值 |")
-            lines.append("|:----|:----:|")
-            lines.append(f"| 平均耗时 | **{avg}ms** |")
-            lines.append(f"| P50 | **{p50}ms** |")
-            lines.append(f"| P95 | **{p95}ms** |")
-            lines.append(f"| P99 | **{p99}ms** |")
-            lines.append(f"| 最快 | **{min(ds)}ms** |")
-            lines.append(f"| 最慢 | **{max(ds)}ms** |")
-            lines.append("")
-            slow = sorted(self.results, key=lambda x: x.ms, reverse=True)[:10]
-            lines.append("### 最慢的 10 个接口\n")
-            lines.append("| 方法 | 路径 | 场景 | 耗时 |")
-            lines.append("|:----|:----|:----|:----:|")
-            for rr in slow:
-                lines.append(f"| {rr.m} | `{rr.p}` | {rr.s} | **{rr.ms}ms** |")
-            lines.append("")
-
-        lines.append("---\n")
-        lines.append("## 五、测试结论\n")
-        if failed == 0:
-            lines.append("✅ **全部用例通过**，后端 API 行为符合预期。\n")
-        else:
-            lines.append(f"⚠️ 共 **{failed}** 个用例未达预期。\n")
-            lines.append("失败用例可分为：\n")
-            lines.append("1. **业务码语义差异** — 期望 404 但系统返回 biz=500（本系统约定）")
-            lines.append("2. **接口字段不一致** — 部分接口字段命名与直觉不一致（已纠正）")
-            lines.append("3. **认证不强制** — 部分敏感接口未强制要求 token")
-            lines.append("4. **真实 bug** — 业务逻辑或异常处理缺陷\n")
-
-        lines.append("---\n")
-        lines.append("## 六、测试方法说明\n")
-        lines.append("### 测试范围\n")
-        lines.append("- ✅ **正常路径**：每个核心接口的成功调用")
-        lines.append("- ✅ **错误数据**：不存在的 ID、非法值、超出范围")
-        lines.append("- ✅ **参数缺失**：缺少必填字段，验证 Pydantic 校验")
-        lines.append("- ✅ **空数据**：空字符串、空列表")
-        lines.append("- ✅ **边界值**：金额负数、温度超范围\n")
-        lines.append("### 不在测试范围\n")
-        lines.append("- ❌ 并发/压测（详见 performance.md）")
-        lines.append("- ❌ 安全渗透测试（SQL 注入、XSS）")
-        lines.append("- ❌ 文件上传细节")
-        lines.append("- ❌ 体检/手术等深度业务流（仅覆盖列表）\n")
-        lines.append("### 执行方式\n")
-        lines.append("```bash")
-        lines.append("cd fastapi_be && uvicorn app.main:app --host 0.0.0.0 --port 8000")
-        lines.append("python tests/api/test_all_endpoints.py")
-        lines.append("```\n")
-        lines.append("### 输出文件\n")
-        lines.append("- `tests/api/test_results.json` — 原始结果（机器可读）")
-        lines.append("- `doc/api-test-report.md` — 本文档（人类可读）\n")
-        lines.append("### 测试数据\n")
-        lines.append(f"- 管理员：{ADMIN_USER} / {ADMIN_PASS}")
-        lines.append(f"- 患者：patient_id={P_ID}（身份证 {IDENTITY}）")
-        lines.append(f"- 医生：doctor_id={D_ID}，科室：department_id={DEPT_ID}")
-        lines.append(f"- 药品：pharmaceutical_id={PH_ID}")
-        lines.append(f"- 病区：ward_id={W_ID}，床位：bed_id={B_ID}")
-        lines.append(f"- 入院：admission_id={ADM_ID}\n")
-        lines.append("### 维护约定\n")
-        lines.append("1. 新增 API 后，在 `get_cases()` 末尾添加 T() 调用")
-        lines.append("2. 修改 schemas 字段后，同步更新 T() 的 body 参数")
-        lines.append("3. 修复 bug 后重跑测试确认通过\n")
-        lines.append("---\n")
-        lines.append("## 七、相关文档\n")
-        lines.append("- [API 完整文档](apiDoc.md)")
-        lines.append("- [架构文档](architecture.md)")
-        lines.append("- [测试指南](testing.md)")
-        lines.append("- [数据字典](data-dictionary.md)")
-
-        with open(md_path, "w", encoding="utf-8") as f:
-            f.write("\n".join(lines))
-
-        print(f"\n=== Reports ===")
-        print(f"  JSON: {json_path}")
-        print(f"  Markdown: {md_path}")
-        print(f"  Total: {total}, Passed: {passed} ({rate:.1f}%), Failed: {failed}")
+        passed = sum(result.ok for result in self.results)
+        lines = [
+            "# PostgreSQL HTTP 回归",
+            "",
+            f"{total} 项中通过 {passed} 项，失败 {total - passed} 项。耗时单位为毫秒。",
+            "",
+            "|编号|请求|场景|前提与操作|预期|实际 HTTP|业务码|耗时|结果|",
+            "|---|---|---|---|---|---|---|---|---|",
+        ]
+        for index, item in enumerate(self.results, start=1):
+            outcome = "通过" if item.ok else "失败"
+            lines.append(
+                f"|HTTP-{index:03d}|`{item.m} {item.p}`|{item.s}|{item.d}|"
+                f"{item.expected}|{item.status}|{item.biz if item.biz is not None else '—'}|{item.ms}|{outcome}|"
+            )
+        Path(md_path).write_text("\n".join(lines) + "\n", encoding="utf-8")
+        print(f"{passed}/{total} passed")
 
 
 def main():
+    if urlsplit(BASE_URL).hostname not in {"localhost", "127.0.0.1", "::1"}:
+        raise SystemExit("Select the disposable loopback fixture via HOIM_API_BASE")
     tester = APITester(BASE_URL)
     if not tester.login():
         print("Cannot login, abort.")
@@ -817,10 +680,11 @@ def main():
     tester.run_all(cases)
 
     root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-    tester.report(
-        os.path.join(root, "tests", "api", "test_results.json"),
-        os.path.join(root, "doc", "api-test-report.md"),
-    )
+    output = os.getenv("HOIM_API_REPORT", os.path.join(root, ".local-preview", "api-cases"))
+    os.makedirs(output, exist_ok=True)
+    tester.report(os.path.join(output, "test_results.json"), os.path.join(output, "api-test-report.md"))
+    if not all(r.ok for r in tester.results):
+        raise SystemExit(1)
 
 
 if __name__ == "__main__":

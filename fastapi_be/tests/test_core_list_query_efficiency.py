@@ -70,6 +70,9 @@ def test_admission_lists_eager_load_relationships(seed_data, db_session):
     db_session.add(admission)
     db_session.commit()
 
+    # Authentication supplies a loaded actor. Exclude the post-commit fixture
+    # refresh so the budget measures the list query and its relationships.
+    db_session.refresh(seed_data["nurse_user"])
     beds_result, bed_statements = _count_selects(
         db_session.get_bind(),
         lambda: get_available_beds(None, seed_data["nurse_user"], db_session),

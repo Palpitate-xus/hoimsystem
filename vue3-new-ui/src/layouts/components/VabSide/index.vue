@@ -1,44 +1,68 @@
 <template>
-  <el-scrollbar
+  <nav
+    id="workspace-navigation"
+    aria-label="业务菜单"
+    @keydown="onNavigationKey"
     :class="{ 'is-collapse': collapse }"
     :inert="mobile && collapse ? true : undefined"
     :aria-hidden="mobile && collapse ? 'true' : undefined"
     class="side-container"
   >
-    <vab-logo />
+    <div class="side-brand">
+      <vab-logo />
+      <button
+        v-if="mobile"
+        ref="drawerClose"
+        class="nav-icon"
+        type="button"
+        aria-label="关闭菜单"
+        @click="closeMobile"
+      >
+        <Close aria-hidden="true" />
+      </button>
+    </div>
     <div v-if="!collapse" class="menu-search">
       <el-input
+        ref="search"
         v-model="query"
+        :prefix-icon="Search"
+        aria-keyshortcuts="Control+k Meta+k"
         aria-label="搜索菜单"
         placeholder="搜索菜单"
         clearable
-        @keydown.esc="query = ''"
-      />
+      >
+        <template v-if="!mobile && !query" #suffix
+          ><kbd aria-hidden="true">{{ shortcut }}</kbd></template
+        >
+      </el-input>
     </div>
-    <el-menu
-      ref="menu"
-      active-text-color=" hsla(0, 0%, 100%, 0.95)"
-      background-color="#202b3c"
-      :collapse="collapse && !mobile"
-      :collapse-transition="false"
-      :default-active="activeMenu"
-      :default-openeds="defaultOpens"
-      :unique-opened="uniqueOpened && !query.trim()"
-      text-color=" hsla(0, 0%, 100%, 0.95)"
-      mode="vertical"
-    >
-      <template v-for="route in routes" :key="route.path">
-        <vab-side-item :full-path="route.path" :item="route" />
-      </template>
-    </el-menu>
-    <p v-if="query.trim() && !routes.length" class="menu-empty" role="status">未找到菜单</p>
-  </el-scrollbar>
+    <el-scrollbar ref="scroll" class="side-scroll">
+      <el-menu
+        ref="menu"
+        active-text-color="#fff"
+        background-color="#172940"
+        :collapse="collapse && !mobile"
+        :collapse-transition="false"
+        :default-active="activeMenu"
+        :default-openeds="defaultOpens"
+        :unique-opened="uniqueOpened && !query.trim()"
+        text-color="#cedae9"
+        mode="vertical"
+      >
+        <template v-for="route in routes" :key="route.path">
+          <vab-side-item :full-path="route.path" :item="route" />
+        </template>
+      </el-menu>
+      <p v-if="query.trim() && !routes.length" class="menu-empty" role="status">未找到菜单</p>
+    </el-scrollbar>
+  </nav>
 </template>
 
 <script setup>
-import { computed, nextTick, ref, watch } from "vue";
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { useStore } from "vuex";
 import { useRoute } from "vue-router";
+import { Close, Search } from "@element-plus/icons-vue";
 import { uniqueOpened } from "@/config";
 import { activeNavigationPath, filterNavigation, findNavigationTrail } from "@/navigation";
 
@@ -50,6 +74,10 @@ const store = useStore();
 const route = useRoute();
 const menu = ref(null);
 const query = ref("");
+const search = ref(null);
+const scroll = ref(null);
+const drawerClose = ref(null);
+const shortcut = /Mac|iPhone|iPad/.test(navigator.platform) ? "⌘ K" : "Ctrl K";
 
 const collapse = computed(() => store.getters["settings/collapse"]);
 // Mobile uses a drawer. Keep inline submenus when it closes so Element Plus
@@ -70,6 +98,74 @@ const defaultOpens = computed(() => {
 
 const activeMenu = computed(() => activeNavigationPath(navigation.value, route));
 
+function closeMobile() {
+  if (!mobile.value || collapse.value) return;
+  store.dispatch("settings/foldSideBar");
+  nextTick(() => document.querySelector('[aria-controls="workspace-navigation"]')?.focus());
+}
+
+async function focusSearch(event) {
+  if (
+    event.defaultPrevented ||
+    event.isComposing ||
+    event.altKey ||
+    event.shiftKey ||
+    !(event.ctrlKey || event.metaKey) ||
+    event.key.toLowerCase() !== "k" ||
+    event.target?.closest?.("input, textarea, [contenteditable=true]") ||
+    document.querySelector("[aria-modal=true]:not([aria-hidden=true])")?.getClientRects().length
+  )
+    return;
+  event.preventDefault();
+  if (collapse.value) await store.dispatch("settings/openSideBar");
+  await nextTick();
+  search.value?.focus();
+  search.value?.select();
+}
+
+onMounted(() => window.addEventListener("keydown", focusSearch));
+onBeforeUnmount(() => window.removeEventListener("keydown", focusSearch));
+
+function onNavigationKey(event) {
+  if (event.isComposing || event.keyCode === 229 || event.defaultPrevented) return;
+  if (event.key === "Escape") {
+    if (query.value) {
+      query.value = "";
+      search.value?.focus();
+    } else closeMobile();
+    return;
+  }
+  if (!query.value.trim() || !["ArrowDown", "ArrowUp", "Enter"].includes(event.key)) return;
+  const fromInput = event.target === search.value?.input;
+  const results = [...menu.value.$el.querySelectorAll("[data-route-name]")].filter(
+    (item) => item.getClientRects().length
+  );
+  const index = results.indexOf(event.target);
+  if (!results.length || (!fromInput && index < 0)) return;
+  event.preventDefault();
+  if (event.key === "Enter") {
+    if (!event.repeat) {
+      if (index >= 0 || results.length === 1) results[Math.max(0, index)].click();
+      else results[0].focus();
+    }
+    return;
+  }
+  const next =
+    fromInput && event.key === "ArrowUp"
+      ? results.length - 1
+      : index + (event.key === "ArrowDown" ? 1 : -1);
+  if (results[next]) results[next].focus();
+  else search.value?.focus();
+}
+
+watch(
+  collapse,
+  (closed) => {
+    if (mobile.value && !closed) drawerClose.value?.focus();
+  },
+  { flush: "post" }
+);
+watch(query, () => scroll.value?.setScrollTop(0), { flush: "post" });
 watch(
   [defaultOpens, collapse],
   async ([open, collapsed], previous) => {
@@ -92,107 +188,182 @@ watch(
 </script>
 
 <style lang="scss" scoped>
-@mixin active {
-  &:hover {
-    color: $base-color-white;
-    background-color: $base-menu-background-active !important;
-  }
+.side-container {
+  --nav-surface: #172940;
+  position: fixed;
+  inset: 0 auto 0 0;
+  z-index: $base-z-index;
+  display: flex;
+  flex-direction: column;
+  width: $base-left-menu-width;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--nav-surface);
+  transition: width $base-transition-time;
+}
 
-  &.is-active {
-    color: $base-color-white;
-    background-color: $base-menu-background-active !important;
+.side-brand {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: none;
+  padding-right: 12px;
+
+  .nav-icon {
+    color: #e0eaf6;
+
+    &:hover {
+      background: rgb(255 255 255 / 10%);
+    }
+  }
+}
+.menu-search {
+  padding: 0 16px 14px;
+  color: #aabdd4;
+  border-bottom: 1px solid rgb(255 255 255 / 8%);
+
+  :deep(.el-input) {
+    --el-input-placeholder-color: #bbcadc;
+    --el-input-text-color: #fff;
+    --el-input-icon-color: #bbcadc;
+  }
+  :deep(.el-input__wrapper) {
+    border-radius: 9px;
+    background: rgb(255 255 255 / 7%);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 12%);
+  }
+  :deep(.el-input__wrapper.is-focus) {
+    box-shadow: inset 0 0 0 2px var(--el-color-primary-light-5);
+  }
+  kbd {
+    padding: 0 5px;
+    border: 1px solid rgb(255 255 255 / 20%);
+    border-radius: 4px;
+    color: #d0dced;
+    font: 11px/18px var(--el-font-family);
+    white-space: nowrap;
   }
 }
 
-.side-container {
-  position: fixed;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  z-index: $base-z-index;
-  width: $base-left-menu-width;
-  height: 100vh;
-  overflow: hidden;
-  background: $base-menu-background;
-  box-shadow: 2px 0 6px rgba(0, 21, 41, 0.35);
-  transition: width $base-transition-time;
+.menu-empty {
+  margin: 20px 0;
+  color: #bbc9db;
+  font-size: 13px;
+  text-align: center;
+}
 
-  .menu-search {
-    padding: 0 16px 12px;
+.side-scroll {
+  flex: 1;
+  min-height: 0;
+  overscroll-behavior: contain;
+  :deep(.el-scrollbar__wrap) {
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+  }
+  :deep(.el-scrollbar__view) {
+    padding: 10px 0 16px;
+  }
+}
 
-    :deep(.el-input__wrapper) {
-      background: rgba(255, 255, 255, 0.08);
-      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.15) inset;
+.side-container :deep() {
+  .el-menu {
+    border: none;
+    --el-menu-hover-bg-color: rgb(255 255 255 / 8%);
+  }
+  .el-menu-item,
+  .el-sub-menu__title {
+    box-sizing: border-box;
+    height: 42px;
+    line-height: 42px;
+    margin: 3px 12px;
+    border-radius: 9px;
+    padding-left: 14px;
+    &:hover,
+    &:focus-visible {
+      color: #fff;
+      background: rgb(255 255 255 / 9%);
     }
-
-    :deep(.el-input__inner) {
-      color: #f1f5f9;
-    }
-    :deep(.el-input__inner::placeholder) {
-      color: #aab4c4;
+    &:focus-visible {
+      outline: 2px solid var(--el-color-primary-light-5);
+      outline-offset: -2px;
     }
   }
-
-  .menu-empty {
-    padding: 12px 20px;
-    color: #b9c3d2;
-    font-size: 13px;
+  .el-sub-menu.is-opened > .el-sub-menu__title {
+    color: #fff;
+    font-weight: 600;
   }
+  .el-sub-menu .el-menu--inline {
+    background: transparent;
+    padding: 1px 0;
+    .el-menu-item {
+      min-width: 0;
+      height: 38px;
+      line-height: 38px;
+      margin-left: 28px;
+      padding-left: 15px;
+      padding-right: 12px;
+      font-size: 13px;
+    }
+  }
+  .el-menu-item.is-active,
+  .el-menu--collapse .is-active > .el-sub-menu__title {
+    background: var(--el-color-primary);
+    color: #fff;
+    font-weight: 600;
+  }
+  .vab-fas-icon {
+    flex: none;
+    width: 20px;
+    margin-right: 12px;
+    font-size: 19px;
+  }
+  .el-menu--inline .vab-fas-icon {
+    font-size: 17px;
+  }
+  .menu-label {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .el-sub-menu__title .menu-label {
+    padding-right: 20px;
+  }
+}
 
-  &.is-collapse {
+.side-container.is-collapse {
+  width: $base-left-menu-width-min;
+  .side-brand {
+    justify-content: center;
+    padding: 0;
+  }
+  :deep(.el-menu--collapse) {
     width: $base-left-menu-width-min;
-    border-right: 0;
-
-    :deep() {
-      .el-menu {
-        transition: width $base-transition-time;
-      }
-
-      .el-menu--collapse {
-        border-right: 0;
-
-        .el-sub-menu__icon-arrow {
-          right: 10px;
-          margin-top: -3px;
-        }
-
-        .el-menu-item,
-        .el-sub-menu {
-          text-align: center;
-        }
-      }
-    }
-  }
-
-  :deep() {
-    .el-scrollbar__wrap {
-      overflow-x: hidden;
-    }
-
-    .el-menu {
-      border: 0;
-    }
-
     .el-menu-item,
     .el-sub-menu__title {
-      height: 44px;
-      line-height: 44px;
+      justify-content: center;
+      margin-inline: 10px;
+      padding: 0;
     }
-
-    .menu-label {
-      min-width: 0;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
+    .vab-fas-icon {
+      margin-right: 0;
     }
-
-    .el-sub-menu__title .menu-label {
-      padding-right: 20px;
+    .el-menu-tooltip__trigger {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 !important;
     }
-
-    .el-menu-item {
-      @include active;
-    }
+  }
+}
+@media (max-width: 991px) {
+  .side-container:not(.is-collapse) {
+    width: min(86vw, 310px);
+  }
+  .side-container :deep(.el-sub-menu .el-menu--inline .el-menu-item) {
+    height: 44px;
+    font-size: 14px;
   }
 }
 </style>

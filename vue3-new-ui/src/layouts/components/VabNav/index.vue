@@ -6,6 +6,8 @@
         class="nav-icon"
         :aria-label="collapse ? '展开菜单' : '收起菜单'"
         :aria-expanded="!collapse"
+        aria-controls="workspace-navigation"
+        :title="collapse ? '展开菜单' : '收起菜单'"
         @click="handleCollapse"
       >
         <component :is="collapse ? DArrowRight : DArrowLeft" aria-hidden="true" />

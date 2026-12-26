@@ -195,8 +195,7 @@ handleResize();
       width: 100%;
       height: 100vh;
       overflow: hidden;
-      background: #000;
-      opacity: 0.5;
+      background: rgb(12 28 50 / 42%);
     }
 
     &.fixed {
@@ -262,7 +261,7 @@ handleResize();
       }
 
       .layout-container-vertical {
-        .el-scrollbar.side-container.is-collapse {
+        .side-container.is-collapse {
           width: 0;
         }
 

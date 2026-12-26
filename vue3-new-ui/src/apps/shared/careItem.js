@@ -64,6 +64,20 @@ export async function openCareItem(router, path, row) {
   }
 }
 
+// A paginated destination may not contain the record on its first page.
+// Restrict the fresh query to the selected ID, then verify the returned row.
+export function careItemParams(path) {
+  const item = pending;
+  if (
+    !item?.arrived ||
+    item.path !== path ||
+    store.getters["user/accessToken"] !== item.token ||
+    store.getters["user/authorization"]?.version !== item.version
+  )
+    return {};
+  return { station_record_id: item.id };
+}
+
 // Always select the row returned by the destination's fresh, authorized query.
 export function takeCareItem(path, rows) {
   const item = pending;

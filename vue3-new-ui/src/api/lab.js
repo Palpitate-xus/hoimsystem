@@ -4,8 +4,8 @@ export function getPendingLabOrders(keyword = "") {
   return request({ url: "labResult/getPending", method: "get", params: { keyword } });
 }
 
-export function getLabResultList(keyword = "") {
-  return request({ url: "labResult/getList", method: "get", params: { keyword } });
+export function getLabResultList(keyword = "", options = {}) {
+  return request({ url: "labResult/getList", method: "get", params: { ...options, keyword } });
 }
 
 export function getCriticalLabResults() {

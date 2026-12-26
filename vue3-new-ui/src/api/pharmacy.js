@@ -22,8 +22,8 @@ export function stockQuery(data) {
   return request({ url: "pharmaceuticalManagement/stock_query", method: "post", data });
 }
 
-export function getDispenseList(keyword = "") {
-  return request({ url: "pharmacy/dispenseList", method: "get", params: { keyword } });
+export function getDispenseList(keyword = "", options = {}) {
+  return request({ url: "pharmacy/dispenseList", method: "get", params: { ...options, keyword } });
 }
 
 export function auditPrescription(data) {

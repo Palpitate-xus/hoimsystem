@@ -161,7 +161,7 @@
 
 <script setup>
 import { ref, onMounted, computed, watch, onActivated, onDeactivated, onBeforeUnmount } from "vue";
-import { takeCareItem } from "@/apps/shared/careItem";
+import { takeCareItem, careItemParams } from "@/apps/shared/careItem";
 import { ChatDotRound, DocumentChecked, Calendar } from "@element-plus/icons-vue";
 import { useAiAssistant } from "@/composables/useAiAssistant";
 import { useStore } from "vuex";
@@ -215,7 +215,10 @@ const fetchList = async () => {
   const version = ++listVersion;
   loading.value = true;
   try {
-    const res = await getMedicalRecordList(searchQuery.value);
+    const res = await getMedicalRecordList(
+      searchQuery.value,
+      careItemParams("/doctor/medicalRecord")
+    );
     if (version !== listVersion) return;
     list.value = res.data || [];
     total.value = list.value.length;
@@ -401,6 +404,7 @@ async function enterWorkspace() {
   if (!records || !active || dialogVisible.value) return;
   const record = takeCareItem("/doctor/medicalRecord", records);
   if (!record) return;
+  searchQuery.value = record.uuid;
   currentPage.value = Math.floor(records.indexOf(record) / pageSize.value) + 1;
   await viewDetail(record);
 }

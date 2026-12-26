@@ -9,7 +9,8 @@ export default defineStation({
   activity: {
     permission: "GET /api/inpatientOrder/getExecutionList",
     label: "待执行",
-    load: (row) => getExecutionList({ admission_id: row.admission_id, status: 0 }),
+    load: (row, paging) =>
+      getExecutionList({ ...paging, admission_id: row.admission_id, status: 0 }),
     entries: (rows) =>
       rows
         .filter((item) => item.status === 0)

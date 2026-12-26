@@ -38,8 +38,8 @@ export function signMedicalRecord(data) {
   return request({ url: "medicalRecord/sign", method: "post", data });
 }
 
-export function getMedicalRecordList(keyword = "") {
-  return request({ url: "medicalRecord/getList", method: "get", params: { keyword } });
+export function getMedicalRecordList(keyword = "", options = {}) {
+  return request({ url: "medicalRecord/getList", method: "get", params: { ...options, keyword } });
 }
 
 export function getMedicalRecordDetail(data) {

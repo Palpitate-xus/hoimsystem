@@ -101,7 +101,7 @@
 
 <script setup>
 import { ref, onMounted, computed } from "vue";
-import { takeCareItem } from "@/apps/shared/careItem";
+import { takeCareItem, careItemParams } from "@/apps/shared/careItem";
 import AiAction from "@/components/AIAction/index.vue";
 import { ElMessage } from "element-plus";
 import {
@@ -128,7 +128,7 @@ const returnPhas = ref([]);
 
 const fetchList = async () => {
   loading.value = true;
-  const res = await getDispenseList(searchQuery.value);
+  const res = await getDispenseList(searchQuery.value, careItemParams("/pharmacy/dispense"));
   list.value = res.data || [];
   total.value = list.value.length;
   loading.value = false;

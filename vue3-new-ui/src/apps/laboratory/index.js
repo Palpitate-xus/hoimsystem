@@ -3,10 +3,12 @@ import { defineStation } from "../shared/defineStation.js";
 
 export default defineStation({
   source: "GET /api/labResult/getList",
-  load: () => getLabResultList(),
+  paged: true,
+  load: getLabResultList,
   queue: "检验报告",
   search: "搜索检查项目、报告号或结果",
   empty: "暂无检验报告",
+  groups: ["待审核", "已审核"],
   links: ["LabResult", "LabQc", "LabPackage"],
   actions: [["LabResult", "查看报告"]],
   describe: (row) => ({

@@ -3,7 +3,8 @@ import { defineStation } from "../shared/defineStation.js";
 
 export default defineStation({
   source: "GET /api/pharmacy/dispenseList",
-  load: () => getDispenseList(),
+  paged: true,
+  load: getDispenseList,
   queue: "处方队列",
   search: "搜索患者、医生或药品",
   empty: "暂无待处理处方",

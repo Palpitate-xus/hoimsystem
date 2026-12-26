@@ -3,7 +3,8 @@ import { defineStation } from "../shared/defineStation.js";
 
 export default defineStation({
   source: "GET /api/medicalRecord/getList",
-  load: () => getMedicalRecordList(),
+  paged: true,
+  load: getMedicalRecordList,
   queue: "接诊病历",
   search: "搜索患者、主诉或诊断",
   empty: "暂无接诊病历",

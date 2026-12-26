@@ -193,7 +193,7 @@
 
 <script setup>
 import { ref, onMounted, computed } from "vue";
-import { takeCareItem } from "@/apps/shared/careItem";
+import { takeCareItem, careItemParams } from "@/apps/shared/careItem";
 import { ElMessage, ElMessageBox } from "element-plus";
 import AiAction from "@/components/AIAction/index.vue";
 import LabObservationEditor from "@/components/LabObservationEditor/index.vue";
@@ -246,7 +246,7 @@ const fetchPending = async () => {
 
 const fetchResults = async () => {
   loading2.value = true;
-  const res = await getLabResultList(searchQuery2.value);
+  const res = await getLabResultList(searchQuery2.value, careItemParams("/lab/labResult"));
   resultList.value = res.data || [];
   loading2.value = false;
 };
@@ -354,6 +354,7 @@ onMounted(() => {
   fetchResults().then(() => {
     const row = takeCareItem("/lab/labResult", resultList.value);
     if (!row) return;
+    searchQuery2.value = row.id;
     activeTab.value = "results";
     currentPage.value = Math.floor(resultList.value.indexOf(row) / pageSize.value) + 1;
     viewResult(row);

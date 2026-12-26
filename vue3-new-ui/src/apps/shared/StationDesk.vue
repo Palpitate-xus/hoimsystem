@@ -18,14 +18,15 @@
       >
         <header>
           <h2
-            >{{ station.queue }} <span class="count">{{ items.length }}</span></h2
+            >{{ station.queue }}
+            <span class="count">{{ station.paged ? total : filtered.length }}</span></h2
           >
           <button
             class="nav-icon"
             aria-label="刷新工作列表"
             title="刷新工作列表"
             :disabled="loading"
-            @click="load"
+            @click="load(page)"
           >
             <Refresh aria-hidden="true" />
           </button>
@@ -44,16 +45,17 @@
             :aria-pressed="group === value"
             @click="group = value"
           >
-            {{ value || "全部" }} <span>{{ value ? counts.get(value) || 0 : items.length }}</span>
+            {{ value || "全部" }}
+            <span v-if="!station.paged">{{ value ? counts.get(value) || 0 : items.length }}</span>
           </button>
         </div>
         <div v-loading="loading" class="station-list" aria-live="polite">
           <div v-if="!loading && (!filtered.length || failed)" class="station-blank">
             <span>{{
-              failed ? "工作列表加载失败" : items.length ? "未找到匹配记录" : station.empty
+              failed ? "工作列表加载失败" : keyword || group ? "未找到匹配记录" : station.empty
             }}</span>
-            <el-button v-if="failed" @click="load">重新加载</el-button>
-            <el-button v-else-if="items.length" @click="resetFilters">清除筛选</el-button>
+            <el-button v-if="failed" @click="load(page)">重新加载</el-button>
+            <el-button v-else-if="keyword || group" @click="resetFilters">清除筛选</el-button>
           </div>
           <button
             v-for="item in filtered.slice(0, limit)"
@@ -74,6 +76,11 @@
           <button v-if="filtered.length > limit" class="station-more" @click="limit += 40"
             >加载更多（剩余 {{ filtered.length - limit }}）</button
           >
+        </div>
+        <div v-if="station.paged && pages > 1" class="station-pager">
+          <el-button :disabled="page <= 1" @click="load(page - 1)">上一页</el-button>
+          <span>{{ page }} / {{ pages }}</span>
+          <el-button :disabled="page >= pages" @click="load(page + 1)">下一页</el-button>
         </div>
       </section>
       <section v-if="current || !small" class="station-surface station-detail">
@@ -126,10 +133,10 @@
             <h3
               >{{ station.activity.label }}
               <span v-if="!activityFailed && !activityBusy" class="count">{{
-                entries.length
+                activityTotal
               }}</span></h3
             >
-            <el-button v-if="activityFailed" @click="loadActivity"
+            <el-button v-if="activityFailed" @click="loadActivity()"
               >重新加载{{ station.activity.label }}</el-button
             >
             <div v-else-if="!entries.length && !activityBusy" class="activity-empty">暂无记录</div>
@@ -138,6 +145,11 @@
               ><time>{{ entry.time }}</time
               ><span>{{ entry.state }}</span>
             </div>
+            <el-button
+              v-if="!activityBusy && entries.length < activityTotal && !activityFailed"
+              @click="loadActivity(activityPage + 1)"
+              >加载更多{{ station.activity.label }}</el-button
+            >
           </section>
         </template>
       </section>
@@ -151,7 +163,7 @@ import { useStore } from "vuex";
 import { useRoute, useRouter } from "vue-router";
 import { Refresh, Search } from "@element-plus/icons-vue";
 import { useAiAssistant, useAiWorkflowContext } from "@/composables/useAiAssistant";
-import { matchesSearch } from "@/utils/search.cjs";
+import { useStationQueue } from "./useStationQueue";
 import { openCareItem } from "./careItem.js";
 import StationMark from "./StationMark.vue";
 
@@ -184,51 +196,26 @@ const resize = () => {
 };
 screen.addEventListener("change", resize);
 
-const items = shallowRef([]);
 const current = shallowRef(null);
-const keyword = ref("");
-const group = ref("");
-const limit = ref(40);
-const loading = ref(false);
-const failed = ref(false);
 const heading = ref(null);
-
 let opener;
-let request = 0;
 let detailRequest = 0;
-
-const counts = computed(() => {
-  const totals = new Map();
-  for (const item of items.value) {
-    const name = item.group || item.status;
-    if (name) totals.set(name, 1 + (totals.get(name) || 0));
-  }
-  return totals;
-});
-const groups = computed(() =>
-  counts.value.size > 1 ? station.groups || [...counts.value.keys()] : []
-);
-const filtered = computed(() =>
-  items.value.filter(
-    (item) =>
-      (!group.value || (item.group || item.status) === group.value) &&
-      matchesSearch(keyword.value, [
-        item.title,
-        item.caption,
-        item.status,
-        ...item.facts.map(([, value]) => value),
-      ])
-  )
-);
-function resetFilters() {
-  keyword.value = "";
-  group.value = "";
-  limit.value = 40;
-}
-watch([keyword, group], () => {
-  limit.value = 40;
-  if (current.value && !filtered.value.includes(current.value)) current.value = null;
-});
+const {
+  items,
+  keyword,
+  group,
+  limit,
+  page,
+  pages,
+  total,
+  counts,
+  groups,
+  filtered,
+  loading,
+  failed,
+  load,
+  resetFilters,
+} = useStationQueue(station, current);
 
 function selectItem(item, event) {
   opener = event.currentTarget;
@@ -239,60 +226,45 @@ function back() {
   current.value = null;
   nextTick(() => opener?.focus());
 }
-async function load() {
-  const id = ++request;
-  current.value = null;
-  items.value = [];
-  resetFilters();
-  failed.value = false;
-  loading.value = false;
-  if (!store.getters["user/accessToken"] || !access.value) return;
-  if (!can(station.source)) {
-    await router.replace("/401");
-    return;
-  }
-  loading.value = true;
-  try {
-    const { data } = await station.load();
-    if (id !== request) return;
-    if (!Array.isArray(data)) throw new Error("工作列表格式异常");
-    items.value = data.map((row) => ({ ...station.describe(row), row }));
-  } catch {
-    if (id === request) failed.value = true;
-  } finally {
-    if (id === request) loading.value = false;
-  }
-}
-
 const entries = shallowRef([]);
 const activityBusy = ref(false);
 const activityFailed = ref(false);
 const canReadActivity = computed(() => station.activity && can(station.activity.permission));
-async function loadActivity() {
+const activityPage = ref(1);
+const activityTotal = ref(0);
+async function loadActivity(page = 1) {
   const id = ++detailRequest;
   const row = current.value?.row;
-  entries.value = [];
+  if (page === 1) {
+    entries.value = [];
+    activityTotal.value = 0;
+  }
   activityFailed.value = false;
   activityBusy.value = false;
   if (!row || !canReadActivity.value) return;
   activityBusy.value = true;
   try {
-    const { data } = await station.activity.load(row);
+    const { data, total } = await station.activity.load(row, { page, page_size: 40 });
     if (id !== detailRequest) return;
     const verified = data.filter(
       (entry) => entry.patient_id === row.patient_id && entry.admission_id === row.admission_id
     );
-    entries.value = station.activity.entries(verified);
+    activityPage.value = page;
+    const next = station.activity.entries(verified);
+    const merged = new Map([...entries.value, ...next].map((entry) => [entry.id, entry]));
+    entries.value = [...merged.values()];
+    activityTotal.value =
+      next.length && next.length === data.length
+        ? (total ?? entries.value.length)
+        : entries.value.length;
   } catch {
     if (id === detailRequest) activityFailed.value = true;
   } finally {
     if (id === detailRequest) activityBusy.value = false;
   }
 }
-watch(current, loadActivity, { flush: "sync" });
-watch([access, () => store.getters["user/accessToken"]], load, { immediate: true, flush: "sync" });
+watch(current, () => loadActivity(), { flush: "sync" });
 onBeforeUnmount(() => {
-  request++;
   detailRequest++;
   screen.removeEventListener("change", resize);
 });

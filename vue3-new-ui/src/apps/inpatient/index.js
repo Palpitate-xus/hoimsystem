@@ -12,7 +12,8 @@ export default defineStation({
   activity: {
     permission: "GET /api/inpatientOrder/getList",
     label: "当前医嘱",
-    load: (row) => getInpatientOrderList({ admission_id: row.admission_id }),
+    load: (row, paging) =>
+      getInpatientOrderList({ ...paging, active_only: true, admission_id: row.admission_id }),
     entries: (rows) =>
       rows
         .filter((item) => [0, 1, 2].includes(item.status))

@@ -85,6 +85,11 @@
   gap: 16px;
 }
 .station-queue {
+  .station-pager {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
   .station-filters {
     gap: 6px;
     button {

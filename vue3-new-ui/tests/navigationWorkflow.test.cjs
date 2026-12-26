@@ -217,6 +217,11 @@ test('search uses only the current authorized tree and supports displayed and or
   assert.deepEqual(sortedNames(leaves(filterNavigation(menu, 'icd'))), ['HomeIcdWorkbench', 'Icd10']);
   assert.deepEqual(filterNavigation(menu, '权限分配'), [], 'search cannot reveal admin-only pages');
   assert.deepEqual(filterNavigation(buildNavigation(routes, identities.doctor, ['DoctorMedicalRecord']), '门诊病历'), []);
+  for (const query of ['检查申请', '检验申请', '开化验']) {
+    assert.deepEqual(sortedNames(leaves(filterNavigation(menu, query))), ['LabOrder']);
+    assert.deepEqual(filterNavigation(buildNavigation(routes, identities.doctor, ['LabOrder']), query), []);
+  }
+  assert.deepEqual(filterNavigation(menu, '模型配置'), []);
   assert.deepEqual(filterNavigation(menu, '   '), menu);
   assert.equal(JSON.stringify(menu), original);
   const allowed = new Set(leaves(menu).map(row => row.name));

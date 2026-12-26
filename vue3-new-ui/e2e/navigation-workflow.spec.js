@@ -212,6 +212,23 @@ test('搜索支持短名及原始标题，撤权项不被搜索补回，无结�
   assertSafety(state);
 });
 
+test('菜单快捷键展开侧栏，方向键选中结果，回车打开页面', async ({ page }) => {
+  const state = await open(page, 'doctor', {}, '/doctor/prescription');
+  await page.getByRole('button', { name: '收起菜单', exact: true }).click();
+  await page.keyboard.press('Control+k');
+  const search = page.getByRole('textbox', { name: '搜索菜单', exact: true });
+  await expect(search).toBeFocused();
+  await search.fill('检查申请');
+  const item = menu(page).locator('[data-route-name="LabOrder"]');
+  await expect(item).toBeVisible();
+  await search.press('ArrowDown');
+  await expect(item).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/#\/doctor\/labOrder$/);
+  await settledNavigation(page, state);
+  assertSafety(state);
+});
+
 test('直接进入处方页展开新工作区，点击检查申请保留真实URL、面包屑与高亮', async ({ page }, info) => {
   const state = await open(page, 'doctor', {}, '/doctor/prescription');
   const side = menu(page), current = side.locator('[data-route-name="DoctorPrescription"]');

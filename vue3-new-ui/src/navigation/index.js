@@ -276,11 +276,22 @@ export function buildNavigation(routes, roles = [], deniedNames = []) {
     });
 }
 
+const searchTerms = new Map([
+  ["LabOrder", "检查申请 检验申请 开检查 开化验"],
+  ["PatientManagement", "患者管理 患者档案"],
+  ["DoctorManagement", "医师管理"],
+  ["EquipmentIndex", "设备台账 资产编号 维修记录 保养记录 耗材追溯"],
+  ["QueueProgress", "排队叫号 候诊"],
+  ["PatientCharge", "交费 待缴费用"],
+  ["DoctorPrescription", "开处方 开药"],
+  ["AIManagement", "模型配置 模型服务 提示词"],
+]);
+
 export function filterNavigation(navigation, query = "") {
   const needle = query.trim().toLocaleLowerCase();
   if (!needle) return navigation;
   const matches = (node) =>
-    [node.meta?.title, node.navigationOriginalTitle].some((value) =>
+    [node.meta?.title, node.navigationOriginalTitle, searchTerms.get(node.name)].some((value) =>
       value?.toLocaleLowerCase().includes(needle)
     );
   const filter = (nodes) =>

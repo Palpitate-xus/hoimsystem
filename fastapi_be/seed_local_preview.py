@@ -76,7 +76,7 @@ def main():
                 ))
                 audit(db, actor.user_id, "preview_feature_seeded", key, {"simulated": True, "clinical_validation": False})
         db.flush()
-        seed_shift(db,doctor,datetime.datetime.now())
+        seed_shift(db, doctor, datetime.datetime.now())
         aggregate_daily_metrics(db, now.date())
         db.commit()
     print("Local preview initialized; all clinical validation flags remain unreviewed.")

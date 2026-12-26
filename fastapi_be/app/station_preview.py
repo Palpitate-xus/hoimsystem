@@ -11,7 +11,7 @@ def seed_shift(db, doctor, now: datetime):
     """Run inside the guarded local preview transaction. Never rewrite existing work."""
     if db.query(m.Ward).filter_by(name="模拟查房病区").first():
         return False
-    staff = {u.username: u for u in db.query(m.User).filter(m.User.username.in_(["doctor1", "lab01", "nurse01", "pharmacist01"]))}
+    staff = {u.username: u for u in db.query(m.User).filter(m.User.username.in_([doctor.user.username, "lab01", "nurse01", "pharmacist01"]))}
     tech = staff["lab01"].user_id
     nurse = staff["nurse01"].user_id
     ward = m.Ward(name="模拟查房病区", department_id=doctor.department_id, bed_count=4, location="演示楼三层", status=0)
@@ -129,8 +129,8 @@ def seed_shift(db, doctor, now: datetime):
         db.flush()
         if i == 0:
             for station, creator, kind, note in [
-                ("outpatient", "doctor1", "complete", "复诊资料待补齐"),
-                ("inpatient", "doctor1", "round", "查房时核对回传报告"),
+                ("outpatient", doctor.user.username, "complete", "复诊资料待补齐"),
+                ("inpatient", doctor.user.username, "round", "查房时核对回传报告"),
                 ("nursing", "nurse01", "handoff", "与接班护士核对床旁观察记录"),
                 ("imaging", "lab01", "schedule", "确认患者到检时间"),
                 ("laboratory", "lab01", "receipt", "跟踪危急值通知的接收回执"),

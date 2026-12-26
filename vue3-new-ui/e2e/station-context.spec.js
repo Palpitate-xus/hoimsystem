@@ -104,6 +104,9 @@ const cases = [
 for (const [app, role, source, number, key, category, action, refs, encounter] of cases) {
   test(action + "带入当前记录，不会自动发起生成", async ({ page }) => {
     const state = await setupEmptyPage(page, server, backend, role);
+    await page.route("**/api/station/context", (route) =>
+      route.fulfill({ json: { code: 200, data: { kinds: {}, tasks: [], events: [] } } })
+    );
     const previews = [],
       images = [];
     const payloads = {

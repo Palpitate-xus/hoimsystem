@@ -50,6 +50,9 @@ const rx = ["甲", "乙"].map((suffix, index) => ({
 
 async function selectApp(page, role, name, extra = {}) {
   const state = await setupEmptyPage(page, server, backend, role, extra);
+  await page.route("**/api/station/context", (route) =>
+    route.fulfill({ json: { code: 200, data: { kinds: {}, tasks: [], events: [] } } })
+  );
   for (const [path, data] of [
     ["imaging/order/list", images],
     ["labResult/getList", reports],
@@ -188,7 +191,8 @@ test("列表刷新失败清除患者，重新加载恢复工作列表", async ({
     { times: 1 }
   );
   await page.getByRole("button", { name: "刷新工作列表" }).click();
-  await expect(page.locator(".station-detail")).not.toContainText("演示药物甲");
+  await expect(page.locator(".station-detail")).toHaveCount(0);
+  await expect(page.locator(".station-desk")).not.toContainText("演示药物甲");
   await page.getByRole("button", { name: "重新加载", exact: true }).click();
   await expect(page.locator(".station-item")).toHaveCount(2);
   expectHealthyState(state);
@@ -230,14 +234,19 @@ test("从主系统新开工作站，刷新保持入口，登出后清理另一�
   await page.getByRole("button", { name: "切换工作站" }).click();
   const link = page.locator('.app-option[href="/apps/outpatient/"]');
   await expect(link).toHaveAttribute("rel", "noopener noreferrer");
-  const [site] = await Promise.all([context.waitForEvent("page", { timeout: 10000 }), link.click()]);
+  const [site] = await Promise.all([
+    context.waitForEvent("page", { timeout: 10000 }),
+    link.click(),
+  ]);
   try {
     const url = server.origin + "/apps/outpatient/";
     await expect(site.locator(".station-desk")).toBeVisible({ timeout: 15000 });
     await expect(site).toHaveURL(url);
     await expect(site).toHaveTitle("门诊医师工作站");
     expect(await site.evaluate(() => window.opener === null)).toBe(true);
-    await expect(site.locator(".layout-container-vertical,.layout-container-horizontal")).toHaveCount(0);
+    await expect(
+      site.locator(".layout-container-vertical,.layout-container-horizontal")
+    ).toHaveCount(0);
     await expect(page).toHaveURL(server.origin + "/#/account");
     await site.reload();
     await expect(site.locator(".station-desk")).toBeVisible();
@@ -264,5 +273,82 @@ test("旧书签进入独立站并去掉额外参数", async ({ page }) => {
   await page.goto(server.origin + "/#/apps/outpatient?from=legacy");
   await expect(page).toHaveURL(server.origin + "/apps/outpatient/", { timeout: 15000 });
   await expect(page.locator(".site-brand")).toHaveText("门诊医师工作站");
+  expectHealthyState(state);
+});
+
+test("手机从岗位待办打开处方，新增、认领和完成跟进，全程不发药", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const state = await selectApp(page, "pharmacist", "药师工作站");
+  const row = rx[0];
+  const ref = { station: "pharmacy", patient_id: row.patient_id, record_id: row.uuid };
+  const writes = [];
+  let tasks = [];
+  const reply = (route, data) => route.fulfill({ json: { code: 200, data } });
+  await page.route("**/api/station/board*", (route) =>
+    reply(route, {
+      lane: "0",
+      page: 1,
+      lanes: [{ id: "0", label: "待审核", count: 1 }],
+      items: [{ ...ref, title: row.patient_name }],
+    })
+  );
+  await page.route("**/api/station/context", (route) => {
+    expect(route.request().postDataJSON()).toEqual(ref);
+    return reply(route, { tasks, events: [], kinds: { stock: "核对备药" } });
+  });
+  await page.route("**/api/station/task/*", (route) => {
+    const body = route.request().postDataJSON();
+    writes.push(body);
+    const task = {
+      title: "核对备药",
+      id: "a".repeat(32),
+      version: writes.length,
+      actions: body.action ? ["finish", "release"] : ["claim"],
+    };
+    tasks = body.action === "finish" ? [] : [task];
+    return reply(route, { id: task.id, version: task.version });
+  });
+  const click = (name, container = page) =>
+    container.getByRole("button", { name, exact: true }).click();
+  await click("岗位待办");
+  await page.locator(".work-row").click();
+  await expect(page.locator(".lines")).toContainText("演示药物甲");
+  await click("新增跟进");
+  const dialog = page.getByRole("dialog");
+  await dialog.locator("textarea").fill("演示跟进");
+  await click("新增跟进", dialog);
+  await click("认领");
+  await click("完成跟进");
+  await expect(dialog.getByRole("button", { name: "完成跟进" })).toBeDisabled();
+  await dialog.locator("textarea").fill("核对结束");
+  await click("完成跟进", dialog);
+  await expect(page.locator(".follow article")).toHaveCount(0);
+  expect(writes).toEqual([
+    { ...ref, kind: "stock", priority: 0, minutes: 60, note: "演示跟进" },
+    { ...ref, task_id: "a".repeat(32), version: 1, action: "claim", note: "" },
+    { ...ref, task_id: "a".repeat(32), version: 2, action: "finish", note: "核对结束" },
+  ]);
+  expectHealthyState(state);
+});
+
+test("待办刷新后如果患者标识变化则不打开原记录", async ({ page }) => {
+  const state = await selectApp(page, "pharmacist", "药师工作站");
+  await page.route("**/api/station/board*", (route) =>
+    route.fulfill({
+      json: {
+        code: 200,
+        data: {
+          lane: "0",
+          page: 1,
+          lanes: [{ id: "0", label: "待审核", count: 1 }],
+          items: [{ record_id: rx[0].uuid, patient_id: 999, title: "变更前记录" }],
+        },
+      },
+    })
+  );
+  await page.getByRole("button", { name: "刷新岗位待办" }).click();
+  await page.locator(".work-row").click();
+  await expect(page.getByText("工作单已变化，请刷新待办")).toBeVisible();
+  await expect(page.locator(".station-detail")).toHaveCount(0);
   expectHealthyState(state);
 });

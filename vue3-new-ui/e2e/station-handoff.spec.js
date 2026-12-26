@@ -59,6 +59,9 @@ const activityPaths = [
 // from the isolated application. The base fixture blocks unplanned writes.
 async function openStation(page, app, { changedVisit = false, delayedOrder } = {}) {
   const state = await setupEmptyPage(page, server, backend, app === "nursing" ? "nurse" : "doctor");
+  await page.route("**/api/station/context", (route) =>
+    route.fulfill({ json: { code: 200, data: { kinds: {}, tasks: [], events: [] } } })
+  );
   const calls = [];
   await page.route("**/api/**", async (route) => {
     const request = route.request();

@@ -111,8 +111,8 @@ test("心电模型标识匹配只说明配置一致，保留未临床验证提�
   await page.goto("/#/ai/manage"); await selectManagementTab(page, '模型服务');
   await openCheck(page, "本地心电甲");
   const report = page.getByRole("dialog", { name: "本地心电服务核对", exact: true });
-  await expect(report).toContainText("服务声明与登记配置匹配；临床质量仍待验证");
-  await expect(report).toContainText("未提供临床验证");
+  await expect(report.getByText("服务配置匹配", { exact: true })).toBeVisible();
+  await expect(report.getByText("not_provided（未提供临床验证）", { exact: true })).toBeVisible();
   await expect(report.getByRole("button", { name: "填写实际模型，待保存", exact: true })).toHaveCount(0);
   expect(state.writes).toEqual([]); expect(state.featureWrites).toEqual([]); expect(state.runs).toEqual([]);
 });

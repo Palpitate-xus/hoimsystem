@@ -17,10 +17,12 @@ test('actual Superadmin frozen audit has independently verified private and publ
 async function mount(page,{horizon=14,state='detail',hold=false,role='admin'}={}){const errors=await open(page),run=packet(horizon,state).data,receipt=packet(horizon,'queued').data,b=run.supply_findings.supply_binding;await page.evaluate(({run,receipt,b,hold,role})=>{const p=window.__supplyProbe;if(hold){const original=crypto.subtle.digest.bind(crypto.subtle);let first=true;crypto.subtle.digest=async(...args)=>{if(first){first=false;await new Promise(resolve=>window.__releaseSupplyDigest=resolve);}return original(...args);};}p.store.commit('user/permissions',[role]);Object.assign(p.scope,{mode:'findings',run,receipt,expectedItemKind:b.item_kind,expectedItemId:b.item_id,expectedSeriesId:b.series_id,horizonDays:b.horizon_days,references:{supply_series_id:b.series_id,horizon_days:b.horizon_days}});},{run,receipt,b,hold,role});return{errors,run,receipt};}
 const region=page=>page.locator('section[aria-label="完整物资数量预测核对"]');
 test('actual H14 result displays exact six methods, 28 folds and controlled private disclosure',async({page})=>{
- const {errors,run}=await mount(page);await expect(region(page).getByText('三种已记录数量分别预测；不自动选最优，不推断潜在需求或生成采购指令。')).toBeVisible({timeout:20000});
+ const {errors,run}=await mount(page);
+ const tabs = region(page).getByRole('tab');
+ await expect(tabs).toHaveText(['已记录请求量', '实际毛发出量', '确认实耗量'], {timeout:20000});
  await expect(region(page).locator('[aria-label="六种固定物资预测方法"]').first()).toBeVisible();
  await expect(region(page).getByText(/392 个重叠原点—步长误差，涉及 41 个不同目标日期/)).toBeVisible();
- await expect(region(page).getByText(/这两个计数不覆盖没有原件的日期/).first()).toBeVisible();
+ await expect(region(page).getByText(/明确部分或全日供应约束标记 112 日，显式 unknown 供应约束标记 0 日/).first()).toBeVisible();
  await expect(page.getByRole('button',{name:'查看原点与误差 SBA',exact:true}).first()).toBeVisible();await page.getByRole('button',{name:'查看原点与误差 SBA',exact:true}).first().click();
  await expect(region(page).locator('[aria-label="物资28滚动原点评价"]')).toBeVisible();
  await expect(page.getByLabel('完整院内物资原件')).toHaveCount(0);
@@ -64,7 +66,8 @@ test('actual incomplete-source accepted task displays unknown targets without ze
  await expect(region(page).getByText('没有该方法的数值预测；正值不足属于明确软件可用性门槛，不把未知正值大小补成零。')).toBeVisible();
  await expect(region(page).locator('[aria-label="物资目标逐日缺项"]').first()).toBeVisible();
  await expect(region(page).getByText(/显式 unknown 供应约束标记 0 日/).first()).toBeVisible();
- await expect(region(page).getByText(/不能据零推定全期间已核清供应/).first()).toBeVisible();
+ await expect(region(page).getByText('符合原目标的日原件 1/112').first()).toBeVisible();
+ await expect(region(page).getByText('完整目标原量总和 未定义（null）；同审核单位的已知部分和 0').first()).toBeVisible();
  expect(actual.detail.data.result.supply_analysis.targets[0].observed_sum).toBeNull();
 });
 for(const change of ['missing_metadata','metadata_clock','context_digest','clinical_fingerprint','evidence','tools','frozen_prompt'])test('original task metadata and exact evidence cannot mutually self-justify '+change,async({page})=>{

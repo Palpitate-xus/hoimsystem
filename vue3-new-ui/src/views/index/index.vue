@@ -168,7 +168,7 @@
                 type="button"
                 class="quick-action"
                 @click="navigate(entry)"
-                ><el-icon><component :is="routeIcon(entry.name)" /></el-icon
+                ><el-icon><component :is="entry.icon" /></el-icon
                 ><span>{{ entry.title }}</span></button
               ></div
             ><p v-else class="notice-empty">暂无可用的业务入口</p></section
@@ -346,7 +346,7 @@ import {
   HoimQueue,
 } from "@/components/medicalIcons";
 import { faToElIcon } from "@/utils/vab";
-import { findNavigationTrail } from "@/navigation";
+import { findNavigationTrail, primaryRole } from "@/navigation";
 import { getDashboardOverview } from "@/api/dashboard";
 import DashboardChart from "./components/DashboardChart.vue";
 import {
@@ -356,8 +356,7 @@ import {
   allowedDestinations,
   metricRoutes,
   todoRoutes,
-  staffShortcuts,
-  patientShortcuts,
+  shortcutsByRole,
 } from "./dashboardPresentation";
 
 defineOptions({ name: "Index" });
@@ -471,17 +470,23 @@ const todos = computed(() =>
     destination: destination(todoRoutes[item.key]),
   }))
 );
-const quickActions = computed(() =>
-  (patientView.value ? patientShortcuts : staffShortcuts)
-    .map((name) => destinations.value.get(name))
-    .filter(Boolean)
-    .slice(0, 6)
-);
-function routeIcon(name) {
-  return faToElIcon(
-    findNavigationTrail(navigation.value, { name }).at(-1)?.meta.icon || "HoimDocument"
-  );
-}
+const quickActions = computed(() => {
+  const role = patientView.value ? "patient" : primaryRole(roles.value);
+  const actions = [];
+  for (const name of shortcutsByRole[role] || []) {
+    const route = destinations.value.get(name);
+    if (!route) continue;
+    const visible = findNavigationTrail(navigation.value, { name }).at(-1);
+    if (!visible || visible.name !== name) continue;
+    actions.push({
+      name,
+      title: visible.meta.title,
+      icon: faToElIcon(visible.meta.icon || "HoimDocument"),
+    });
+    if (actions.length === 6) break;
+  }
+  return actions;
+});
 function navigate(target) {
   if (target && destinations.value.has(target.name)) router.push({ name: target.name });
 }

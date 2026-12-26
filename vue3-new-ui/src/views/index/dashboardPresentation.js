@@ -61,6 +61,9 @@ export const metricRoutes = {
   bed_occupancy: ["WardManagement", "Admission"],
   pending_prescriptions: ["Dispense", "DoctorPrescription", "PatientPrescription"],
   pending_dispensing: ["Dispense"],
+  critical_values: ["LabResult"],
+  pending_laboratory: ["LabResult"],
+  pending_triage: ["TriageDesk"],
   notices: ["NoticeManagement"],
 };
 
@@ -75,7 +78,15 @@ export const todoRoutes = {
   queue: ["QueueList", "QueueProgress"],
 };
 
-export const staffShortcuts = [
+const clinical = [
+  "DoctorMedicalRecord",
+  "DoctorPrescription",
+  "QueueList",
+  "LabOrder",
+  "InpatientOrderPage",
+  "Emr",
+];
+const administration = [
   "WindowRegistration",
   "WindowAppointment",
   "DoctorMedicalRecord",
@@ -85,14 +96,41 @@ export const staffShortcuts = [
   "ChargeList",
   "LabResult",
   "QueueList",
-  "AIManagement",
-  "Reports",
 ];
-export const patientShortcuts = [
-  "Appointment",
-  "Registration",
-  "PatientCharge",
-  "PatientPrescription",
-  "HealthRecord",
-  "QueueProgress",
-];
+
+// The role determines priority only. The visible navigation and allowed
+// destinations still decide which actions can be displayed and opened.
+export const shortcutsByRole = {
+  super_admin: ["Reports", "OperationalAnalytics", ...administration],
+  admin: [...administration, "Reports"],
+  doctor: clinical,
+  director: clinical,
+  pharmacist: [
+    "Dispense",
+    "StockAlert",
+    "Pharmaceutical",
+    "Purchase",
+    "StockCheck",
+    "PrescriptionReview",
+  ],
+  lab_technician: ["LabResult", "Imaging", "LabQc", "Blood"],
+  cashier: [
+    "ChargeList",
+    "WindowRegistration",
+    "WindowAppointment",
+    "Invoice",
+    "DailySettlement",
+    "Insurance",
+  ],
+  registrar: ["WindowRegistration", "RegistrarService", "WindowAppointment", "PatientCard"],
+  guide: ["TriageDesk", "QueueList", "PatrolRecord", "Triage"],
+  nurse: ["NursingStation", "Emar", "VitalSignPage", "Infusion", "ShiftHandover", "WardManagement"],
+  patient: [
+    "Appointment",
+    "Registration",
+    "PatientCharge",
+    "PatientPrescription",
+    "HealthRecord",
+    "QueueProgress",
+  ],
+};

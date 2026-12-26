@@ -1,0 +1,100 @@
+# 院内 Agent 与 MCP 工具
+
+`hospital_agent/` 是独立的本机进程，复用 HOIM 当前账号的后端权限、患者范围和 AI 审核流程。支持两种用法。
+
+- 本机定时任务可以运行 `hoim_agent.digest` 收集岗位工作单。它通过 MCP 读取状态、统计当前页并列出来源编号，无需模型。
+- 院内 Agent 宿主可以启动 `hoim_agent`，按工作需要发现和调用工具。只读模式提供 7 个工具，另有 2 个可选的摘要工具。
+
+## 安装与首次运行
+
+以下命令在 Linux 主机运行。使用 Python 3.12 和 uv 按锁文件安装 [官方 MCP Python SDK](https://py.sdk.modelcontextprotocol.io/) 及其运行依赖。
+
+```bash
+cd hospital_agent
+uv sync --frozen --python 3.12
+mkdir -p -m 700 "$HOME/.local/state/hoim"
+export HOIM_API_BASE=https://his.example.org/api
+export HOIM_AUDIT_FILE="$HOME/.local/state/hoim/mcp.jsonl"
+```
+
+将示例域名改为本机构 HOIM 地址，路径固定为 `/api`。只允许 HTTPS 和回环地址的 HTTP。进程验证 TLS 证书，禁用环境代理和跳转。建议每次连接使用一个岗位账号，配置由宿主管理。
+
+| 环境变量 | 设置方式 |
+| --- | --- |
+| `HOIM_ACCESS_TOKEN` | 宿主凭据管理器注入当前登录会话的 `accesstoken`。令牌过期后，使用新的登录会话启动进程 |
+| `HOIM_AUDIT_FILE` | 必填，私有目录内的绝对路径。进程新建权限为 0600 的 JSONL 文件 |
+| `HOIM_API_BASE` | 必填，例如本机测试可用 `http://127.0.0.1:51800/api` |
+| `HOIM_TOOLS` | 可选，逗号分隔的白名单，例如 `list_admissions,list_nursing_records`。省略时按账号授权发现工具 |
+| `HOIM_SUMMARY_PATIENT_ID` 和 `HOIM_SUMMARY_ENCOUNTER_REF` | 仅在宿主确认本次摘要的患者 ID 和就诊标识后成对注入，见下文 |
+
+交互式调试时可从本机终端隐藏输入当前测试会话的访问令牌。批处理请由宿主从密钥管理服务注入，避免在命令行、代码库、模型上下文和共享日志中放入令牌。
+
+```bash
+read -rs HOIM_ACCESS_TOKEN
+export HOIM_ACCESS_TOKEN
+.venv/bin/python -m hoim_agent.digest --limit 5 --admissions 2
+unset HOIM_ACCESS_TOKEN
+```
+
+每个清单读取第一页，`--limit` 为 1 到 25，`--admissions` 为 0 到 5。后者限制继续查询医嘱和护理记录的在院人数。输出中的 `total_in_source` 为来源总数，`observed_status_counts` 只统计已读记录。每个分组保留 `request_id` 和来源编号。列表独立查询，数据可能在两次调用间更新。失败时进程以非零状态退出，不打印局部汇总。输出含院内记录标识，应交给受控终端或受限工作区。
+
+## 接入 Agent 宿主
+
+采用 [MCP stdio](https://modelcontextprotocol.io/specification/2025-11-25/basic/transports)。宿主启动子进程，使用标准输入输出传输 MCP 消息。依照宿主支持的配置项设置以下内容，工作目录和解释器需改为实际绝对路径。
+
+```json
+{
+  "mcpServers": {
+    "hoim": {
+      "command": "/srv/hoimsystem/hospital_agent/.venv/bin/python",
+      "args": ["-m", "hoim_agent"],
+      "cwd": "/srv/hoimsystem/hospital_agent"
+    }
+  }
+}
+```
+
+在宿主的子进程环境中注入上表前三项。首次连接执行 `tools/list`。例如请求“列出我负责的在院记录，按住院记录汇总医嘱状态和来源，最多查看两人”，宿主先调用 `list_admissions`，再逐条传入原始 `patient_id` 与 `admission_id`。推荐的 Agent 工作提示见 [PROMPT.md](PROMPT.md)，服务初始化也会提供简短指令。将工具调用日志和模型输出限定在经机构批准的环境中。
+
+| 工作区 | 工具 | 输入与返回 |
+| --- | --- | --- |
+| 门诊医师 | `list_outpatient_records` | 本人门诊记录编号、患者与挂号标识、时间和签名状态 |
+| 在院患者 | `list_admissions` | 住院标识、患者 ID、入院时间和天数 |
+| 住院医师 | `list_inpatient_orders` | 传入 `patient_id` 和 `admission_id`，返回医嘱类型、状态、优先级与时间 |
+| 护理 | `list_nursing_records` | 传入相同的两个标识，返回护理记录时间与部分体征 |
+| 影像 | `list_imaging_orders` | 可选状态 `status` 0–5，返回检查编号、设备类型、时间和流程状态。原图在授权工作站调阅 |
+| 检验 | `list_lab_results` | 项目名称、时间、异常标记、审核状态和危急值流程状态 |
+| 药房 | `list_pharmacy_queue` | 处方编号、时间、状态。0 待审核、1 已审核、2 已发药 |
+
+列表统一接受 `page` 1 到 1000、`page_size` 1 到 25，默认首页 10 条。在院、护理和影像接口由桥接进程对上游返回值分页。每次上游响应限制为 4 MiB，超限时停止，并在可用时增加过滤条件。
+
+## 摘要草稿
+
+1. 超级管理员在 AI 管理中心启用并验证 `patient_summary`，配置模型服务及运行任务的 worker。权限分配中批准工具和对应后端能力。
+2. 在受信的宿主确认界面选择患者和具体就诊。宿主用这对标识启动一个独立连接。若使用白名单，需同时允许 `propose_summary,read_summary`。这两个环境变量只绑定摘要工具的范围。仅需要摘要时应将白名单收窄到这两个工具。
+3. 宿主对提交动作要求人工确认。调用 `propose_summary` 传入 `patient_id` 和 `encounter_ref`。系统校验匹配关系、可用就诊和能力配置，向 `POST /api/ai/runs` 提交一次固定任务。执行会写入任务队列并可能消耗模型额度。
+4. 在同一个连接用原始参数和 `run_id` 调用 `read_summary`。任务成功后返回摘要、警告和待补项，需由医护人员在业务页面复核。换患者时关闭连接。进程退出后，可在 HOIM 的任务记录中核查已提交任务。
+
+## 管理与排错
+
+在「系统设置 → 权限分配 → 院内 Agent 工具」按岗位或用户收窄授权。工具发现和调用均从 `GET /api/access/me` 重新取得权限，要求同时持有 `MCP <工具名>`、对应的 API 权限和适用的 AI 能力权限。后端再次执行账号及数据范围校验。撤回授权后，即使宿主缓存了列表，执行也会被拒绝。桥接层没有提供任意 HTTP、数据库、开立医嘱、签名、审核或发药工具。HOIM 凭据仍具备原账号权限，部署时应隔离进程和凭据，禁止模型访问宿主命令行及密钥。
+
+审计在每次发现或调用之前和结束后追加 UTC 时间、请求 ID、工具名及结果码。上游请求使用同一 `x-request-id`。审计文件由当前用户持有，禁止组和其他用户访问，禁止符号链接。审计不可写时拒绝执行或返回数据。
+
+| 现象 | 处理 |
+| --- | --- |
+| 工具列表为空 | 查看审计中的 `tools/list` 结果。核对访问令牌、白名单与岗位授权，确认后端已更新 |
+| `login_required`、`access_denied` | 重新登录，或请管理员核查接口和工具授权 |
+| `invalid_parameters`、`scope_mismatch` | 重新从原业务页选择患者和就诊，核对来源标识 |
+| `feature_unavailable` | 检查 AI 能力启用、模型配置、验证状态 |
+| `submission_unknown`、`submission_already_attempted` | 先在 HOIM 中核对任务记录，避免重复提交 |
+| `rate_limited`、`upstream_unavailable` | 检查上游限流与可用性，稍后重试读取 |
+
+## 回归
+
+在 `hospital_agent` 目录执行。首组使用本机模拟上游，覆盖真实 SDK 客户端和 stdio 子进程、动态撤权、越界输入、异常返回、摘要绑定和审计。第二组使用已安装项目依赖的后端 Python，启动回环服务和临时 SQLite，以医生、护士、检验技师和药师读取合成记录，并验证患者和被撤权账号没有可用清单。
+
+```bash
+.venv/bin/python -m unittest discover -s tests -v
+../fastapi_be/.venv/bin/python tests/check_his.py
+```

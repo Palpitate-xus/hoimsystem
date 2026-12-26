@@ -114,5 +114,11 @@ unset HOIM_ACCESS_TOKEN
 
 ```bash
 .venv/bin/python -m unittest discover -s tests -v
-../fastapi_be/.venv/bin/python tests/check_his.py
+BACKEND_PYTHON="${BACKEND_PYTHON:-../fastapi_be/venv/bin/python}"
+"$BACKEND_PYTHON" tests/check_his.py
+"$BACKEND_PYTHON" tests/benchmark_his.py --sessions 3 --samples 100 --cold-starts 5
 ```
+
+`benchmark_his.py` 在独立的临时库中测量进程冷启动、工具发现、在院记录、医嘱串查、拒绝越权和多会话并行读取。每组可设 1 到 100 次采样、2 到 4 个并发会话、1 到 10 次冷启动。快速检查可用 `--sessions 2 --samples 2 --cold-starts 1`。
+
+基准输出 JSON，包括各场景的成功率、每秒通过次数和 P50、P95、P99 毫秒值。拒绝场景仅在收到预期权限错误时通过。样本失败或审计不完整时，脚本以非零状态退出。查看[回归用例、计时口径与实测结果](../doc/validation/2026-12-26-mcp.md)。

@@ -1,16 +1,14 @@
 const { test, expect } = require("@playwright/test");
+const { openTemplate } = require("./fixtures/template-session.cjs");
 
-const BASE = process.env.E2E_BASE_URL || "http://localhost:8091";
+test("未关联医生的管理员查看处方模板时没有新建入口", async ({ page }) => {
+  await openTemplate(page, "admin", "prescriptionTemplate");
+  await expect(page.getByText("请先关联医生档案", { exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "新建模板", exact: true })).toHaveCount(0);
+});
 
-test("admin can open prescription template page", async ({ page }) => {
-  await page.goto(`${BASE}/#/login`, { waitUntil: "networkidle" });
-  await page.evaluate(() => localStorage.clear());
-  await page.goto(`${BASE}/#/login`, { waitUntil: "networkidle" });
-  await page.fill('input[type="text"]', "admin");
-  await page.fill('input[type="password"]', "admin123");
-  await page.click('button:has-text("登录")');
-  await page.waitForTimeout(1200);
-  await page.goto(`${BASE}/#/doctor/prescriptionTemplate`, { waitUntil: "networkidle" });
-  await expect(page.getByText("处方模板").first()).toBeVisible({ timeout: 5000 });
-  await expect(page.getByRole("button", { name: "新建模板" })).toBeVisible();
+test("已关联医生可以新建个人处方模板", async ({ page }) => {
+  await openTemplate(page, "doctor", "prescriptionTemplate");
+  await page.getByRole("button", { name: "新建模板", exact: true }).click();
+  await expect(page.getByRole("dialog", { name: "新建处方模板" })).toBeVisible();
 });

@@ -1,6 +1,6 @@
 # 本地演示
 
-打开 [演示首页](http://localhost:51891)，登录后从顶部「工作站」切换业务，从右下角「AI助手」试用模拟回复。使用其他电脑时，把地址中的 `localhost` 换成开发机的实际 IP，并按[局域网访问](#局域网访问)配置可信来源。
+打开 [演示首页](http://localhost:51891)，登录后从顶部「工作站」在新标签页打开站点，从右下角「AI助手」试用模拟回复。使用其他电脑时，把地址中的 `localhost` 换成开发机的实际 IP，并按[局域网访问](#局域网访问)配置可信来源。
 
 | 环境 | 已配置的本机实例 | Docker Compose |
 | --- | --- | --- |
@@ -18,10 +18,12 @@
 | 登录账号 | 密码 | 建议先看 |
 | --- | --- | --- |
 | 超级管理员 `super01` | `123456` | 首页驾驶舱、系统设置 → AI 管理中心、权限分配 |
-| 医生 `doctor1` | `doctor123` | [门诊医师](http://localhost:51891/#/apps/outpatient)、[住院医师](http://localhost:51891/#/apps/inpatient) |
-| 护士 `nurse01` | `123456` | [病区护士](http://localhost:51891/#/apps/nursing)的待执行项目与护理记录 |
-| 检验技师 `lab01` | `123456` | [影像](http://localhost:51891/#/apps/imaging)与[检验](http://localhost:51891/#/apps/laboratory) |
-| 药师 `pharmacist01` | `123456` | [药师工作站](http://localhost:51891/#/apps/pharmacy)的处方队列 |
+| 医生 `doctor1` | `doctor123` | [门诊医师](http://localhost:51891/apps/outpatient/)、[住院医师](http://localhost:51891/apps/inpatient/) |
+| 护士 `nurse01` | `123456` | [病区护士](http://localhost:51891/apps/nursing/)的待执行项目与护理记录 |
+| 检验技师 `lab01` | `123456` | [影像](http://localhost:51891/apps/imaging/)与[检验](http://localhost:51891/apps/laboratory/) |
+| 药师 `pharmacist01` | `123456` | [药师工作站](http://localhost:51891/apps/pharmacy/)的处方队列 |
+
+也可以直接点击表中链接，在工作站登录。主系统与各站点共用登录状态。请统一使用同一主机名和端口。需要同时试用不同岗位时，可用独立的浏览器配置文件。
 
 登录页预填 `super01`，切换岗位时改填上表账号。完整的 11 个岗位见[本地演示账号](../README.md#本地演示账号)。普通前端构建默认留空，演示构建使用 `VUE_APP_LOCAL_PREVIEW=true`。
 

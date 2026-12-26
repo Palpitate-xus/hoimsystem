@@ -4,7 +4,7 @@
 
 A comprehensive hospital information management system for small and medium-sized hospitals, built with **Vue 3 + FastAPI**, covering core business flows including **outpatient, inpatient, pharmacy, lab, physical examination, and billing**.
 
-The [workstation switcher](doc/hospital-apps.md) opens six role-based applications for outpatient care, inpatient care, ward nursing, imaging, laboratory work and pharmacy. Select a record to open the matching workflow or start a contextual assistant task. The viewer supports local DICOM previews, registered images and links to the hospital PACS.
+Outpatient care, inpatient care, ward nursing, imaging, laboratory work and pharmacy each have a [dedicated site](doc/hospital-apps.md). Open an authorized site in a new tab from the workstation menu or bookmark its URL and sign in directly. The sites share the portal session and API. Select a record to open the matching workflow or start a contextual assistant task. The viewer supports local DICOM previews, registered images and links to the hospital PACS.
 
 The [hospital agent](hospital_agent/README.md) exposes seven read-only worklist tools and two optional encounter-bound summary tools over MCP. Run a one-time handoff digest or watch authorized queue totals. Each tool has a separate administrator grant.
 
@@ -175,7 +175,7 @@ npm --prefix vue3-new-ui ci --legacy-peer-deps
 python scripts/local_preview.py start
 ```
 
-Use the workstation switcher to open the [six clinical workstations](doc/hospital-apps.md). The floating assistant supports simulated hospital data questions. Super administrators can preview patient summaries and outpatient note drafts. See the [local preview guide](doc/local-preview.md) for test accounts, trusted origins and SSH forwarding.
+Use a [demo account](doc/local-preview.md#账号与查看顺序) to open the corresponding workstation. The floating assistant supports simulated hospital data questions. Super administrators can preview patient summaries and outpatient note drafts. See the [local preview guide](doc/local-preview.md) for test accounts, trusted origins and SSH forwarding.
 
 The following steps run the frontend and backend separately for development.
 

@@ -13,6 +13,7 @@ from app.config import settings
 from app.database import SessionLocal
 from app.db_migrate import migrate
 from app.models import Bed, Department, Doctor, MedicalRecord, Notice, Patient, User, Ward
+from app.station_preview import seed_shift
 from seed_default_accounts import seed_default_accounts
 
 FEATURES = ("patient_summary", "outpatient_note", "operations_qa")
@@ -75,6 +76,7 @@ def main():
                 ))
                 audit(db, actor.user_id, "preview_feature_seeded", key, {"simulated": True, "clinical_validation": False})
         db.flush()
+        seed_shift(db,doctor,datetime.datetime.now())
         aggregate_daily_metrics(db, now.date())
         db.commit()
     print("Local preview initialized; all clinical validation flags remain unreviewed.")

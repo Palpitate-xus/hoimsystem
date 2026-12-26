@@ -630,6 +630,11 @@ button.todo-row,
 }
 
 @container cockpit (max-width: 1150px) {
+  .metric-grid:where(:has(> :nth-child(5))) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@container cockpit (max-width: 840px) {
   .metric-grid {
     grid-template-columns: repeat(var(--metric-columns-medium, 3), minmax(0, 1fr));
   }

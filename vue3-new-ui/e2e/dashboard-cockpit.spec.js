@@ -209,3 +209,14 @@ test('图表跟随侧栏尺寸变化并在离开首页后销毁，返回首页�
   await drawn(page.getByRole('img', { name: '门诊业务趋势', exact: true }));
   checked(state);
 });
+
+test('1366px 侧栏展开时四个指标排成一行，首屏能看到趋势图', async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
+  const state = await open(page, { role: 'super_admin' });
+  const metrics = cockpit(page).locator('.stat-card');
+  await expect(metrics).toHaveCount(4);
+  const tops = await metrics.evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect().top));
+  expect(new Set(tops).size).toBe(1);
+  await expect(cockpit(page).locator('.trend-panel canvas').first()).toBeInViewport();
+  checked(state);
+});

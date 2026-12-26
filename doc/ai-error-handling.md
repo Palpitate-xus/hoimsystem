@@ -41,4 +41,4 @@ worker 长时间中断后，原任务按过期租约结算；已领取但没有�
 
 日志记录任务编号、功能、阶段、错误类型和重试技术信息。Prompt、患者正文、服务响应、密钥及 SQL 参数不写入故障日志。连续 worker 故障按 1、2、4、8 秒递增退避，最多 60 秒，成功轮询后恢复正常间隔。`python -m app.ai.worker --once` 基础设施执行失败时返回退出码 1。
 
-测试与本地模拟验收结果见[报错与恢复验证](validation/2026-10-29-llm-errors.md)。
+[模拟服务与重试](../fastapi_benchmark/llm_simulator.md) · [助手验收](validation/2026-12-24-assistant.md)

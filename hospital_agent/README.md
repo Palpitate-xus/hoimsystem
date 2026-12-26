@@ -5,6 +5,8 @@
 - 本机定时任务可以运行 `hoim_agent.digest` 收集岗位工作单。它通过 MCP 读取状态、统计当前页并列出来源编号，无需模型。
 - 院内 Agent 宿主可以启动 `hoim_agent`，按工作需要发现和调用工具。只读模式提供 7 个工具，另有 2 个可选的摘要工具。
 
+[站点与岗位](../doc/hospital-apps.md#选择工作站) · [配置工具权限](../doc/permission-management.md#临床工作站与院内-agent) · [联调结果](../doc/validation/2026-12-26-mcp.md)
+
 ## 安装与首次运行
 
 以下命令在 Linux 主机运行。使用 Python 3.12 和 uv 按锁文件安装 [官方 MCP Python SDK](https://py.sdk.modelcontextprotocol.io/) 及其运行依赖。

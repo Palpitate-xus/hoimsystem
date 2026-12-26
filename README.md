@@ -582,6 +582,8 @@ python seed_default_accounts.py
 
 ## 性能测试
 
+[2026-12-26 完整回归与性能报告](doc/validation/2026-12-26-full/README.md)涵盖 11 个岗位、六个工作站和院内 Agent。可直接查询[验收用例](doc/validation/2026-12-26-full/cases.md)、[并发写入](doc/validation/2026-12-26-full/concurrency.md)和[逐接口耗时](doc/validation/2026-12-26-full/performance.md)。
+
 ### 可复现的 PostgreSQL 基准
 
 基准环境使用独立的 PostgreSQL 容器、4 个 Gunicorn worker 和临时数据卷，不复用开发或生产数据库。破坏性初始化只接受名为 `hoimsystem_benchmark` 的目标，并要求 `BENCHMARK_RESET_CONFIRM` 与数据库名一致。数据配置包括 `smoke`、`small`、`medium`、`large`，最大可生成 10 万患者和 50 万条历史记录。

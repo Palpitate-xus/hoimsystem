@@ -4,7 +4,7 @@
 
 工作站和院内 Agent 的浏览器检查、权限、分页、队列及 MCP 联调见 [2026-12-26 工作站验证](validation/2026-12-26-clinical-stations.md)。
 
-最近一次完整回归见 [2026-10-29 依赖升级验证](validation/2026-10-29-dependency-refresh.md)，系统业务与并发基线见 [2026-10-27 系统验证](validation/2026-10-27/README.md)。原始基线、失败、修复后的完整文件复验和性能测量分别保存，重复运行不累加为独立通过项。
+最新回归见[系统测试报告](validation/2026-12-26-full/README.md)。按业务查看[验收用例](validation/2026-12-26-full/cases.md)，按测试名查[后端结果](validation/2026-12-26-full/backend.csv)与[浏览器结果](validation/2026-12-26-full/browser.csv)。此前的[系统基线](validation/2026-10-27/README.md)单独保留。
 
 首页驾驶舱的聚合口径、角色范围、浏览器交互与本地预览验证见 [2026-10-29 驾驶舱验证](validation/2026-10-29-dashboard-cockpit.md)。
 
@@ -120,16 +120,25 @@ python -m pytest tests/test_ai_local_speech_real.py
 ```bash
 cd vue3-new-ui
 npm ci --legacy-peer-deps
-node --test tests/*.test.cjs
+npm run test:unit
 npm run audit
 npm run build
 npm run check:bundle
-npx playwright test --list
+npx playwright test -c playwright.acceptance.config.cjs --list
 ```
 
 浏览器验收分为实际业务 API 场景和独立页面夹具场景。前者需要独立测试数据库、合成账号及生产构建的静态代理；后者由各 spec 的 helper 启动自己的页面，仍需真实浏览器。
 
-使用专门的验收配置设置 `fullyParallel: false`，避免同文件多个测试共享的编译服务器被并发关闭；保持重试为零，单独记录失败及复验。生产业务场景单 worker 运行，独立页面夹具可按文件适度并行。
+[验收配置](../vue3-new-ui/playwright.acceptance.config.cjs)按文件调度，共用同一编译服务器的用例顺序执行，默认 2 个工作进程、零自动重试。真实服务需先初始化合成账号。将 E2E_BASE_URL 设置为同源本机测试站点。
+
+```sh
+E2E_SUITE=live npx playwright test -c playwright.acceptance.config.cjs
+E2E_SUITE=isolated npx playwright test -c playwright.acceptance.config.cjs
+cd ..
+node tests/frontend/test-pages.js
+```
+
+巡检结果默认写到 .local-preview/roles。可设置 PAGE_ROLES=doctor,nurse 缩小范围，或用 PAGE_REPORT 指定输出目录。
 
 部分完整页面夹具需要先编译三千余模块。`source-harness-setup.cjs` 只为编译型 `beforeAll` 设置独立准备预算；业务测试、动作和断言保持原预算。报告同时保留原准备超时、实际冷编译耗时和预算修正后的整文件结果。
 

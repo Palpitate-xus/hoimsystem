@@ -57,6 +57,7 @@ HOIM 医院信息管理系统的使用、开发与部署文档。可按使用场
 
 1. **[编码规范](coding-standards.md)** — Python/Vue/数据库/Git 全规范
 2. **[API 文档](apiDoc.md)** — 核心模块接口的入参、响应、错误码（当前 1,087 个 RBAC 路由方法的角色权限见 [api-rbac-matrix.md](api-rbac-matrix.md)）
+   - **[系统测试报告](validation/2026-12-26-full/README.md)** — [用例与预期](validation/2026-12-26-full/cases.md)、[并发写入](validation/2026-12-26-full/concurrency.md)、[性能复测](validation/2026-12-26-full/performance.md)
    - **[API 测试报告](api-test-report.md)** — 接口测试场景与结果记录
 3. **[数据库文档](databaseDoc.md)** — 核心表字段说明（当前 266 个 ORM 表定义分布于 `fastapi_be/app/models.py`、AI 及住院扩展模型中，以源码与迁移为准）
 4. **[数据字典](data-dictionary.md)** — 状态码、枚举值统一定义

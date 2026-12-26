@@ -347,6 +347,8 @@ The 11 roles define default business qualifications. Role policies and user poli
 
 ## Performance Benchmark
 
+The [December 26, 2026 regression report](doc/validation/2026-12-26-full/README.md) covers 11 roles, six workstations and the hospital agent. It includes [acceptance cases](doc/validation/2026-12-26-full/cases.md), [concurrent writes](doc/validation/2026-12-26-full/concurrency.md) and [latency by endpoint](doc/validation/2026-12-26-full/performance.md).
+
 ### Reproducible PostgreSQL Harness
 
 The benchmark uses an isolated PostgreSQL container, four Gunicorn workers, and an ephemeral data volume. Destructive initialization accepts only a database named `hoimsystem_benchmark` and requires `BENCHMARK_RESET_CONFIRM` to match it. The `smoke`, `small`, `medium`, and `large` profiles scale up to 100,000 patients and 500,000 history rows.

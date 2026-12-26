@@ -1,5 +1,7 @@
 # HIS-OP 前端页面测试与审查报告
 
+2026-12-26 的浏览器实测见[最新回归报告](validation/2026-12-26-full/README.md)和[各岗位逐页清单](validation/2026-12-26-full/role-pages.csv)。下文保留 5 月的静态审查记录。
+
 > **生成时间**：2026-05-18
 > **测试范围**：vue3-new-ui/src/views/ 下 96 个 .vue 文件
 > **前端地址**：http://localhost:8091

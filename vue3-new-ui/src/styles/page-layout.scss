@@ -9,6 +9,8 @@ html body :is(.el-dialog, .el-message-box) {
 html body {
   .el-dialog {
     padding: 0;
+    box-shadow: 0 16px 64px rgb(18 40 68 / 18%);
+    --el-dialog-margin-top: clamp(16px, 8vh, 80px);
     --el-dialog-padding-primary: 0px;
 
     .el-dialog__header {
@@ -22,14 +24,22 @@ html body {
       font-weight: 600;
     }
     .el-dialog__headerbtn {
-      top: 12px;
+      top: 9px;
       right: 12px;
+      width: 36px;
+      height: 36px;
+      border-radius: var(--ui-radius);
+      &:hover {
+        background: var(--el-fill-color-light);
+      }
     }
     .el-dialog__body {
       padding: 24px;
     }
     .el-dialog__footer {
-      padding: 16px 24px;
+      padding: 14px 24px;
+      background: var(--el-fill-color-lighter);
+      border-radius: 0 0 var(--ui-card-radius) var(--ui-card-radius);
       border-top: 1px solid var(--ui-border-soft);
     }
   }
@@ -37,6 +47,11 @@ html body {
   .el-message-box {
     padding: 20px;
   }
+  :is(button, a, [tabindex]):focus-visible {
+    outline: 2px solid var(--el-color-primary);
+    outline-offset: 2px;
+  }
+
   .el-button {
     border-radius: var(--ui-radius);
     font-weight: 500;
@@ -45,12 +60,17 @@ html body {
     min-height: var(--ui-control-height);
   }
   .el-button--small:not(.is-link, .is-text) {
-    min-height: 28px;
+    min-height: 30px;
   }
   .el-input__wrapper,
   .el-select__wrapper {
     box-sizing: border-box;
     border-radius: var(--ui-radius);
+  }
+  :is(.el-input__wrapper.is-focus, .el-select__wrapper.is-focused, .el-textarea__inner:focus) {
+    box-shadow:
+      inset 0 0 0 1px var(--el-color-primary),
+      0 0 0 3px var(--el-color-primary-light-9);
   }
   .el-select:not(.el-select--small, .el-select--large) .el-select__wrapper {
     min-height: var(--ui-control-height);
@@ -63,7 +83,7 @@ html body {
   .el-form-item__label {
     height: var(--ui-control-height);
     line-height: var(--ui-control-height);
-    color: var(--ui-text-secondary);
+    color: var(--el-text-color-regular);
   }
   .el-form--label-top .el-form-item__label {
     height: auto;
@@ -102,13 +122,15 @@ html body {
   }
 
   .page-toolbar {
-    margin-bottom: 20px;
-    padding-bottom: 20px;
-    border-bottom: 1px solid var(--ui-border-soft);
+    margin-bottom: var(--ui-space-4);
 
-    &.no-border {
-      padding-bottom: 0;
-      border-bottom: 0;
+    .page-filter-row > .el-button--primary:not(.is-disabled, .is-loading) {
+      --el-button-bg-color: var(--el-color-primary-light-9);
+      --el-button-text-color: var(--el-color-primary);
+      --el-button-border-color: transparent;
+      --el-button-hover-bg-color: var(--el-color-primary-light-8);
+      --el-button-hover-border-color: var(--el-color-primary-light-7);
+      --el-button-hover-text-color: var(--el-color-primary-dark-2);
     }
     > .page-actions {
       margin-left: auto;
@@ -132,6 +154,18 @@ html body {
     }
   }
 
+  .el-card__header .page-toolbar {
+    margin-bottom: 0;
+  }
+  .create-action::before {
+    content: "";
+    width: 14px;
+    height: 14px;
+    margin-right: 6px;
+    background:
+      linear-gradient(currentColor, currentColor) center / 12px 2px no-repeat,
+      linear-gradient(currentColor, currentColor) center / 2px 12px no-repeat;
+  }
   .page-filter-row {
     flex: 0 0 auto;
   }
@@ -446,7 +480,7 @@ html body .hoim-wrapper .app-main-container {
     margin-bottom: 0;
     border: 1px solid var(--ui-border);
     border-radius: var(--ui-card-radius);
-    box-shadow: none;
+    box-shadow: var(--ui-shadow);
 
     > .el-card__header {
       padding: 16px 20px;
@@ -466,6 +500,7 @@ html body .hoim-wrapper .app-main-container {
     border: 1px solid var(--ui-border);
     border-radius: var(--ui-card-radius);
     background: var(--ui-surface);
+    box-shadow: var(--ui-shadow);
   }
 
   .el-table {
@@ -473,32 +508,76 @@ html body .hoim-wrapper .app-main-container {
     max-width: 100%;
     min-height: var(--page-table-height);
     --el-table-border-color: var(--ui-border-soft);
-    --el-table-header-bg-color: #f8fafc;
+    border-radius: var(--ui-radius);
+    font-variant-numeric: tabular-nums;
+    --el-table-header-bg-color: var(--ui-heading-bg);
+    --el-table-tr-bg-color: var(--ui-surface);
+    --el-table-current-row-bg-color: var(--el-color-primary-light-9);
     --el-table-row-hover-bg-color: var(--el-color-primary-light-9);
 
     .el-table__cell {
-      padding: 10px 0;
+      padding: 11px 0;
     }
     .cell {
-      color: var(--ui-text);
+      color: var(--el-text-color-regular);
       line-height: 22px;
+      font-size: 14px;
+    }
+    &.el-table--small .cell {
       font-size: 13px;
+    }
+    .el-table__row > td:first-child .cell {
+      font-weight: 500;
+      color: var(--ui-text);
+    }
+    .el-table__row.current-row > td:first-child {
+      box-shadow: inset 3px 0 var(--el-color-primary);
     }
     .cell:has(> .el-button) {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 8px;
+      gap: 4px;
+    }
+    td.el-table__cell:has(.cell > .el-button--small) {
+      padding: 8px 0;
+    }
+    .cell > .el-button--small:not(.is-link, .is-text, .is-circle) {
+      padding: 6px 9px;
+      border-radius: 6px;
+      font-size: 13px;
+      --el-button-text-color: var(--el-color-primary);
+      --el-button-bg-color: var(--el-color-primary-light-9);
+      --el-button-border-color: transparent;
+      --el-button-hover-text-color: var(--el-color-primary-dark-2);
+      --el-button-hover-bg-color: var(--el-color-primary-light-8);
+      --el-button-hover-border-color: transparent;
+
+      @each $tone in success, warning, danger, info {
+        &.el-button--#{$tone} {
+          --el-button-text-color: var(--el-color-#{$tone});
+          --el-button-bg-color: var(--el-color-#{$tone}-light-9);
+          --el-button-hover-text-color: var(--el-color-#{$tone});
+          --el-button-hover-bg-color: var(--el-color-#{$tone}-light-8);
+        }
+      }
+      &.is-disabled {
+        color: var(--el-disabled-text-color);
+        background: var(--el-disabled-bg-color);
+        border-color: transparent;
+      }
     }
     .cell > .el-button + .el-button {
       margin-left: 0;
     }
 
     th.el-table__cell {
-      background: #f8fafc;
+      padding: 9px 0;
+      background: var(--ui-heading-bg);
       .cell {
         color: var(--ui-text-secondary);
-        font-weight: 500;
+        font-size: 13px;
+        font-weight: 600;
       }
     }
 
@@ -510,7 +589,7 @@ html body .hoim-wrapper .app-main-container {
       gap: 16px;
       min-height: var(--page-empty-height);
       padding: 30px 16px;
-      background: #fcfdff;
+      background: var(--ui-surface);
     }
 
     .el-table__empty-block::before {
@@ -524,8 +603,8 @@ html body .hoim-wrapper .app-main-container {
     .el-table__empty-text {
       width: auto;
       max-width: 100%;
-      color: var(--ui-text-muted);
-      font-size: 13px;
+      color: var(--ui-text-secondary);
+      font-size: 14px;
       line-height: 1.6;
       overflow-wrap: anywhere;
     }
@@ -537,17 +616,20 @@ html body .hoim-wrapper .app-main-container {
     justify-content: flex-end;
     gap: 8px;
     min-width: 0;
-    margin: 20px 0 0;
+    margin: 0;
     padding: 16px 0 0;
-    border-top: 1px solid #edf1f6;
+    font-variant-numeric: tabular-nums;
+    :is(.el-pager li, .btn-next, .btn-prev) {
+      border-radius: var(--ui-radius);
+    }
+    .el-pager li.is-active {
+      color: var(--el-color-primary);
+      background: var(--el-color-primary-light-9);
+    }
   }
 
   .pagination-wrapper {
     margin-top: auto;
-  }
-  .el-table + .pagination-wrapper {
-    margin-top: auto;
-    padding-top: 20px;
   }
 
   .el-tabs {
@@ -561,10 +643,14 @@ html body .hoim-wrapper .app-main-container {
     min-width: 0;
   }
   .el-tabs__nav-wrap::after {
-    background-color: #edf1f6;
+    height: 1px;
+    background-color: var(--ui-border-soft);
   }
   .el-tabs__item {
-    color: #77869b;
+    color: var(--ui-text-secondary);
+    &:hover {
+      color: var(--el-color-primary);
+    }
   }
   .el-tabs__item.is-active {
     color: var(--el-color-primary);
@@ -611,19 +697,37 @@ html body .hoim-wrapper .app-main-container {
     align-items: center;
     justify-content: center;
     min-height: var(--page-empty-height);
-    color: #8290a3;
+    color: var(--ui-text-secondary);
 
     > .el-card__body {
       justify-content: center;
     }
   }
 
+  .workspace-empty .el-empty__image:has(> svg) {
+    width: 88px !important;
+    height: 88px;
+    background: url("~@/assets/empty-records.svg") center / contain no-repeat;
+    > svg {
+      display: none;
+    }
+  }
   .el-empty__description p {
-    color: #8290a3;
+    color: var(--ui-text-secondary);
     line-height: 1.7;
   }
 
   .workspace-sidebar {
+    .page-filter-row {
+      margin-bottom: var(--ui-space-3);
+      .el-input__wrapper {
+        min-height: var(--ui-control-height);
+        font-size: 14px;
+      }
+    }
+    .el-table__row {
+      cursor: pointer;
+    }
     --page-table-height: 280px;
     --page-empty-height: 230px;
     --page-empty-image: 60px;
@@ -675,7 +779,13 @@ html body .hoim-wrapper .app-main-container {
     .page-toolbar {
       gap: 10px;
       margin-bottom: 16px;
-      padding-bottom: 16px;
+      > .page-actions {
+        flex: 1 1 100%;
+        gap: 8px;
+        > .el-button {
+          flex: 1 0 auto;
+        }
+      }
 
       > :is(.el-input, .el-select, .el-date-editor) {
         flex: 1 1 180px;
@@ -701,7 +811,13 @@ html body .hoim-wrapper .app-main-container {
       gap: 12px;
     }
     .el-pagination {
-      justify-content: flex-start;
+      justify-content: center;
+      gap: 6px;
+      .el-pagination__total,
+      .el-pagination__sizes,
+      .el-pagination__jump {
+        margin: 0;
+      }
     }
     .page-split-workspace {
       row-gap: 14px;

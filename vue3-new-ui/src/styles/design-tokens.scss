@@ -1,12 +1,14 @@
 :root {
   color-scheme: light;
-  --ui-canvas: #f5f7fb;
+  --ui-canvas: #f2f5fa;
   --ui-surface: #fff;
-  --ui-text: #24364b;
-  --ui-text-secondary: #65758b;
-  --ui-text-muted: #8995a7;
-  --ui-border: #e2e8f0;
-  --ui-border-soft: #edf1f6;
+  --ui-text: #182b45;
+  --ui-text-secondary: #536780;
+  --ui-text-muted: #718198;
+  --ui-border: #dce4ee;
+  --ui-border-soft: #e9eef5;
+  --ui-heading-bg: #f3f6fa;
+  --ui-shadow: 0 2px 5px rgb(37 56 87 / 4%);
   --ui-radius: 8px;
   --ui-card-radius: 12px;
   --ui-control-height: 36px;
@@ -16,28 +18,31 @@
   --ui-space-4: 16px;
   --ui-space-5: 20px;
   --ui-space-6: 24px;
-  --el-color-primary: #3974d8;
-  --el-color-primary-dark-2: #2c5db0;
-  --el-color-primary-light-3: #749ee4;
+  --el-color-primary: #2463cf;
+  --el-color-primary-dark-2: #1952b0;
+  --el-color-primary-light-3: #3d73d6;
   --el-color-primary-light-5: #9cbaeb;
   --el-color-primary-light-7: #c4d5f3;
   --el-color-primary-light-8: #d7e3f7;
-  --el-color-primary-light-9: #ebf1fb;
-  --el-color-success: #18956f;
+  --el-color-primary-light-9: #edf4ff;
+  --el-color-success: #087c5e;
   --el-color-success-light-9: #edf8f3;
-  --el-color-warning: #c68a28;
+  --el-color-warning: #a46410;
   --el-color-warning-light-9: #fcf6eb;
-  --el-color-danger: #dc5261;
+  --el-color-danger: #c23e50;
   --el-color-danger-light-9: #fdf0f2;
   --el-color-error: var(--el-color-danger);
-  --el-color-info: #7c899b;
+  --el-color-info: #596b83;
   --el-color-info-light-9: #f3f5f8;
   --el-text-color-primary: var(--ui-text);
-  --el-text-color-regular: #4c5d73;
+  --el-text-color-regular: #344963;
   --el-text-color-secondary: var(--ui-text-secondary);
   --el-text-color-placeholder: var(--ui-text-muted);
   --el-border-color: var(--ui-border);
   --el-border-color-light: var(--ui-border-soft);
+  --el-border-color-lighter: var(--ui-border-soft);
+  --el-fill-color-light: #f5f8fc;
+  --el-mask-color: rgb(15 31 53 / 42%);
   --el-border-radius-base: var(--ui-radius);
   --el-component-size: var(--ui-control-height);
   --el-font-family:
@@ -45,7 +50,7 @@
 }
 
 body.hoim-theme-green {
-  --el-color-primary: #16856c;
+  --el-color-primary: #087760;
   --el-color-primary-dark-2: #106852;
   --el-color-primary-light-3: #5ca993;
   --el-color-primary-light-5: #8ac2b5;
@@ -55,7 +60,7 @@ body.hoim-theme-green {
 }
 
 body.hoim-theme-glory {
-  --el-color-primary: #7561bb;
+  --el-color-primary: #6652ad;
   --el-color-primary-dark-2: #5a4995;
   --el-color-primary-light-3: #9e91cf;
   --el-color-primary-light-5: #bab0dd;

@@ -36,19 +36,19 @@ $base: ".vab";
 
 @mixin base-scrollbar {
   &::-webkit-scrollbar {
-    width: 13px;
-    height: 13px;
+    width: 10px;
+    height: 10px;
   }
 
   &::-webkit-scrollbar-thumb {
-    background-color: rgba(0, 0, 0, 0.4);
+    background-color: #c1ccdb;
     background-clip: padding-box;
-    border: 3px solid transparent;
+    border: 2px solid transparent;
     border-radius: 7px;
   }
 
   &::-webkit-scrollbar-thumb:hover {
-    background-color: rgba(0, 0, 0, 0.5);
+    background-color: #95a6bd;
   }
 
   &::-webkit-scrollbar-track {
@@ -101,10 +101,6 @@ html {
         @include base-scrollbar;
 
         > .app-main-height {
-          * {
-            transition: none;
-          }
-
           box-sizing: border-box;
           padding: 0;
           background: transparent;
@@ -151,34 +147,6 @@ html {
             line-height: 26px;
           }
         }
-      }
-    }
-  }
-
-  .side-container {
-    .el-menu--collapse {
-      .el-menu-item,
-      .el-sub-menu {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-      }
-    }
-    .el-menu-item,
-    .el-sub-menu > .el-sub-menu__title {
-      * {
-        box-sizing: border-box;
-      }
-      box-sizing: border-box;
-      margin: 7px;
-      border-radius: 5px !important;
-
-      &:hover {
-        border-radius: 5px !important;
-      }
-
-      &.is-active {
-        background: $base-color-default !important;
       }
     }
   }

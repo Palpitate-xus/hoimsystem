@@ -38,6 +38,7 @@ for (const width of [1440, 390]) {
       await expect(panel.getByRole('heading', { name: scenario.heading, exact: true })).toBeVisible();
       await expect(panel.getByRole('button', { name: scenario.submit, exact: true })).toBeVisible();
       await expect(panel.getByRole('link', { name: scenario.link, exact: true })).toBeVisible();
+      await page.evaluate(async () => { await document.fonts.ready; });
       const before = await panel.boundingBox();
       expect(before.x).toBeGreaterThanOrEqual(0);
       expect(before.x + before.width).toBeLessThanOrEqual(width);
@@ -87,7 +88,7 @@ for (const width of [1440, 390]) {
         expect(new URL(await image.getAttribute('src'), server.origin).origin).toBe(server.origin);
         await image.evaluate(async node => { await node.decode(); if (!node.naturalWidth || !node.naturalHeight) throw Error('Image failed to render'); });
       }
-      await page.waitForLoadState('networkidle');
+      await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
       for (const [kind, values] of Object.entries(state)) expect(values, kind).toEqual([]);
       await info.attach('auth-panel-measurements', { body: JSON.stringify({ width, scenario, panel: before, controls, state }), contentType: 'application/json' });

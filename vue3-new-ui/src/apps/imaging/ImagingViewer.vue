@@ -211,6 +211,10 @@ async function openSource(load) {
       return;
     }
     if (!result) return;
+    if (result.pixels) {
+      result.autoWindow = automaticImageWindow(result.pixels, result.metadata);
+      if (!result.autoWindow) throw new Error("原图没有有效灰阶像素");
+    }
     source.value = result;
     await nextTick();
     if (current !== revision) return;
@@ -316,13 +320,11 @@ function paint() {
 
 function chooseWindow() {
   if (choice.value === "manual") return;
-  const { metadata, pixels } = source.value;
-  const preset =
+  const { metadata, autoWindow } = source.value;
+  level.value =
     choice.value === "auto"
-      ? automaticImageWindow(pixels, metadata)
+      ? autoWindow
       : { ...metadata.window_presets[choice.value], function: metadata.voi_lut_function };
-  if (!preset) throw new Error("原图没有有效灰阶像素");
-  level.value = preset;
   paint();
 }
 function changeLevel(key, event) {

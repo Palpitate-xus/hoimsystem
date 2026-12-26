@@ -28,6 +28,7 @@ test("local reader rejects unsupported syntax, duplicate tags, multi-frame, LUTs
   const { localDicom } = await parser;
   for (const item of [
     dicom({ frames: 2 }),
+    dicom({ extra: [[0x00409096, "SQ", ""]] }),
     dicom({ syntax: "1.2.840.10008.1.2.4.50" }),
     dicom({ extra: [[0x00280010, "US", 1]] }),
     dicom({ extra: [[0x00283010, "SQ", ""]] }),

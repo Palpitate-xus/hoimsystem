@@ -8,7 +8,11 @@ import { validateImageMetadata } from "../../utils/aiImagePixels.js";
 const IMPLICIT = "1.2.840.10008.1.2";
 const EXPLICIT = "1.2.840.10008.1.2.1";
 const LONG_VR = new Set("OB OD OF OL OV OW SQ SV UC UN UR UT UV".split(" "));
-const UNSUPPORTED_LUT = new Set([0x00283000, 0x00283010, 0x20500010]);
+// Match the server's unsupported pixel transforms and floating point data.
+const UNSUPPORTED_TAGS = new Set([
+  0x00283000, 0x00283010, 0x20500010, 0x00409096, 0x00281101, 0x00281102, 0x00281103, 0x7fe00008,
+  0x7fe00009,
+]);
 const PIXEL_DATA = 0x7fe00010;
 export const FILE_LIMIT = 40 * 1024 * 1024;
 
@@ -32,7 +36,7 @@ function scan(view) {
     const group = view.getUint16(offset, true);
     const tag = group * 65536 + view.getUint16(offset + 2, true);
     requireValue((group === 2 || syntax) && group !== 0xfffe && !elements.has(tag));
-    requireValue(!UNSUPPORTED_LUT.has(tag), "带查找表的影像请使用 PACS 调阅");
+    requireValue(!UNSUPPORTED_TAGS.has(tag), "该影像的像素格式或变换需要 PACS 调阅");
     let length;
     if (group === 2 || syntax === EXPLICIT) {
       const vr = ascii(offset + 4, 2);

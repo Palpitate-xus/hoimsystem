@@ -55,16 +55,18 @@ async def test_current_orders_filter_precedes_pagination(async_client, db_sessio
     db_session.add(admission)
     db_session.flush()
     for i, state in enumerate([4, 3, 2, 1, 0]):
-        db_session.add(InpatientOrder(
-            order_id=f"station-order-{i}",
-            admission_id=admission.admission_id,
-            patient_id=patient_id,
-            doctor_id=doctor_id,
-            category="nursing",
-            status=state,
-            start_time=now,
-            create_time=now,
-        ))
+        db_session.add(
+            InpatientOrder(
+                order_id=f"station-order-{i}",
+                admission_id=admission.admission_id,
+                patient_id=patient_id,
+                doctor_id=doctor_id,
+                category="nursing",
+                status=state,
+                start_time=now,
+                create_time=now,
+            )
+        )
     db_session.commit()
     params = {"admission_id": admission.admission_id, "page_size": 2, "active_only": True}
     headers = auth_headers(seed_data["doctor_user"].username)

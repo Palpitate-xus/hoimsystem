@@ -211,7 +211,7 @@ LLM 任务按认证、限流、服务故障和响应格式等原因显示处理�
 
 搜索、分页、权限与患者上下文的执行结果见[搜索验证](doc/validation/2026-11-16-search.md)。
 
-<img src="doc_assets/assistant-search.png" width="720" alt="在病历助手中搜索 AI 功能">
+<img src="doc_assets/assistant-search.png" width="534" alt="在病历助手中搜索 AI 功能">
 
 | 入口 | 用途 |
 | --- | --- |
@@ -627,6 +627,16 @@ docker compose down -v
 以下截图采用演示数据。
 
 ![运营驾驶舱](doc_assets/ui-workspace.png)
+
+[临床工作站](doc/hospital-apps.md)
+
+| 门诊医师 | 住院医师 | 病区护士 |
+|:---:|:---:|:---:|
+| ![门诊医师](doc_assets/station-outpatient.png) | ![住院医师](doc_assets/station-inpatient.png) | ![病区护士](doc_assets/station-nursing-board.png) |
+
+| 影像 | 检验 | 药师 |
+|:---:|:---:|:---:|
+| ![影像](doc_assets/station-imaging.png) | ![检验](doc_assets/station-laboratory.png) | ![药师](doc_assets/station-pharmacy.png) |
 
 ![医生管理](doc_assets/ui-doctors.png)
 

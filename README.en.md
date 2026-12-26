@@ -394,7 +394,21 @@ The screenshots use sample data.
 
 ![Operations cockpit](doc_assets/ui-workspace.png)
 
+[Clinical workstations](doc/hospital-apps.md)
+
+| Outpatient | Inpatient | Ward nursing |
+|:---:|:---:|:---:|
+| ![Outpatient](doc_assets/station-outpatient.png) | ![Inpatient](doc_assets/station-inpatient.png) | ![Ward nursing](doc_assets/station-nursing-board.png) |
+
+| Imaging | Laboratory | Pharmacy |
+|:---:|:---:|:---:|
+| ![Imaging](doc_assets/station-imaging.png) | ![Laboratory](doc_assets/station-laboratory.png) | ![Pharmacy](doc_assets/station-pharmacy.png) |
+
 ![Doctor directory](doc_assets/ui-doctors.png)
+
+| AI assistant for the selected record | Mobile assistant |
+|:---:|:---:|
+| <img src="doc_assets/assistant-record.png" width="760" alt="Assistant linked to the selected visit"> | <img src="doc_assets/assistant-record-mobile.png" width="260" alt="Record review on mobile"> |
 
 | Mobile list | Empty list | Login |
 |:---:|:---:|:---:|

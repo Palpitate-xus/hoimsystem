@@ -376,11 +376,11 @@ module.exports = {
           reuseExistingChunk: true,
           priority: 15,
         },
-        // This exact shared header and its SFC style were repeated in 121 lazy
-        // chunks. Keep one copy without changing pages or global split limits.
-        pageHeaderShared: {
-          name: "page-header-shared",
-          test: /[\\/]src[\\/]components[\\/]VabPageHeader[\\/]index\.vue(?:\?.*)?$/,
+        // Both list controls are below the default split threshold. Load
+        // them once on demand across the lazy business pages.
+        listControlsShared: {
+          name: "list-controls-shared",
+          test: /[\\/]src[\\/]components[\\/](?:PageSearch|RecordTable)\.vue(?:\?.*)?$/,
           chunks: "async",
           minChunks: 2,
           minSize: 0,

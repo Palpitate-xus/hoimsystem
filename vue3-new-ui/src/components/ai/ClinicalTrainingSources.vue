@@ -116,7 +116,14 @@
                 type="textarea"
                 :rows="6"
                 aria-label="完整合成情景"
-            /></el-form-item>
+              />
+              <OriginalTextImport
+                :disabled="v.busy"
+                :current-value="v.form.body.scenario_text"
+                @busy-change="importing = $event"
+                @import="v.form.body.scenario_text = $event"
+              />
+            </el-form-item>
             <el-button
               :disabled="v.form.body.learning_objectives.length >= 32"
               @click="v.form.body.learning_objectives.push('')"
@@ -215,7 +222,7 @@
           <el-form-item v-else label="本次明确撤回理由"
             ><el-input v-model="v.form.body.reason" aria-label="本次明确撤回理由" type="textarea"
           /></el-form-item>
-          <el-button :disabled="!v.formValid" :loading="v.busy" @click="v.save"
+          <el-button :disabled="importing || !v.formValid" :loading="v.busy" @click="v.save"
             >提交明确培训来源操作</el-button
           ><el-button @click="v.closeForm">关闭并清除本次草稿</el-button>
         </el-form></template
@@ -224,8 +231,11 @@
   </section>
 </template>
 <script setup>
-import { reactive } from "vue";
+import { reactive, ref } from "vue";
+import OriginalTextImport from "./OriginalTextImport.vue";
+
 import { useClinicalTrainingSources } from "./useClinicalTrainingSources";
+const importing = ref(false);
 const props = defineProps({
     active: { type: Boolean, default: true },
     governance: { type: Boolean, default: true },

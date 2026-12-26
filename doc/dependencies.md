@@ -1,6 +1,6 @@
 # 依赖与镜像维护
 
-应用使用 Python 3.12 与 Node.js 24 构建。Python、npm 和容器系统软件包分别审计，升级清单与执行结果见 [2026-10-29 依赖升级验证](validation/2026-10-29-dependency-refresh.md)。
+后端使用 Python 3.12，前端使用 Node.js 24 和 npm，院内 Agent 使用独立的 uv 锁文件。应用和镜像分开审计。
 
 ## 可复现安装
 
@@ -44,7 +44,7 @@ docker run --rm --network none \
   python scripts/smoke_audio_runtime.py --fixtures /fixtures
 ```
 
-容器层使用 Grype 单独扫描，并保存原始结果；不隐藏发行版未修复项，也不把跨 Python 分支的 CPE 匹配直接当作已修复。本轮更新与残留项见 [依赖、体验与持续负载验证](validation/2026-10-28-optimization.md)。
+容器层使用 Grype 单独扫描，保存镜像摘要、扫描时间、软件包来源和修复版本。
 
 ## 更新与发布
 

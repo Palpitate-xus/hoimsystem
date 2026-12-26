@@ -89,7 +89,7 @@ PAYMENT_OUTBOUND_URL=https://payment.example.com/hoims/events
 
 ## 实时院内事件
 
-浏览器通过 `GET /api/events/stream` 建立 SSE 长连接，`accesstoken` 放在请求头中，不放入查询字符串。事件包含受众角色/用户 ID，服务端在发送前再次过滤；Redis 用于跨 worker 广播并保留最近 500 条供断线续传。Nginx 必须关闭该路径的代理缓冲，配置见 [部署文档](deployDoc.md)。实时事件只用于界面刷新提示，不能替代数据库事务或外部系统发件箱。
+浏览器通过 `GET /api/events/stream` 建立 SSE 长连接，`accesstoken` 放在请求头中，不放入查询字符串。事件包含受众角色/用户 ID，服务端在发送前再次过滤；Redis 用于跨 worker 广播并保留最近 500 条供断线续传。Nginx 必须关闭该路径的代理缓冲，配置见 [部署文档](installation-guide.md)。实时事件只用于界面刷新提示，不能替代数据库事务或外部系统发件箱。
 
 ## 厂商联调前检查
 

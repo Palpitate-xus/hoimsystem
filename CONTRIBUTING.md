@@ -4,42 +4,9 @@
 
 ## 一、开发环境准备
 
-### 1.1 Fork 与克隆
+按[开发指南](doc/dev-setup.md)安装锁定依赖、迁移开发库并启动前后端。要用合成数据查看六个工作站或模拟模型，请使用[演示环境](doc/local-preview.md)。
 
-```bash
-# Fork 本仓库到您的 GitHub 账号，然后克隆
-
-git clone https://github.com/YOUR_USERNAME/hoimsystem.git
-cd hoimsystem
-
-# 添加上游仓库
-git remote add upstream https://github.com/Palpitate-xus/hoimsystem.git
-```
-
-### 1.2 启动后端
-
-```bash
-cd fastapi_be
-python3.12 -m venv .venv
-source .venv/bin/activate
-python -m pip install --require-hashes -r requirements-build.lock
-python -m pip install --require-hashes -r requirements.lock
-
-# 启动开发服务器
-uvicorn app.main:app --reload --port 8000
-```
-
-### 1.3 启动前端
-
-```bash
-cd vue3-new-ui
-npm ci --legacy-peer-deps
-npm run serve:rspack
-```
-
-访问 http://localhost:8091 即可进入系统。
-
----
+提交前在仓库根目录运行 `python scripts/check_docs.py`。数据库字段、AI 目录、权限或前端样式有变化时，同步[生成文件](doc/release-process.md#文档与生成文件)。运行对应的[回归测试](doc/testing.md)。
 
 ## 二、代码规范
 

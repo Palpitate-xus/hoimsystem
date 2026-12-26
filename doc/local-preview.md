@@ -113,4 +113,4 @@ ssh -L 51891:127.0.0.1:51891 用户名@开发机
 
 ## 验证记录
 
-[系统回归与性能](validation/2026-12-26-full/README.md) · [工作站与影像](validation/2026-12-26-ui-performance.md) · [MCP 联调](validation/2026-12-26-mcp.md) · [早期 Compose 验证](validation/2026-10-28-preview.md)
+[系统回归与性能](validation/2026-12-26-full/README.md) · [工作站与影像](validation/2026-12-26-ui-performance.md) · [MCP 联调](validation/2026-12-26-mcp.md)

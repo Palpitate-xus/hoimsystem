@@ -36,7 +36,7 @@ python fastapi_be/scripts/lock_dependencies.py
 python fastapi_be/scripts/audit_dependencies.py --output dependency-audit
 ```
 
-输出目录须为新目录。发现 GitHub 告警时，记录包名、依赖文件路径、GHSA/CVE 与受影响版本，再对照默认分支及当前锁文件定位。2026-10-29 的本地与远端依赖对照、PyPI/OSV/npm 结果见[审计记录](doc/validation/2026-10-29-dependabot.md)。
+输出目录须为新目录。发现 GitHub 告警时，记录包名、依赖文件路径、GHSA/CVE 与受影响版本，再对照默认分支及当前锁文件定位。在[依赖维护](doc/dependencies.md)中查看升级与复核步骤。
 
 ### 2. 安全配置检查清单
 

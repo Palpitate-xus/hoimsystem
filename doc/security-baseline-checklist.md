@@ -2,6 +2,8 @@
 
 本清单用于整理代码和开发环境中已经具备的证据，不能替代具有资质机构的等保测评、渗透测试或医院信息安全管理制度评审。
 
+[生产核查](security-launch-checklist.md) · [岗位与数据权限](permission-management.md) · [工作站授权验证](validation/2026-12-26-station-sites.md) · [Agent 联调](validation/2026-12-26-mcp.md)
+
 ## 已有代码证据
 
 | 控制域 | 本地证据 | 状态 |

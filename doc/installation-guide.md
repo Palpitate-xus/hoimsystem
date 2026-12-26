@@ -1,6 +1,6 @@
 # HOIM 系统安装部署手册
 
-适用版本 2.2.0 · 2026-12-24 · 系统实施与运维人员
+适用版本 2.2.0 · 系统实施与运维人员
 
 [软件说明书](software-manual.md) · [安全上线清单](security-launch-checklist.md) · [AI 服务配置](ai-admin-quickstart.md) · [本地演示](local-preview.md)
 
@@ -56,7 +56,7 @@ docker compose version   # 确认 v2
 ### 3.1 获取代码
 
 ```bash
-git clone <仓库地址> /opt/hoimsystem
+git clone https://github.com/Palpitate-xus/hoimsystem.git /opt/hoimsystem
 cd /opt/hoimsystem
 ```
 
@@ -168,14 +168,17 @@ curl -fsS http://127.0.0.1:8000/health/live
 curl -fsS http://127.0.0.1:8000/health/ready
 
 # 前端可访问
-curl -sI http://<服务器IP>/ | head -1
+curl -fsSI http://127.0.0.1/ | head -1
+for site in outpatient inpatient nursing imaging laboratory pharmacy; do
+  curl -fsS "http://127.0.0.1/apps/$site/" | grep -o '<title>[^<]*</title>'
+done
 
 # 迁移版本与指标
 docker compose exec backend alembic current
 curl -fsS http://127.0.0.1:8000/metrics | head
 ```
 
-功能冒烟：浏览器打开 `http://<服务器IP>`，用刚创建的管理员登录，依次点开“医生管理/挂号/报表”确认无 500。
+按[岗位与站点](hospital-apps.md#选择工作站)分别登录。核对独立网址、登录状态、列表、交班和退出联动。用无权限账号直接打开同一地址验证拦截。院内 Agent 作为独立进程按[接入手册](../hospital_agent/README.md)部署。
 
 ---
 

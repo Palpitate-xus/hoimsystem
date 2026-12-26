@@ -12,7 +12,10 @@ test('manual actual catalog full read and select rechecks Source without retaini
  const state=await openDrugLabel(page,harness,{phase:'reviewed',scope:{pharmaceuticalId:sku}});await page.getByRole('button',{name:'打开说明书来源目录'}).click();await inspect(page);await page.getByRole('button',{name:'显式展开完整说明书'}).click();await expect(page.getByLabel('完整说明书原文',{exact:true})).toBeVisible();await page.getByRole('button',{name:'明确选择本件来源'}).click();await expect(page.getByRole('status').filter({hasText:'已明确选择目录'})).toBeVisible();await expect(page.getByLabel('本次说明书来源目录',{exact:true})).toHaveCount(0);await expect(page.getByLabel('完整说明书原文',{exact:true})).toHaveCount(0);expect(state.calls.filter(v=>v.path.endsWith('/'+id))).toHaveLength(2);expect(state.errors).toEqual([]);
 });
 for(const value of [null,{}])test(`no initial reference ${JSON.stringify(value)} never selects first source`,async({page})=>{
- const state=await openDrugLabel(page,harness,{phase:'reviewed',scope:{initialReferences:value}});await page.getByRole('button',{name:'打开说明书来源目录'}).click();await expect(page.getByText('尚未选择药品；不会自动选取第一项。')).toBeVisible();await unavailable(page);expect(state.calls.some(v=>v.path.endsWith('/'+id))).toBe(false);
+ const state=await openDrugLabel(page,harness,{phase:'reviewed',scope:{initialReferences:value}});await page.getByRole('button',{name:'打开说明书来源目录'}).click();await expect(page.getByRole('combobox',{name:'明确选择目录药品',exact:true})).toBeEnabled();
+ await expect(page.getByText('从真实目录明确选择药品',{exact:true})).toBeVisible();
+ await expect(page.getByText(/^本项比较：/)).toHaveCount(0);
+ await unavailable(page);expect(state.calls.some(v=>v.path.endsWith('/'+id))).toBe(false);
 });
 for(const value of [{drug_label_source_binding_id:null},{drug_label_source_binding_id:id,document_original_id:id},{drug_label_source_binding_id:1},{drug_label_source_binding_id:id.toUpperCase()}])test(`invalid exact reference ${JSON.stringify(value)} stays closed`,async({page})=>{
  const state=await openDrugLabel(page,harness,{phase:'reviewed',scope:{initialReferences:value}});await expect(page.getByRole('alert').filter({hasText:'来源引用或实际目录药品范围无效'})).toBeVisible();await unavailable(page);expect(state.calls).toHaveLength(0);

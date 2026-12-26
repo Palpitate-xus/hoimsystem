@@ -101,12 +101,12 @@ test("迟到冻结响应不覆盖新声明，撤销响应不覆盖另一个冻�
 test("预测限定7/14天与冻结来源，超级管理员补充JSON也不能覆盖数值口径", async ({ page }) => {
   const state = await session(page); const drawer = await business(page); await sourceOption(page);
   await expect(drawer.getByRole("button", { name: "生成辅助建议", exact: true })).toBeEnabled(); await expect(drawer).toContainText("自历史末日次日起算：2024-04-22");
-  await drawer.getByText("联调与预览选项", { exact: true }).click(); await drawer.getByPlaceholder("可选：专用适配器的结构化输入 JSON，由服务契约规定", { exact: true }).fill(JSON.stringify({ forecast_series_id: b.series_id, horizon_days: 100, timezone: "UTC", observations: [{ value: 99999 }], target: "clinical_risk" }));
+  await drawer.getByText("管理员预览", { exact: true }).click(); await drawer.getByPlaceholder("可选：结构化输入 JSON", { exact: true }).fill(JSON.stringify({ forecast_series_id: b.series_id, horizon_days: 100, timezone: "UTC", observations: [{ value: 99999 }], target: "clinical_risk" }));
   await select(page, "外推跨度", "14天"); await expect(drawer.getByRole("button", { name: "生成辅助建议", exact: true })).toBeEnabled(); await drawer.getByRole("button", { name: "查看本次运营资料", exact: true }).click();
   const preview = page.getByRole("dialog", { name: "本次提供给 AI 的运营资料", exact: true }); await expect(preview).toContainText(a.source_id); await preview.getByText("查看原始冻结历史", { exact: true }).click(); await expect(preview.getByLabel("原始冻结历史", { exact: true }).locator("tbody tr").first()).toContainText("0"); await preview.locator(".el-dialog__headerbtn").click();
   await drawer.getByRole("button", { name: "生成辅助建议", exact: true }).click(); await expect.poll(() => state.runs.length).toBe(1);
   expect(state.runs[0].input).toEqual({ forecast_series_id: a.series_id, horizon_days: 14, question: "" }); expect(state.contexts.at(-1).input).toEqual(state.runs[0].input);
-  const output = drawer.getByLabel("AI任务结果", { exact: true }); await expect(output).toContainText("392 个"); await expect(output).toContainText("41 个不同目标日期"); await expect(output).toContainText("并非当时可得数据回放"); await expect(output).toContainText("不保证未来90%覆盖"); await expect(output).toContainText("94.5"); const expectedWape = (fixture.analyses[`${a.series_id}:14`].backtest.primary_metrics.wape * 100).toFixed(2) + "%"; await expect(output.getByLabel("回测算法与误差分母", { exact: true })).toContainText(expectedWape); expect(state.writes).toEqual([]);
+  const output = drawer.getByLabel("AI任务结果", { exact: true }); await expect(output).toContainText("392 个"); await expect(output).toContainText("41 个不同目标日期"); await expect(output).toContainText("当前快照的回溯评估"); await expect(output).toContainText("经验区间回溯覆盖"); await expect(output).toContainText("94.5"); const expectedWape = (fixture.analyses[`${a.series_id}:14`].backtest.primary_metrics.wape * 100).toFixed(2) + "%"; await expect(output.getByLabel("回测算法与误差分母", { exact: true })).toContainText(expectedWape); expect(state.writes).toEqual([]);
 });
 
 test("零历史的WAPE和MASE不可计算，真实0预测与196/34回测分母保留", async ({ page }) => {
@@ -116,7 +116,7 @@ test("零历史的WAPE和MASE不可计算，真实0预测与196/34回测分母�
 
 test("切换来源后迟到原资料不恢复旧选择，角色变动清除旧来源", async ({ page }) => {
   const state = await session(page, { holdContext: true }); const drawer = await business(page); await sourceOption(page); await expect.poll(() => !!state.releaseContext).toBe(true); await sourceOption(page, b); await expect(drawer.getByRole("button", { name: "生成辅助建议", exact: true })).toBeEnabled(); state.releaseContext(); await expect.poll(() => state.completed.includes(`context:${a.series_id}`)).toBe(true); await expect(drawer).toContainText(b.source_id); await expect(drawer).not.toContainText(a.source_id);
-  await page.evaluate(() => document.querySelector("#hoim").__vue_app__.config.globalProperties.$store.commit("user/setPermissions", ["patient"])); await expect(drawer).not.toContainText(b.content_hash); await expect(drawer.getByRole("button", { name: "生成辅助建议", exact: true })).toBeDisabled(); expect(state.runs).toEqual([]);
+  await page.evaluate(() => document.querySelector("#hoim").__vue_app__.config.globalProperties.$store.commit("user/setPermissions", ["patient"])); await expect(drawer).toBeHidden(); await expect(page.locator("body")).not.toContainText(b.content_hash); await expect(page.getByRole("button", { name: "生成辅助建议", exact: true })).toHaveCount(0); expect(state.runs).toEqual([]);
 });
 
 test("错误预测clock绑定不替换原依据标识或显示预测数值", async ({ page }) => {

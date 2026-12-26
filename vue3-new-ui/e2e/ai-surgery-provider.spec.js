@@ -1,11 +1,33 @@
 const {test,expect}=require('@playwright/test'),{startSurgeryHarness}=require('./fixtures/surgery-source-harness.cjs'),{providers:P,openSurgery}=require('./fixtures/surgery-source-ui.cjs');
 let harness;test.beforeAll(async()=>harness=await startSurgeryHarness());test.afterAll(async()=>harness?.close());
-for(const[name,item]of Object.entries(P.cases))test(`实际JWT/ASGI ${name} metadata核四core与政策，只报告声明不执行预约`,async({page})=>{
- const response=item.response,state=await openSurgery(page,harness,{mode:'provider',response}),d=response.data,dialog=page.getByRole('dialog',{name:'本地手术候选优化服务核对',exact:true});
- await expect(dialog).toContainText(d.capabilities.runtime_digest);await expect(dialog).toContainText(d.capabilities.timezone_database_digest);await expect(dialog).toContainText('平台仅鉴权 GET 服务 /capabilities');await expect(dialog).toContainText('不自动预约');
- for(const issue of d.issues)await expect(dialog).toContainText(issue);
- expect(state.writes).toEqual([{method:'POST',path:`/api/ai/admin/providers/${d.provider_id}/surgery-capabilities`,body:{expected_revision:d.provider_revision}}]);expect(state.errors).toEqual([]);
-});
+for (const [name, item] of Object.entries(P.cases))
+  test(`实际JWT/ASGI ${name} metadata核四core与政策，只报告声明不执行预约`, async ({ page }) => {
+    const response = item.response,
+      state = await openSurgery(page, harness, { mode: "provider", response }),
+      d = response.data,
+      dialog = page.getByRole("dialog", { name: "本地手术候选优化服务核对", exact: true });
+    await expect(dialog).toContainText(d.capabilities.runtime_digest);
+    await expect(dialog).toContainText(d.capabilities.timezone_database_digest);
+    await expect(dialog).toContainText("仅候选 true；自动预约 false。");
+    await expect(dialog).toContainText(
+      d.compatible ? "服务声明与登记配置匹配" : "已保存配置与服务实际声明存在差异"
+    );
+    for (const hash of [
+      ...Object.values(d.capabilities.core_sha256),
+      d.capabilities.recipe_digest,
+      d.capabilities.input_policy_digest,
+    ])
+      await expect(dialog).toContainText(hash);
+    for (const issue of d.issues) await expect(dialog).toContainText(issue);
+    expect(state.writes).toEqual([
+      {
+        method: "POST",
+        path: `/api/ai/admin/providers/${d.provider_id}/surgery-capabilities`,
+        body: { expected_revision: d.provider_revision },
+      },
+    ]);
+    expect(state.errors).toEqual([]);
+  });
 test('模型差异仅显式回填原CAS编辑表单，待用户保存，不自动启用或更改验证',async({page})=>{
  const response=P.cases.model_mismatch.response,state=await openSurgery(page,harness,{mode:'provider',response});await page.getByRole('button',{name:'填写实际模型，待保存',exact:true}).click();const d=response.data;
  expect(await page.evaluate(()=>window.__surgeryProbe.events)).toEqual([{type:'edit-model',value:{provider_id:d.provider_id,revision:d.provider_revision,configured_model:d.configured_model,model:d.capabilities.model_version,session:'synthetic-surgery-session'}},{type:'close'}]);expect(state.writes).toHaveLength(1);

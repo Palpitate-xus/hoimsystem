@@ -21,25 +21,34 @@ test('Vue 3 workflow nodes render, reorder by their handle and retain the order 
   const dialog = page.getByRole('dialog', { name: '编辑工作流', exact: true });
   const nodes = dialog.locator('.node-item');
   await expect(nodes).toHaveCount(3);
-  const before = await nodes.locator('input[placeholder="节点名称"]').evaluateAll(inputs => inputs.map(input => input.value));
-  expect(before).toEqual(['提交申请', '直属上级审批', '人事审批']);
-  // Sortable uses actual pointer movement; neither component state nor DOM order is patched.
-  const first = await nodes.first().locator('.node-handle').boundingBox();
-  const last = await nodes.last().boundingBox();
-  expect(last.y + last.height).toBeLessThan(page.viewportSize().height);
-  await page.mouse.move(first.x + first.width / 2, first.y + first.height / 2);
+  const names = () => nodes.getByPlaceholder('节点名称', { exact: true }).evaluateAll(inputs => inputs.map(input => input.value));
+  const expected = ['直属上级审批', '人事审批', '提交申请'];
+  expect(await names()).toEqual(['提交申请', '直属上级审批', '人事审批']);
+
+  // Hover waits for a stable handle. Each insertion can move the next drop target.
+  const handle = nodes.first().locator('.node-handle');
+  await handle.hover();
+  const first = await handle.boundingBox();
+  const x = first.x + first.width / 2;
   await page.mouse.down();
-  await page.mouse.move(first.x + first.width / 2, last.y + last.height - 5, { steps: 18 });
-  // Native HTML dragover updates can follow the first DOM insertion asynchronously.
-  await expect(nodes.nth(1)).toHaveClass(/sortable-chosen/);
-  await page.mouse.move(first.x + first.width / 2 + 4, last.y + last.height - 8, { steps: 3 });
-  await expect.poll(() => nodes.locator('input[placeholder="节点名称"]').evaluateAll(inputs => inputs.map(input => input.value))).toEqual(['直属上级审批', '人事审批', '提交申请']);
-  await page.mouse.up();
-  await expect.poll(() => page.evaluate(() => window.__workflowProbe.workflowForm.nodes.map(node => node.name))).toEqual(['直属上级审批', '人事审批', '提交申请']);
+  try {
+    for (const index of [1, 2]) {
+      const target = await nodes.nth(index).boundingBox();
+      expect(target.y + target.height).toBeLessThan(page.viewportSize().height);
+      const y = target.y + target.height - 12;
+      await page.mouse.move(x, y, { steps: 12 });
+      await page.mouse.move(x + 3, y + 4);
+      await expect(nodes.nth(index)).toHaveClass(/sortable-chosen/);
+    }
+    await expect.poll(names).toEqual(expected);
+  } finally {
+    await page.mouse.up();
+  }
+  await expect.poll(() => page.evaluate(() => window.__workflowProbe.workflowForm.nodes.map(node => node.name))).toEqual(expected);
   await dialog.getByRole('button', { name: '保存', exact: true }).click();
   await expect(dialog).not.toBeVisible();
   await page.getByRole('button', { name: '编辑', exact: true }).first().click();
-  await expect.poll(() => nodes.locator('input[placeholder="节点名称"]').evaluateAll(inputs => inputs.map(input => input.value))).toEqual(['直属上级审批', '人事审批', '提交申请']);
+  await expect.poll(names).toEqual(expected);
   expect(errors).toEqual([]);
   expect(harness.unhandled).toEqual([]);
 });

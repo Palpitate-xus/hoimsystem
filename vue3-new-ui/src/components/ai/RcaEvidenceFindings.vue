@@ -28,7 +28,8 @@
           ><div v-for="(q, i) in [...h.supporting_quotes, ...h.conflicting_quotes]" :key="i"
             ><p>{{ i < h.supporting_quotes.length ? "支持引文" : "冲突引文" }}</p
             ><details
-              ><summary>查看引文及上下文</summary>><pre
+              ><summary>查看引文及上下文</summary
+              >><pre
                 v-if="v.quote(q)"
                 aria-label="RCA逐字引文定位">{{v.quote(q).before}}<mark>{{v.quote(q).quote}}</mark>{{v.quote(q).after}}</pre>
             </details></div

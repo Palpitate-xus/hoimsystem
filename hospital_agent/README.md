@@ -92,7 +92,7 @@ unset HOIM_ACCESS_TOKEN
 
 ## 回归
 
-在 `hospital_agent` 目录执行。首组使用本机模拟上游，覆盖真实 SDK 客户端和 stdio 子进程、动态撤权、越界输入、异常返回、摘要绑定和审计。第二组使用已安装项目依赖的后端 Python，启动回环服务和临时 SQLite，以医生、护士、检验技师和药师读取合成记录，并验证患者和被撤权账号没有可用清单。
+在 `hospital_agent` 目录执行。首组使用本机模拟上游，覆盖真实 SDK 客户端和 stdio 子进程、动态撤权、越界输入、异常返回、摘要绑定和审计。第二组使用已安装项目依赖的后端 Python，启动回环服务和临时 SQLite，以医生、护士、检验技师和药师读取合成记录，并验证患者和被撤权账号没有可用清单。摘要测试经过真实 FastAPI、任务队列和 worker，仅由 `httpx.MockTransport` 提供固定的模拟模型响应。
 
 ```bash
 .venv/bin/python -m unittest discover -s tests -v

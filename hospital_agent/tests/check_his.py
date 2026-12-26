@@ -1,5 +1,6 @@
 """Run with the backend Python after syncing hospital_agent/.venv. Uses only synthetic SQLite rows."""
 
+import asyncio
 import json
 import os
 import secrets
@@ -9,7 +10,7 @@ import sys
 import tempfile
 import threading
 import time
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 
 import uvicorn
@@ -52,7 +53,11 @@ def seed():
         db.add(Admission(**case, status=1, admission_time=now, admission_id="A1", admission_no="No1"))
         db.add(
             Admission(
-                patient_id=patient.patient_id, status=1, admission_time=now, admission_id="other", admission_no="No2"
+                patient_id=patient.patient_id,
+                status=1,
+                admission_time=now - timedelta(days=1),
+                admission_id="other",
+                admission_no="No2",
             )
         )
         db.flush()
@@ -68,12 +73,83 @@ def seed():
         return staff
 
 
+def verify_summary(base: str, temp: str, token: str):
+    import httpx
+    from app.ai.models import AIFeatureConfig, AIProvider
+    from app.ai.runtime import claim_next_run, execute_claimed
+    from app.database import SessionLocal
+    from app.models import Admission, User
+
+    with SessionLocal() as db:
+        actor = User(username="fixture", password="unusable", user_role="super_admin")
+        db.add(actor)
+        db.flush()
+        provider = AIProvider(
+            name="fixture",
+            api_base="http://localhost:11434/v1",
+            kind="chat",
+            model="isolated-test-model",
+            enabled=1,
+            allows_patient_data=1,
+            created_by=actor.user_id,
+        )
+        db.add(provider)
+        db.flush()
+        db.add(
+            AIFeatureConfig(
+                feature_key="patient_summary",
+                provider_id=provider.provider_id,
+                enabled=1,
+                allowed_roles_json=json.dumps(["doctor"]),
+                validation_status="validated",
+                validation_note="isolated test only",
+                revision=1,
+                updated_by=actor.user_id,
+            )
+        )
+        patient_id = db.get(Admission, "A1").patient_id
+        db.commit()
+
+    def respond(request):
+        report = {"summary": "合成资料摘要", "sections": [], "warnings": [], "missing_data": []}
+        choice = {"finish_reason": "stop", "message": {"content": json.dumps(report)}}
+        return httpx.Response(200, json={"choices": [choice], "usage": {"prompt_tokens": 5, "completion_tokens": 7}})
+
+    with subprocess.Popen(
+        [str(AGENT / ".venv/bin/python"), "tests/summary_client.py"],
+        cwd=AGENT,
+        env={
+            "HOIM_API_BASE": base,
+            "HOIM_AUDIT_FILE": temp + "/summary.jsonl",
+            "HOIM_ACCESS_TOKEN": token,
+            "HOIM_TOOLS": "propose_summary,read_summary",
+            "HOIM_SUMMARY_PATIENT_ID": str(patient_id),
+            "HOIM_SUMMARY_ENCOUNTER_REF": "A1",
+        },
+    ) as client:
+        deadline = time.monotonic() + 60
+        try:
+            while client.poll() is None and time.monotonic() < deadline:
+                with SessionLocal() as db:
+                    claim = claim_next_run(db)
+                if claim:
+                    asyncio.run(execute_claimed(*claim, transport=httpx.MockTransport(respond)))
+                    break
+                time.sleep(0.3)
+            assert client.wait(timeout=30) == 0
+        finally:
+            if client.poll() is None:
+                client.kill()
+    print("summary passed", flush=True)
+
+
 def verify(base: str, temp: str):
     from app.access_control import base_permissions
     from app.access_models import AccessPolicy
     from app.database import SessionLocal
 
     staff = seed()
+    verify_summary(base, temp, staff["doctor"])
     expected = {
         "doctor": {"list_admissions", "list_inpatient_orders", "list_imaging_orders", "list_outpatient_records"},
         "nurse": {"list_admissions", "list_inpatient_orders", "list_nursing_records"},

@@ -9,9 +9,9 @@ test("admin can open infusion order and execution page", async ({ page }) => {
   await page.fill('input[type="text"]', "admin");
   await page.fill('input[type="password"]', "admin123");
   await page.click('button:has-text("登录")');
-  await page.waitForTimeout(1200);
+  await page.waitForURL("**/index");
   await page.goto(`${BASE}/#/inpatient/infusion`, { waitUntil: "networkidle" });
   await expect(page.getByText("输液管理").first()).toBeVisible({ timeout: 5000 });
-  await expect(page.getByRole("button", { name: "刷新" })).toBeVisible();
+  await expect(page.locator(".page-toolbar").getByRole("button", { name: "刷新", exact: true })).toBeVisible();
   await expect(page.getByText("暂无输液医嘱", { exact: true })).toBeVisible();
 });

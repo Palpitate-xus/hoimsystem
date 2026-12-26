@@ -114,8 +114,8 @@ test("本地识别报告展示实际处理范围和未区分说话人，完整�
   const result = drawer.getByLabel("AI任务结果", { exact: true });
   await expect(result).toContainText("服务报告已处理 0.250 秒输入");
   await expect(result).toContainText("本次未区分说话人");
-  await expect(result).toContainText("处理范围报告不保证逐字完整或识别准确");
-  await expect(result).toContainText("可能漏检语音");
+  await expect(result).toContainText("已启用语音活动筛选，可能漏检语音，请听完整原音核对");
+  await expect(result).not.toContainText("准确率");
   await result.getByText("查看识别版本", { exact: true }).click();
   await expect(result).toContainText("faster-whisper 1.2.1");
   expect(state.uploads).toEqual([]); expect(state.businessWrites).toEqual([]);

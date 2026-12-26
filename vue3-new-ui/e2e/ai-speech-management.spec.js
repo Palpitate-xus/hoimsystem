@@ -35,7 +35,9 @@ test("超级管理员核对实际语音模型后只填入待保存表单，不�
   const report = page.getByRole("dialog", { name: "本地语音服务核对", exact: true });
   await expect(report).toContainText(`fw:${"1".repeat(64)}`);
   await expect(report).toContainText("最长 300 秒");
-  await expect(report).toContainText("不证明医疗质量或完成临床验证");
+  await expect(report.getByText("登记配置与服务声明存在差异", { exact: true })).toBeVisible();
+  await expect(report.getByText("登记模型与服务实际版本不同", { exact: true })).toBeVisible();
+  await expect(report).not.toContainText("已通过临床验证");
   expect(state.checks).toEqual([{ id: 1, expected_revision: 3 }]); expect(state.writes).toEqual([]); expect(state.runs).toEqual([]);
   await report.getByRole("button", { name: "填写实际模型，待保存", exact: true }).click();
   const edit = page.getByRole("dialog", { name: "编辑模型服务", exact: true });

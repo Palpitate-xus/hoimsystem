@@ -18,6 +18,7 @@ export const ward = {
         ["住院号", row.admission_no],
         ["病区与床位", [row.ward_name, bed].filter(Boolean).join(" · ")],
         ["入院时间", row.admission_time],
+        ["科室与病房", [row.department_name, row.room_no].filter(Boolean).join(" · ")],
         ["主管医生", row.doctor_name],
         ["入院诊断", row.admission_diagnosis],
       ],

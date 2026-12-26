@@ -10,9 +10,17 @@
         link.meta.title
       }}</router-link>
     </nav>
+    <div v-if="small && canBoard && !current" class="station-filters mobile-tabs">
+      <el-button :type="showBoard ? 'default' : 'primary'" @click="showBoard = false">{{
+        station.queue
+      }}</el-button>
+      <el-button :type="showBoard ? 'primary' : 'default'" @click="showBoard = true"
+        >岗位待办</el-button
+      >
+    </div>
     <div class="station-panels">
       <section
-        v-show="!current || !small"
+        v-show="!small || (!current && !(showBoard && canBoard))"
         class="station-surface station-queue"
         :aria-label="station.queue"
       >
@@ -61,7 +69,7 @@
             v-for="item in filtered.slice(0, limit)"
             :key="item.key"
             class="station-item"
-            :aria-pressed="current === item"
+            :aria-pressed="current?.key === item.key"
             @click="selectItem(item, $event)"
           >
             <span class="station-title">{{ item.title || "未命名记录" }}</span>
@@ -83,14 +91,24 @@
           <el-button :disabled="page >= pages" @click="load(page + 1)">下一页</el-button>
         </div>
       </section>
-      <section v-if="current || !small" class="station-surface station-detail">
+      <station-board
+        v-if="canBoard && !current && (!small || showBoard)"
+        :key="access.version"
+        :site="route.meta.station"
+        :opening="opening"
+        @select="fromBoard"
+      />
+      <section v-else-if="current || !small" class="station-surface station-detail">
         <div v-if="!current" class="station-blank">
           <station-mark :type="route.meta.station" />
           <span v-if="items.length">选择记录查看详情</span>
           <span v-else-if="!loading && !failed">{{ route.meta.title }}</span>
         </div>
         <template v-else>
-          <button v-if="small" class="station-back" @click="back">‹ 返回{{ station.queue }}</button>
+          <button v-if="small" class="station-back" @click="back"
+            >‹ 返回{{ showBoard && canBoard ? "岗位待办" : station.queue }}</button
+          >
+          <button v-if="canBoard && !small" class="station-back" @click="back">‹ 岗位待办</button>
           <header>
             <div class="station-name">
               <station-mark :type="route.meta.station" />
@@ -115,6 +133,7 @@
               <dd>{{ value ?? "—" }}</dd>
             </div>
           </dl>
+          <station-lines :item="current" :site="route.meta.station" />
           <div v-if="context" class="station-suggestions" aria-label="助手任务">
             <button
               v-for="[feature, label, question] in tasks"
@@ -129,6 +148,14 @@
               {{ label }}
             </button>
           </div>
+          <station-follow-up
+            v-if="can('POST /api/station/context') && current.row.patient_id && current.key"
+            :key="current.key"
+            :site="route.meta.station"
+            :item="current"
+            :can-create="can('POST /api/station/task/create')"
+            :can-change="can('POST /api/station/task/transition')"
+          />
           <section v-if="canReadActivity" v-loading="activityBusy" class="station-activity">
             <h3
               >{{ station.activity.label }}
@@ -166,6 +193,10 @@ import { useAiAssistant, useAiWorkflowContext } from "@/composables/useAiAssista
 import { useStationQueue } from "./useStationQueue";
 import { openCareItem } from "./careItem.js";
 import { sites } from "../sites.cjs";
+import { ElMessage } from "element-plus";
+import StationBoard from "./StationBoard.vue";
+import StationLines from "./StationLines.vue";
+import StationFollowUp from "./StationFollowUp.vue";
 import StationMark from "./StationMark.vue";
 
 const { station } = defineProps({ station: { type: Object, required: true } });
@@ -197,6 +228,9 @@ const resize = () => {
 };
 screen.addEventListener("change", resize);
 
+const canBoard = computed(() => can(station.source) && can("GET /api/station/board"));
+const showBoard = ref(false);
+const opening = ref(false);
 const current = shallowRef(null);
 const heading = ref(null);
 let opener;
@@ -218,10 +252,48 @@ const {
   resetFilters,
 } = useStationQueue(station, current);
 
+let selectionId = 0;
+watch(
+  [access, keyword, group, loading, showBoard],
+  () => {
+    selectionId++;
+    opening.value = false;
+  },
+  { flush: "sync" }
+);
+async function fromBoard(row, event) {
+  const id = ++selectionId;
+  const button = event.currentTarget;
+  opening.value = true;
+  try {
+    const { data } = await station.load("", {
+      station_record_id: row.record_id,
+      page: 1,
+      page_size: 1,
+    });
+    if (id !== selectionId) return;
+    const matches = data.filter(
+      (entry) =>
+        station.describe(entry).key === row.record_id && entry.patient_id === row.patient_id
+    );
+    if (matches.length !== 1) {
+      ElMessage.warning("工作单已变化，请刷新待办");
+      return;
+    }
+    const record = matches[0];
+    selectItem({ ...station.describe(record), row: record }, { currentTarget: button });
+  } catch {
+    if (id === selectionId) ElMessage.error("无法打开待办记录，请重新加载");
+  } finally {
+    if (id === selectionId) opening.value = false;
+  }
+}
 function selectItem(item, event) {
+  selectionId++;
+  opening.value = false;
   opener = event.currentTarget;
   current.value = item;
-  if (small.value) nextTick(() => heading.value?.focus());
+  if (small.value || canBoard.value) nextTick(() => heading.value?.focus());
 }
 function back() {
   current.value = null;
@@ -266,6 +338,7 @@ async function loadActivity(page = 1) {
 }
 watch(current, () => loadActivity(), { flush: "sync" });
 onBeforeUnmount(() => {
+  selectionId++;
   detailRequest++;
   screen.removeEventListener("change", resize);
 });

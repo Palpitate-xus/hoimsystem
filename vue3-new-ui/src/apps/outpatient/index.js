@@ -18,6 +18,7 @@ export default defineStation({
     attention: row.status === 0,
     facts: [
       ["就诊时间", row.consultation_time],
+      row.registration_uuid ? ["挂号单", row.registration_uuid] : ["病历号", row.uuid],
       ["主诉", row.symptom],
       ["诊断", row.result],
     ],

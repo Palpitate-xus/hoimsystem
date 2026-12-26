@@ -13,13 +13,17 @@ export default defineStation({
   describe: (row) => ({
     key: row.id,
     title: row.check_name,
-    caption: row.check_time,
+    caption: [row.id, row.check_time].filter(Boolean).join(" · "),
     status: row.audit_status === 0 ? "待审核" : row.audit_status === 1 ? "已审核" : "已退回",
     attention: row.audit_status === 0,
     facts: [
       ["报告号", row.id],
       ["报告时间", row.check_time],
       ["检验技师", row.technician_name],
+      ["异常标记", { 0: "未标记异常", 1: "异常" }[row.abnormal_flag]],
+      ...(row.critical_status > 0
+        ? [["危急值跟进", ["", "待通知", "已通知", "已确认", "已处理"][row.critical_status]]]
+        : []),
       ["检验结果", row.result],
     ],
     input: { lab_result_id: row.id },

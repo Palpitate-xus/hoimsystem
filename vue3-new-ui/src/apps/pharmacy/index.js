@@ -20,7 +20,7 @@ export default defineStation({
       ["处方号", row.uuid],
       ["开方医生", row.doctor_name],
       ["开方时间", row.create_time],
-      ["处方明细", row.phas?.map((p) => p.name + " × " + p.number).join("、")],
+      ["药品种数", row.phas?.length],
     ],
     input: { prescription_id: row.uuid },
     tasks: [

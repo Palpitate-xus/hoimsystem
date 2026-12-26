@@ -18,7 +18,13 @@ export default defineStation({
         .filter((item) => [0, 1, 2].includes(item.status))
         .map((item) => ({
           id: item.order_id,
-          label: item.items?.map((entry) => entry.item_name).join("、") || item.category_text,
+          label: [
+            item.priority > 0 ? item.priority_text : "",
+            item.order_type_text,
+            item.items?.map((entry) => entry.item_name).join("、") || item.category_text,
+          ]
+            .filter(Boolean)
+            .join(" · "),
           time: item.start_time || item.create_time,
           state: item.status_text,
         })),

@@ -36,7 +36,17 @@
 
 同一条业务记录按顺序归入首个匹配分组。护理看板按每次住院最近的待执行计划计数，点开才能看到该次住院的各个项目。已结束的检查和已审核且没有未完危急值流程的报告仍可从左侧列表搜索。
 
-![护理执行排程](../doc_assets/station-nursing-board.png)
+![病区护士按执行时间查看护理待办](../doc_assets/station-nursing-board.png)
+
+### 核对当前记录
+
+| 门诊医师 · 本次接诊与既往病历 | 药师 · 处方明细与剂量 |
+| --- | --- |
+| ![门诊医师工作站的接诊记录与跟进事项](../doc_assets/station-outpatient.png) | ![药师工作站中的药品、用量和发药状态](../doc_assets/station-pharmacy.png) |
+
+| 影像 · 检查申请与排期 | 检验 · 报告与参考区间 |
+| --- | --- |
+| ![影像工作站的检查信息与调阅入口](../doc_assets/station-imaging.png) | ![检验工作站中选中报告的指标与异常标记](../doc_assets/station-laboratory.png) |
 
 ### 新增与交班
 

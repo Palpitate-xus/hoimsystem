@@ -5,9 +5,8 @@ const path = require("node:path");
 const { rspack } = require("@rspack/core");
 const { VueLoaderPlugin } = require("vue-loader");
 
-// Only the new, unmounted source components are bundled. This fixture never
-// builds dist or contacts a hospital service. Every /api request must be mocked
-// by the browser test, and unhandled requests fail closed on this loopback host.
+// Bundle the real panels and their nested assistant styles in isolation.
+// Only the browser mocks can answer API requests on this loopback host.
 async function startSupportHarness() {
   const root = path.resolve(__dirname, "../..");
   const directory = await fs.mkdtemp(path.join(os.tmpdir(), "hoim-support-ui-"));
@@ -36,7 +35,16 @@ createApp({render:()=>scope.mode==="window"?h(WindowPanel,{patientId:scope.patie
       context: root, mode: "development", target: "web", devtool: false,
       entry: path.join(directory, "entry.js"), output: { path: directory, filename: "probe.js" },
       resolve: { modules: [path.join(root, "node_modules"), "node_modules"], alias: { "@/store$": path.join(directory, "store.js"), "@/router$": path.join(directory, "router.js"), "@": path.join(root, "src") } },
-      module: { rules: [{ test: /\.vue$/, loader: require.resolve("vue-loader") }, { test: /\.css$/, use: [require.resolve("style-loader"), require.resolve("css-loader")] }] },
+      module: {
+        rules: [
+          { test: /\.vue$/, loader: require.resolve("vue-loader") },
+          { test: /\.css$/, use: [require.resolve("style-loader"), require.resolve("css-loader")] },
+          {
+            test: /\.scss$/,
+            use: [require.resolve("style-loader"), require.resolve("css-loader"), require.resolve("sass-loader")],
+          },
+        ],
+      },
       plugins: [new VueLoaderPlugin(), new rspack.DefinePlugin({ __VUE_OPTIONS_API__: "true", __VUE_PROD_DEVTOOLS__: "false", __VUE_PROD_HYDRATION_MISMATCH_DETAILS__: "false" })],
       optimization: { minimize: false },
     });

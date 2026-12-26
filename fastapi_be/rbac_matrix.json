@@ -215,6 +215,8 @@
  {
   "auth": [
    "admin",
+   "director",
+   "doctor",
    "nurse",
    "super_admin"
   ],

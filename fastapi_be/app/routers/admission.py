@@ -5,10 +5,11 @@ from sqlalchemy.orm import Session, joinedload
 
 from app.ai.charge_reconciliation_write_guard import current_charge_rows, lock_charge_write
 from app.database import get_db
-from app.dependencies import NURSING_ROLES, User, require_roles
+from app.dependencies import CLINICAL_ROLES, NURSING_ROLES, User, require_roles
 from app.models import (
     Admission,
     Bed,
+    Doctor,
     InpatientCharge,
     Patient,
 )
@@ -293,7 +294,12 @@ def get_available_beds(ward_id: int | None = None, current_user: User = Depends(
 
 
 @router.get("/admission/getInpatientList")
-def get_inpatient_list(ward_id: int | None = None, doctor_id: int | None = None, current_user: User = Depends(require_roles(*NURSING_ROLES)), db: Session = Depends(get_db)):
+def get_inpatient_list(
+    ward_id: int | None = None,
+    doctor_id: int | None = None,
+    current_user: User = Depends(require_roles(*NURSING_ROLES, *CLINICAL_ROLES)),
+    db: Session = Depends(get_db),
+):
     query = (
         db.query(Admission)
         .options(
@@ -305,6 +311,11 @@ def get_inpatient_list(ward_id: int | None = None, doctor_id: int | None = None,
         )
         .filter(Admission.status == 1)
     )
+    # Doctor assignments come from the signed-in account. A supplied doctor_id
+    # can only narrow the list, even when the same patient was admitted twice.
+    if current_user.user_role not in NURSING_ROLES:
+        assigned = db.query(Doctor.doctor_id).filter(Doctor.user_id == current_user.user_id)
+        query = query.filter(Admission.doctor_id.in_(assigned))
     if ward_id:
         query = query.filter(Admission.ward_id == ward_id)
     if doctor_id:
@@ -318,7 +329,6 @@ def get_inpatient_list(ward_id: int | None = None, doctor_id: int | None = None,
                 "admission_no": item.admission_no,
                 "patient_id": item.patient_id,
                 "patient_name": item.patient.name if item.patient else "",
-                "patient_identity": item.patient.identity if item.patient else "",
                 "patient_sex": "男" if item.patient and item.patient.sex == 1 else "女",
                 "doctor_id": item.doctor_id,
                 "doctor_name": item.doctor.name if item.doctor else "",

@@ -37,7 +37,7 @@
 | GET | `/api/admission/detail` | ✓ | ✓ |  |  | ✓ |  |  |  |  |  |  |  |
 | POST | `/api/admission/update` | ✓ | ✓ |  |  | ✓ |  |  |  |  |  |  |  |
 | GET | `/api/admission/getAvailableBeds` | ✓ | ✓ |  |  | ✓ |  |  |  |  |  |  |  |
-| GET | `/api/admission/getInpatientList` | ✓ | ✓ |  |  | ✓ |  |  |  |  |  |  |  |
+| GET | `/api/admission/getInpatientList` | ✓ | ✓ | ✓ | ✓ | ✓ |  |  |  |  |  |  |  |
 
 ### `adverse_event.py`
 

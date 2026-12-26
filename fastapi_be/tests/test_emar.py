@@ -55,6 +55,15 @@ async def test_emar_requires_matching_patient_and_drug_barcodes(async_client, se
     execution_id = execution.json()["data"][0]["execution_id"]
     nurse_headers = auth_headers(seed_data["nurse_user"].username)
 
+    pending = await async_client.get(
+        "/api/inpatientOrder/getExecutionList", headers=nurse_headers, params={"admission_id": admission.admission_id}
+    )
+    assert [(row["admission_id"], row["execution_id"]) for row in pending.json()["data"]] == [(admission.admission_id, execution_id)]
+    wrong_visit = await async_client.get(
+        "/api/inpatientOrder/getExecutionList", headers=nurse_headers, params={"admission_id": "other", "order_id": order_id}
+    )
+    assert wrong_visit.json()["data"] == []
+
     bypass = await async_client.post(
         "/api/inpatientOrder/execute",
         headers=nurse_headers,

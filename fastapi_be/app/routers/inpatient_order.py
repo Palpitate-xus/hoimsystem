@@ -401,6 +401,7 @@ def cancel_inpatient_order(req: dict, current_user: User = Depends(require_roles
 @router.get("/inpatientOrder/getExecutionList")
 def get_execution_list(
     order_id: str | None = None,
+    admission_id: str | None = None,
     nurse_id: int | None = None,
     status: int | None = None,
     medication_only: bool = False,
@@ -418,6 +419,11 @@ def get_execution_list(
         )
         .order_by(OrderExecution.planned_time)
     )
+    if admission_id is not None:
+        query = query.filter(OrderExecution.order.has(InpatientOrder.admission_id == admission_id))
+    if current_user.user_role not in NURSING_ROLES:
+        assigned = db.query(Doctor.doctor_id).filter(Doctor.user_id == current_user.user_id)
+        query = query.filter(OrderExecution.order.has(InpatientOrder.doctor_id.in_(assigned)))
     if order_id:
         query = query.filter(OrderExecution.order_id == order_id)
     if nurse_id:
@@ -436,6 +442,7 @@ def get_execution_list(
             {
                 "execution_id": item.execution_id,
                 "order_id": item.order_id,
+                "admission_id": order.admission_id if order else None,
                 "patient_id": order.patient_id if order else None,
                 "patient_name": order.patient.name if order and order.patient else "",
                 "item_names": ", ".join([it.item_name for it in order.items]) if order else "",

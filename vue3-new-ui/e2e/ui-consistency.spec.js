@@ -234,6 +234,7 @@ test('主题颜色即时更新可见控件，保存后刷新仍保留选择', as
   const drawer = page.getByRole('dialog', { name: '主题配置', exact: true });
   await drawer.getByRole('button', { name: '绿色', exact: true }).click();
   await expect.poll(() => primary.evaluate(node => getComputedStyle(node).backgroundColor)).not.toBe(original);
+  await primary.evaluate(node => Promise.allSettled(node.getAnimations().map(animation => animation.finished)));
   const selected = await primary.evaluate(node => getComputedStyle(node).backgroundColor);
   await expect(drawer.getByRole('button', { name: '绿色', exact: true })).toHaveAttribute('aria-pressed', 'true');
   await drawer.getByRole('button', { name: '保存设置', exact: true }).click();
@@ -268,5 +269,15 @@ test('横向布局和标签栏切换保留当前业务页，设置控件可继�
   await page.keyboard.press('Space');
   await expect(page.locator('#tabs-container')).toBeVisible();
   await drawer.getByRole('button', { name: '保存设置', exact: true }).click();
+  expectHealthyState(state);
+});
+
+test('空目录保留搜索和新增入口，隐藏无记录的翻页控件', async ({ page }) => {
+  const state = await openRoute(page, 'DoctorManagement');
+  const main = page.locator('.app-main-height');
+  await expect(main.locator('.el-table__empty-block')).toContainText('暂无记录');
+  await expect(main.locator('.el-pagination')).toBeHidden();
+  await expect(main.getByRole('textbox', { name: '搜索医生', exact: true })).toBeVisible();
+  await expect(main.getByRole('button', { name: '新增医生', exact: true })).toBeEnabled();
   expectHealthyState(state);
 });

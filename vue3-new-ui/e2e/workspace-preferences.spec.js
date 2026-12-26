@@ -91,3 +91,22 @@ for (const [code, title] of [['401', '当前账号没有访问权限'], ['404', 
   await expect(page.getByRole('link', { name: '返回首页', exact: true })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
+
+test('个人中心在清空收藏前展示数量，取消保留任务，确认后刷新结果', async ({ page }) => {
+  await session(page);
+  await page.goto(server.origin + '/#/ai/workbench?feature=outpatient_note');
+  await page.getByRole('button', { name: '收藏任务', exact: true }).click();
+  await page.goto(server.origin + '/#/account');
+  const clear = page.getByRole('button', { name: '清空本机任务收藏', exact: true });
+  const confirm = page.getByRole('dialog', { name: '清空收藏', exact: true });
+  await clear.click();
+  await expect(confirm).toContainText('1 项 AI 任务');
+  await confirm.getByRole('button', { name: '取消', exact: true }).click();
+  await expect(confirm).toBeHidden();
+  await expect(clear).toBeVisible();
+  await clear.click();
+  await confirm.getByRole('button', { name: '清空', exact: true }).click();
+  await expect(clear).toBeHidden();
+  await page.reload();
+  await expect(page.getByText('本机暂无收藏', { exact: true })).toBeVisible();
+});

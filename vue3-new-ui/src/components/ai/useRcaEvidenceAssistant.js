@@ -111,21 +111,20 @@ export function useRcaEvidenceAssistant(props, emit) {
             : null
         : null
     ),
+    entryContext = computed(() => [
+      identity.value,
+      props.initialInput,
+      props.initialReferences,
+      props.patientId,
+      props.encounterRef,
+      props.eventId,
+      props.expectedPatientId,
+      props.active,
+      kept.value,
+    ]),
     fingerprint = computed(() => {
       try {
-        return JSON.stringify([
-          identity.value,
-          props.featureKey,
-          props.feature,
-          props.initialInput,
-          props.initialReferences,
-          props.patientId,
-          props.encounterRef,
-          props.eventId,
-          props.expectedPatientId,
-          props.active,
-          kept.value,
-        ]);
+        return JSON.stringify([...entryContext.value, props.featureKey, props.feature]);
       } catch {
         return "invalid";
       }
@@ -476,9 +475,12 @@ export function useRcaEvidenceAssistant(props, emit) {
     },
     { flush: "sync" }
   );
-  onMounted(() => {
-    mounted.value = true;
-    if (initialValid.value && own(props.initialInput || {}, "question")) {
+  // The shared panel can mount before its feature arrives. Apply the original question
+  // once, after the synchronous reset above, and only in the original session and case.
+  const stopInitialQuestion = watch(
+    active,
+    (ready) => {
+      if (!ready || !own(props.initialInput || {}, "question")) return;
       quiet++;
       try {
         question.value = props.initialInput.question ?? "";
@@ -487,7 +489,12 @@ export function useRcaEvidenceAssistant(props, emit) {
       } finally {
         quiet--;
       }
-    }
+    },
+    { once: true }
+  );
+  watch(entryContext, () => stopInitialQuestion(), { deep: true, once: true, flush: "sync" });
+  onMounted(() => {
+    mounted.value = true;
   });
   onActivated(() => {
     kept.value = true;

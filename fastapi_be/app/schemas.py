@@ -167,7 +167,7 @@ class NoticeCreateRequest(BaseModel):
 
 
 class DoctorCreateRequest(BaseModel):
-    username: str
+    username: str = Field(min_length=1, max_length=20)
     password: str
     name: str
     title: str
@@ -736,20 +736,20 @@ class LogListRequest(BaseModel):
 
 
 class DictListRequest(BaseModel):
-    dict_type: str
+    dict_type: str = Field(max_length=20)
 
 
 class DictCreateRequest(BaseModel):
-    dict_type: str
-    dict_code: str
-    dict_value: str
+    dict_type: str = Field(max_length=20)
+    dict_code: str = Field(max_length=20)
+    dict_value: str = Field(max_length=50)
     sort_order: int
 
 
 class DictUpdateRequest(BaseModel):
     dict_id: int
-    dict_code: str
-    dict_value: str
+    dict_code: str = Field(max_length=20)
+    dict_value: str = Field(max_length=50)
     sort_order: int
 
 

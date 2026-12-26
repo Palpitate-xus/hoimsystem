@@ -2,7 +2,11 @@ import datetime
 import random
 from decimal import Decimal, InvalidOperation
 
+from typing import Annotated
+
 from fastapi import APIRouter, Depends
+from pydantic import Field
+from typing_extensions import NotRequired, TypedDict
 from sqlalchemy.orm import Session
 
 from app.ai.inventory_write_guard import current_inventory_rows, lock_inventory_write
@@ -18,6 +22,15 @@ from app.models import (
 )
 
 router = APIRouter()
+
+
+class PurchaseAction(TypedDict):
+    purchase_id: Annotated[int, Field(strict=True, gt=0, le=2_147_483_647)]
+
+
+class PurchaseReceipt(PurchaseAction):
+    actual_quantities: NotRequired[dict | None]
+
 
 
 def _parse_expiry(value):
@@ -134,9 +147,9 @@ def get_purchase_list(status: int | None = None, current_user: User = Depends(re
 
 
 @router.post("/purchase/approve")
-def approve_purchase(req: dict, current_user: User = Depends(require_roles(*ADMIN_ROLES)), db: Session = Depends(get_db)):
+def approve_purchase(req: PurchaseAction, current_user: User = Depends(require_roles(*ADMIN_ROLES)), db: Session = Depends(get_db)):
     current_user = lock_inventory_write(db, current_user, allowed_roles=ADMIN_ROLES)
-    order = current_inventory_rows(db.query(PurchaseOrder)).filter(PurchaseOrder.purchase_id == req.get("purchase_id")).first()
+    order = current_inventory_rows(db.query(PurchaseOrder)).filter(PurchaseOrder.purchase_id == req["purchase_id"]).first()
     if not order:
         return {"code": 500, "msg": "采购单不存在"}
     if order.status != 0:
@@ -148,9 +161,9 @@ def approve_purchase(req: dict, current_user: User = Depends(require_roles(*ADMI
 
 
 @router.post("/purchase/storage")
-def storage_purchase(req: dict, current_user: User = Depends(require_roles(*ADMIN_ROLES)), db: Session = Depends(get_db)):
+def storage_purchase(req: PurchaseReceipt, current_user: User = Depends(require_roles(*ADMIN_ROLES)), db: Session = Depends(get_db)):
     current_user = lock_inventory_write(db, current_user, allowed_roles=ADMIN_ROLES)
-    order = current_inventory_rows(db.query(PurchaseOrder)).filter(PurchaseOrder.purchase_id == req.get("purchase_id")).first()
+    order = current_inventory_rows(db.query(PurchaseOrder)).filter(PurchaseOrder.purchase_id == req["purchase_id"]).first()
     if not order:
         return {"code": 500, "msg": "采购单不存在"}
     if order.status != 1:
@@ -270,9 +283,9 @@ def storage_purchase(req: dict, current_user: User = Depends(require_roles(*ADMI
 
 
 @router.post("/purchase/cancel")
-def cancel_purchase(req: dict, current_user: User = Depends(require_roles(*ADMIN_ROLES)), db: Session = Depends(get_db)):
+def cancel_purchase(req: PurchaseAction, current_user: User = Depends(require_roles(*ADMIN_ROLES)), db: Session = Depends(get_db)):
     current_user = lock_inventory_write(db, current_user, allowed_roles=ADMIN_ROLES)
-    order = current_inventory_rows(db.query(PurchaseOrder)).filter(PurchaseOrder.purchase_id == req.get("purchase_id")).first()
+    order = current_inventory_rows(db.query(PurchaseOrder)).filter(PurchaseOrder.purchase_id == req["purchase_id"]).first()
     if not order:
         return {"code": 500, "msg": "采购单不存在"}
     if order.status == 2:

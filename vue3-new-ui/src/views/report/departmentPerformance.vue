@@ -3,17 +3,15 @@
     <el-card>
       <div class="page-toolbar">
         <div class="page-filter-row">
-          <el-input
-            class="page-search-input"
+          <page-search
             v-model="query.period"
             placeholder="统计期 如 2026-08"
-            clearable
-            @keyup.enter="load"
+            label="查询"
+            @search="load"
           />
-          <el-button type="primary" @click="load">查询</el-button>
         </div>
         <div class="page-actions">
-          <el-button type="success" @click="openCreate">新建核算</el-button>
+          <el-button class="create-action" type="success" @click="openCreate">新建核算</el-button>
         </div>
       </div>
       <el-table :data="tableData" v-loading="loading" border empty-text="暂无核算记录">

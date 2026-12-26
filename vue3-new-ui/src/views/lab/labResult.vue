@@ -4,13 +4,12 @@
       <el-tab-pane label="待处理申请" name="pending">
         <div class="page-toolbar">
           <div class="page-filter-row">
-            <el-input
+            <page-search
               v-model="searchQuery1"
               placeholder="搜索待处理申请"
-              clearable
-              class="page-search-input"
-            ></el-input>
-            <el-button type="primary" @click="fetchPending">搜索</el-button>
+              v-model:page="currentPage"
+              @search="fetchPending"
+            />
           </div>
         </div>
         <el-table :data="paginatedPendingList" v-loading="loading" empty-text="暂无记录">
@@ -84,13 +83,12 @@
       <el-tab-pane label="检查结果" name="results">
         <div class="page-toolbar">
           <div class="page-filter-row">
-            <el-input
+            <page-search
               v-model="searchQuery2"
               placeholder="搜索检查结果"
-              clearable
-              class="page-search-input"
-            ></el-input>
-            <el-button type="primary" @click="fetchResults">搜索</el-button>
+              v-model:page="currentPage"
+              @search="fetchResults"
+            />
           </div>
         </div>
         <el-table :data="paginatedResultList" v-loading="loading2" empty-text="暂无记录">

@@ -5,16 +5,17 @@
       <el-tab-pane label="体检套餐" name="package">
         <div class="page-toolbar">
           <div class="page-filter-row">
-            <el-input
+            <page-search
               v-model="packageSearch"
               placeholder="搜索套餐..."
-              clearable
-              class="page-search-input"
+              v-model:page="packagePage"
+              @search="fetchPackages"
             />
-            <el-button type="primary" @click="fetchPackages">搜索</el-button>
           </div>
           <div class="page-actions">
-            <el-button type="primary" @click="openPackageDialog()">新增套餐</el-button>
+            <el-button class="create-action" type="primary" @click="openPackageDialog()"
+              >新增套餐</el-button
+            >
           </div>
         </div>
         <el-table :data="paginatedPackages" v-loading="packageLoading" empty-text="暂无记录">
@@ -54,16 +55,17 @@
       <el-tab-pane label="体检项目" name="item">
         <div class="page-toolbar">
           <div class="page-filter-row">
-            <el-input
+            <page-search
               v-model="itemSearch"
               placeholder="搜索项目..."
-              clearable
-              class="page-search-input"
+              v-model:page="itemPage"
+              @search="fetchItems"
             />
-            <el-button type="primary" @click="fetchItems">搜索</el-button>
           </div>
           <div class="page-actions">
-            <el-button type="primary" @click="openItemDialog()">新增项目</el-button>
+            <el-button class="create-action" type="primary" @click="openItemDialog()"
+              >新增项目</el-button
+            >
           </div>
         </div>
         <el-table :data="paginatedItems" v-loading="itemLoading" empty-text="暂无记录">
@@ -115,16 +117,17 @@
               <el-option label="已完成" :value="3" />
               <el-option label="已取消" :value="4" />
             </el-select>
-            <el-input
+            <page-search
               v-model="appointmentSearch"
               placeholder="搜索预约..."
-              clearable
-              class="page-search-input"
+              v-model:page="appointmentPage"
+              @search="fetchAppointments"
             />
-            <el-button type="primary" @click="fetchAppointments">搜索</el-button>
           </div>
           <div class="page-actions">
-            <el-button type="primary" @click="openAppointmentDialog()">新增预约</el-button>
+            <el-button class="create-action" type="primary" @click="openAppointmentDialog()"
+              >新增预约</el-button
+            >
           </div>
         </div>
         <el-table
@@ -180,13 +183,12 @@
       <el-tab-pane label="体检记录" name="record">
         <div class="page-toolbar">
           <div class="page-filter-row">
-            <el-input
+            <page-search
               v-model="recordSearch"
               placeholder="搜索记录..."
-              clearable
-              class="page-search-input"
+              v-model:page="recordPage"
+              @search="fetchRecords"
             />
-            <el-button type="primary" @click="fetchRecords">搜索</el-button>
           </div>
           <div class="page-actions">
             <el-button type="primary" @click="openRecordDialog()">登记体检</el-button>

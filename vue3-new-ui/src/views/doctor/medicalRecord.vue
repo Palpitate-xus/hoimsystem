@@ -3,23 +3,34 @@
     <el-card>
       <div class="page-toolbar">
         <div class="page-filter-row">
-          <el-input
+          <page-search
             v-model="searchQuery"
             placeholder="搜索患者姓名"
-            clearable
-            class="page-search-input"
-          ></el-input>
-          <el-button type="primary" @click="fetchList">搜索</el-button>
+            v-model:page="currentPage"
+            @search="fetchList"
+          />
         </div>
         <div class="page-actions">
-          <el-button type="primary" @click="handleAdd">新增病历</el-button>
+          <el-button class="create-action" type="primary" @click="handleAdd">新增病历</el-button>
         </div>
       </div>
       <el-table :data="paginatedList" v-loading="loading" border empty-text="暂无数据">
-        <el-table-column prop="consultation_time" label="就诊时间" sortable />
-        <el-table-column prop="patient_name" label="患者" sortable />
-        <el-table-column prop="symptom" label="症状" show-overflow-tooltip sortable />
-        <el-table-column prop="result" label="诊断结果" show-overflow-tooltip sortable />
+        <el-table-column prop="consultation_time" label="就诊时间" min-width="168" sortable />
+        <el-table-column prop="patient_name" label="患者" min-width="110" sortable />
+        <el-table-column
+          prop="symptom"
+          label="症状"
+          min-width="104"
+          show-overflow-tooltip
+          sortable
+        />
+        <el-table-column
+          prop="result"
+          label="诊断结果"
+          min-width="116"
+          show-overflow-tooltip
+          sortable
+        />
         <el-table-column label="状态" width="100">
           <template #default="{ row }">
             <el-tag :type="row.status ? 'success' : 'warning'">{{

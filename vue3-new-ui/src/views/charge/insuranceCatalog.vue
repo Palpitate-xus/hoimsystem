@@ -12,17 +12,15 @@
           >
             <el-option v-for="(t, k) in typeText" :key="k" :label="t" :value="k" />
           </el-select>
-          <el-input
-            class="page-search-input"
+          <page-search
             v-model="query.keyword"
             placeholder="本院项目/医保编码/名称"
-            clearable
-            @keyup.enter="load"
+            label="查询"
+            @search="load"
           />
-          <el-button type="primary" @click="load">查询</el-button>
         </div>
         <div class="page-actions">
-          <el-button type="success" @click="handleAdd">新增对照</el-button>
+          <el-button class="create-action" type="success" @click="handleAdd">新增对照</el-button>
           <el-button @click="downloadTemplate">下载导入模板</el-button>
           <el-button @click="importDialogVisible = true">批量导入</el-button>
         </div>

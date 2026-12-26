@@ -3,13 +3,12 @@
     <el-card>
       <div class="page-toolbar">
         <div class="page-filter-row">
-          <el-input
+          <page-search
             v-model="searchQuery"
             placeholder="搜索收费记录"
-            clearable
-            class="page-search-input"
-          ></el-input>
-          <el-button type="primary" @click="fetchList">搜索</el-button>
+            v-model:page="currentPage"
+            @search="fetchList"
+          />
         </div>
       </div>
       <el-table :data="paginatedList" v-loading="loading" border empty-text="暂无数据">

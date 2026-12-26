@@ -3,17 +3,13 @@
     <el-card>
       <div class="page-toolbar">
         <div class="page-filter-row">
-          <el-input
+          <page-search
             v-model="searchQuery"
             placeholder="搜索公告"
             aria-label="搜索公告"
             maxlength="128"
-            @keyup.enter="searchNotices"
-            @clear="searchNotices"
-            clearable
-            class="page-search-input"
-          ></el-input>
-          <el-button type="primary" @click="searchNotices">搜索</el-button>
+            @search="searchNotices"
+          />
         </div>
         <div class="page-actions">
           <el-button type="primary" @click="handleAdd">发布公告</el-button>

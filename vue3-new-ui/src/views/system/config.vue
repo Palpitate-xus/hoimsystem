@@ -2,13 +2,12 @@
   <div class="app-container">
     <el-card>
       <div class="page-toolbar">
-        <el-input
+        <page-search
           v-model="searchQuery"
           placeholder="搜索参数"
-          clearable
-          class="page-search-input"
-        ></el-input>
-        <el-button type="primary" @click="fetchList">搜索</el-button>
+          v-model:page="currentPage"
+          @search="fetchList"
+        />
       </div>
       <el-table :data="paginatedList" v-loading="loading" empty-text="暂无记录">
         <el-table-column prop="config_key" label="参数键" />

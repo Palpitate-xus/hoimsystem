@@ -35,14 +35,12 @@
             <el-option label="已排台" :value="2" />
             <el-option label="已完成" :value="3" />
           </el-select>
-          <el-input
+          <page-search
             v-model="keyword"
             placeholder="搜索手术/患者"
-            clearable
-            size="small"
-            class="page-search-input"
+            label="查询"
+            @search="loadApplications"
           />
-          <el-button type="primary" size="small" @click="loadApplications">查询</el-button>
         </div>
       </template>
       <el-tag v-if="canOptimizeSurgery">已选择 {{ surgeryCohort.length }} 件</el-tag>
@@ -211,7 +209,11 @@
       <template #header
         ><div class="page-toolbar"
           ><span>围术期预防用药</span
-          ><el-button type="primary" size="small" @click="openPerioperativeDialog"
+          ><el-button
+            class="create-action"
+            type="primary"
+            size="small"
+            @click="openPerioperativeDialog"
             >新增预防用药</el-button
           ></div
         ></template

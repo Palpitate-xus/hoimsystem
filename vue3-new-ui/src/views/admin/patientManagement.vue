@@ -3,17 +3,13 @@
     <el-card>
       <div class="page-toolbar">
         <div class="page-filter-row">
-          <el-input
+          <page-search
             v-model="searchQuery"
             placeholder="搜索患者"
             aria-label="搜索患者"
             maxlength="128"
-            @keyup.enter="searchPatients"
-            @clear="searchPatients"
-            clearable
-            class="page-search-input"
-          ></el-input>
-          <el-button type="primary" @click="searchPatients">搜索</el-button>
+            @search="searchPatients"
+          />
         </div>
       </div>
       <el-table
@@ -47,7 +43,7 @@
       />
     </el-card>
 
-    <el-dialog v-model="dialogVisible" title="编辑病人" width="500px">
+    <el-dialog v-model="dialogVisible" title="编辑患者" width="500px">
       <el-form :model="form" label-width="100px" class="dialog-form">
         <el-form-item label="姓名">
           <el-input v-model="form.name" maxlength="24" />

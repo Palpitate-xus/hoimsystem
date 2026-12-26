@@ -4,17 +4,17 @@
       <template #header
         ><div class="page-toolbar">
           <div class="page-filter-row">
-            <el-input
-              class="page-search-input"
+            <page-search
               v-model="keyword"
               placeholder="搜索套餐编码或名称"
-              clearable
-              @keyup.enter="loadList"
+              label="查询"
+              @search="loadList"
             />
-            <el-button type="primary" @click="loadList">查询</el-button>
           </div>
           <div class="page-actions">
-            <el-button v-if="canMaintain" @click="openCreate">新增套餐</el-button>
+            <el-button class="create-action" v-if="canMaintain" @click="openCreate"
+              >新增套餐</el-button
+            >
           </div>
         </div></template
       >

@@ -18,13 +18,12 @@
       <template #header>就诊记录</template>
       <div class="page-toolbar">
         <div class="page-filter-row">
-          <el-input
+          <page-search
             v-model="searchQuery"
             placeholder="搜索就诊记录"
-            clearable
-            class="page-search-input"
-          ></el-input>
-          <el-button type="primary" @click="fetchVisits">搜索</el-button>
+            v-model:page="currentPage"
+            @search="fetchVisits"
+          />
         </div>
       </div>
       <el-table :data="paginatedVisits" v-loading="loading" empty-text="暂无记录">

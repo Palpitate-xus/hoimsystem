@@ -17,20 +17,16 @@
               :value="campus.id"
             />
           </el-select>
-          <el-input
+          <page-search
             v-model="searchQuery"
             placeholder="搜索科室"
             aria-label="搜索科室"
             maxlength="128"
-            clearable
-            class="page-search-input"
-            @keyup.enter="searchDepartments"
-            @clear="searchDepartments"
-          ></el-input>
-          <el-button type="primary" @click="searchDepartments">搜索</el-button>
+            @search="searchDepartments"
+          />
         </div>
         <div class="page-actions">
-          <el-button type="primary" @click="handleAdd">新增科室</el-button>
+          <el-button class="create-action" type="primary" @click="handleAdd">新增科室</el-button>
         </div>
       </div>
       <el-table

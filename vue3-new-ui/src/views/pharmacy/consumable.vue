@@ -3,16 +3,10 @@
     <el-card>
       <div class="page-toolbar">
         <div class="page-filter-row">
-          <el-input
-            v-model="searchQuery"
-            placeholder="搜索耗材"
-            clearable
-            class="page-search-input"
-          />
-          <el-button type="primary" @click="fetchList">搜索</el-button>
+          <page-search v-model="searchQuery" placeholder="搜索耗材" @search="fetchList" />
         </div>
         <div class="page-actions">
-          <el-button type="primary" @click="handleAdd">新增耗材</el-button>
+          <el-button class="create-action" type="primary" @click="handleAdd">新增耗材</el-button>
         </div>
       </div>
 

@@ -3,8 +3,7 @@
     <el-card>
       <div class="page-toolbar">
         <div class="page-filter-row">
-          <el-input v-model="keyword" placeholder="搜索处方" clearable class="page-search-input" />
-          <el-button type="primary" @click="loadData">搜索</el-button>
+          <page-search v-model="keyword" placeholder="搜索处方" @search="loadData" />
         </div>
       </div>
 

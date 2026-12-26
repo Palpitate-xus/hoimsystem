@@ -3,16 +3,17 @@
     <el-card>
       <div class="page-toolbar">
         <div class="page-filter-row">
-          <el-input
+          <page-search
             v-model="searchQuery"
             placeholder="搜索随访"
-            clearable
-            class="page-search-input"
-          ></el-input>
-          <el-button type="primary" @click="fetchList">搜索</el-button>
+            v-model:page="currentPage"
+            @search="fetchList"
+          />
         </div>
         <div class="page-actions">
-          <el-button type="primary" @click="handleAdd">新增随访计划</el-button>
+          <el-button class="create-action" type="primary" @click="handleAdd"
+            >新增随访计划</el-button
+          >
         </div>
       </div>
       <el-table :data="paginatedList" v-loading="loading" empty-text="暂无记录">

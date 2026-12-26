@@ -7,6 +7,7 @@
             <el-input
               v-model="queries[tab.key]"
               class="page-search-input"
+              :prefix-icon="Search"
               :placeholder="tab.placeholder"
               :aria-label="'搜索' + tab.label"
               clearable
@@ -14,7 +15,9 @@
             />
           </div>
           <div v-if="tab.key === 'equipment' && canCreate" class="page-actions">
-            <el-button type="primary" @click="openEquipment">新增设备</el-button>
+            <el-button class="create-action" type="primary" @click="openEquipment"
+              >新增设备</el-button
+            >
           </div>
         </div>
         <record-table
@@ -74,6 +77,7 @@
 <script setup>
 import { computed, reactive, ref, watch } from "vue";
 import { useStore } from "vuex";
+import { Search } from "@element-plus/icons-vue";
 import { ElMessage } from "element-plus";
 import { matchesSearch } from "@/utils/search.cjs";
 import {

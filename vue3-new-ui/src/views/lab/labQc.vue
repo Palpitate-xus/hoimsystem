@@ -26,14 +26,7 @@
       <template #header
         ><div class="page-toolbar no-border">
           <div class="page-filter-row">
-            <el-input
-              class="page-search-input"
-              v-model="qcName"
-              placeholder="搜索质控品"
-              clearable
-              @keyup.enter="loadAll"
-            />
-            <el-button type="primary" @click="loadAll">查询</el-button>
+            <page-search v-model="qcName" placeholder="搜索质控品" label="查询" @search="loadAll" />
           </div>
           <div class="page-actions">
             <el-button @click="openCreate">录入质控品</el-button>

@@ -3,14 +3,13 @@
     <el-card>
       <div class="page-toolbar">
         <div class="page-filter-row">
-          <el-input
+          <page-search
             v-model="keyword"
             placeholder="卡号、患者姓名或身份证号"
-            clearable
-            class="page-search-input"
-            @keyup.enter="loadCards"
+            label="查询"
+            :loading="loading"
+            @search="loadCards"
           />
-          <el-button type="primary" :loading="loading" @click="loadCards">查询</el-button>
         </div>
         <div class="page-actions">
           <el-button v-if="canIssue" type="success" @click="issueDialog = true"

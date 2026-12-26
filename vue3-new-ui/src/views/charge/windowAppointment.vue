@@ -4,24 +4,14 @@
       <template #header
         ><div class="page-toolbar">
           <div class="page-filter-row">
-            <el-input
-              class="page-search-input"
+            <page-search
               v-model="identity"
               placeholder="按身份证号查询"
-              clearable
-              @keyup.enter="loadList"
+              label="查询"
+              @search="loadList"
             />
-            <el-button type="primary" @click="loadList">查询</el-button>
-            <el-button
-              @click="
-                identity = '';
-                loadList();
-              "
-              >查看全部</el-button
-            >
-          </div>
-        </div></template
-      >
+          </div> </div
+      ></template>
       <el-table :data="appointments" v-loading="loading" size="small" empty-text="暂无预约记录"
         ><el-table-column prop="patient_name" label="患者" width="90" /><el-table-column
           prop="identity"

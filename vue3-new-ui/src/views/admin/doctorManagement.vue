@@ -3,20 +3,16 @@
     <el-card>
       <div class="page-toolbar">
         <div class="page-filter-row">
-          <el-input
+          <page-search
             v-model="searchQuery"
             placeholder="搜索医生"
             aria-label="搜索医生"
             maxlength="128"
-            clearable
-            class="page-search-input"
-            @keyup.enter="searchDoctors"
-            @clear="searchDoctors"
-          ></el-input>
-          <el-button type="primary" @click="searchDoctors">搜索</el-button>
+            @search="searchDoctors"
+          />
         </div>
         <div class="page-actions">
-          <el-button type="primary" @click="handleAdd">新增医生</el-button>
+          <el-button class="create-action" type="primary" @click="handleAdd">新增医生</el-button>
         </div>
       </div>
       <el-table
@@ -28,13 +24,17 @@
         <el-table-column
           prop="sex"
           label="性别"
+          width="90"
           :formatter="(row) => (row.sex === 0 ? '女' : '男')"
           sortable
         />
-        <el-table-column prop="title" label="职称" sortable />
+        <el-table-column prop="department_name" label="科室" min-width="110" sortable />
+        <el-table-column prop="title" label="职称" min-width="108" sortable />
         <el-table-column prop="education" label="学历" sortable />
-        <el-table-column prop="phone" label="手机号" sortable />
-        <el-table-column prop="permission" label="权限" />
+        <el-table-column prop="phone" label="手机号" min-width="138" sortable />
+        <el-table-column prop="permission" label="岗位" min-width="90">
+          <template #default="{ row }">{{ roleLabel([row.permission]) }}</template>
+        </el-table-column>
         <el-table-column label="操作" width="180">
           <template #default="{ row }">
             <el-button size="small" @click="handleEdit(row)">编辑</el-button>
@@ -60,7 +60,12 @@
           <el-input v-model="form.username" />
         </el-form-item>
         <el-form-item label="密码" v-if="!isEdit">
-          <el-input v-model="form.password" type="password" />
+          <el-input
+            v-model="form.password"
+            type="password"
+            show-password
+            autocomplete="new-password"
+          />
         </el-form-item>
         <el-form-item label="姓名">
           <el-input v-model="form.name" />
@@ -119,6 +124,7 @@
 </template>
 
 <script setup>
+import { roleLabel } from "@/utils/userPresentation";
 import { ref, onMounted } from "vue";
 import { useDirectory, useDirectoryPicker } from "@/composables/useDirectory";
 import { ElMessage, ElMessageBox } from "element-plus";
@@ -195,7 +201,11 @@ const submit = async () => {
 };
 
 const handleDelete = (row) => {
-  ElMessageBox.confirm("确认删除该医生？", "提示", { type: "warning" })
+  ElMessageBox.confirm(`确认删除医生「${row.name}」？`, "删除医生", {
+    type: "warning",
+    confirmButtonText: "删除",
+    cancelButtonText: "取消",
+  })
     .then(async () => {
       await deleteDoctor({ doctor_id: row.id });
       ElMessage.success("删除成功");

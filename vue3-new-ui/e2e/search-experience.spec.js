@@ -1049,7 +1049,7 @@ test("editing a patient never submits a masked phone, hidden address or unrelate
     .filter({ hasText: patient.name })
     .getByRole("button", { name: "编辑" })
     .click();
-  const form = page.getByRole("dialog", { name: "编辑病人" });
+  const form = page.getByRole("dialog", { name: "编辑患者" });
   await expect(form.getByText("手机号")).toHaveCount(0);
   await expect(form.getByText("地址")).toHaveCount(0);
   await form.getByRole("textbox", { name: "姓名" }).fill("修改姓名");

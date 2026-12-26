@@ -3,14 +3,13 @@
     <el-card shadow="never" class="navigation-content workspace-panel">
       <div class="page-toolbar">
         <div class="page-filter-row">
-          <el-input
+          <page-search
             v-model="keyword"
             placeholder="搜索科室名称"
-            clearable
-            class="page-search-input"
-            @keyup.enter="fetchDepartments"
+            label="查询"
+            :loading="loading"
+            @search="fetchDepartments"
           />
-          <el-button type="primary" :loading="loading" @click="fetchDepartments">查询</el-button>
         </div>
         <div class="page-actions">
           <ai-action

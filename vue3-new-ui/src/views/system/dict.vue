@@ -10,14 +10,13 @@
         </el-form-item>
       </el-form>
       <div class="page-toolbar">
-        <el-button type="primary" @click="handleAdd">新增字典项</el-button>
-        <el-input
+        <el-button class="create-action" type="primary" @click="handleAdd">新增字典项</el-button>
+        <page-search
           v-model="searchQuery"
           placeholder="搜索关键词"
-          clearable
-          class="page-search-input"
-        ></el-input>
-        <el-button type="primary" @click="fetchList">搜索</el-button>
+          v-model:page="currentPage"
+          @search="fetchList"
+        />
       </div>
       <el-table :data="paginatedList" v-loading="loading" empty-text="暂无记录">
         <el-table-column prop="dict_id" label="ID" />

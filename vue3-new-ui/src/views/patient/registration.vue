@@ -3,13 +3,12 @@
     <el-card>
       <div class="page-toolbar">
         <div class="page-filter-row">
-          <el-input
+          <page-search
             v-model="searchQuery"
             placeholder="搜索挂号"
-            clearable
-            class="page-search-input"
-          ></el-input>
-          <el-button type="primary" @click="fetchList">搜索</el-button>
+            v-model:page="currentPage"
+            @search="fetchList"
+          />
         </div>
         <div class="page-actions">
           <el-button type="primary" @click="openDialog">现场挂号</el-button>

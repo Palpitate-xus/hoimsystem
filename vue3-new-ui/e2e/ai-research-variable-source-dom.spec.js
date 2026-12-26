@@ -32,9 +32,8 @@ test("no project, patient, dictionary or first batch is silently selected or fet
   page,
 }) => {
   const s = await open(page, harness);
-  await expect(
-    page.getByText("请先核对并明确选择项目；不会自动选择第一项。", { exact: true })
-  ).toBeVisible();
+  await expect(page.getByRole("button", { name: "刷新变量来源目录", exact: true })).toBeDisabled();
+  await expect(page.getByRole("button", { name: "登记明确变量字典", exact: true })).toHaveCount(0);
   expect(s.seen).toEqual([]);
   assertClean(s);
 });
@@ -156,11 +155,9 @@ test("Super technical directory keeps every private part unavailable and cannot 
   const s = await open(page, harness, { auditOnly: true, roles: ["super_admin"] });
   await page.getByRole("button", { name: "刷新变量来源目录", exact: true }).click();
   await page.getByRole("button", { name: "核对本件技术元数据", exact: true }).click();
-  await expect(
-    page.getByText("只有已核验的技术元数据。完整原件、临床正文和当前执行资格均未恢复。", {
-      exact: true,
-    })
-  ).toBeVisible();
+  const detail = page.getByRole("dialog", { name: "变量来源完整核对", exact: true });
+  await expect(detail).toContainText(F.source.dictionary_id);
+  await expect(detail.getByText("当前无权读取完整来源。", { exact: true })).toBeVisible();
   expect(s.seen.every((v) => v.path.includes("/technical/"))).toBe(true);
   for (const label of ["显式展开完整来源原件", "提交变量来源技术审核", "明确选择本完整批次"])
     await expect(page.getByRole("button", { name: label, exact: true })).toHaveCount(0);
@@ -479,9 +476,11 @@ test("Batch displayed literal bytes remain exact and complete proof never equate
     expect(
       await page.getByLabel("变量来源原字面值", { exact: true }).locator("pre").allTextContents()
     ).toContain(literal.literal);
-  await expect(
-    page.getByText("分页仅影响显示；完整性核对包含全部字段与原记录。", { exact: true })
-  ).toBeVisible();
+  const detail = JSON.parse(await page.getByLabel("完整变量来源原件", { exact: true }).textContent());
+  expect(detail.source.documents).toEqual(F.data("batch.published.source").value.documents);
+  expect(detail.snapshot.snapshot.capture.records).toEqual(
+    F.data("batch.published.snapshot").value.snapshot.capture.records
+  );
   assertClean(s);
 });
 test("changing selected patients invalidates held full preview and blocks stale create", async ({

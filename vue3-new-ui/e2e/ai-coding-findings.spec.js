@@ -28,7 +28,8 @@ for(const kind of ['preview','running'])test('actual '+kind+' retains original s
  await page.getByRole('button',{name:'展开完整院内原件',exact:true}).click();await expect(page.getByLabel('完整院内编码原件')).toContainText('identity_secret');
 });
 test('actual revoked Super frozen audit remains readable with explicit human-review scope',async({page})=>{
- await open(page,'audit');await expect(table(page)).toBeVisible();await expect(page.getByText('所有模型意见均待人工复核；文字位置一致不证明医学解释或编码适用性',{exact:true})).toBeVisible();
+ await open(page,'audit');await expect(table(page)).toBeVisible();await expect(table(page).getByRole('columnheader',{name:'待复核模型主张',exact:true})).toBeVisible();
+ await expect(table(page).getByRole('cell',{name:'模型称有冲突（待核实）',exact:true})).toBeVisible();
  await page.getByRole('button',{name:'展开完整院内原件',exact:true}).click();await expect(page.getByLabel('完整院内编码原件')).toBeVisible();
 });
 test('wrong literal quote blocks the entire draft and private original',async({page})=>{

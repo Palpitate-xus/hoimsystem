@@ -210,7 +210,7 @@ for (const mixed of ["both-findings", "wrong-analysis"]) {
       else value.result.sofa_change_analysis = clone(change.analysis);
     } });
     await openHistory(page);
-    await expect(page.getByRole("alert").filter({ hasText: "SOFA任务与当前原住院" })).toBeVisible();
+    await expect(page.getByRole("alert").filter({ hasText: "结果与所选资料不匹配，请重新生成。" })).toBeVisible();
     await assertCleared(page);
     expect(state.detailReads).toBe(1); expect(state.writes).toEqual([]); expect(state.errors).toEqual([]);
   });

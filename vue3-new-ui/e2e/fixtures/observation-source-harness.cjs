@@ -21,18 +21,20 @@ import {createApp,h,reactive} from "vue";
 import ElementPlus from "element-plus";
 import "element-plus/dist/index.css";
 import store from "@/store";
+import RecordTable from "@/components/RecordTable.vue";
+import PageSearch from "@/components/PageSearch.vue";
 import Panel from ${JSON.stringify(path.join(root, "src/components/InpatientObservationPanel/index.vue"))};
 import Management from ${JSON.stringify(path.join(root, "src/views/system/AIObservationWindowManagement.vue"))};
 import * as api from ${JSON.stringify(path.join(root, "src/api/inpatientObservations.js"))};
 const scope=reactive({patientId:11,admissionId:"obs-admission-a",active:true,mode:"panel"});
 const events=[]; window.__observationProbe={scope,store,events,api};
-createApp({render:()=>scope.mode==="management"?h(Management):h(Panel,{patientId:scope.patientId,admissionId:scope.admissionId,active:scope.active,onWindowCreated:value=>events.push(value)})}).use(store).use(ElementPlus).mount("#app");
+createApp({render:()=>scope.mode==="management"?h(Management):h(Panel,{patientId:scope.patientId,admissionId:scope.admissionId,active:scope.active,onWindowCreated:value=>events.push(value)})}).use(store).use(ElementPlus).component("RecordTable",RecordTable).component("PageSearch",PageSearch).mount("#app");
 `);
     compiler = rspack({
       context: root, mode: "development", target: "web", devtool: false,
       entry: path.join(directory, "entry.js"), output: { path: directory, filename: "probe.js" },
       resolve: { modules: [path.join(root, "node_modules"), "node_modules"], alias: { "@/store$": path.join(directory, "store.js"), "@/router$": path.join(directory, "router.js"), "@": path.join(root, "src") } },
-      module: { rules: [{ test: /\.vue$/, loader: require.resolve("vue-loader") }, { test: /\.css$/, use: [require.resolve("style-loader"), require.resolve("css-loader")] }] },
+      module: { rules: [{ test: /\.vue$/, loader: require.resolve("vue-loader") }, { test: /\.css$/, use: [require.resolve("style-loader"), require.resolve("css-loader")] }, { test: /\.scss$/, use: [require.resolve("style-loader"), require.resolve("css-loader"), require.resolve("sass-loader")] }] },
       plugins: [new VueLoaderPlugin(), new rspack.DefinePlugin({ __VUE_OPTIONS_API__: "true", __VUE_PROD_DEVTOOLS__: "false", __VUE_PROD_HYDRATION_MISMATCH_DETAILS__: "false" })],
       optimization: { minimize: false },
     });

@@ -86,7 +86,7 @@ async function choose(page, value = a) { await select(page, "原住院观测窗"
 test("风险入口必须明确原住院和窗口，预览与生成共享引用且JSON不能改写原值", async ({ page }) => {
   const state = await session(page); await open(page); await expect(page.getByRole("button", { name: "生成辅助建议", exact: true })).toBeDisabled(); await choose(page);
   await expect(page.getByRole("button", { name: "生成辅助建议", exact: true })).toBeEnabled();
-  await page.getByText("联调与预览选项", { exact: true }).click(); await page.getByPlaceholder("可选：专用适配器的结构化输入 JSON，由服务契约规定", { exact: true }).fill(JSON.stringify({ observation_window_id: b.window_id, vital_signs: { heart_rate: 999 }, as_of: "2099-01-01" }));
+  await page.getByText("管理员预览", { exact: true }).click(); await page.getByPlaceholder("可选：结构化输入 JSON", { exact: true }).fill(JSON.stringify({ observation_window_id: b.window_id, vital_signs: { heart_rate: 999 }, as_of: "2099-01-01" }));
   await page.getByRole("button", { name: "查看本次资料", exact: true }).click(); const preview = page.getByRole("dialog", { name: "本次提供给 AI 的患者资料", exact: true });
   await expect(preview.getByLabel("原点测量数值与缺项", { exact: true }).locator("tbody tr").first()).toContainText("0"); await expect(preview).toContainText("未知（未测）"); await expect(preview).toContainText("未任取最后一条"); await expect(preview).toContainText("不填0"); await expect(preview).toContainText("不足两个有值时点");
   expect(state.contexts[0]).toEqual({ feature_key: "deterioration_risk", patient_id: 1, encounter_ref: admission, source_refs: { observation_window_id: a.window_id } });

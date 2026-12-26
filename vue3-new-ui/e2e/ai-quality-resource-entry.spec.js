@@ -52,7 +52,7 @@ test("排台入口分别绑定历史及计划区间，独立展示缺失时间�
   await preview.getByText("计划区间排台原记录", { exact: true }).click();
   await expect(preview.getByRole("cell", { name: "未知", exact: true })).toBeVisible();
   await preview.getByText("原时间同资源交叠线索", { exact: true }).click();
-  await expect(preview).toContainText("没有线索不代表排台可行");
+  await expect(preview).toContainText("缺人员资质、可用性、设备和时长估计");
   await preview.getByRole("button", { name: "查看原时间同资源交叠线索依据", exact: true }).click();
   const source = page.getByRole("dialog", { name: "核查引用依据", exact: true });
   await expect(source).toContainText("共用user:4");

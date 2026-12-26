@@ -82,7 +82,7 @@ test("新观测表单空白，不默认无氧或正常；目录均绑定原患�
   await expect(page.getByRole("combobox", { name: "观察时吸氧情况", exact: true })).toHaveValue("");
   await expect.poll(() => state.reads.length).toBe(3);
   expect(state.reads.every(row => row.query.patient_id === "11" && row.query.admission_id === scopeA.admission_id && row.token === "synthetic-observation-session")).toBe(true);
-  await expect(panel(page)).toContainText("采样计划未知"); expect(state.writes).toEqual([]); noInference(state);
+  await expect(panel(page).getByRole("combobox", { name: "呼吸率缺失原因" })).toHaveValue(""); expect(state.writes).toEqual([]); noInference(state);
 });
 
 test("原住院点测目录可翻页，不把第一页当作完整序列", async ({ page }) => {
@@ -111,7 +111,7 @@ test("只有明确未测原因可登记为尝试事实，完全空白仍不提�
   await page.getByRole("button", { name: "登记点测量", exact: true }).click();
   await expect.poll(() => state.writes.length).toBe(1);
   expect(state.writes[0].body).toMatchObject({ measurements: { respiratory_rate: { value: null, unit: "/min", absent_reason: "not_performed" } }, supplemental_oxygen: "unknown", consciousness: null });
-  await expect(panel(page)).toContainText("测量尝试或评估时点"); noInference(state);
+  expect(state.writes[0].body.observed_at).toBe(stamp); noInference(state);
 });
 
 test("非法日期、无时区、过度精度与UTC溢出不提交，数值缺失原因不能共存", async ({ page }) => {

@@ -222,7 +222,7 @@ from app.utils.alert import send_alert_email
 @app.exception_handler(Exception)
 async def global_exception_handler(request, exc):
     error_msg = f"{request.url.path}: {exc}"
-    send_alert_email("【告警】HIS-OP 异常", error_msg)
+    send_alert_email("【告警】HOIM 异常", error_msg)
     return JSONResponse({"code": 500, "msg": "系统异常"}, status_code=500)
 ```
 
@@ -333,7 +333,7 @@ pg_dump -U postgres hoimsystem | gzip > /backups/hoimsystem-$DATE.sql.gz
 
 # 验证备份
 if [ ! -s /backups/hoimsystem-$DATE.sql.gz ]; then
-  echo "Backup failed!" | mail -s "HIS-OP Backup FAILED" admin@example.com
+  echo "Backup failed!" | mail -s "HOIM Backup FAILED" admin@example.com
 fi
 
 # 保留 30 天

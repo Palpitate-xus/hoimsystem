@@ -1,8 +1,8 @@
-# HOIM Hospital Information Management System
+# HOIM Hospital Information System
 
 [中文](README.md) | **English**
 
-A comprehensive hospital information management system for small and medium-sized hospitals, built with **Vue 3 + FastAPI**, covering core business flows including **outpatient, inpatient, pharmacy, lab, physical examination, and billing**.
+HOIM is a hospital information system for small and medium-sized hospitals. Built with Vue 3 and FastAPI, it supports outpatient and inpatient care, nursing, imaging, laboratory services, pharmacy, surgery, health examinations and billing.
 
 Outpatient care, inpatient care, ward nursing, imaging, laboratory work and pharmacy each have a [dedicated site](doc/hospital-apps.md). Open an authorized site in a new tab from the workstation menu or bookmark its URL and sign in directly. The sites share the portal session and API. Each site groups records by workflow stage or priority. Open a record to compare prior results, claim follow-ups, hand work back to the team or start a contextual assistant task. The viewer supports local DICOM previews, registered images and links to the hospital PACS.
 

@@ -1,4 +1,4 @@
-# HIS-OP 前端页面测试与审查报告
+# HOIM 前端页面测试与审查报告
 
 2026-12-26 的浏览器实测见[最新回归报告](validation/2026-12-26-full/README.md)和[各岗位逐页清单](validation/2026-12-26-full/role-pages.csv)。下文保留 5 月的静态审查记录。
 
@@ -138,7 +138,7 @@ app.use(ElementPlus, { locale: zhCn });
 
 - 所有路由 `meta.title` 均为中文
 - 面包屑导航使用中文标题
-- 浏览器标签页标题：「医院门诊信息管理系统」（`src/config/setting.config.js`）
+- 浏览器标签页标题由 `src/config/setting.config.js` 配置。现用名称见[登录页测试](../vue3-new-ui/e2e/login-assets.spec.js)。
 
 ---
 

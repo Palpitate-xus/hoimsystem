@@ -2,7 +2,7 @@
 
 **中文** | [English](README.en.md)
 
-HOIM 医院信息管理系统的 Web 前端，位于 [hoimsystem](https://github.com/Palpitate-xus/hoimsystem) 仓库的 `vue3-new-ui/` 目录，与 `fastapi_be/` 中的 FastAPI 后端配合使用。
+HOIM 医院信息系统的 Web 前端，位于 [hoimsystem](https://github.com/Palpitate-xus/hoimsystem) 仓库的 `vue3-new-ui/` 目录，与 `fastapi_be/` 中的 FastAPI 后端配合使用。
 
 页面覆盖门诊挂号与医生工作站、住院与护理、药房药库、检查检验、体检、收费、患者服务、运营报表和系统管理。菜单与操作根据登录角色和业务权限展示。
 

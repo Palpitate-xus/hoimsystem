@@ -273,8 +273,7 @@
 
 | 术语 | 项目内含义 |
 |:----:|:--------|
-| **HIS-OP** | 本项目的代号（Hospital Outpatient Information Management System） |
-| **HOIM** | 同上，缩写 |
+| **HOIM** | 本项目的品牌名。中文全称为 HOIM 医院信息系统，英文名为 HOIM Hospital Information System |
 | **三步流程** | 现场挂号/报到/转诊的标准流程：身份证 → 选项卡片 → 成功 |
 | **page-toolbar** | 全局工具类，定义页面顶部操作栏样式 |
 | **maskIdentity** | 前端工具函数，身份证脱敏（370101********1234） |

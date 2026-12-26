@@ -146,7 +146,7 @@ SCHEDULER_ENABLED=true python -m app.scheduler_runner
 
 ```ini
 [Unit]
-Description=HIS-OP FastAPI Backend
+Description=HOIM FastAPI Backend
 After=network.target postgresql.service redis-server.service
 
 [Service]

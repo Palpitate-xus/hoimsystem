@@ -1,5 +1,5 @@
 /**
- * HIS-OP 前端页面代码级分析脚本
+ * HOIM 前端页面代码级分析脚本
  *
  * 由于环境限制无法启动真实浏览器，本脚本通过静态代码分析检查：
  * - 英文错误提示（用户可见）
@@ -201,7 +201,7 @@ function generateReport(results) {
     r.errorHandlingMissing
   );
 
-  let md = `# HIS-OP 前端页面代码审查报告\n\n`;
+  let md = `# HOIM 前端页面代码审查报告\n\n`;
   md += `> **生成时间**：${now}\n`;
   md += `> **分析范围**：vue3-new-ui/src/views/ 下所有 .vue 文件\n`;
   md += `> **分析方法**：静态代码分析（正则匹配用户可见文本）\n\n`;
@@ -351,7 +351,7 @@ function generateReport(results) {
 }
 
 function main() {
-  console.log('========== HIS-OP 前端页面代码分析开始 ==========');
+  console.log('========== HOIM 前端页面代码分析开始 ==========');
   console.log(`视图目录: ${VIEWS_DIR}`);
   console.log('');
 

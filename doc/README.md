@@ -1,6 +1,6 @@
 # 文档总览
 
-HOIM 医院信息管理系统的使用、开发与部署文档。可按使用场景或岗位查找操作步骤、接口、数据模型和维护指南。
+HOIM 医院信息系统的使用、开发与部署文档。可按使用场景或岗位查找操作步骤、接口、数据模型和维护指南。
 
 [六个临床工作站](hospital-apps.md) · [接入院内 Agent](../hospital_agent/README.md) · [Agent 工作提示](../hospital_agent/PROMPT.md)
 

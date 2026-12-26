@@ -2,7 +2,7 @@
 
 [中文](README.md) | **English**
 
-The Web frontend for the HOIM hospital information management system. It lives in `vue3-new-ui/` in the [hoimsystem repository](https://github.com/Palpitate-xus/hoimsystem) and works with the FastAPI backend in `fastapi_be/`.
+The Web frontend for the HOIM Hospital Information System. It lives in `vue3-new-ui/` in the [hoimsystem repository](https://github.com/Palpitate-xus/hoimsystem) and works with the FastAPI backend in `fastapi_be/`.
 
 The application covers outpatient registration and doctor workstations, inpatient and nursing workflows, pharmacy and inventory, laboratory and imaging, health examinations, billing, patient services, operational reports, and administration. Menus and actions follow the signed-in user's role and business permissions.
 

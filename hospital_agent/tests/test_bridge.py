@@ -56,6 +56,9 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
         self.server.posts.append((self.path, body))
+        if self.server.drop_submission:
+            self.close_connection = True
+            return
         self.do_GET()
 
     def do_GET(self):
@@ -175,6 +178,7 @@ class ProtocolTests(unittest.IsolatedAsyncioTestCase):
         self.http = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
         self.http.codes = {f"MCP {name}" for name in DESCRIPTIONS} | set.union(*REQUIREMENTS.values())
         self.http.calls, self.http.posts, self.http.override = [], [], {}
+        self.http.drop_submission = False
         self.http.version = "initial"
         self.http.totals = {}
         self.http.denied = self.http.error = 0
@@ -322,6 +326,27 @@ class ProtocolTests(unittest.IsolatedAsyncioTestCase):
             self.http.denied = 401
             await self.expect_rejection(client, "list_nursing_records", "login_required", **CASE)
         self.assertNotIn(LEAK, self.audit.read_text())
+
+    async def test_rate_limit_inconsistent_total_and_unavailable_audit(self):
+        async with self.client() as client:
+            self.http.error = 429
+            await self.expect_rejection(client, "list_lab_results", "rate_limited")
+            self.http.error = 0
+            self.http.totals["/labResult/getList"] = 0
+            await self.expect_rejection(client, "list_lab_results", "unexpected_response")
+            before = len(self.http.calls)
+            self.audit.chmod(0o640)
+            await self.expect_rejection(client, "list_lab_results", "audit_unavailable")
+            self.assertEqual(len(self.http.calls), before)
+        self.assertNotIn(LEAK, self.audit.read_text())
+
+    async def test_summary_lost_acknowledgement_does_not_repeat_submission(self):
+        async with self.client(HOIM_SUMMARY_PATIENT_ID="42", HOIM_SUMMARY_ENCOUNTER_REF="A1") as client:
+            self.http.drop_submission = True
+            await self.expect_rejection(client, "propose_summary", "submission_unknown", **SUMMARY)
+            self.http.drop_submission = False
+            await self.expect_rejection(client, "propose_summary", "submission_already_attempted", **SUMMARY)
+            self.assertEqual(len(self.http.posts), 1)
 
     async def test_encounter_bound_summary_without_cross_run_access(self):
         async with self.client(HOIM_SUMMARY_PATIENT_ID="42", HOIM_SUMMARY_ENCOUNTER_REF="A1") as client:

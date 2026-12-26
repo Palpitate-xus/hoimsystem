@@ -2,6 +2,7 @@ const { test, expect } = require("@playwright/test");
 
 async function session(page, mode, role = mode === "adr" ? "super_admin" : "doctor") {
   const adr = mode === "adr", key = adr ? "adr_signal" : "referral_mdt", referenceKey = adr ? "reaction_id" : mode === "mdt" ? "mdt_id" : "referral_id", reference = adr ? "9" : mode === "mdt" ? "7" : "8";
+  const task = { run_id: "ce50d4c5-eda8-467a-a411-c88c67fa7109", feature_key: key, feature_name: "协作辅助", patient_id: 1, encounter_ref: null };
   const state = { previews: [], submissions: [], businessWrites: [], reads: [], resolution: null };
   const sourceId = adr ? "adr:9" : mode === "mdt" ? "mdt:7" : "referral:8";
   const context = { missing_data: ["记录未注明对应就诊，不按日期推定归属"], selected_sources: { [referenceKey]: reference } };
@@ -20,8 +21,8 @@ async function session(page, mode, role = mode === "adr" ? "super_admin" : "doct
     if (path === "/api/ai/patients") data = [{ patient_id: 1, label: "测试患者 · #1" }];
     if (path === "/api/ai/encounters") data = [{ encounter_ref: "current-encounter", label: "当前临床背景" }];
     if (path === "/api/ai/context") { state.previews.push(route.request().postDataJSON()); data = { context, evidence }; }
-    if (path === "/api/ai/runs" && method === "POST") { state.submissions.push(route.request().postDataJSON()); data = { run_id: "coordination-run", feature_name: "协作辅助", status: "queued", patient_id: 1 }; }
-    if (path === "/api/ai/runs/coordination-run") data = { run_id: "coordination-run", feature_name: "协作辅助", status: "succeeded", patient_id: 1, evidence, result: { summary: "请核对原记录状态和缺失关联", sections: [], warnings: [], missing_data: [] }, ...(adr ? { adr_findings: context.adr_sources } : { consultation_findings: context.consultation_sources }) };
+    if (path === "/api/ai/runs" && method === "POST") { state.submissions.push(route.request().postDataJSON()); data = { ...task, status: "queued" }; }
+    if (path === "/api/ai/runs/" + task.run_id) data = { ...task, status: "succeeded", evidence, result: { summary: "请核对原记录状态和缺失关联", sections: [], warnings: [], missing_data: [] }, ...(adr ? { adr_findings: context.adr_sources } : { consultation_findings: context.consultation_sources }) };
     if (method === "POST" && /^\/api\/(mdt|referral|adverseReaction|allergy)\//.test(path)) {
       const body = route.request().postDataJSON(); state.businessWrites.push({ path, body });
       if (path === "/api/adverseReaction/updateStatus") state.resolution = body.resolution;
@@ -69,8 +70,8 @@ test("ADR入口固定上报引用，历史状态和未知严重度独立展示�
   await page.goto("/#/pharmacy/adverseReaction");
   await page.getByRole("button", { name: "AI ADR资料分析", exact: true }).click();
   const drawer = page.getByRole("dialog", { name: "AI 所选ADR记录与信号辅助", exact: true });
-  await drawer.getByText("联调与预览选项", { exact: true }).click();
-  await drawer.getByPlaceholder("可选：专用适配器的结构化输入 JSON，由服务契约规定", { exact: true }).fill('{"reaction_id":"99999"}');
+  await drawer.getByText("管理员预览", { exact: true }).click();
+  await drawer.getByPlaceholder("可选：结构化输入 JSON", { exact: true }).fill('{"reaction_id":"99999"}');
   await drawer.getByRole("button", { name: "查看本次资料", exact: true }).click();
   const preview = page.getByRole("dialog", { name: "本次提供给 AI 的患者资料", exact: true });
   await preview.getByText("ADR #9 · 历史含义待核实", { exact: true }).click();

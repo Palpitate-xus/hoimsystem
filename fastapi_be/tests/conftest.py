@@ -265,7 +265,7 @@ def seed_data(db_session: Session, baseline_password_hashes):
     if site_name_config is None:
         site_name_config = Config(config_key="site_name")
         sess.add(site_name_config)
-    site_name_config.config_value = "HOIM 医院信息管理系统"
+    site_name_config.config_value = "HOIM 医院信息系统"
     site_name_config.description = "系统名称"
 
     sess.commit()

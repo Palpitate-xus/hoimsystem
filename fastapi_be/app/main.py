@@ -373,7 +373,7 @@ async def lifespan(_app: FastAPI):
             stop_scheduler()
 
 
-app = FastAPI(title="HOIM System FastAPI", default_response_class=APIJSONResponse, lifespan=lifespan)
+app = FastAPI(title="HOIM 医院信息系统 API", default_response_class=APIJSONResponse, lifespan=lifespan)
 
 
 @app.exception_handler(DatabasePoolTimeout)
@@ -707,4 +707,4 @@ app.version = APP_VERSION
 
 @app.get("/")
 def root():
-    return {"message": "HOIM System FastAPI", "version": APP_VERSION}
+    return {"message": app.title, "version": APP_VERSION}

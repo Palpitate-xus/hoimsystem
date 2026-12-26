@@ -1,4 +1,4 @@
-# HOIM System FastAPI Backend — Security Audit (PHI / Data Exposure / Business Logic)
+# HOIM Hospital Information System API — Security Audit (PHI / Data Exposure / Business Logic)
 
 **Scope:** `/home/xusheng/workspace/hoimsystem/fastapi_be/app/` (81 router files, 481 endpoints enumerated programmatically; core modules `dependencies.py`, `security.py`, `config.py`, `main.py`, `privacy.py`, `scheduler.py`).
 **Context:** Healthcare information system — HIPAA / 个人信息保护法 (PIPL) threat model. PHI = 身份证号 (national ID), name, phone, address, diagnoses, lab/exam/surgery data.

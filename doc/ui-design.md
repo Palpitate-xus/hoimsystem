@@ -29,6 +29,12 @@
 - 侧栏的 `Ctrl / ⌘ + K` 快捷键避开输入框和模态窗口。常用别名集中在 `src/navigation/index.js`，搜索始终在当前账号可见的菜单树内执行。
 - 首页快捷入口复用导航的名称和图标。调整岗位顺序或授权后，检查入口是否可见、图标是否能区分、点击后能否到达正确页面。
 
+## 临床工作站
+
+- 每个工作站在 `vue3-new-ui/src/apps/<应用>/index.js` 定义工作清单、检索条件、详情字段、业务入口和任务提示。影像另有 `index.vue` 用于按需加载本机阅片窗口。
+- `shared/StationDesk.vue` 统一宽屏的清单和详情布局及手机的单栏返回行为。`StationSwitcher.vue` 读取已授权路由，`StationMark.vue` 绘制六种图标。新增工作站需同步注册路由、主接口映射和权限测试。
+- `useStationQueue.js` 管理搜索、分页和请求失效。`careItem.js` 只在内存保留一次转场，目的页重新查询并核对授权、患者和业务标识。助手通过 `useAiWorkflowContext` 跟随当前记录。
+
 ## 品牌与业务助手
 
 导航使用 `BrandMark` 和 HOIM 字标，图形与 favicon、PWA 图标共用 `public/medical-cross.svg`。展开导航和手机侧栏显示字标，桌面折叠侧栏保留医疗标记，完整系统名称通过链接的可访问名称和标题提供。

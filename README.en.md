@@ -4,6 +4,10 @@
 
 A comprehensive hospital information management system for small and medium-sized hospitals, built with **Vue 3 + FastAPI**, covering core business flows including **outpatient, inpatient, pharmacy, lab, physical examination, and billing**.
 
+The [workstation switcher](doc/hospital-apps.md) opens six role-based applications for outpatient care, inpatient care, ward nursing, imaging, laboratory work and pharmacy. Select a record to open the matching workflow or start a contextual assistant task. The viewer supports local DICOM previews, registered images and links to the hospital PACS.
+
+The [hospital agent](hospital_agent/README.md) exposes seven read-only worklist tools and two optional encounter-bound summary tools over MCP. Run a one-time handoff digest or watch authorized queue totals. Each tool has a separate administrator grant.
+
 The AI platform provides [80 capabilities](doc/ai-capabilities.md): 63 text LLM tasks, plus speech, imaging, ECG, risk assessment, forecasting, optimization and fixed local statistics. Staff can start a task on a record or open the assistant at the bottom right. Super administrators manage models, prompts, knowledge, sources, permissions and usage in one place. The workbench groups tasks by workflow and stores favorites separately for each account and role. See the [AI usage guide](doc/ai-guide.md) for configuration and workflows.
 
 Administrators configure role and individual access to API operations, AI capabilities, patient-directory fields and clinical data scopes. Navigation and backend checks use the same effective permissions. See the [permission management guide](doc/permission-management.md) for setup and the [verification record](doc/validation/2026-10-29-permissions.md) for authorization, revocation and concurrency results.

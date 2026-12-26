@@ -59,6 +59,27 @@ test("padding mask is inclusive and stays in stored space with reversed limits a
   assert.equal(automaticImageWindow(new Int32Array([-2, 0, 2]), m), null);
 });
 
+test("reactive window reads stay constant per frame and a new level changes the next frame", async () => {
+  const { renderImagePixels } = await modulePromise;
+  let reads = 0;
+  const level = new Proxy({ center: 0, width: 8, function: "LINEAR_EXACT" }, {
+    get(target, key) {
+      reads++;
+      return target[key];
+    },
+  });
+  function render(columns) {
+    reads = 0;
+    const rgba = renderImagePixels(new Int32Array(columns), metadata({ columns }), level);
+    return { reads, first: rgba[0], last: rgba.at(-2) };
+  }
+  const single = render(1);
+  assert.deepEqual(render(4096), single);
+  assert.equal(single.first, 128);
+  level.center = 4;
+  assert.deepEqual(render(4096), { reads: single.reads, first: 0, last: 0 });
+});
+
 test("automatic minmax excludes padding and explicitly uses a display-only exact window", async () => {
   const { automaticImageWindow, renderImagePixels } = await modulePromise;
   const m = metadata({ rescale_slope: -2, rescale_intercept: 10, padding: { value: -2, range_limit: -2 } });

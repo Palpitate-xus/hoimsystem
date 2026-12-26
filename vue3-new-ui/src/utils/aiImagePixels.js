@@ -156,7 +156,10 @@ export function automaticImageWindow(pixels, metadata) {
 
 export function renderImagePixels(pixels, metadata, window) {
   const m = validateImageMetadata(metadata);
-  validateWindow(window);
+  // The viewer can pass a Vue proxy. Read the window once per frame instead
+  // of entering its reactive getters three times for every stored sample.
+  const { center, width, function: fn } = validateWindow(window);
+  const mapping = { center, width, function: fn };
   if (!(pixels instanceof Int32Array) || pixels.length !== m.rows * m.columns)
     throw new Error("像素数组与原始尺寸不匹配");
   const rgba = new Uint8ClampedArray(pixels.length * 4);
@@ -164,7 +167,7 @@ export function renderImagePixels(pixels, metadata, window) {
     let gray = 0;
     if (!isPadding(pixels[i], m.padding)) {
       const scaled = pixels[i] * m.rescale_slope + m.rescale_intercept;
-      const value = windowValue(scaled, window);
+      const value = windowValue(scaled, mapping);
       // invert_display already resolves MONOCHROME1/PresentationLUTShape.
       // Never invert a second time based on Photometric Interpretation.
       gray = Math.round((m.invert_display ? 1 - value : value) * 255);

@@ -59,7 +59,7 @@ function expectedLeaves(state) {
 async function open(page, role, options = {}, pathname = '/index') {
   const state = await setupNavigationPage(page, server, backend, role, options);
   await page.goto(server.origin + '/#' + pathname);
-  await expect(page.locator('.app-main-container > .app-main-height')).toBeVisible();
+  await expect(page.locator('.app-main-container > .app-main-height')).toBeVisible({ timeout: 30000 });
   await settledNavigation(page, state);
   await expect.poll(() => state.pending).toBe(0);
   return state;

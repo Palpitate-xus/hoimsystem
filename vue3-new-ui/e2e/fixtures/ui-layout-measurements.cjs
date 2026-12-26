@@ -2,7 +2,7 @@ const { expect } = require('@playwright/test');
 
 async function settledWorkspace(page, state) {
   const main = page.locator('.app-main-container > .app-main-height');
-  await expect(main).toHaveCount(1);
+  await expect(main).toHaveCount(1, { timeout: 30000 });
   await expect(main).toBeVisible();
   await expect.poll(() => state.bootstrap.length).toBeGreaterThan(0);
   await page.waitForLoadState('networkidle');

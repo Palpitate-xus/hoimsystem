@@ -1,5 +1,6 @@
 import datetime
 import json
+from typing import Annotated
 
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session, joinedload
@@ -115,7 +116,7 @@ def delete_campus(req: CampusDeleteRequest, current_user: User = Depends(require
 
 @router.get("/doctorManagement/getList")
 def get_doctor_list(
-    keyword: str | None = Query(None, max_length=128), page: int | None = None, page_size: int | None = None, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)
+    keyword: Annotated[str | None, Query(max_length=128)] = None, page: int | None = None, page_size: int | None = None, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)
 ):
     query = db.query(Doctor, Department.name).outerjoin(Department, Doctor.department_id == Department.department_id)
     query = filter_text_search(query, keyword, [Doctor.name, Doctor.title, Doctor.education, Doctor.phone, Doctor.permission, Department.name])
@@ -183,7 +184,7 @@ def delete_doctor(req: DoctorDeleteRequest, current_user: User = Depends(require
 
 @router.get("/patientManagement/getList")
 def get_patient_list(
-    keyword: str | None = Query(None, max_length=128), page: int | None = None, page_size: int | None = None, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)
+    keyword: Annotated[str | None, Query(max_length=128)] = None, page: int | None = None, page_size: int | None = None, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)
 ):
     query = db.query(Patient)
     if current_user.user_role == ROLE_PATIENT:
@@ -234,7 +235,7 @@ def update_patient(req: PatientUpdateRequest, current_user: User = Depends(requi
 
 @router.get("/departmentManagement/getList")
 def get_department_list(
-    keyword: str | None = Query(None, max_length=128),
+    keyword: Annotated[str | None, Query(max_length=128)] = None,
     campus_id: int | None = None,
     page: int | None = None,
     page_size: int | None = None,
@@ -309,7 +310,7 @@ def delete_department(req: DepartmentDeleteRequest, current_user: User = Depends
 
 @router.get("/notice/getList")
 def get_notice_list(
-    current_user: User = Depends(get_current_user), keyword: str | None = Query(None, max_length=128), page: int | None = None, page_size: int | None = None, db: Session = Depends(get_db)
+    current_user: User = Depends(get_current_user), keyword: Annotated[str | None, Query(max_length=128)] = None, page: int | None = None, page_size: int | None = None, db: Session = Depends(get_db)
 ):
     query = db.query(Notice).filter(notice_audience(current_user.user_role))
     query = filter_text_search(query, keyword, [Notice.title, Notice.content])

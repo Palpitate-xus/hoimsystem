@@ -14,7 +14,7 @@ async function openRcaProduction(page,server,{view='business'}={}){
   state.external.push(route.request().url());return route.abort('blockedbyclient');
  });
  const path=view==='business'?'/system/adverseEvent':'/ai/manage';
- const api=await openRcaTask(page,{origin:server.origin+'/#'+path},{shared:true,waitForView:false,fallback:async({route,request,path,packet})=>{
+ const api=await openRcaTask(page,{origin:server.origin+'/#'+path},{packetName:view==='business'?'business':'shared-chat',waitForView:false,fallback:async({route,request,path,packet})=>{
   let reply=null;
   if(path==='/api/userInfo'&&request.method()==='POST'){
    state.bootstrap.push({method:request.method(),body:request.postDataJSON()});

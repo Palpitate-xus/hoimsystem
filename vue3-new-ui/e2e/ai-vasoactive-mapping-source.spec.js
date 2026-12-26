@@ -11,4 +11,42 @@ test('原药物映射撤销带预期版本且原正文不改写',async({page})=>
 for(const change of ['session','role','inactive'])test(`原药物草稿保存迟到不跨${change}恢复`,async({page})=>{const s=await setup(page,{hold:method=>method==='POST'?'save':null});await draft(page);await page.getByRole('button',{name:'仅保存原药物映射草稿',exact:true}).click();await expect.poll(()=>!!s.releases.save).toBe(true);await page.evaluate(change=>{const p=window.__supportProbe;if(change==='session')p.store.commit('user/token','changed-synthetic');if(change==='role')p.store.commit('user/permissions',['doctor']);if(change==='inactive')p.scope.active=false;},change);s.releases.save();await expect.poll(()=>s.completed).toContain('save');await expect(page.getByText('原药物映射草稿已保存；须独立审核发布，未启用AI或临床验证。',{exact:true})).toHaveCount(0);expect(s.modelCalls).toEqual([]);});
 test('原药物目录对旧摘要篡改原身份或原单位封闭拒绝',async({page})=>{const row=F.mapping();row.allowed_rate_units=['mL/h'];await setup(page,{items:[row]});await expect(page.getByRole('alert')).toContainText('原药物映射目录身份、正文或治理摘要不一致');await expect(page.getByRole('button',{name:'核对原药物映射',exact:true})).toHaveCount(0);});
 test('actual内存ORM全原eMAR链与药品draft/published完整SHA guards通过，原链不加UTC或计算剂量',async({page})=>{await setup(page);const rows={vaso:require('./fixtures/support-synthetic/vasoactive.json'),mapping:require('./fixtures/support-synthetic/mapping.json'),draft:require('./fixtures/support-synthetic/mapping-draft.json')};const result=await page.evaluate(async rows=>{const p=window.__supportProbe;return {vaso:await p.api.verifySupportSource(rows.vaso,'vasoactive',rows.vaso.patient_id,rows.vaso.admission_id),mapping:await p.mappingApi.verifyVasoactiveMapping(rows.mapping),draft:await p.mappingApi.verifyVasoactiveMapping(rows.draft)};},rows);expect(result).toEqual({vaso:true,mapping:true,draft:true});expect(rows.vaso.reference_snapshots.origin.time_basis).toBe('legacy_naive_unknown_not_continuous_utc_evidence');expect(rows.vaso.reference_snapshots.origin.administration.administration_time).not.toMatch(/Z$/);expect(rows.vaso.payload.dose_input.pump_rate.value).toBe('0.00000000');});
-test('关闭后重新核对原映射时，旧发布迟到回执不关闭新详情或代替当前核对',async({page})=>{const s=await setup(page,{items:[F.mapping('draft')],hold:(_m,path)=>path.endsWith('/publish')?'publish':null});await page.getByRole('button',{name:'核对原药物映射',exact:true}).click();for(const label of ['已核实原药品身份与条码','已核实药物与活性成分语义','已核实允许的原速率单位'])await page.getByText(label,{exact:true}).click();await page.getByRole('textbox',{name:'原药物映射发布审核依据',exact:true}).fill(F.note);await page.getByRole('button',{name:'发布明确原药物映射',exact:true}).click();await expect.poll(()=>!!s.releases.publish).toBe(true);await page.getByRole('dialog',{name:'原药物映射独立审核',exact:true}).locator('.el-dialog__headerbtn').click();await page.getByRole('button',{name:'核对原药物映射',exact:true}).click();await expect(page.getByRole('dialog',{name:'原药物映射独立审核',exact:true})).toContainText('published v2');s.releases.publish();await expect.poll(()=>s.completed).toContain('publish');await expect(page.getByRole('dialog',{name:'原药物映射独立审核',exact:true})).toBeVisible();await expect(page.getByText('明确原药物映射已审核发布；不表示患者实际给药或临床效果已验证。',{exact:true})).toHaveCount(0);});
+test("关闭后重新核对原映射时，旧发布迟到回执不关闭新详情或代替当前核对", async ({ page }) => {
+  const s = await setup(page, {
+    items: [F.mapping("draft")],
+    hold: (_m, path) => (path.endsWith("/publish") ? "publish" : null),
+  });
+  await page.getByRole("button", { name: "核对原药物映射", exact: true }).click();
+  for (const label of [
+    "已核实原药品身份与条码",
+    "已核实药物与活性成分语义",
+    "已核实允许的原速率单位",
+  ])
+    await page.getByText(label, { exact: true }).click();
+  await page.getByRole("textbox", { name: "原药物映射发布审核依据", exact: true }).fill(F.note);
+  await page.getByRole("button", { name: "发布明确原药物映射", exact: true }).click();
+  await expect.poll(() => !!s.releases.publish).toBe(true);
+  await page
+    .getByRole("dialog", { name: "原药物映射独立审核", exact: true })
+    .locator(".el-dialog__headerbtn")
+    .click();
+  await page.getByRole("button", { name: "核对原药物映射", exact: true }).click();
+  await expect(page.getByRole("dialog", { name: "原药物映射独立审核", exact: true })).toContainText(
+    "published v2"
+  );
+  const before = s.queries.length;
+  const pending = page.waitForResponse((response) => response.url().endsWith("/publish"));
+  s.releases.publish();
+  await (await pending).finished();
+  await expect.poll(() => s.completed).toContain("publish");
+  const current = page.getByRole("dialog", { name: "原药物映射独立审核", exact: true });
+  await expect(current).toBeVisible();
+  await expect(current).toContainText("published v2");
+  await expect(
+    current.getByRole("button", { name: "发布明确原药物映射", exact: true })
+  ).toHaveCount(0);
+  await expect(page.getByText("请审核并发布药物映射。", { exact: true })).toHaveCount(0);
+  expect(s.queries).toHaveLength(before);
+  expect(s.writes).toHaveLength(1);
+  expect(s.modelCalls).toEqual([]);
+});

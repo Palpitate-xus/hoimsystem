@@ -3,10 +3,34 @@
     <el-tabs v-model="activeTab">
       <el-tab-pane label="检查申请" name="orders">
         <div class="page-toolbar">
-          <el-button type="primary" @click="openOrderDialog">新建影像申请</el-button>
-          <el-button @click="loadOrders">刷新</el-button>
+          <div class="page-filter-row">
+            <el-input
+              v-model="search"
+              clearable
+              class="page-search-input"
+              :prefix-icon="Search"
+              placeholder="检查号、患者或部位"
+              aria-label="搜索影像申请"
+            />
+            <el-button :loading="loading" @click="loadOrders">刷新</el-button>
+          </div>
+          <div class="page-actions">
+            <el-button @click="openViewer(null)">本机阅片</el-button>
+            <el-button
+              v-if="permitted('POST /api/imaging/order/create')"
+              class="create-action"
+              type="primary"
+              @click="openOrderDialog"
+              >新建影像申请</el-button
+            >
+          </div>
         </div>
-        <record-table :data="orders" v-loading="loading" border empty-text="暂无影像申请">
+        <record-table
+          :data="visibleOrders"
+          v-loading="loading"
+          border
+          :empty-text="search.trim() ? '未找到匹配申请' : '暂无影像申请'"
+        >
           <el-table-column prop="accession_no" label="检查号" width="210" />
           <el-table-column prop="patient_name" label="患者" width="120" />
           <el-table-column prop="modality" label="类型" width="100" />
@@ -22,7 +46,10 @@
                 >完成检查</el-button
               >
               <el-button size="small" type="info" @click="openViewer(row)">调阅</el-button>
-              <el-button v-if="row.status !== 5" size="small" @click="openImageAI(row, $event)"
+              <el-button
+                v-if="canReview && row.status !== 5"
+                size="small"
+                @click="openImageAI(row, $event.currentTarget)"
                 >AI 原影像复核</el-button
               >
             </template>
@@ -99,10 +126,10 @@
                 @click="completeFilm(row)"
                 >完成交付</el-button
               ><el-button
-                v-if="row.status === 1 && row.cloud_url"
+                v-if="row.status === 1 && externalViewer(row.cloud_url)"
                 size="small"
                 type="primary"
-                @click="window.open(row.cloud_url, '_blank', 'noopener')"
+                @click="openFilm(row.cloud_url)"
                 >查看云胶片</el-button
               ></template
             ></el-table-column
@@ -111,6 +138,22 @@
       </el-tab-pane>
     </el-tabs>
 
+    <el-dialog
+      v-model="viewerVisible"
+      :title="viewerOrder ? '影像调阅' : '本机阅片'"
+      width="min(1120px,96vw)"
+      top="4vh"
+      destroy-on-close
+    >
+      <imaging-viewer
+        v-if="viewerVisible"
+        :order="viewerOrder"
+        :can-read-assets="canReadAssets"
+        :can-read-pacs="permitted('GET /api/imaging/viewer/{imaging_order_id}')"
+        :can-review="canReview"
+        @review="reviewImage"
+      />
+    </el-dialog>
     <el-dialog
       v-model="imageAIVisible"
       title="影像辅助识别与原像素复核"
@@ -122,7 +165,8 @@
         :patient-id="imageAIOrder.patient_id"
         initial-feature="imaging_detection"
         :feature-keys="['imaging_detection']"
-        :initial-input="{ imaging_order_id: imageAIOrder.imaging_order_id }"
+        :encounter-ref="imageAIOrder.encounterRef"
+        :initial-input="imageAIOrder.initialInput"
     /></el-dialog>
     <el-dialog v-model="orderDialog" title="新建影像申请" width="520px">
       <el-form class="dialog-form" :model="orderForm" label-width="100px">
@@ -217,14 +261,26 @@
 </template>
 
 <script setup>
-import { onMounted, ref } from "vue";
+import {
+  computed,
+  defineAsyncComponent,
+  onDeactivated,
+  onMounted,
+  ref,
+  shallowRef,
+  watch,
+} from "vue";
+import { Search } from "@element-plus/icons-vue";
+import { useStore } from "vuex";
+import { takeCareItem } from "@/apps/shared/careItem";
+import { matchesSearch } from "@/utils/search.cjs";
+import { externalViewer } from "@/apps/imaging/sources";
 import { ElMessage, ElMessageBox } from "element-plus";
 import { getPatientList } from "@/api/admin";
 import {
   createImagingFilm,
   createImagingOrder,
   getImagingFilms,
-  getImagingViewer,
   getImagingOrders,
   getImagingReports,
   getImagingTemplates,
@@ -240,8 +296,52 @@ import { useAiAssistant } from "@/composables/useAiAssistant";
 const assistant = useAiAssistant(),
   imageAIVisible = ref(false),
   imageAIOrder = ref(null);
-function openImageAI(row, event) {
-  if (!row || row.status === 5) return;
+const ImagingViewer = defineAsyncComponent(() => import("@/apps/imaging/ImagingViewer.vue"));
+const store = useStore();
+const authorization = computed(() => store.getters["user/authorization"]);
+const permitted = (code) =>
+  !authorization.value || authorization.value.permission_codes.includes(code);
+const canReadAssets = computed(
+  () =>
+    permitted("AI imaging_detection") &&
+    permitted("GET /api/ai/image-assets") &&
+    permitted("GET /api/ai/image-assets/{asset_id}/pixels")
+);
+const canReview = computed(() => canReadAssets.value && (!assistant || assistant.available.value));
+const viewerVisible = ref(false),
+  viewerOrder = shallowRef(null);
+let opener = null;
+
+function openViewer(row) {
+  opener = document.activeElement;
+  viewerOrder.value = row;
+  viewerVisible.value = true;
+}
+function closeViewers() {
+  viewerVisible.value = false;
+  viewerOrder.value = null;
+  imageAIVisible.value = false;
+  imageAIOrder.value = null;
+  opener = null;
+}
+onDeactivated(closeViewers);
+watch([authorization, () => store.getters["user/accessToken"]], closeViewers, { flush: "sync" });
+function reviewImage(asset) {
+  const row = viewerOrder.value;
+  if (
+    !row ||
+    (asset &&
+      (asset.imaging_order_id !== row.imaging_order_id || asset.patient_id !== row.patient_id))
+  )
+    return;
+  viewerVisible.value = false;
+  openImageAI(row, opener, asset);
+}
+function openImageAI(row, trigger, asset) {
+  if (!row || row.status === 5 || !canReview.value) return;
+  const initialInput = { imaging_order_id: row.imaging_order_id };
+  if (asset) initialInput.image_asset_id = asset.asset_id;
+  const encounterRef = asset?.encounter_ref || "";
   if (assistant) {
     assistant.open(
       {
@@ -249,20 +349,42 @@ function openImageAI(row, event) {
         featureKeys: ["imaging_detection"],
         initialFeature: "imaging_detection",
         patientId: row.patient_id,
-        initialInput: { imaging_order_id: row.imaging_order_id },
+        encounterRef,
+        initialInput,
       },
-      { trigger: event?.currentTarget }
+      { trigger }
     );
     return;
   }
-  imageAIOrder.value = { patient_id: row.patient_id, imaging_order_id: row.imaging_order_id };
+  imageAIOrder.value = {
+    patient_id: row.patient_id,
+    imaging_order_id: row.imaging_order_id,
+    encounterRef,
+    initialInput,
+  };
   imageAIVisible.value = true;
+}
+function openFilm(value) {
+  const url = externalViewer(value);
+  if (url) window.open(url.href, "_blank", "noopener,noreferrer");
 }
 
 const modalities = ["DR", "CT", "MRI", "超声", "内镜"];
 const activeTab = ref("orders");
 const loading = ref(false);
 const orders = ref([]);
+const search = ref("");
+const visibleOrders = computed(() =>
+  orders.value.filter((row) =>
+    matchesSearch(search.value, [
+      row.accession_no,
+      row.patient_name,
+      row.body_part,
+      row.modality,
+      row.status_text,
+    ])
+  )
+);
 const reports = ref([]);
 const templates = ref([]);
 const films = ref([]);
@@ -408,18 +530,11 @@ const completeFilm = async (row) => {
     ElMessage.error(e.msg || "更新失败");
   }
 };
-const openViewer = async (row) => {
-  try {
-    const response = await getImagingViewer(row.imaging_order_id);
-    if (response.data.viewer_url) window.open(response.data.viewer_url, "_blank", "noopener");
-    else ElMessage.info("尚未配置 PACS/DICOM Viewer 地址");
-  } catch (e) {
-    ElMessage.error(e.msg || "无法调阅影像");
-  }
-};
-
 onMounted(() => {
-  loadOrders();
+  loadOrders().then(() => {
+    const row = takeCareItem("/lab/imaging", orders.value);
+    if (row) openViewer(row);
+  });
   loadReports();
   loadTemplates();
   loadFilms();

@@ -39,3 +39,44 @@ test("local reader rejects unsupported syntax, duplicate tags, multi-frame, LUTs
     assert.throws(() => localDicom(buffer(item)));
   }
 });
+
+test("PACS and film links require HTTPS and never accept embedded credentials", async () => {
+  const { externalViewer } = await import("../src/apps/imaging/sources.js");
+  assert.equal(externalViewer("https://pacs.example.org/view/12").host, "pacs.example.org");
+  for (const address of [
+    "data:text/plain,test",
+    "javascript:alert(1)",
+    "http://pacs.invalid",
+    "//pacs.invalid",
+    "https://user:secret@pacs.invalid",
+    "https://bad host.invalid",
+    "https:///pacs.invalid",
+  ]) {
+    assert.equal(externalViewer(address), null);
+  }
+});
+
+test("unusable sources are skipped, wrong patients, wrong orders and path fragments are rejected", async () => {
+  const { imagesForOrder } = await import("../src/apps/imaging/sources.js");
+  const order = { patient_id: 1, imaging_order_id: "exam_1" };
+  const asset = { ...order, status: "withdrawn", asset_id: "i_001" };
+  assert.deepEqual(imagesForOrder([asset], order), []);
+  for (const invalid of [
+    { patient_id: 2 },
+    { imaging_order_id: "exam_2" },
+    { asset_id: "../../asset" },
+  ]) {
+    assert.throws(() => imagesForOrder([{ ...asset, ...invalid }], order));
+  }
+});
+
+test("raster preflight rejects oversized dimensions before decoding", async () => {
+  const { rasterPreview } = await import("../src/apps/imaging/sources.js");
+  const png = Buffer.alloc(24);
+  png.writeUInt32BE(0x89504e47, 0);
+  png.writeUInt32BE(0x0d0a1a0a, 4);
+  png.writeUInt32BE(0x49484452, 12);
+  png.writeUInt32BE(65000, 16);
+  png.writeUInt32BE(65000, 20);
+  await assert.rejects(rasterPreview(buffer(png)), /尺寸超出/);
+});

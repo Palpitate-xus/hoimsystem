@@ -2,7 +2,7 @@ import datetime
 import uuid
 
 from fastapi import APIRouter, Depends
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, contains_eager, joinedload
 
 from app.database import get_db
 from app.dependencies import ADMIN_ROLES, CLINICAL_ROLES, LAB_ROLES, ROLE_DIRECTOR, ROLE_PATIENT, User, get_current_user, require_roles
@@ -72,7 +72,8 @@ def _film_data(item: ImagingFilm):
 
 @router.get("/imaging/order/list")
 def get_imaging_order_list(status: int | None = None, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
-    query = _patient_scope(db.query(ImagingOrder), current_user, db)
+    query = db.query(ImagingOrder).options(joinedload(ImagingOrder.patient), joinedload(ImagingOrder.doctor), joinedload(ImagingOrder.report))
+    query = _patient_scope(query, current_user, db)
     if status is not None:
         query = query.filter(ImagingOrder.status == status)
     return {"code": 200, "msg": "success", "data": [_order_data(item) for item in query.order_by(ImagingOrder.create_time.desc()).all()]}
@@ -161,7 +162,7 @@ def update_imaging_viewer(req: dict, current_user: User = Depends(require_roles(
 
 @router.get("/imaging/report/list")
 def get_imaging_report_list(current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
-    query = db.query(ImagingOrder).join(ImagingReport)
+    query = db.query(ImagingOrder).join(ImagingOrder.report).options(joinedload(ImagingOrder.patient), joinedload(ImagingOrder.doctor), contains_eager(ImagingOrder.report))
     query = _patient_scope(query, current_user, db)
     return {"code": 200, "msg": "success", "data": [_order_data(item) for item in query.order_by(ImagingReport.report_time.desc()).all()]}
 
@@ -277,7 +278,7 @@ def get_imaging_viewer(imaging_order_id: str, current_user: User = Depends(get_c
 
 @router.get("/imaging/film/list")
 def get_imaging_film_list(current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
-    query = db.query(ImagingFilm).join(ImagingOrder)
+    query = db.query(ImagingFilm).join(ImagingFilm.order).options(contains_eager(ImagingFilm.order).joinedload(ImagingOrder.patient))
     if current_user.user_role == ROLE_PATIENT:
         patient = db.query(Patient).filter(Patient.identity == current_user.username).first()
         query = query.filter(ImagingOrder.patient_id == (patient.patient_id if patient else -1))

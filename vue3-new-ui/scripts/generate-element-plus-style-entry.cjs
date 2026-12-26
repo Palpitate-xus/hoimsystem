@@ -14,10 +14,11 @@ const OUTPUT = 'src/elementPlusUsedStyles.js';
 const hash = value => crypto.createHash('sha256').update(value).digest('hex');
 // Current dynamic application selectors were read individually. Their complete
 // script bytes and expression are pinned; a changed/new selector needs review.
-// These return app menu components or SVG icons, never arbitrary Element Plus widgets.
+// These return application components, native elements or SVG icons, never arbitrary Element Plus widgets.
 const AUDITED_DYNAMIC = /* AUDITED_DYNAMIC */ {
+  "src/apps/shared/defineStation.js|render|StationDesk": "1d091488cef230a30f4b2776aea5f2754062fc6834f8e16f8bd566471a0479bf",
   "src/layouts/components/VabFullScreen/index.vue|template|isFullscreen ? 'ScaleToOriginal' : 'FullScreen'": "473de7ad3bb231a7cf89e7dbfd889c80b75b152f8625917c363f56dcc7aff0d9",
-  "src/layouts/components/VabNav/index.vue|template|collapse ? DArrowRight : DArrowLeft": "77e7dde7af32aff59121f80a0ea7132054a4687e67fa738837158d1b3b673034",
+  "src/layouts/components/VabNav/index.vue|template|collapse ? DArrowRight : DArrowLeft": "6f242877df9a4c3edf4593cca18aedde7f421831e07a3cdca7689250f1f1df7a",
   "src/layouts/components/VabSide/components/VabMenuItem.vue|template|getIconComponent(routeChildren.meta.icon)": "cc267d367f4c0b59bb70f9342cce58523daf92dcd7c84a9bda351d11041bd612",
   "src/layouts/components/VabSide/components/VabSideItem.vue|template|menuComponent": "783e4d710e0324a3a0ce7cd0ace917134a78901d15ee39cdb857bd84530e877a",
   "src/layouts/components/VabSide/components/VabSubmenu.vue|template|getIconComponent(item.meta.icon)": "cd03d090402bd4a2686a7cefbf2a712a07af365e0172471dd276da9e82f49d10",

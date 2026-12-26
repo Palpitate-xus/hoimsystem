@@ -56,7 +56,8 @@ for (const width of [1440, 390]) {
         expect(control.wrapper_height, '控件实际绘制wrapper含边框和padding后仍为40px').toBeCloseTo(40, 1);
       }
 
-      await panel.getByLabel('用户名', { exact: true }).fill('isolated-auth-layout');
+      const account = panel.getByLabel(scenario.path === '/register' ? '患者姓名' : '用户名', { exact: true });
+      await account.fill('isolated-auth-layout');
       const password = panel.getByLabel('密码', { exact: true });
       await password.fill('layout123456');
       const reveal = panel.getByRole('button', { name: '显示密码', exact: true });

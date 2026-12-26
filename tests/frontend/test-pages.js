@@ -65,21 +65,37 @@ async function openSession(page, [role, username, password = "123456"]) {
 }
 
 async function openRoute(page, route, pending) {
-  await page.evaluate(async (target) => {
-    const router =
-      document.querySelector("#hoim").__vue_app__.config.globalProperties
-        .$router;
-    await router.push(target.path);
-    await new Promise((resolve) =>
-      requestAnimationFrame(() => requestAnimationFrame(resolve)),
-    );
-    if (target.denied) {
-      if (router.currentRoute.value.path !== "/401")
-        throw Error("Denied route was not blocked");
-    } else if (router.currentRoute.value.name !== target.name) {
-      throw Error("Route redirected to " + router.currentRoute.value.name);
+  if (route.path.startsWith("/apps/")) {
+    const url = new URL(route.path + "/", base);
+    await page.goto(url.href, { waitUntil: "domcontentloaded" });
+    await expect(page).toHaveURL(route.denied ? /#\/401$/ : url.href);
+    if (!route.denied)
+      await expect(page.locator(".site-brand")).toHaveText(route.title);
+  } else {
+    if (new URL(page.url()).pathname.startsWith("/apps/")) {
+      await page.goto(base.origin + "/#/index", {
+        waitUntil: "domcontentloaded",
+      });
+      await expect(page.locator(".hoim-wrapper")).toBeVisible({
+        timeout: 15000,
+      });
     }
-  }, route);
+    await page.evaluate(async (target) => {
+      const router =
+        document.querySelector("#hoim").__vue_app__.config.globalProperties
+          .$router;
+      await router.push(target.path);
+      await new Promise((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(resolve)),
+      );
+      if (target.denied) {
+        if (router.currentRoute.value.path !== "/401")
+          throw Error("Denied route was not blocked");
+      } else if (router.currentRoute.value.name !== target.name) {
+        throw Error("Route redirected to " + router.currentRoute.value.name);
+      }
+    }, route);
+  }
   // Wait for the outgoing view to be replaced, including the out-in transition.
   const errorPage =
     route.denied || ["Error401", "Error404"].includes(route.name);

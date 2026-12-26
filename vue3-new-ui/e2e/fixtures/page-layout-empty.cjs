@@ -93,7 +93,7 @@ async function startEmptyBackend() {
   };
 }
 
-async function setupEmptyPage(page, server, backend, role, { deniedRoutes = [], preservePreferences = false } = {}) {
+async function setupEmptyPage(page, server, backend, role, { deniedRoutes = [], preservePreferences = false, sharedTabs = false } = {}) {
   const state = { errors: [], console_errors: [], asset_failures: [], external: [], writes: [], reads: [], responses: [], failures: [], pending: 0, bootstrap: [] };
   page.on('pageerror', error => state.errors.push(error.message));
   page.on('console', message => {
@@ -110,7 +110,7 @@ async function setupEmptyPage(page, server, backend, role, { deniedRoutes = [], 
     state.external.push(route.request().url());
     return route.abort('blockedbyclient');
   });
-  await page.route('**/api/**', async route => {
+  await (sharedTabs ? page.context() : page).route('**/api/**', async route => {
     const request = route.request(), url = new URL(request.url()), method = request.method(), pathname = url.pathname;
     if (pathname === '/api/events/stream' && method === 'GET') return route.fulfill({ status: 204, body: '' });
     const bootstrap = method === 'POST' && pathname === '/api/userInfo';

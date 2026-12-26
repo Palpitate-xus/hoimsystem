@@ -161,7 +161,7 @@ for (const [app, role, source, number, key, category, action, refs, encounter] o
       if (path === "ai/image-assets") images.push(Object.fromEntries(url.searchParams));
       return route.fulfill({ json: { code: 200, data: payloads[path] } });
     });
-    await page.goto(server.origin + "/#/apps/" + app);
+    await page.goto(server.origin + "/apps/" + app + "/");
     await settledWorkspace(page, state);
     await page.locator(".station-item").click({ timeout: 10000 });
     await page.getByRole("button", { name: action, exact: true }).click({ timeout: 10000 });

@@ -100,8 +100,9 @@ for (const viewport of [{ width: 1440, height: 1000 }, { width: 390, height: 844
         const state = await setupEmptyPage(page, server, backend, route.role);
         const reports = [], visited = new Set();
         try {
-          await page.goto(server.origin + '/#' + route.path);
-          await expect(page).toHaveURL(new RegExp('#' + route.path.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '$'));
+          const url = route.path.startsWith('/apps/') ? route.path + '/' : '/#' + route.path;
+          await page.goto(server.origin + url);
+          await expect(page).toHaveURL(server.origin + url);
           await settled(page, state);
           reports.push({ pane: 'initial', ...await inspectLayout(page, route.title) });
           // Enumerate actual tab controls, including tabs lazily revealed inside

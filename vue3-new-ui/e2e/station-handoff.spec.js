@@ -126,7 +126,7 @@ async function openStation(page, app, { changedVisit = false, delayedOrder } = {
       );
     return route.fallback();
   });
-  await page.goto(server.origin + "/#/apps/" + app);
+  await page.goto(server.origin + "/apps/" + app + "/");
   await expect(page.locator(".station-item")).toHaveCount(2);
   return { state, calls };
 }
@@ -138,8 +138,8 @@ async function selectItem(page, item) {
   return detail;
 }
 
-async function checkDestination(page, path, state) {
-  await expect(page).toHaveURL(server.origin + "/#" + path);
+async function checkDestination(page, app, path, state) {
+  await expect(page).toHaveURL(server.origin + "/apps/" + app + "/#" + path);
   await settledWorkspace(page, state);
   const history = await page.evaluate(() => JSON.stringify(window.history.state));
   for (const item of cases) {
@@ -164,7 +164,7 @@ test("门诊工作站打开所选就诊的病历详情", async ({ page }) => {
   await expect(dialog).toContainText(cases[1].symptom);
   await expect(dialog).toContainText(cases[1].patient_name);
   expect(calls.filter((c) => c.id).map((c) => c.id)).toEqual([cases[1].uuid]);
-  await checkDestination(page, "/doctor/medicalRecord", state);
+  await checkDestination(page, "outpatient", "/doctor/medicalRecord", state);
 });
 
 test("门诊工作站发现目标记录已变更患者时不读取详情", async ({ page }) => {
@@ -172,7 +172,7 @@ test("门诊工作站发现目标记录已变更患者时不读取详情", async
   const detail = await selectItem(page, cases[1]);
   await detail.getByRole("button", { name: "查看病历", exact: true }).click();
   await expect(page.getByText("所选记录已变化，请重新选择", { exact: true })).toBeVisible();
-  await checkDestination(page, "/doctor/medicalRecord", state);
+  await checkDestination(page, "outpatient", "/doctor/medicalRecord", state);
   await expect(page.getByRole("dialog", { name: "病历详情" })).toHaveCount(0);
   expect(calls.filter((c) => c.id)).toEqual([]);
 });
@@ -190,7 +190,7 @@ for (const [app, action, destination, expected] of [
       cases[1].patient_name
     );
     await expect(page.locator(".workspace-main")).toContainText(expected);
-    await checkDestination(page, "/inpatient/" + destination, state);
+    await checkDestination(page, app, "/inpatient/" + destination, state);
     const sources = calls.filter((c) => c.pathname === "/api/admission/getInpatientList");
     expect(sources).toHaveLength(2);
     const worklist = calls

@@ -72,7 +72,11 @@ async function selectApp(page, role, name, extra = {}) {
   const launch = page.getByRole("button", { name: "切换工作站" });
   await launch.focus();
   await launch.press("Enter");
-  await page.locator(".app-option").filter({ hasText: name }).click();
+  const entry = page.locator(".app-option").filter({ hasText: name });
+  await expect(entry).toHaveAttribute("target", "_blank");
+  const url = await entry.getAttribute("href");
+  await page.goto(server.origin + url);
+  await expect(page.locator(".site-brand")).toHaveText(name);
   await expect(page.locator(".station-desk")).toBeVisible();
   await settledWorkspace(page, state);
   const labels = await page.locator(".station-tools a").allTextContents();
@@ -143,7 +147,7 @@ test("撤销工作站后隐藏入口并拒绝直接进入", async ({ page }) => 
   await page.goto(server.origin + "/#/account");
   await settledWorkspace(page, state);
   await expect(page.getByRole("button", { name: "切换工作站" })).toHaveCount(0);
-  await page.goto(server.origin + "/#/apps/pharmacy");
+  await page.goto(server.origin + "/apps/pharmacy/");
   await expect(page).toHaveURL(/#\/401$/);
   expect(state.reads.some((row) => row.path === "/api/pharmacy/dispenseList")).toBe(false);
   expectHealthyState(state);
@@ -154,7 +158,7 @@ test("患者无临床应用入口，直达地址不读取临床列表", async ({
   await page.goto(server.origin + "/#/account");
   await settledWorkspace(page, state);
   await expect(page.getByRole("button", { name: "切换工作站" })).toHaveCount(0);
-  await page.goto(server.origin + "/#/apps/pharmacy");
+  await page.goto(server.origin + "/apps/pharmacy/");
   await expect(page).toHaveURL(/#\/(401|404)$/, { timeout: 10000 });
   expect(state.reads.some((row) => row.path === "/api/pharmacy/dispenseList")).toBe(false);
   expectHealthyState(state);
@@ -216,5 +220,49 @@ test("检验工作站翻页后按指定报告号重新取数，不会落回首�
     "检验原文 40"
   );
   expect(lookups).toEqual(["lab-40"]);
+  expectHealthyState(state);
+});
+
+test("从主系统新开工作站，刷新保持入口，登出后清理另一页", async ({ page, context }) => {
+  const state = await setupEmptyPage(page, server, backend, "doctor", { sharedTabs: true });
+  await page.goto(server.origin + "/#/account");
+  await settledWorkspace(page, state);
+  await page.getByRole("button", { name: "切换工作站" }).click();
+  const link = page.locator('.app-option[href="/apps/outpatient/"]');
+  await expect(link).toHaveAttribute("rel", "noopener noreferrer");
+  const [site] = await Promise.all([context.waitForEvent("page", { timeout: 10000 }), link.click()]);
+  try {
+    const url = server.origin + "/apps/outpatient/";
+    await expect(site.locator(".station-desk")).toBeVisible({ timeout: 15000 });
+    await expect(site).toHaveURL(url);
+    await expect(site).toHaveTitle("门诊医师工作站");
+    expect(await site.evaluate(() => window.opener === null)).toBe(true);
+    await expect(site.locator(".layout-container-vertical,.layout-container-horizontal")).toHaveCount(0);
+    await expect(page).toHaveURL(server.origin + "/#/account");
+    await site.reload();
+    await expect(site.locator(".station-desk")).toBeVisible();
+    await expect(site).toHaveURL(url);
+    await page.evaluate(() => localStorage.removeItem("hoim-token"));
+    await expect(site).toHaveURL(/#\/login/);
+    await expect(site.locator(".station-desk")).toHaveCount(0);
+    expectHealthyState(state);
+  } finally {
+    await site.close();
+  }
+});
+
+test("独立工作站不能借站内链接打开其他工作站业务", async ({ page }) => {
+  const state = await setupEmptyPage(page, server, backend, "doctor");
+  await page.goto(server.origin + "/apps/outpatient/#/inpatient/emr");
+  await expect(page).toHaveURL(/#\/404$/);
+  expect(state.reads.some((r) => r.path.includes("getInpatientList"))).toBe(false);
+  expectHealthyState(state);
+});
+
+test("旧书签进入独立站并去掉额外参数", async ({ page }) => {
+  const state = await setupEmptyPage(page, server, backend, "doctor");
+  await page.goto(server.origin + "/#/apps/outpatient?from=legacy");
+  await expect(page).toHaveURL(server.origin + "/apps/outpatient/", { timeout: 15000 });
+  await expect(page.locator(".site-brand")).toHaveText("门诊医师工作站");
   expectHealthyState(state);
 });

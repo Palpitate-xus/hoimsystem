@@ -48,6 +48,8 @@
 
 ## 查找和切换功能
 
+[电脑端搜索](../doc_assets/ui-ai-search.png) · [手机端搜索](../doc_assets/ui-ai-search-mobile.png)
+
 展开功能选择框，可搜「病历」、`26`、`record_quality` 或「审方」。多个关键词用空格分隔。点星形图标收藏常用任务，再点一次取消。收藏按账号和角色在当前浏览器中保存。
 
 <img src="../doc_assets/assistant-search.png" width="534" alt="输入病历后可选患者全景摘要或病历语义质控">

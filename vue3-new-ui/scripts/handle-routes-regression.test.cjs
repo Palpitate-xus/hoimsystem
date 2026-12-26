@@ -93,9 +93,18 @@ test('empty and nested menus retain metadata and remove null children', async ()
   assert.equal((await route.children[0].component()).specifier, '@/views/inpatient/surgery.vue');
 });
 
-test('all actual mock menu strings preserve loading or their existing 404 fallback', async t => {
-  const menu = require(path.join(root, 'mock/controller/router.js'));
-  const original = menu.find(item => item.url === '/menu/navigate').response().data;
+test('mixed server menus resolve clinical pages and fall back for retired pages', async () => {
+  const original = [{
+    path: '/clinical',
+    component: 'Layout',
+    children: [
+      { path: 'records', component: '@/views/doctor/medicalRecord.vue' },
+      { path: 'ward', component: 'EmptyLayout', children: [
+        { path: 'surgery', component: '@/views/inpatient/surgery.vue' },
+        { path: 'retired', component: '@/views/retired/index.vue' },
+      ] },
+    ],
+  }];
   const expected = [];
   function collect(rows) { for (const row of rows) { if (row.component) expected.push(row.component); if (row.children) collect(row.children); } }
   collect(original);
@@ -116,7 +125,7 @@ test('all actual mock menu strings preserve loading or their existing 404 fallba
     if (resolved !== specifier) fallbackCount++;
     assert.equal(actual[index].specifier, resolved);
   }
-  t.diagnostic(`${expected.length} actual mock component strings; ${fallbackCount} already missing targets use 404, not a claim that those pages exist`);
+  assert.equal(fallbackCount, 1);
 });
 
 function staticBusinessRoutes() {

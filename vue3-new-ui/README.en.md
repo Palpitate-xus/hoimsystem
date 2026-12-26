@@ -73,13 +73,7 @@ Open <http://localhost:8091>. Follow the [project README](../README.en.md) and [
 
 To use another backend, change the development proxy's `target`. Change `devPort` to use another local port. For production, serve `dist/` through a static Web server and proxy same-origin `/api` requests to the backend. See the [deployment guide](../doc/installation-guide.md) for examples.
 
-Enable development Mock explicitly from the command line:
-
-```bash
-VUE_APP_MOCK_ENABLE=true npm run serve:rspack
-```
-
-[rspack.js](rspack.js) and the development middleware read this flag; its default is `false`. The default startup command connects to FastAPI through the proxy.
+Use the [local preview](../doc/local-preview.md) for sample accounts, synthetic patients and model retries. Browser tests load [Playwright fixtures](e2e/fixtures/) separately.
 
 ## AI workflow actions and floating assistant
 

@@ -73,13 +73,7 @@ npm run serve:rspack
 
 连接其他后端时，修改开发代理的 `target`；修改本地端口时，调整 `devPort`。生产环境将 `dist/` 交给静态 Web 服务，并为同源 `/api` 配置后端反向代理。部署示例见[部署手册](../doc/installation-guide.md)。
 
-开发 Mock 通过命令行显式开启：
-
-```bash
-VUE_APP_MOCK_ENABLE=true npm run serve:rspack
-```
-
-该开关由 [rspack.js](rspack.js) 和开发服务中间件读取，默认值为 `false`。日常联调使用默认启动命令连接 FastAPI。
+演示账号、模拟患者和模型重试见[本地演示](../doc/local-preview.md)。浏览器测试使用独立的 [Playwright 数据与组件](e2e/fixtures/)。
 
 ## AI 业务入口与悬浮助手
 

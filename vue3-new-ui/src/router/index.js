@@ -1104,7 +1104,7 @@ export const asyncRoutes = [
         path: "editor",
         name: "HtmlEditor",
         hidden: true,
-        component: () => import("@/views/vab/editor.vue"),
+        component: () => import("@/views/system/editor.vue"),
         meta: { title: "内容编辑器", icon: "HoimDocument", permissions: ["admin"] },
       },
     ],

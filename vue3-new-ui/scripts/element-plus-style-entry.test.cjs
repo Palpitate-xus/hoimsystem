@@ -81,7 +81,10 @@ test('current complete source scan preserves each literal el tag independently',
   }
   for (const service of ['loading', 'message', 'message-box', 'notification']) assert.ok(selected.has(service));
   assert.ok(result.analysis.some(value => value.filename.startsWith('layouts/')));
-  assert.ok(result.rawCssSavings > 0 && result.rawCssSavings < 80000, 'Current audited full usage does not support an 80KB saving claim');
+  const { cssBytes, fullCssBytes } = result.closure;
+  assert.ok(cssBytes > 0 && cssBytes < fullCssBytes);
+  assert.equal(result.rawCssSavings, fullCssBytes - cssBytes);
+  assert.ok(result.rawCssSavings >= 80000, 'Review newly included styles if savings fall below 80 kB');
   for (const name of result.closure.entryImports) assert.ok(resolveImport(ROOT, name), name);
   assert.ok(result.entry.indexOf('/base/style/css') < result.entry.indexOf('/alert/style/css'));
 });

@@ -7,7 +7,7 @@
  * 需环境:
  *  - FastAPI 后端运行在 http://localhost:8000
  *  - Vue 前端运行在   http://localhost:8091
- *  - hoimsystem.db 数据库已初始化(详见 init_database.py)
+ *  - 隔离开发库已执行 python -m app.db_migrate 和 python seed_default_accounts.py
  */
 const { test, expect } = require("@playwright/test");
 

@@ -1,5 +1,5 @@
 const path = require("path");
-const { Configuration, ContextReplacementPlugin, CopyRspackPlugin, DefinePlugin, CssExtractRspackPlugin, SwcJsMinimizerRspackPlugin, LightningCssMinimizerRspackPlugin } = require("@rspack/core");
+const { CopyRspackPlugin, DefinePlugin, CssExtractRspackPlugin, SwcJsMinimizerRspackPlugin, LightningCssMinimizerRspackPlugin } = require("@rspack/core");
 const HtmlRspackPlugin = require("html-rspack-plugin");
 const { VueLoaderPlugin } = require("vue-loader");
 const {PUBLIC_CONTRACTS} = require("./scripts/static-contract-data-loader.cjs");
@@ -8,7 +8,6 @@ const Components = require("unplugin-vue-components/rspack");
 const { ElementPlusResolver } = require("unplugin-vue-components/resolvers");
 const {
   publicPath,
-  authentication,
   assetsDir,
   outputDir,
   title,
@@ -43,7 +42,7 @@ const styleLoader = mode === "production"
   : "style-loader";
 
 /**
- * @type {Configuration}
+ * @type {import("@rspack/core").Configuration}
  */
 module.exports = {
   mode: mode,
@@ -194,11 +193,6 @@ module.exports = {
     },
   },
   plugins: [
-    // Server-provided menus can resolve the VAB demos only in "all" mode.
-    // Static hospital routes (including the editor) keep their explicit imports.
-    ...(mode === "production" && authentication === "intelligence" && process.env.VUE_APP_MOCK_ENABLE !== "true"
-      ? [new ContextReplacementPlugin(/[\\/]src[\\/]views$/, /^\.\/(?!vab\/)/)]
-      : []),
     ...(mode === "production" ? [new SchemaHtmlDataPlugin()] : []),
     ...(mode === "production" ? [new CssExtractRspackPlugin({
       filename: "css/[name].[contenthash:8].css",
@@ -223,7 +217,6 @@ module.exports = {
       "process.env.NODE_ENV": JSON.stringify(mode),
       "process.env.BASE_URL": JSON.stringify(process.env.BASE_URL),
       "process.env.VUE_APP_TITLE": JSON.stringify(process.env.VUE_APP_TITLE),
-      "process.env.VUE_APP_MOCK_ENABLE": JSON.stringify(process.env.VUE_APP_MOCK_ENABLE === "true"),
       "process.env.VUE_APP_LOCAL_PREVIEW": JSON.stringify(process.env.VUE_APP_LOCAL_PREVIEW === "true"),
       "process.env.VUE_APP_AUTHOR": JSON.stringify(process.env.VUE_APP_AUTHOR),
       "process.env.VUE_APP_UPDATE_TIME": JSON.stringify(
@@ -502,17 +495,5 @@ module.exports = {
         changeOrigin: true,
       },
     ],
-    setupMiddlewares: (middlewares, devServer) => {
-      if (!devServer) {
-        throw new Error("dev-server is not defined");
-      }
-
-      if (process.env.VUE_APP_MOCK_ENABLE === "true") {
-        const mockServer = require("./mock/index");
-        mockServer(devServer.app);
-      }
-
-      return middlewares;
-    },
   },
 };

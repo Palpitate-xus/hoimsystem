@@ -2,6 +2,8 @@
 
 测试分为业务回归、权限校验、模型协议联调、浏览器验收和并发压测。不同层的通过结果分别记录：模拟模型回复通过结构校验，并不等于真实模型推理或临床质量通过。
 
+六个独立站点的登录、标签页联动、授权、移动端布局及启动耗时见[独立工作站验证](validation/2026-12-26-station-sites.md)。
+
 工作站和院内 Agent 的浏览器检查、权限、分页、队列及 MCP 联调见 [2026-12-26 工作站验证](validation/2026-12-26-clinical-stations.md)。
 
 最新回归见[系统测试报告](validation/2026-12-26-full/README.md)。按业务查看[验收用例](validation/2026-12-26-full/cases.md)，按测试名查[后端结果](validation/2026-12-26-full/backend.csv)与[浏览器结果](validation/2026-12-26-full/browser.csv)。此前的[系统基线](validation/2026-10-27/README.md)单独保留。

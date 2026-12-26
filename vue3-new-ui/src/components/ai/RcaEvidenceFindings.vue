@@ -28,10 +28,11 @@
           ><div v-for="(q, i) in [...h.supporting_quotes, ...h.conflicting_quotes]" :key="i"
             ><p>{{ i < h.supporting_quotes.length ? "支持引文" : "冲突引文" }}</p
             ><details
-              ><summary>查看引文及上下文</summary
-              >><pre
-                v-if="v.quote(q)"
-                aria-label="RCA逐字引文定位">{{v.quote(q).before}}<mark>{{v.quote(q).quote}}</mark>{{v.quote(q).after}}</pre>
+              ><summary>查看引文及上下文</summary>
+              <div v-if="v.quote(q)">
+                <pre
+                  aria-label="RCA逐字引文定位">{{v.quote(q).before}}<mark>{{v.quote(q).quote}}</mark>{{v.quote(q).after}}</pre>
+              </div>
             </details></div
           ><p>尚需证据：{{ h.evidence_needed.join("；") || "本候选未列出支持引文" }}</p
           ><p>待调查问题：{{ h.investigation_questions.join("；") || "本候选未列出冲突引文" }}</p

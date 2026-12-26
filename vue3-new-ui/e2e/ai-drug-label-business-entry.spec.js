@@ -1,4 +1,5 @@
 const {test,expect}=require('@playwright/test');
+const {createHash}=require('node:crypto');
 const {startServer,setup,openAssistant,checked}=require('./fixtures/drug-label-production-entry.cjs');
 let server;
 test.beforeAll(async()=>{server=await startServer();});
@@ -6,6 +7,7 @@ test.afterAll(async({},info)=>{try{expect(server.unhandled).toEqual([]);}finally
 for(const [kind,role]of [['chat','pharmacist'],['responses','pharmacist'],['chat','super_admin']])test('production drug row '+kind+' '+role+' binds exact SKU and complete native task',async({page})=>{
  const s=await setup(page,server,{kind,role}),d=await openAssistant(page,s);
  await expect(d.getByRole('button',{name:'生成辅助建议',exact:true})).toHaveCount(0);
+ await expect(d.getByLabel("说明书本次来源已核对")).toContainText(s.p.input.drug_label_source_binding_id);
  await d.getByRole('textbox',{name:'说明书抽取可选问题',exact:true}).fill(s.p.input.question);
  await expect(d.getByRole('button',{name:'提交未核实说明书字段抽取',exact:true})).toBeEnabled();
  await d.getByRole('button',{name:'提交未核实说明书字段抽取',exact:true}).click();
@@ -24,7 +26,13 @@ test('production pharmacist explicitly opens SKU source/signature governance and
  const d=page.getByRole('dialog',{name:'本药品说明书原文与本人签署',exact:true});
  await expect(d.getByRole('combobox',{name:'明确选择目录药品',exact:true})).toBeDisabled();
  await d.getByRole('row').filter({hasText:s.p.input.drug_label_source_binding_id}).getByRole('button',{name:'读取本件完整依据',exact:true}).click();
- const detail=page.getByRole('dialog',{name:'说明书原件与独立签署核对',exact:true});await expect(detail).toContainText(s.p.source.data.snapshot.original.snapshot.raw_bytes_hash);
+ const detail=page.getByRole('dialog',{name:'说明书原件与独立签署核对',exact:true});
+ const original=s.p.source.data.snapshot.original.snapshot;
+ await expect(detail.getByLabel('完整说明书原文',{exact:true})).toHaveCount(0);
+ await detail.getByRole('button',{name:'显式展开完整说明书',exact:true}).click();
+ const text=await detail.getByLabel('完整说明书原文',{exact:true}).textContent();
+ expect(text).toBe(original.text);
+ expect(createHash('sha256').update(text).digest('hex')).toBe(original.raw_bytes_hash);
  await page.evaluate(()=>document.querySelector('#hoim').__vue_app__.config.globalProperties.$store.commit('user/setPermissions',['admin']));
  await expect(page.getByRole('dialog',{name:'本药品说明书原文与本人签署',exact:true})).toBeHidden();
  await expect(page.getByRole('dialog',{name:'说明书原件与独立签署核对',exact:true})).toHaveCount(0);

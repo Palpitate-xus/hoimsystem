@@ -14,7 +14,12 @@ async function flush(page){await page.evaluate(()=>new Promise(resolve=>requestA
 async function holdCrypto(page){await page.evaluate(()=>{const actual=crypto.subtle.digest.bind(crypto.subtle);let once=true;window.__documentInputHash={started:0,settled:0,held:false};crypto.subtle.digest=async(...args)=>{window.__documentInputHash.started++;if(once){once=false;window.__documentInputHash.held=true;await new Promise(resolve=>{window.__documentInputHash.release=resolve;});}const result=await actual(...args);window.__documentInputHash.settled++;return result;};});}
 test('explicit fresh full proof emits only ID reference and unchanged original; no first-row selection',async({page})=>{
  const ctx=await ready(page);expect(await selection(page)).toBe(null);expect(ctx.calls.filter(c=>c.path==='/originals/'+oid)).toHaveLength(0);await select(page);
- expect(await selection(page)).toEqual({ready:true,references:{document_original_id:oid},original:f.original_published});await page.getByRole('button',{name:'展开已核对完整原文',exact:true}).click();expect(await page.getByLabel('抽取所选完整原文').textContent()).toBe(f.original_published.snapshot.text);expect(ctx.calls.filter(c=>c.path==='/originals/'+oid)).toHaveLength(1);expect(ctx.calls.every(c=>c.method==='GET')).toBe(true);await page.getByText('原文容量与核验详情',{exact:true}).click();await expect(page.getByText('原始字节较小也不保证任务可运行',{exact:false})).toBeVisible();
+ expect(await selection(page)).toEqual({ready:true,references:{document_original_id:oid},original:f.original_published});await page.getByRole('button',{name:'展开已核对完整原文',exact:true}).click();expect(await page.getByLabel('抽取所选完整原文').textContent()).toBe(f.original_published.snapshot.text);expect(ctx.calls.filter(c=>c.path==='/originals/'+oid)).toHaveLength(1);expect(ctx.calls.every(c=>c.method==='GET')).toBe(true);
+ const details=page.getByLabel('已核对抽取原件').locator('details').filter({hasText:'原件核验详情'});
+ await details.locator('summary').click();
+ await expect(details.locator('p')).toBeVisible();
+ await expect(details).toContainText(f.original_published.snapshot.recorded_at);
+ await expect(details).toContainText(f.original_published.governance.reviewed_at);
 });
 test('valid preset remains unselected until explicit fresh check',async({page})=>{
  const ctx=await ready(page,{}, {references:{document_original_id:oid}});expect(await selection(page)).toBe(null);expect(ctx.calls.filter(c=>c.path==='/originals/'+oid)).toHaveLength(0);await page.getByRole('button',{name:'核对预置原件',exact:true}).click();await expect(page.getByLabel('已核对抽取原件')).toBeVisible();expect((await selection(page)).references).toEqual({document_original_id:oid});

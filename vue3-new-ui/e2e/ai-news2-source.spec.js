@@ -104,12 +104,12 @@ test("撤销评估带原患者住院及expected_revision并清除当前可用选
 });
 
 test("完整0总分及七个0分原样展示，不表述为无风险或患病概率", async ({ page }) => {
-  const state = await session(page), source = assessment().specialist_source, view = await findings(page, source, analysisFor(source)); await expect(view.getByLabel("NEWS2完整总分", { exact: true })).toContainText("完整总分 0"); await expect(view.getByLabel("NEWS2七项原值与分值", { exact: true }).locator("tbody tr")).toHaveCount(7); await expect(view).toContainText("未获RCP认证或背书"); await expect(view).toContainText("不提供患病概率"); noModel(state);
+  const state = await session(page), source = assessment().specialist_source, view = await findings(page, source, analysisFor(source)); await expect(view.getByLabel("NEWS2完整总分", { exact: true })).toContainText("完整总分 0"); await expect(view.getByLabel("NEWS2七项原值与分值", { exact: true }).locator("tbody tr")).toHaveCount(7); await expect(view.getByLabel("NEWS2七项原值与分值", { exact: true }).locator("tbody tr > td:nth-child(4)")).toHaveText(Array(7).fill("0")); await expect(view.getByLabel("NEWS2完整总分", { exact: true })).toContainText("规则等级 0分组"); await expect(view).not.toContainText(/无风险|患病概率\s*[:：]?\s*\d|已获RCP认证/); noModel(state);
 });
 
-for (const [name, scores, expected] of [["partial-high", [3, 3, 1, 0, null, 0, 0], "高等级"], ["partial-red", [3, 0, 0, 0, null, 0, 0], "单项3分红项"], ["partial-zero", [0, 0, 0, 0, null, 0, 0], "已知分项为0不表示低风险"]]) {
+for (const [name, scores, expected] of [["partial-high", [3, 3, 1, 0, null, 0, 0], "高等级"], ["partial-red", [3, 0, 0, 0, null, 0, 0], "单项3分红项"], ["partial-zero", [0, 0, 0, 0, null, 0, 0], "已知分项小计为0，完整总分待补充。"]]) {
   test(`${name}保留已有分项下界与红项，完整总分缺失不填0`, async ({ page }) => {
-    const state = await session(page), source = assessment().specialist_source; source.measurements.temperature = { value: null, unit: "Cel", absent_reason: "not_performed" }; if (name !== "partial-zero") source.measurements.respiratory_rate.value = "8"; if (name === "partial-high") { source.measurements.spo2.value = "90"; source.measurements.systolic_bp.value = "110"; } const view = await findings(page, source, analysisFor(source, scores)); await expect(view.getByLabel("NEWS2已知分项下界", { exact: true })).toContainText(expected); await expect(view.getByLabel("NEWS2完整总分", { exact: true })).toHaveCount(0); await expect(view).toContainText("完整总分未知"); noModel(state);
+    const state = await session(page), source = assessment().specialist_source; source.measurements.temperature = { value: null, unit: "Cel", absent_reason: "not_performed" }; if (name !== "partial-zero") source.measurements.respiratory_rate.value = "8"; if (name === "partial-high") { source.measurements.spo2.value = "90"; source.measurements.systolic_bp.value = "110"; } const view = await findings(page, source, analysisFor(source, scores)); await expect(view.getByLabel("NEWS2已知分项下界", { exact: true })).toContainText(expected); await expect(view.getByLabel("NEWS2完整总分", { exact: true })).toHaveCount(0); await expect(view).toContainText("完整总分未知"); await expect(view.getByLabel("NEWS2已知分项下界", { exact: true })).not.toContainText(/无风险|低风险|低分组/); noModel(state);
   });
 }
 
@@ -120,7 +120,7 @@ for (const [scope, pregnancy] of [["unknown", "unknown"], ["outside_scope", "pre
 }
 
 test("Findings拒绝外层住院串源及analysis另一原点评估绑定", async ({ page }) => {
-  const state = await session(page), source = assessment().specialist_source, value = analysisFor(source); const view = await findings(page, source, value, { patient_id: 11, admission_id: "wrong-admission", window_id: windowId }); await expect(view.getByRole("alert")).toContainText("来源与原患者"); await expect(view.getByLabel("NEWS2七项原值与分值", { exact: true })).toHaveCount(0); value.source_binding.point_id = "99999999-9999-4999-8999-999999999999"; await findings(page, source, value); await expect(view.getByRole("alert")).toContainText("计算结果已拒绝展示"); noModel(state);
+  const state = await session(page), source = assessment().specialist_source, value = analysisFor(source); const view = await findings(page, source, value, { patient_id: 11, admission_id: "wrong-admission", window_id: windowId }); await expect(view.getByRole("alert")).toHaveText("结果与所选资料不匹配，请重新生成。"); await expect(view.getByLabel("NEWS2七项原值与分值", { exact: true })).toHaveCount(0); value.source_binding.point_id = "99999999-9999-4999-8999-999999999999"; await findings(page, source, value); await expect(view.getByRole("alert")).toContainText("计算结果已拒绝展示"); noModel(state);
 });
 
 for (const [name, mutate] of [
@@ -130,7 +130,7 @@ for (const [name, mutate] of [
 ]) {
   test(`Findings${name}拒绝分值和原测量展示`, async ({ page }) => {
     const state = await session(page), source = assessment().specialist_source, wrapper = findingsWrapper(source); mutate(wrapper);
-    const view = await findings(page, source, analysisFor(source), wrapper); await expect(view.getByRole("alert")).toContainText("来源与原患者"); await expect(view.getByLabel("NEWS2完整总分", { exact: true })).toHaveCount(0); await expect(view.getByLabel("NEWS2七项原值与分值", { exact: true })).toHaveCount(0); await expect(view.getByLabel("NEWS2原点测量只读资料", { exact: true })).toHaveCount(0); noModel(state);
+    const view = await findings(page, source, analysisFor(source), wrapper); await expect(view.getByRole("alert")).toHaveText("结果与所选资料不匹配，请重新生成。"); await expect(view.getByLabel("NEWS2完整总分", { exact: true })).toHaveCount(0); await expect(view.getByLabel("NEWS2七项原值与分值", { exact: true })).toHaveCount(0); await expect(view.getByLabel("NEWS2原点测量只读资料", { exact: true })).toHaveCount(0); noModel(state);
   });
 }
 
@@ -159,7 +159,7 @@ test("切换窗口后迟到旧评估详情不能恢复选择", async ({ page }) 
 
 test("无模型原资料预览显示原0及未测，不伪装成已评分", async ({ page }) => {
   const state = await session(page), source = assessment().specialist_source; source.measurements.pulse_rate.value = "0"; source.measurements.temperature = { value: null, unit: "Cel", absent_reason: "not_performed" };
-  const view = await findings(page, source, null); const raw = view.getByLabel("NEWS2原点测量只读资料", { exact: true }); await expect(raw.getByRole("row").filter({ hasText: "脉搏" })).toContainText("0"); await expect(raw.getByRole("row").filter({ hasText: "体温" })).toContainText("未测（not_performed）"); await expect(view).toContainText("原测量不等于已评分"); await expect(view.getByLabel("NEWS2完整总分", { exact: true })).toHaveCount(0); noModel(state);
+  const view = await findings(page, source, null); const raw = view.getByLabel("NEWS2原点测量只读资料", { exact: true }); await expect(raw.getByRole("row").filter({ hasText: "脉搏" })).toContainText("0"); await expect(raw.getByRole("row").filter({ hasText: "体温" })).toContainText("未测（not_performed）"); await expect(view).toContainText("尚无计算报告，请先完成评分。"); await expect(view.getByLabel("NEWS2七项原值与分值", { exact: true })).toHaveCount(0); await expect(view.getByLabel("NEWS2完整总分", { exact: true })).toHaveCount(0); noModel(state);
 });
 
 test("共享固定规则审核明确选择KDIGO，不默认规则且不混入NEWS2来源", async ({ page }) => {

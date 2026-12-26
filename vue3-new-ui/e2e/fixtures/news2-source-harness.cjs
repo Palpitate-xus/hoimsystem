@@ -21,19 +21,20 @@ import {createApp,h,reactive} from "vue";
 import ElementPlus from "element-plus";
 import "element-plus/dist/index.css";
 import store from "@/store";
+import RecordTable from "@/components/RecordTable.vue";
 import Panel from ${JSON.stringify(path.join(root, "src/components/AINews2Input/index.vue"))};
 import Management from ${JSON.stringify(path.join(root, "src/views/system/AIRiskRuleManagement.vue"))};
 import Findings from ${JSON.stringify(path.join(root, "src/components/AINews2Findings/index.vue"))};
 import * as api from ${JSON.stringify(path.join(root, "src/api/aiNews2.js"))};
 const scope=reactive({patientId:11,admissionId:"11111111-1111-4111-8111-111111111111",windowId:"22222222-2222-4222-8222-222222222222",active:true,mode:"input",source:null,analysis:null,sourceScope:null});
 const events=[]; window.__news2Probe={scope,store,events,api};
-createApp({render:()=>scope.mode==="management"?h(Management):scope.mode==="findings"?h(Findings,{source:scope.source,analysis:scope.analysis,expectedPatientId:scope.patientId,expectedAdmissionId:scope.admissionId,scope:scope.sourceScope}):h(Panel,{patientId:scope.patientId,admissionId:scope.admissionId,windowId:scope.windowId,active:scope.active,onSelection:value=>events.push({type:"selection",value}),onAvailability:value=>events.push({type:"availability",value})})}).use(store).use(ElementPlus).mount("#app");
+createApp({render:()=>scope.mode==="management"?h(Management):scope.mode==="findings"?h(Findings,{source:scope.source,analysis:scope.analysis,expectedPatientId:scope.patientId,expectedAdmissionId:scope.admissionId,scope:scope.sourceScope}):h(Panel,{patientId:scope.patientId,admissionId:scope.admissionId,windowId:scope.windowId,active:scope.active,onSelection:value=>events.push({type:"selection",value}),onAvailability:value=>events.push({type:"availability",value})})}).use(store).use(ElementPlus).component("RecordTable",RecordTable).mount("#app");
 `);
     compiler = rspack({
       context: root, mode: "development", target: "web", devtool: false,
       entry: path.join(directory, "entry.js"), output: { path: directory, filename: "probe.js" },
       resolve: { modules: [path.join(root, "node_modules"), "node_modules"], alias: { "@/store$": path.join(directory, "store.js"), "@/router$": path.join(directory, "router.js"), "@": path.join(root, "src") } },
-      module: { rules: [{ test: /\.vue$/, loader: require.resolve("vue-loader") }, { test: /\.css$/, use: [require.resolve("style-loader"), require.resolve("css-loader")] }] },
+      module: { rules: [{ test: /\.vue$/, loader: require.resolve("vue-loader") }, { test: /\.css$/, use: [require.resolve("style-loader"), require.resolve("css-loader")] }, { test: /\.scss$/, use: [require.resolve("style-loader"), require.resolve("css-loader"), require.resolve("sass-loader")] }] },
       plugins: [new VueLoaderPlugin(), new rspack.DefinePlugin({ __VUE_OPTIONS_API__: "true", __VUE_PROD_DEVTOOLS__: "false", __VUE_PROD_HYDRATION_MISMATCH_DETAILS__: "false" })],
       optimization: { minimize: false },
     });

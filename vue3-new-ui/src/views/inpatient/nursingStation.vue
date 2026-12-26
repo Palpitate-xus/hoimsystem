@@ -8,6 +8,7 @@
           </template>
           <div class="page-filter-row">
             <el-input
+              v-if="canReadInpatients"
               v-model="patientKeyword"
               placeholder="姓名、床号或住院号"
               aria-label="搜索在院患者"
@@ -16,6 +17,8 @@
             />
           </div>
           <el-table
+            ref="patientTable"
+            v-if="canReadInpatients"
             :data="filteredInpatients"
             size="small"
             highlight-current-row
@@ -26,10 +29,14 @@
             <el-table-column prop="patient_name" label="姓名" width="80" />
             <el-table-column prop="admission_diagnosis" label="诊断" show-overflow-tooltip />
           </el-table>
+          <el-empty v-else description="未授权在院患者列表" :image-size="72" />
         </el-card>
       </el-col>
       <el-col :xs="24" :md="16" :lg="18" class="workspace-main">
         <el-card v-if="currentPatient" shadow="never" class="workspace-panel">
+          <template #header>
+            <span>{{ currentPatient.patient_name }} · {{ currentPatient.bed_no }}床</span>
+          </template>
           <el-tabs v-model="activeTab">
             <el-tab-pane label="结构化观测" name="observations" lazy>
               <inpatient-observation-panel
@@ -153,7 +160,10 @@
           </el-tabs>
         </el-card>
         <el-card v-else shadow="never" class="workspace-panel workspace-empty">
-          <el-empty description="选择患者后查看护理记录" :image-size="96" />
+          <el-empty
+            :description="canReadInpatients ? '选择患者后查看护理记录' : '未授权在院患者列表'"
+            :image-size="96"
+          />
         </el-card>
       </el-col>
     </el-row>
@@ -317,10 +327,13 @@
 </template>
 
 <script setup>
-import { ref, computed, defineAsyncComponent, onMounted, watch } from "vue";
+import { ref, computed, defineAsyncComponent, watch } from "vue";
 import { ElMessage } from "element-plus";
-import { getInpatientList } from "@/api/admission";
-import { filterInpatients } from "@/utils/inpatientSearch.cjs";
+import {
+  belongsToAdmission,
+  useAdmissionRows,
+  useAdmissionSelection,
+} from "@/apps/shared/useAdmission";
 import { useAiWorkflowContext } from "@/composables/useAiAssistant";
 import { getExecutionList, executeOrder } from "@/api/inpatientOrder";
 import { getNursingRecordList, createNursingRecord } from "@/api/nursing";
@@ -332,9 +345,14 @@ const InpatientLabSourcePanel = defineAsyncComponent(
   () => import("@/components/InpatientLabSourcePanel/index.vue")
 );
 
-const inpatients = ref([]);
-const patientKeyword = ref("");
-const currentPatient = ref(null);
+const {
+  patientTable,
+  patientKeyword,
+  currentPatient,
+  canReadInpatients,
+  filteredInpatients,
+  onPatientSelect,
+} = useAdmissionSelection("/inpatient/nursingStation");
 
 useAiWorkflowContext(
   computed(() => {
@@ -353,22 +371,31 @@ useAiWorkflowContext(
 
 const activeTab = ref("execution");
 
-const executions = ref([]);
-const executionLoading = ref(false);
+const {
+  rows: executions,
+  loading: executionLoading,
+  load: loadExecutions,
+} = useAdmissionRows(currentPatient, getExecutionList);
 const executionFilter = ref("");
 
-const nursingRecords = ref([]);
-const nursingLoading = ref(false);
+const {
+  rows: nursingRecords,
+  loading: nursingLoading,
+  load: loadNursingRecords,
+} = useAdmissionRows(currentPatient, getNursingRecordList);
 const nursingDialogVisible = ref(false);
 const nursingForm = ref({});
 
-const temperatureRecords = ref([]);
-const tempLoading = ref(false);
 const tempDate = ref("");
+const {
+  rows: temperatureRecords,
+  loading: tempLoading,
+  load: loadTemperatureRecords,
+} = useAdmissionRows(currentPatient, (params) =>
+  getTemperatureRecordList({ ...params, record_date: tempDate.value || undefined })
+);
 const tempDialogVisible = ref(false);
 const tempForm = ref({ time_point: "06:00" });
-
-const filteredInpatients = computed(() => filterInpatients(inpatients.value, patientKeyword.value));
 
 const filteredExecutions = computed(() => {
   if (
@@ -380,50 +407,8 @@ const filteredExecutions = computed(() => {
   return executions.value.filter((e) => e.status === executionFilter.value);
 });
 
-const loadInpatients = async () => {
-  const res = await getInpatientList({});
-  inpatients.value = res.data || [];
-};
-
-const onPatientSelect = async (row) => {
-  if (!row) return;
-  currentPatient.value = row;
-  await loadAllData();
-};
-
-const loadAllData = async () => {
-  if (!currentPatient.value) return;
-  await loadExecutions();
-  await loadNursingRecords();
-  await loadTemperatureRecords();
-};
-
-const loadExecutions = async () => {
-  executionLoading.value = true;
-  const res = await getExecutionList({ order_id: undefined });
-  executions.value = (res.data || []).filter(
-    (e) => e.patient_name === currentPatient.value.patient_name
-  );
-  executionLoading.value = false;
-};
-
-const loadNursingRecords = async () => {
-  nursingLoading.value = true;
-  const res = await getNursingRecordList({ admission_id: currentPatient.value.admission_id });
-  nursingRecords.value = res.data || [];
-  nursingLoading.value = false;
-};
-
-const loadTemperatureRecords = async () => {
-  tempLoading.value = true;
-  const params = { admission_id: currentPatient.value.admission_id };
-  if (tempDate.value) params.record_date = tempDate.value;
-  const res = await getTemperatureRecordList(params);
-  temperatureRecords.value = res.data || [];
-  tempLoading.value = false;
-};
-
 const executeItem = async (row) => {
+  if (!belongsToAdmission(row, currentPatient.value)) return;
   try {
     await executeOrder({ order_id: row.order_id, status: 1 });
     ElMessage.success("执行成功");
@@ -479,7 +464,9 @@ watch(tempDate, () => {
   if (currentPatient.value) loadTemperatureRecords();
 });
 
-onMounted(() => {
-  loadInpatients();
+watch(currentPatient, () => {
+  nursingDialogVisible.value = false;
+  tempDialogVisible.value = false;
+  executionFilter.value = "";
 });
 </script>

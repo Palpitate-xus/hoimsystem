@@ -58,6 +58,8 @@ async function session(page, options = {}) {
     let data = [];
     if (method === "GET") state.reads.push({ path, params });
     if (path === "/api/userInfo") data = { username: "合成检验复核人", permissions: [state.role], avatar: "" };
+    if (path === "/api/userInfo" && state.role === "nurse")
+      data.authorization = { version: "nursing", permission_codes: ["GET /api/admission/getInpatientList"], denied_route_names: [], data_scope: "existing" };
     if (["/api/ai/features", "/api/ai/admin/features"].includes(path)) data = [{ key: "deterioration_risk", number: 41, name: "病情恶化预警", category: "inpatient", scope: "patient", engine: "prediction", enabled: true, inputs: ["明确原住院冻结窗口"], deliverables: ["来源与缺口复核"], source_reference_keys: ["observation_window_id"], allowed_roles: ["doctor"], default_roles: ["doctor"], validation_status: "unreviewed", prompt_version: 1 }];
     if (path === "/api/ai/patients") data = [{ patient_id: 1, label: "合成患者甲" }, { patient_id: 2, label: "合成患者乙" }];
     if (path === "/api/ai/encounters") data = [{ encounter_ref: params.patient_id === "2" ? secondAdmission : admission, kind: "inpatient", label: "住院 · 合成原记录" }];

@@ -40,6 +40,8 @@ async function session(page, options = {}) {
   await page.route("**/api/**", async route => {
     const request = route.request(), url = new URL(request.url()), path = url.pathname, method = request.method(); let data = [], extra = {};
     if (path === "/api/userInfo") data = { username: "合成窗口复核人", permissions: [state.role || "super_admin"], avatar: "" };
+    if (path === "/api/userInfo" && state.role === "nurse")
+      data.authorization = { version: "nursing", permission_codes: ["GET /api/admission/getInpatientList"], denied_route_names: [], data_scope: "existing" };
     if (path === "/api/admission/getInpatientList") data = [{ patient_id: 1, admission_id: admission, patient_name: "合成患者甲", bed_no: "A01" }, { patient_id: 2, admission_id: secondAdmission, patient_name: "合成患者乙", bed_no: "A02" }];
     if (path.startsWith("/api/inpatient-observations/")) { state.sourceReads.push({ path, params: Object.fromEntries(url.searchParams) }); data = { items: [], total: 0, page: 1, page_size: 50 }; }
     if (["/api/ai/features", "/api/ai/admin/features"].includes(path)) data = [{ key: "deterioration_risk", number: 41, name: "病情恶化预警", category: "inpatient", scope: "patient", engine: "prediction", enabled: true, inputs: ["原住院冻结观测窗"], deliverables: ["原资料与缺口"], source_reference_keys: ["observation_window_id"] }];

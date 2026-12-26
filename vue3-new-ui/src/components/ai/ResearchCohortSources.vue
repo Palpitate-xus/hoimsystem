@@ -148,6 +148,7 @@
               v-model="v.captureBasis"
               type="textarea"
               aria-label="本次完整捕获依据"
+              @paste="pasteOriginalText($event, (text) => (v.captureBasis = text))"
               placeholder="20字以上本次完整来源捕获依据"
             /><el-button :disabled="v.busy" @click="v.create"
               >保存本次完整来源草稿</el-button
@@ -160,6 +161,7 @@
 </template>
 <script setup>
 import { reactive } from "vue";
+import { pasteOriginalText } from "./pasteOriginalText";
 import ResearchCohortRegistry from "./ResearchCohortRegistry.vue";
 import ResearchCohortCriteriaNode from "./ResearchCohortCriteriaNode.vue";
 import ResearchCohortCriteriaSummary from "./ResearchCohortCriteriaSummary.vue";

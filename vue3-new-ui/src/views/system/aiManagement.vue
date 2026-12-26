@@ -1686,6 +1686,7 @@ const roles = {
   guide: "导诊员",
   lab_technician: "检验技师",
   cashier: "收费员",
+  registrar: "挂号员",
 };
 const loading = ref(false),
   saving = ref(false),
@@ -1787,13 +1788,22 @@ const providerAttempts = computed({
 });
 const forecastCheckTarget = ref(null);
 const news2CheckTarget = ref(null);
-const canCheckForecast = computed(
-  () =>
-    typeof store.state.user.accessToken === "string" &&
-    store.state.user.accessToken.trim().length > 0 &&
-    Array.isArray(store.state.user.permissions) &&
-    store.state.user.permissions.includes("super_admin")
-);
+const hasManagementSession = computed(() => {
+  const user = store.state.user,
+    permissions = user.permissions;
+  return (
+    typeof user.accessToken === "string" &&
+    user.accessToken.trim().length > 0 &&
+    typeof user.username === "string" &&
+    user.username.trim().length > 0 &&
+    Array.isArray(permissions) &&
+    permissions.length > 0 &&
+    new Set(permissions).size === permissions.length &&
+    permissions.every((role) => typeof role === "string" && Object.hasOwn(roles, role)) &&
+    permissions.includes("super_admin")
+  );
+});
+const canCheckForecast = hasManagementSession;
 const deidentificationSourceIdentity = computed(() =>
   JSON.stringify([
     store.state.user.accessToken,
@@ -1814,9 +1824,23 @@ const canReadDirectory = (endpoint) =>
   (!store.state.user.authorization ||
     store.state.user.authorization.permission_codes?.includes(`GET /api/ai/admin/${endpoint}`) ===
       true);
+let refreshRequest = 0;
 watch(
   directoryIdentity,
   () => {
+    refreshRequest += 1;
+    loading.value = false;
+    features.value = [];
+    providers.value = [];
+    auditEvents.value = [];
+    featureDialog.value = false;
+    providerDialog.value = false;
+    providerForm.value = {};
+    promptDialog.value = false;
+    promptVersions.value = [];
+    selectedFeature.value = null;
+    reviewDialog.value = false;
+    reviewDocument.value = null;
     knowledgeRequest += 1;
     grantRequest += 1;
     knowledge.value = [];
@@ -1832,21 +1856,7 @@ watch(
 );
 const researchSourcesAuditOnly = ref(false),
   variableSourcesTechnicalOnly = ref(false);
-const canManageResearchSources = computed(() => {
-  const user = store.state.user,
-    permissions = user.permissions;
-  return (
-    typeof user.accessToken === "string" &&
-    user.accessToken.trim().length > 0 &&
-    typeof user.username === "string" &&
-    user.username.trim().length > 0 &&
-    Array.isArray(permissions) &&
-    permissions.length > 0 &&
-    new Set(permissions).size === permissions.length &&
-    permissions.every((role) => typeof role === "string" && Object.hasOwn(roles, role)) &&
-    permissions.includes("super_admin")
-  );
-});
+const canManageResearchSources = hasManagementSession;
 function resetResearchSources() {
   researchSourcesAuditOnly.value = false;
   variableSourcesTechnicalOnly.value = false;
@@ -2394,6 +2404,8 @@ const grantDialog = ref(false),
   grantForm = ref({});
 
 async function refresh() {
+  if (!hasManagementSession.value) return;
+  const request = ++refreshRequest;
   loading.value = true;
   try {
     const results = await Promise.all([
@@ -2403,13 +2415,18 @@ async function refresh() {
       loadKnowledge(),
       loadGrants(),
     ]);
+    if (request !== refreshRequest) return;
     [features.value, providers.value, auditEvents.value] = results
       .slice(0, 3)
       .map((item) => item.data || []);
     if (selectedFeature.value)
       selectedFeature.value = features.value.find((item) => item.key === selectedFeature.value.key);
+  } catch (error) {
+    // Obsolete requests are cancelled by the HTTP client on a session change.
+    if (request !== refreshRequest || error?.code === "ERR_CANCELED") return;
+    ElMessage.error("模型与功能配置加载失败，请刷新重试");
   } finally {
-    loading.value = false;
+    if (request === refreshRequest) loading.value = false;
   }
 }
 

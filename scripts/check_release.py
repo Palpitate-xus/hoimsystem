@@ -40,6 +40,8 @@ def main():
         if f"ADD --checksum=sha256:{source['sha256']} {source['url']}" not in dockerfile:
             raise SystemExit(f"{name}: audio source differs from the verified manifest")
     checks = [
+        ([sys.executable, "scripts/check_docs.py"], ROOT),
+        ([sys.executable, "fastapi_be/scripts/export_schema_docs.py", "--check"], ROOT),
         ([sys.executable, "fastapi_be/scripts/lock_dependencies.py"], ROOT),
         ([sys.executable, "fastapi_be/scripts/generate_rbac_matrix.py", "--check"], ROOT),
         ([sys.executable, "fastapi_be/scripts/export_ai_catalog.py", "--check"], ROOT),

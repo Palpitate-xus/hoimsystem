@@ -4,12 +4,16 @@
 
 ## 版本来源
 
-从根目录的 [VERSION](../VERSION) 读取应用版本。当前版本的变更、升级要求和操作文档见[更新日志](../CHANGELOG.md)和[验证记录](validation/2026-12-24-assistant.md)。
+从根目录的 [VERSION](../VERSION) 读取应用版本。当前版本的变更、升级要求和操作文档见[更新日志](../CHANGELOG.md)和[验证记录](validation/2026-12-26-full/README.md)。
 
 1. 以独立提交记录功能、修复和对应测试。先将面向使用者的变更写入 `CHANGELOG.md` 的 `Unreleased` 区域。
 2. 发布时将本批变更归入带日期的版本标题，保留空的 `Unreleased`。同步 `VERSION`、后端 `app/routers/version.py` 的 `APP_VERSION`、前端 `package.json`、`package-lock.json` 的顶层与根包版本、两份 README 徽章和适用版本说明。
 3. 在前端目录更新生成文件。锁文件的内容摘要也参与界面数据校验，单独更新包版本后同样需要重新生成。
 4. 核对[助手操作手册](ai-assistant.md)、[管理中心配置手册](ai-admin-quickstart.md)、[用户手册](user-manual.md)、[软件说明书](software-manual.md)和[部署手册](installation-guide.md)中的入口、截图、升级步骤及标签。保留历史验证报告的原始版本信息。
+
+## 文档与生成文件
+
+从根目录运行 `python scripts/check_docs.py` 核对中英文首页统计、相对链接、图片、标题锚点和业务流程中的接口。表结构变化时运行 `python fastapi_be/scripts/export_schema_docs.py` 更新[字段清单](schema.md)。功能变化同步[操作手册](user-manual.md)、[工作站](hospital-apps.md)、中英文首页和对应测试用例。截图使用合成数据。
 
 ## 准备与验证
 

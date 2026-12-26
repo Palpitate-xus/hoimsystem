@@ -408,25 +408,61 @@ function percentile(values, percent) {
   const sorted = values.slice().sort((a, b) => a - b);
   return sorted[Math.ceil((percent / 100) * sorted.length) - 1];
 }
+
+// Pool raw observations, not the per-viewport percentiles. Image and search
+// timings have different sample counts, so retain n for each metric.
+function aggregate(samples, splitSearch = true) {
+  const paged = new Set(catalog.filter((entry) => entry.paged).map((entry) => entry.app));
+  const metrics = Object.create(null);
+  for (const { app, width, round, ...measurements } of samples) {
+    for (const [name, value] of Object.entries(measurements)) {
+      assert(Number.isFinite(value), "Invalid metric " + name);
+      const key =
+        splitSearch && name === "search" ? (paged.has(app) ? "pagedSearch" : "localSearch") : name;
+      (metrics[key] ??= []).push(value);
+    }
+  }
+  const result = Object.create(null);
+  for (const [name, values] of Object.entries(metrics)) {
+    result[name] = {
+      n: values.length,
+      min: Math.min(...values),
+      p50: percentile(values, 50),
+      p95: percentile(values, 95),
+      max: Math.max(...values),
+    };
+  }
+  return result;
+}
+
 function report(samples) {
   const groups = new Map();
-  for (const { app, width, round, ...measurements } of samples) {
-    const key = app + "-" + width;
-    if (!groups.has(key)) groups.set(key, {});
-    const group = groups.get(key);
-    for (const [name, value] of Object.entries(measurements)) (group[name] ??= []).push(value);
+  for (const sample of samples) {
+    const key = sample.app + "-" + sample.width;
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(sample);
   }
   const rows = [];
-  for (const [key, metrics] of groups) {
-    const row = { key, n: metrics.cold.length };
-    for (const [name, values] of Object.entries(metrics))
-      row[name] = [50, 95].map((p) => percentile(values, p));
+  for (const [key, group] of groups) {
+    const row = { key, n: group.length };
+    for (const [name, stats] of Object.entries(aggregate(group, false)))
+      row[name] = [stats.p50, stats.p95];
     rows.push(row);
   }
-  return rows;
+  return { rows, totals: aggregate(samples) };
 }
 
 async function main() {
+  if (process.argv[2] === "--aggregate") {
+    const lines = fs.readFileSync(process.argv[3], "utf8").trim().split("\n");
+    console.log(JSON.stringify(report(lines.map((line) => JSON.parse(line))), null, 2));
+    return;
+  }
+  assert.equal(
+    process.argv.length,
+    2,
+    "Usage: node scripts/measure-stations.cjs [--aggregate samples.jsonl]"
+  );
   const { assets, digest } = readBundle();
   const entries = catalog.filter(
     ({ app }) => !process.env.UI_PERF_APPS || process.env.UI_PERF_APPS.split(",").includes(app)
@@ -495,7 +531,7 @@ async function main() {
         }
     const summary = {
       metadata: { ...metadata, end: new Date().toISOString(), loadEnd: os.loadavg() },
-      rows: report(samples),
+      ...report(samples),
     };
     fs.writeFileSync(path.join(output, "summary.json"), JSON.stringify(summary, null, 2) + "\n");
     console.log(summary.metadata);

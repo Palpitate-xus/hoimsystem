@@ -1,4 +1,3 @@
-const {openNativeTextDetails}=require('./native-ui-details.cjs');
 const{expect}=require('@playwright/test'),{load,http}=require('./load-research-cohort-shared.cjs');
 async function openResearchRoot(page,harness,{kind='chat',mode='history',roles=['super_admin'],hold=null,deny=null,mutatePart=null,mutateTrace=null,mutateDirectory=null}={}){
  const packet=load(kind),state={packet,errors:[],unexpected:[],calls:[],release:null,hold,deny,reads:0};page.__researchRootState=state;page.on('pageerror',e=>state.errors.push(e.message));
@@ -15,5 +14,12 @@ async function openResearchRoot(page,harness,{kind='chat',mode='history',roles=[
  });await page.goto(harness.origin);await page.waitForFunction(()=>!!window.__researchRootProbe);return state;
 }
 async function inspect(page){await page.getByRole('button',{name:'执行溯源',exact:true}).first().click();}
-async function accepted(page){await openNativeTextDetails(page,'当前完整Source、私有Case、原始TEXT和冻结Prompt版本已核对；技术审核不代表研究入组、伦理批准、因果或匿名认证。',{timeout:20000});}
+async function accepted(page, packet) {
+ const findings=page.getByRole('region',{name:'科研队列原记录结果与待核问题'});
+ await expect(findings.getByRole('button',{name:'任务技术详情',exact:true})).toBeVisible({timeout:20000});
+ const details=findings.locator('details').filter({hasText:'Prompt版本详情'});
+ await details.locator('summary').click();
+ await expect(details.locator('p')).toBeVisible();
+ await expect(details.locator('p')).toContainText('版本 '+packet.parts_super.task.prompt_snapshot.prompt_version+'。');
+}
 module.exports={openResearchRoot,inspect,accepted};

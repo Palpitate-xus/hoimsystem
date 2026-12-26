@@ -1,6 +1,8 @@
 import datetime
+from typing import Annotated
 
-from fastapi import APIRouter, BackgroundTasks, Depends
+from fastapi import APIRouter, BackgroundTasks, Depends, Query
+from sqlalchemy import or_
 from sqlalchemy.orm import Session, joinedload, selectinload
 
 from app.clinical_observations import persist_observations, serialize_observation
@@ -248,12 +250,24 @@ def get_lab_result_list(
     page_size: int | None = None,
     current_user: User = Depends(require_roles(*LAB_ROLES)),
     db: Session = Depends(get_db),
+    station_status: int | None = None,
+    station_record_id: Annotated[str | None, Query(strict=True, pattern=r"^[A-Za-z0-9_-]{1,36}$")] = None,
 ):
     query = db.query(LabResult).options(joinedload(LabResult.lab_order), joinedload(LabResult.technician), selectinload(LabResult.observations))
-    if keyword and keyword.strip():
-        like = f"%{keyword.strip()}%"
-        query = query.outerjoin(LabOrder).filter((LabOrder.check_type.ilike(like)) | (LabResult.result.ilike(like)))
-    results, total = paginate(query.order_by(LabResult.report_time.desc()), page, page_size)
+    if station_record_id is not None:
+        query = query.filter(LabResult.lab_result_id == station_record_id)
+    if station_status is not None:
+        query = query.filter(LabResult.audit_status == station_status)
+    term = (keyword or "").strip()
+    if term:
+        query = query.filter(
+            or_(
+                LabResult.lab_result_id.icontains(term, autoescape=True),
+                LabResult.result.icontains(term, autoescape=True),
+                LabResult.lab_order.has(LabOrder.check_type.icontains(term, autoescape=True)),
+            )
+        )
+    results, total = paginate(query.order_by(LabResult.report_time.desc(), LabResult.lab_result_id.desc()), page, page_size)
     data = []
     for item in results:
         data.append(

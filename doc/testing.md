@@ -8,19 +8,11 @@
 
 工作站和院内 Agent 的浏览器检查、权限、分页、队列及 MCP 联调见 [2026-12-26 工作站验证](validation/2026-12-26-clinical-stations.md)。
 
-最新回归见[系统测试报告](validation/2026-12-26-full/README.md)。按业务查看[验收用例](validation/2026-12-26-full/cases.md)，按测试名查[后端结果](validation/2026-12-26-full/backend.csv)与[浏览器结果](validation/2026-12-26-full/browser.csv)。此前的[系统基线](validation/2026-10-27/README.md)单独保留。
+最新回归见[系统测试报告](validation/2026-12-26-full/README.md)。按业务查看[验收用例](validation/2026-12-26-full/cases.md)，按测试名查[后端结果](validation/2026-12-26-full/backend.csv)与[浏览器结果](validation/2026-12-26-full/browser.csv)。
 
-首页驾驶舱的聚合口径、角色范围、浏览器交互与本地预览验证见 [2026-10-29 驾驶舱验证](validation/2026-10-29-dashboard-cockpit.md)。
-
-全业务页的桌面、手机空数据布局及非空分页、弹窗、展开明细和下载验收见 [2026-10-29 页面结构验证](validation/2026-10-29-page-layout.md)。
-
-岗位菜单的完整授权叶集合、分组顺序、搜索、旧地址、撤权、键盘及手机交互见 [2026-10-29 导航验证](validation/2026-10-29-navigation.md)。
-
-医疗业务图标的实际绘制、描边、菜单/页签/快捷入口一致性及手机复验见 [2026-10-29 医疗图标验证](validation/2026-10-29-medical-icons.md)。
+[驾驶舱与业务页面](validation/2026-12-26-ui-workspace.md) · [工作站和阅片性能](validation/2026-12-26-ui-performance.md) · [助手与文书](validation/2026-12-24-assistant.md)
 
 界面与源码约定见[界面与代码约定](ui-design.md)。修改前端后执行 `npm run format:check`、`npm run test:unit`、`npm run build` 与 `npm run check:bundle`；共享布局改动还需运行 `e2e/page-layout-empty.spec.js` 和 `e2e/ui-consistency.spec.js`，检查桌面、手机、实际控件对齐及外观设置持久化。
-
-界面整理、314 项浏览器回归、370 项前端单元检查和 24 项后端专项结果见 [2026-11-03 界面与源码验证](validation/2026-11-03-ui-refinement.md)。
 
 ## 依赖安全
 
@@ -34,8 +26,6 @@ python -m pytest fastapi_be/tests/test_dependency_audit.py
 审计输出目录使用新目录。`summary.json` 记录各环境的包数、漏洞、跳过项、报告完整性与工具退出码；具体通告位于对应环境的 JSON 报告中。GitHub 告警的定位需要包名、依赖文件路径和 GHSA/CVE，逐条核对后更新清单并重建哈希锁文件。
 
 主动升级 Python 依赖时运行 `python fastapi_be/scripts/lock_dependencies.py --update --upgrade`，随后重新审计和测试。只使用 `--update` 会优先保留已有锁版本；`--upgrade` 在既有兼容约束内重新选取最新版本。模型和数据库兼容上限须结合实际运行验证调整。
-
-本次升级的完整锁文件审计、数据库与模型运行库检查、前端构建及回归结果见 [2026-10-29 依赖升级验证](validation/2026-10-29-dependency-refresh.md)。
 
 ## 后端
 
@@ -121,6 +111,8 @@ python -m pytest tests/test_ai_local_speech_real.py
 
 ## 前端
 
+导航与空列表验收会启动独立的 Python 测试后端。在仓库根目录按[开发指南](dev-setup.md)准备虚拟环境并安装后端测试依赖。运行 Playwright 前激活该环境，或设置 `export HOIM_E2E_PYTHON="$PWD/.venv/bin/python"`。测试优先使用显式路径，随后查找已激活的环境、仓库根目录和 `fastapi_be` 下的 `.venv`，最后使用系统 Python。
+
 ```bash
 cd vue3-new-ui
 npm ci --legacy-peer-deps
@@ -164,4 +156,4 @@ BENCHMARK_PROFILE=soak python fastapi_benchmark/run_load.py \
 
 目标必须运行隔离压测入口，`/benchmark/info` 要匹配专用 PostgreSQL 数据库名、数据配置和负载模式。准备、登录、升压与预热不计入测量；请求在发出前标记所属时间窗，结束后限时排空在途请求。HTTP 和业务错误均保留，写入目标耗尽或请求未记账会判定结果无效；有请求失败时严格返回非零退出码。
 
-本轮全量回归、容器审计、浏览器与长测结果见 [2026-10-28 优化验证](validation/2026-10-28-optimization.md)。
+[混合负载与持续压测](validation/2026-12-26-full/performance.md) · [并发写入与数据库终态](validation/2026-12-26-full/concurrency.md)

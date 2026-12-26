@@ -49,8 +49,17 @@ const excludedRoutes = {
 };
 
 function pythonCommand() {
-  const candidates = [process.env.HOIM_E2E_PYTHON, path.join(root, 'fastapi_be/.venv/bin/python'), path.join(root, '.local-preview/dependency-refresh-20261029/models-venv/bin/python')].filter(Boolean);
-  return candidates.find(candidate => fs.existsSync(candidate)) || 'python3';
+  const executable = process.platform === 'win32' ? 'Scripts/python.exe' : 'bin/python';
+  const candidates = [
+    process.env.HOIM_E2E_PYTHON && path.resolve(process.env.HOIM_E2E_PYTHON),
+    process.env.VIRTUAL_ENV && path.join(process.env.VIRTUAL_ENV, executable),
+    path.join(root, '.venv', executable),
+    path.join(root, 'fastapi_be/.venv', executable),
+  ].filter(Boolean);
+  if (process.env.HOIM_E2E_PYTHON && !fs.existsSync(candidates[0])) {
+    throw new Error('HOIM_E2E_PYTHON must point to the backend Python executable');
+  }
+  return candidates.find(candidate => fs.existsSync(candidate)) || (process.platform === 'win32' ? 'python' : 'python3');
 }
 
 async function startEmptyBackend() {

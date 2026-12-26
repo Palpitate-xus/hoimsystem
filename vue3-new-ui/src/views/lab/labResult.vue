@@ -12,7 +12,12 @@
             />
           </div>
         </div>
-        <el-table :data="paginatedPendingList" v-loading="loading" empty-text="暂无记录">
+        <record-table
+          :current-page="currentPage"
+          :data="paginatedPendingList"
+          v-loading="loading"
+          empty-text="暂无记录"
+        >
           <el-table-column prop="patient_name" label="患者" sortable />
           <el-table-column prop="check_type" label="检查类型" sortable />
           <el-table-column prop="create_time" label="申请时间" sortable />
@@ -43,7 +48,7 @@
               <el-button size="small" @click="viewTracking(row)">流转</el-button>
             </template>
           </el-table-column>
-        </el-table>
+        </record-table>
         <el-pagination
           v-model:current-page="currentPage"
           v-model:page-size="pageSize"
@@ -55,7 +60,7 @@
       </el-tab-pane>
       <el-tab-pane label="危急值报告" name="critical">
         <div class="page-toolbar"><el-button @click="fetchCritical">刷新</el-button></div>
-        <el-table
+        <record-table
           :data="criticalList"
           v-loading="loadingCritical"
           border
@@ -78,7 +83,7 @@
               }}</el-tag></template
             ></el-table-column
           >
-        </el-table>
+        </record-table>
       </el-tab-pane>
       <el-tab-pane label="检查结果" name="results">
         <div class="page-toolbar">
@@ -91,7 +96,12 @@
             />
           </div>
         </div>
-        <el-table :data="paginatedResultList" v-loading="loading2" empty-text="暂无记录">
+        <record-table
+          :current-page="currentPage"
+          :data="paginatedResultList"
+          v-loading="loading2"
+          empty-text="暂无记录"
+        >
           <el-table-column prop="check_name" label="检查名称" sortable />
           <el-table-column prop="check_time" label="检查时间" sortable />
           <el-table-column prop="result" label="结果" sortable />
@@ -122,7 +132,7 @@
                 initial-feature="lab_interpretation"
               /> </template
           ></el-table-column>
-        </el-table>
+        </record-table>
         <el-pagination
           v-model:current-page="currentPage"
           v-model:page-size="pageSize"

@@ -1,13 +1,13 @@
 <template>
   <div class="app-container">
     <div class="page-toolbar"><el-button @click="load">刷新进度</el-button></div>
-    <el-table :data="items" v-loading="loading" border empty-text="当前没有候诊记录">
+    <record-table :data="items" v-loading="loading" border empty-text="当前没有候诊记录">
       <el-table-column prop="doctor_name" label="医生" />
       <el-table-column prop="queue_number" label="我的序号" />
       <el-table-column prop="ahead_count" label="前面还有" />
       <el-table-column prop="estimated_wait_minutes" label="预计等待（分钟）" />
       <el-table-column prop="status_text" label="状态" />
-    </el-table>
+    </record-table>
   </div>
 </template>
 

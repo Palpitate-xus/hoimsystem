@@ -2,7 +2,7 @@
   <div class="app-container">
     <el-tabs v-model="activeTab">
       <el-tab-pane label="医保目录" name="catalog">
-        <el-table :data="catalog" border empty-text="暂无目录">
+        <record-table :data="catalog" border empty-text="暂无目录">
           <el-table-column prop="code" label="医保编码" /><el-table-column
             prop="name"
             label="项目名称"
@@ -11,10 +11,10 @@
             prop="reimbursement_ratio"
             label="报销比例"
           />
-        </el-table>
+        </record-table>
       </el-tab-pane>
       <el-tab-pane label="结算记录" name="settlement">
-        <el-table :data="settlements" border empty-text="暂无结算记录">
+        <record-table :data="settlements" border empty-text="暂无结算记录">
           <el-table-column prop="patient_name" label="患者" /><el-table-column
             prop="insurance_no"
             label="医保号"
@@ -27,10 +27,10 @@
             prop="status_text"
             label="状态"
           />
-        </el-table>
+        </record-table>
       </el-tab-pane>
       <el-tab-pane label="慢病登记" name="chronic">
-        <el-table :data="chronic" border empty-text="暂无登记">
+        <record-table :data="chronic" border empty-text="暂无登记">
           <el-table-column prop="patient_name" label="患者" /><el-table-column
             prop="disease_name"
             label="慢病"
@@ -39,7 +39,7 @@
             prop="limit_amount"
             label="年度限额"
           />
-        </el-table>
+        </record-table>
       </el-tab-pane>
       <el-tab-pane label="分组规则" name="rules">
         <div class="page-toolbar">
@@ -148,7 +148,7 @@
             </el-descriptions>
           </div>
         </el-card>
-        <el-table :data="warnings" border empty-text="暂无费用预警">
+        <record-table :data="warnings" border empty-text="暂无费用预警">
           <el-table-column prop="patient_name" label="患者" /><el-table-column
             prop="group_code"
             label="分组"
@@ -157,7 +157,7 @@
             prop="expected_amount"
             label="标准支付额"
           /><el-table-column prop="over_amount" label="超出金额" />
-        </el-table>
+        </record-table>
       </el-tab-pane>
     </el-tabs>
 

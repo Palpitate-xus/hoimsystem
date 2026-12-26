@@ -60,7 +60,7 @@
           </div>
           <el-tabs>
             <el-tab-pane label="费用明细">
-              <el-table
+              <record-table
                 :data="chargeList"
                 size="small"
                 v-loading="chargeLoading"
@@ -98,7 +98,7 @@
                     >
                   </template>
                 </el-table-column>
-              </el-table>
+              </record-table>
             </el-tab-pane>
             <el-tab-pane label="日清单">
               <el-table :data="dailyBill.daily_list" size="small" empty-text="暂无日清单">

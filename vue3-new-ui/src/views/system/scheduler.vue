@@ -7,7 +7,7 @@
           >后台周期：每 {{ Math.round(status.interval_seconds / 60) }} 分钟检查一次</span
         >
       </div>
-      <el-table :data="status.jobs" v-loading="loading" empty-text="暂无任务">
+      <record-table :data="status.jobs" v-loading="loading" empty-text="暂无任务">
         <el-table-column prop="name" label="任务">
           <template #default="{ row }">{{ jobLabels[row.name] || row.name }}</template>
         </el-table-column>
@@ -28,7 +28,7 @@
             >
           </template>
         </el-table-column>
-      </el-table>
+      </record-table>
     </el-card>
   </div>
 </template>

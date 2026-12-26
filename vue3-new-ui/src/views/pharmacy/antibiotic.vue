@@ -8,13 +8,13 @@
         </el-table>
       </el-tab-pane>
       <el-tab-pane label="越级审批" name="approval">
-        <el-table :data="approvals" v-loading="loading" border empty-text="暂无审批记录">
+        <record-table :data="approvals" v-loading="loading" border empty-text="暂无审批记录">
           <el-table-column prop="drug_name" label="药品" />
           <el-table-column prop="patient_name" label="患者" />
           <el-table-column prop="reason" label="申请理由" show-overflow-tooltip />
           <el-table-column prop="status_text" label="状态" />
           <el-table-column prop="applicant_name" label="申请人" />
-        </el-table>
+        </record-table>
       </el-tab-pane>
       <el-tab-pane label="使用统计" name="stats">
         <div class="page-toolbar"
@@ -31,12 +31,12 @@
             >{{ submission.submission_rate }}%</el-descriptions-item
           >
         </el-descriptions>
-        <el-table :data="ddds" border style="margin-top: 16px" empty-text="暂无用药数据">
+        <record-table :data="ddds" border style="margin-top: 16px" empty-text="暂无用药数据">
           <el-table-column prop="drug_name" label="药品" />
           <el-table-column prop="total_units" label="使用数量" />
           <el-table-column prop="prescription_count" label="处方数" />
           <el-table-column prop="patient_days" label="患者数" />
-        </el-table>
+        </record-table>
       </el-tab-pane>
     </el-tabs>
   </div>

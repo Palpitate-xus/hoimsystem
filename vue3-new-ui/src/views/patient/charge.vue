@@ -11,7 +11,13 @@
           />
         </div>
       </div>
-      <el-table :data="paginatedList" v-loading="loading" border empty-text="暂无缴费记录">
+      <record-table
+        :current-page="currentPage"
+        :data="paginatedList"
+        v-loading="loading"
+        border
+        empty-text="暂无缴费记录"
+      >
         <el-table-column prop="charge_time" label="创建时间" sortable />
         <el-table-column prop="time" label="缴费时间" sortable />
         <el-table-column prop="amount" label="金额" sortable />
@@ -33,7 +39,7 @@
             >
           </template>
         </el-table-column>
-      </el-table>
+      </record-table>
       <el-pagination
         v-model:current-page="currentPage"
         v-model:page-size="pageSize"

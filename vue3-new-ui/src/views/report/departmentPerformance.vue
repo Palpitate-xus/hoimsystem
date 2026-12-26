@@ -14,7 +14,7 @@
           <el-button class="create-action" type="success" @click="openCreate">新建核算</el-button>
         </div>
       </div>
-      <el-table :data="tableData" v-loading="loading" border empty-text="暂无核算记录">
+      <record-table :data="tableData" v-loading="loading" border empty-text="暂无核算记录">
         <el-table-column prop="period" label="统计期" width="90" />
         <el-table-column prop="department_name" label="科室" width="120" />
         <el-table-column prop="total_workload" label="工作量总分" width="100" />
@@ -50,7 +50,7 @@
             </template>
           </template>
         </el-table-column>
-      </el-table>
+      </record-table>
     </el-card>
 
     <!-- 新建/编辑 -->

@@ -14,7 +14,12 @@
           <el-button class="create-action" type="primary" @click="handleAdd">设置排班</el-button>
         </div>
       </div>
-      <el-table :data="paginatedList" v-loading="loading" empty-text="暂无记录">
+      <record-table
+        :current-page="currentPage"
+        :data="paginatedList"
+        v-loading="loading"
+        empty-text="暂无记录"
+      >
         <el-table-column prop="name" label="医生姓名" sortable />
         <el-table-column prop="schedule" label="排班">
           <template #default="{ row }">
@@ -30,7 +35,7 @@
             <el-tag v-else type="info">否</el-tag>
           </template>
         </el-table-column>
-      </el-table>
+      </record-table>
       <el-pagination
         v-model:current-page="currentPage"
         v-model:page-size="pageSize"

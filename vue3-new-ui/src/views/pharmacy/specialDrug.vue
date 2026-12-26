@@ -29,7 +29,7 @@
       </el-form>
     </el-card>
     <el-card>
-      <el-table :data="records" v-loading="loading" border empty-text="暂无特殊药品登记">
+      <record-table :data="records" v-loading="loading" border empty-text="暂无特殊药品登记">
         <el-table-column prop="pharmaceutical_name" label="药品" width="150" /><el-table-column
           prop="action_text"
           label="操作"
@@ -59,7 +59,7 @@
             ><span v-if="row.checker_name">{{ row.checker_name }}</span></template
           ></el-table-column
         >
-      </el-table>
+      </record-table>
     </el-card>
   </div>
 </template>

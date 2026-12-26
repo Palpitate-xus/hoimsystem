@@ -18,7 +18,12 @@
           @search="fetchList"
         />
       </div>
-      <el-table :data="paginatedList" v-loading="loading" empty-text="暂无记录">
+      <record-table
+        :current-page="currentPage"
+        :data="paginatedList"
+        v-loading="loading"
+        empty-text="暂无记录"
+      >
         <el-table-column prop="dict_id" label="ID" />
         <el-table-column prop="dict_type" label="类型" />
         <el-table-column prop="dict_code" label="编码" />
@@ -30,7 +35,7 @@
             <el-button size="small" type="danger" @click="handleDelete(row)">删除</el-button>
           </template>
         </el-table-column>
-      </el-table>
+      </record-table>
       <el-pagination
         v-model:current-page="currentPage"
         v-model:page-size="pageSize"

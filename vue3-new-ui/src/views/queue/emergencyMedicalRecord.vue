@@ -35,7 +35,7 @@
       </el-form>
     </el-card>
     <el-card>
-      <el-table :data="records" v-loading="loading" border empty-text="暂无急诊病历"
+      <record-table :data="records" v-loading="loading" border empty-text="暂无急诊病历"
         ><el-table-column prop="patient_name" label="患者" width="110" /><el-table-column
           prop="chief_complaint"
           label="主诉"
@@ -58,7 +58,7 @@
               >签名</el-button
             ></template
           ></el-table-column
-        ></el-table
+        ></record-table
       >
     </el-card>
   </div>

@@ -44,7 +44,7 @@
         </el-row>
         <section v-if="transactions.length" class="prepaid-entry">
           <h3>账户流水</h3>
-          <el-table :data="transactions" stripe>
+          <record-table :data="transactions" stripe>
             <el-table-column label="类型" width="100">
               <template #default="{ row }">{{
                 row.type === "recharge" ? "充值" : "扣费"
@@ -57,7 +57,7 @@
               <template #default="{ row }">{{ Number(row.balance_after).toFixed(2) }} 元</template>
             </el-table-column>
             <el-table-column prop="create_time" label="时间" />
-          </el-table>
+          </record-table>
         </section>
       </div>
     </el-card>

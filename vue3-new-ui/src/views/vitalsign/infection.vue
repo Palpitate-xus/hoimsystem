@@ -10,7 +10,7 @@
             >上报感染病例</el-button
           ></div
         >
-        <el-table :data="cases" border empty-text="暂无感染病例"
+        <record-table :data="cases" border empty-text="暂无感染病例"
           ><el-table-column prop="patient_name" label="患者" /><el-table-column
             prop="department_name"
             label="科室" /><el-table-column
@@ -18,14 +18,14 @@
             label="感染类型" /><el-table-column prop="pathogen" label="病原体" /><el-table-column
             prop="status_text"
             label="状态" /><el-table-column prop="onset_date" label="发病日期"
-        /></el-table>
+        /></record-table>
       </el-tab-pane>
       <el-tab-pane
         label="暴发预警"
         name="alerts"
         v-if="canCall('GET /api/infection/outbreakAlert')"
       >
-        <el-table :data="alerts" border empty-text="暂无聚集性病例"
+        <record-table :data="alerts" border empty-text="暂无聚集性病例"
           ><el-table-column prop="infection_type" label="感染类型" /><el-table-column
             prop="pathogen"
             label="病原体"
@@ -37,7 +37,7 @@
                 row.alert ? "需关注" : "正常"
               }}</el-tag></template
             ></el-table-column
-          ></el-table
+          ></record-table
         >
       </el-tab-pane>
       <el-tab-pane
@@ -53,7 +53,7 @@
             >新增监测记录</el-button
           ></div
         >
-        <el-table :data="disinfection" border empty-text="暂无监测记录"
+        <record-table :data="disinfection" border empty-text="暂无监测记录"
           ><el-table-column prop="area" label="区域" /><el-table-column
             prop="item"
             label="监测项目" /><el-table-column prop="result" label="结果" /><el-table-column
@@ -63,7 +63,7 @@
               row.pass_flag ? "合格" : "不合格"
             }}</template></el-table-column
           ><el-table-column prop="monitor_time" label="监测时间"
-        /></el-table>
+        /></record-table>
       </el-tab-pane>
       <el-tab-pane
         label="职业暴露"
@@ -78,7 +78,7 @@
             >上报职业暴露</el-button
           ></div
         >
-        <el-table :data="exposures" border empty-text="暂无职业暴露记录"
+        <record-table :data="exposures" border empty-text="暂无职业暴露记录"
           ><el-table-column prop="exposure_type" label="暴露类型" /><el-table-column
             prop="body_site"
             label="暴露部位" /><el-table-column
@@ -87,7 +87,7 @@
             show-overflow-tooltip /><el-table-column
             prop="status_text"
             label="状态" /><el-table-column prop="exposure_time" label="发生时间"
-        /></el-table>
+        /></record-table>
       </el-tab-pane>
     </el-tabs>
 

@@ -2,7 +2,7 @@
   <div class="app-container">
     <el-card>
       <div class="page-toolbar"><el-button @click="fetchList">刷新</el-button></div>
-      <el-table :data="records" v-loading="loading" border empty-text="暂无待核对配药记录">
+      <record-table :data="records" v-loading="loading" border empty-text="暂无待核对配药记录">
         <el-table-column prop="patient_name" label="患者" width="110" />
         <el-table-column prop="doctor_name" label="开方医生" width="110" />
         <el-table-column label="药品明细" min-width="240"
@@ -24,7 +24,7 @@
             ></template
           ></el-table-column
         >
-      </el-table>
+      </record-table>
     </el-card>
   </div>
 </template>

@@ -24,7 +24,7 @@
       </el-form>
     </el-card>
     <el-card>
-      <el-table :data="records" v-loading="loading" border empty-text="暂无申请记录"
+      <record-table :data="records" v-loading="loading" border empty-text="暂无申请记录"
         ><el-table-column prop="doctor_name" label="医生" width="120" /><el-table-column
           prop="request_type_text"
           label="类型"
@@ -52,7 +52,7 @@
               >驳回</el-button
             ></template
           ></el-table-column
-        ></el-table
+        ></record-table
       >
     </el-card>
   </div>

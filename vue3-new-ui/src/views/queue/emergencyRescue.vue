@@ -37,7 +37,7 @@
       </el-form>
     </el-card>
     <el-card>
-      <el-table :data="events" v-loading="loading" border empty-text="暂无抢救事件"
+      <record-table :data="events" v-loading="loading" border empty-text="暂无抢救事件"
         ><el-table-column prop="event_time" label="时间" width="180" /><el-table-column
           prop="patient_name"
           label="患者"
@@ -51,7 +51,7 @@
           prop="medication"
           label="用药"
           min-width="180" /><el-table-column prop="operator_name" label="记录人" width="110"
-      /></el-table>
+      /></record-table>
     </el-card>
   </div>
 </template>

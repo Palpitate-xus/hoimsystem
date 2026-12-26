@@ -138,11 +138,16 @@ for (const viewport of [{ width: 1440, height: 1000 }, { width: 390, height: 844
   });
 }
 
-test('有数据的医生列表保留多列、分页及新增弹窗，390px时表格在内部滚动', async ({ page }, info) => {
+test('390px 医生列表卡片显示字段和操作，保留分页、表格横向滚动及新增弹窗', async ({ page }, info) => {
   await page.setViewportSize({ width: 390, height: 844 });
   const state = await setupEmptyPage(page, server, backend, 'super_admin');
   const doctors = Array.from({ length: 25 }, (_, index) => ({ id: index + 1, name: '隔离列表医生' + (index + 1), sex: 1, title: '主任医师', education: '博士', phone: '13800138000', permission: 'doctor', department: 1 }));
-  await page.route('**/api/doctorManagement/getList*', route => route.fulfill({ json: { code: 200, data: doctors } }));
+  await page.route('**/api/doctorManagement/getList*', route => {
+    const params = new URL(route.request().url()).searchParams;
+    const size = Number(params.get('page_size'));
+    const start = (Number(params.get('page')) - 1) * size;
+    return route.fulfill({ json: { code: 200, total: doctors.length, data: doctors.slice(start, start + size) } });
+  });
   await page.goto(server.origin + '/#/admin/doctorManagement');
   await settled(page, state);
   const table = page.locator('.app-main-height .el-table');
@@ -152,10 +157,23 @@ test('有数据的医生列表保留多列、分页及新增弹窗，390px时表
   await expect(table).toContainText('隔离列表医生11');
   await expect(table.locator('.el-table__body tbody tr')).toHaveCount(10);
   const horizontal = table.locator('.el-table__body-wrapper .el-scrollbar__wrap');
+  const first = table.locator('.el-table__body tbody tr').first();
+  await expect(first).toContainText('隔离列表医生11');
+  await expect(first.locator('td').nth(6)).toHaveText('医生');
+  await expect(first).toBeInViewport();
+  expect(await first.locator('td').first().evaluate(node => getComputedStyle(node, '::before').content)).toContain('姓名');
+  const width = await horizontal.evaluate(node => node.clientWidth);
+  expect(await horizontal.evaluate(node => node.scrollWidth)).toBeLessThanOrEqual(width + 1);
+  expect((await first.boundingBox()).width).toBeGreaterThanOrEqual(width - 2);
+  const edit = await first.getByRole('button', { name: '编辑', exact: true }).boundingBox();
+  expect(edit.x + edit.width).toBeLessThanOrEqual(390);
+  await page.getByRole('button', { name: '表格', exact: true }).click();
   const extent = await horizontal.evaluate(node => ({ client: node.clientWidth, scroll: node.scrollWidth }));
   expect(extent.scroll).toBeGreaterThan(extent.client);
   await horizontal.evaluate(node => { node.scrollLeft = node.scrollWidth; });
   await expect(table.getByRole('button', { name: '编辑', exact: true }).first()).toBeVisible();
+  await page.getByRole('button', { name: '卡片', exact: true }).click();
+  await expect.poll(() => horizontal.evaluate(node => node.scrollLeft)).toBe(0);
   await page.getByRole('button', { name: '新增医生', exact: true }).click();
   const dialog = page.getByRole('dialog', { name: '新增医生', exact: true });
   await expect(dialog).toBeVisible();

@@ -12,7 +12,8 @@
           />
         </div>
       </div>
-      <el-table
+      <record-table
+        :current-page="currentPage"
         :data="list"
         v-loading="loading"
         :empty-text="listError || (appliedSearch ? '未找到匹配患者' : '暂无记录')"
@@ -30,7 +31,7 @@
             <el-button size="small" @click="handleEdit(row)">编辑</el-button>
           </template>
         </el-table-column>
-      </el-table>
+      </record-table>
       <el-pagination
         :current-page="currentPage"
         :page-size="pageSize"

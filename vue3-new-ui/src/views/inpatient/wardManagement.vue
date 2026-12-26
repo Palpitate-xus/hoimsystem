@@ -80,7 +80,7 @@
                 >禁用: {{ bedList.filter((b) => b.status === 2).length }}</el-tag
               >
             </div>
-            <el-table :data="bedList" size="small" v-loading="bedLoading" empty-text="暂无记录">
+            <record-table :data="bedList" size="small" v-loading="bedLoading" empty-text="暂无记录">
               <el-table-column prop="bed_no" label="床位号" width="80" />
               <el-table-column prop="room_no" label="房间号" width="80" />
               <el-table-column prop="bed_type" label="类型" width="80" />
@@ -105,7 +105,7 @@
                   >
                 </template>
               </el-table-column>
-            </el-table>
+            </record-table>
           </div>
         </el-card>
       </el-col>

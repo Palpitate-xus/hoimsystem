@@ -11,7 +11,13 @@
         </el-form-item>
       </el-form>
 
-      <el-table :data="list" v-loading="loading" empty-text="暂无操作日志" border>
+      <record-table
+        :current-page="queryForm.page"
+        :data="list"
+        v-loading="loading"
+        empty-text="暂无操作日志"
+        border
+      >
         <el-table-column prop="user_name" label="操作用户" width="120">
           <template #default="{ row }">
             <span v-if="row.user_name">{{ row.user_name }}</span>
@@ -32,7 +38,7 @@
         </el-table-column>
         <el-table-column prop="ip" label="来源IP" width="140" />
         <el-table-column prop="create_time" label="操作时间" sortable />
-      </el-table>
+      </record-table>
       <el-pagination
         v-model:current-page="queryForm.page"
         v-model:page-size="queryForm.page_size"

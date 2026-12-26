@@ -12,7 +12,7 @@
             />
           </div> </div
       ></template>
-      <el-table :data="appointments" v-loading="loading" size="small" empty-text="暂无预约记录"
+      <record-table :data="appointments" v-loading="loading" size="small" empty-text="暂无预约记录"
         ><el-table-column prop="patient_name" label="患者" width="90" /><el-table-column
           prop="identity"
           label="身份证号"
@@ -49,7 +49,7 @@
               >取消预约</el-button
             ></template
           ></el-table-column
-        ></el-table
+        ></record-table
       >
     </el-card>
   </div>

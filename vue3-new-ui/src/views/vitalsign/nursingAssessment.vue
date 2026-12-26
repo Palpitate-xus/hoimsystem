@@ -69,7 +69,7 @@
       </el-form>
     </el-card>
     <el-card>
-      <el-table :data="records" v-loading="loading" border empty-text="暂无护理评估">
+      <record-table :data="records" v-loading="loading" border empty-text="暂无护理评估">
         <el-table-column prop="patient_name" label="患者" width="110" />
         <el-table-column label="评估原值" min-width="240"
           ><template #default="{ row }"
@@ -119,7 +119,7 @@
               initial-feature="nursing_risk_assessment"
               :initial-input="{ nursing_assessment_id: String(row.assessment_id) }" /></template
         ></el-table-column>
-      </el-table>
+      </record-table>
     </el-card>
   </div>
 </template>

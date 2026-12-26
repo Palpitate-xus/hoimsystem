@@ -14,7 +14,12 @@
           <el-button class="create-action" type="primary" @click="handleAdd">新增药品</el-button>
         </div>
       </div>
-      <el-table :data="paginatedList" v-loading="loading" empty-text="暂无记录">
+      <record-table
+        :current-page="currentPage"
+        :data="paginatedList"
+        v-loading="loading"
+        empty-text="暂无记录"
+      >
         <el-table-column prop="name" label="药品名称" sortable />
         <el-table-column prop="stock" label="库存" sortable />
         <el-table-column prop="price" label="单价" sortable />
@@ -79,7 +84,7 @@
             <el-button size="small" type="danger" @click="handleDelete(row)">删除</el-button>
           </template>
         </el-table-column>
-      </el-table>
+      </record-table>
       <el-pagination
         v-model:current-page="currentPage"
         v-model:page-size="pageSize"

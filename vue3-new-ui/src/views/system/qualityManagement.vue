@@ -5,7 +5,7 @@
         <div class="page-toolbar">
           <el-button type="primary" @click="rcaDialogVisible = true">发起 RCA</el-button>
         </div>
-        <el-table :data="rcaData" v-loading="rcaLoading" border empty-text="暂无 RCA 记录">
+        <record-table :data="rcaData" v-loading="rcaLoading" border empty-text="暂无 RCA 记录">
           <el-table-column prop="event_id" label="事件ID" width="80" />
           <el-table-column
             prop="event_summary"
@@ -36,7 +36,7 @@
               >
             </template>
           </el-table-column>
-        </el-table>
+        </record-table>
       </el-tab-pane>
 
       <el-tab-pane label="HQMS 指标" name="hqms">
@@ -132,7 +132,7 @@
               {{ abStats.too_late_lt30min }}</el-descriptions-item
             >
           </el-descriptions>
-          <el-table
+          <record-table
             v-if="abStats.by_level.length"
             :data="abStats.by_level"
             border
@@ -148,7 +148,7 @@
             <el-table-column prop="rate" label="依从率">
               <template #default="{ row }">{{ row.rate ?? "-" }}%</template>
             </el-table-column>
-          </el-table>
+          </record-table>
         </template>
       </el-tab-pane>
     </el-tabs>

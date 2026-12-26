@@ -16,7 +16,12 @@
           >
         </div>
       </div>
-      <el-table :data="paginatedList" v-loading="loading" empty-text="暂无记录">
+      <record-table
+        :current-page="currentPage"
+        :data="paginatedList"
+        v-loading="loading"
+        empty-text="暂无记录"
+      >
         <el-table-column prop="patient_name" label="患者" sortable />
         <el-table-column prop="plan_date" label="计划日期" />
         <el-table-column prop="content" label="随访内容" show-overflow-tooltip />
@@ -38,7 +43,7 @@
             >
           </template>
         </el-table-column>
-      </el-table>
+      </record-table>
       <el-pagination
         v-model:current-page="currentPage"
         v-model:page-size="pageSize"

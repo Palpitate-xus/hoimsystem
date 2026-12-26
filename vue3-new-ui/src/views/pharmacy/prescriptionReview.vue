@@ -7,7 +7,7 @@
         </div>
       </div>
 
-      <el-table :data="list" v-loading="loading" border empty-text="暂无数据">
+      <record-table :data="list" v-loading="loading" border empty-text="暂无数据">
         <el-table-column prop="patient_name" label="病人" />
         <el-table-column prop="doctor_name" label="医生" />
         <el-table-column prop="phas" label="药品">
@@ -24,18 +24,18 @@
             <el-button size="small" type="primary" @click="openReview(row)">点评</el-button>
           </template>
         </el-table-column>
-      </el-table>
+      </record-table>
     </el-card>
 
     <el-card v-if="reviewedList.length > 0">
       <template #header>已点评记录</template>
-      <el-table :data="reviewedList" empty-text="暂无已点评记录">
+      <record-table :data="reviewedList" empty-text="暂无已点评记录">
         <el-table-column prop="patient_name" label="病人" />
         <el-table-column prop="doctor_name" label="医生" />
         <el-table-column prop="review_score" label="评分" sortable />
         <el-table-column prop="review_comment" label="点评内容" />
         <el-table-column prop="review_time" label="点评时间" />
-      </el-table>
+      </record-table>
     </el-card>
 
     <el-dialog v-model="dialogVisible" title="处方点评" width="500px">

@@ -119,7 +119,7 @@
               </div>
             </div>
           </template>
-          <el-table :data="list" v-loading="loading" size="small" empty-text="暂无记录">
+          <record-table :data="list" v-loading="loading" size="small" empty-text="暂无记录">
             <el-table-column label="级别" width="70">
               <template #default="{ row }">
                 <el-tag v-if="row.level === 1" type="danger" effect="dark">危急</el-tag>
@@ -160,7 +160,7 @@
                 <el-button size="small" type="danger" @click="updateStatus(row, 3)">取消</el-button>
               </template>
             </el-table-column>
-          </el-table>
+          </record-table>
         </el-card>
       </el-col>
     </el-row>

@@ -94,7 +94,7 @@
       </el-form>
     </el-card>
     <el-card>
-      <el-table :data="records" v-loading="loading" border empty-text="暂无危重护理记录">
+      <record-table :data="records" v-loading="loading" border empty-text="暂无危重护理记录">
         <el-table-column prop="patient_name" label="患者" width="110" />
         <el-table-column label="时点与来源" min-width="230"
           ><template #default="{ row }"
@@ -134,7 +134,7 @@
               initial-feature="handover_summary"
               :initial-input="{ critical_care_record_id: String(row.record_id) }" /></template
         ></el-table-column>
-      </el-table>
+      </record-table>
     </el-card>
   </div>
 </template>

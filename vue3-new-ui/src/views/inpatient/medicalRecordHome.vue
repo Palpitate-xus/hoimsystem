@@ -19,7 +19,7 @@
           <el-button size="small" @click="loadRecords">查询</el-button>
         </div>
       </template>
-      <el-table :data="records" v-loading="loading" size="small" empty-text="暂无病案首页">
+      <record-table :data="records" v-loading="loading" size="small" empty-text="暂无病案首页">
         <el-table-column prop="admission_no" label="住院号" width="130" />
         <el-table-column prop="patient_name" label="患者" width="90" />
         <el-table-column prop="admission_diagnosis" label="入院诊断" show-overflow-tooltip />
@@ -66,7 +66,7 @@
             />
           </template>
         </el-table-column>
-      </el-table>
+      </record-table>
     </el-card>
 
     <el-dialog

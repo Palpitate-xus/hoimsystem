@@ -5,7 +5,7 @@
         ><el-button type="primary" @click="openCreate">提交报损</el-button
         ><el-button @click="loadData">刷新</el-button></div
       >
-      <el-table :data="records" v-loading="loading" border empty-text="暂无报损记录">
+      <record-table :data="records" v-loading="loading" border empty-text="暂无报损记录">
         <el-table-column prop="pharmaceutical_name" label="药品" width="150" /><el-table-column
           prop="damage_type"
           label="类型"
@@ -28,7 +28,7 @@
             ></template
           ></el-table-column
         >
-      </el-table>
+      </record-table>
     </el-card>
     <el-dialog v-model="dialogVisible" title="提交药品报损" width="520px">
       <el-form class="dialog-form" :model="form" label-width="90px"

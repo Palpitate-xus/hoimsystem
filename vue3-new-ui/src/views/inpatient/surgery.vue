@@ -149,7 +149,7 @@
 
     <el-card style="margin-top: 20px">
       <template #header><span>手术排台列表</span></template>
-      <el-table :data="schedules" size="small" empty-text="暂无记录">
+      <record-table :data="schedules" size="small" empty-text="暂无记录">
         <el-table-column prop="patient_name" label="患者" width="80" />
         <el-table-column prop="surgery_name" label="手术名称" />
         <el-table-column prop="operating_room" label="手术室" width="80" />
@@ -202,7 +202,7 @@
             />
           </template>
         </el-table-column>
-      </el-table>
+      </record-table>
     </el-card>
 
     <el-card style="margin-top: 20px">
@@ -218,7 +218,7 @@
           ></div
         ></template
       >
-      <el-table :data="perioperativeAntibiotics" size="small" empty-text="暂无围术期预防用药">
+      <record-table :data="perioperativeAntibiotics" size="small" empty-text="暂无围术期预防用药">
         <el-table-column prop="patient_name" label="患者" width="90" /><el-table-column
           prop="surgery_name"
           label="手术"
@@ -251,7 +251,7 @@
               :feature-keys="['perioperative_antibiotics']"
               initial-feature="perioperative_antibiotics" /></template
         ></el-table-column>
-      </el-table>
+      </record-table>
     </el-card>
 
     <el-dialog v-if="canApplySurgery" v-model="applyDialogVisible" title="手术申请" width="500px">

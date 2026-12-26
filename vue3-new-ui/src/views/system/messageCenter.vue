@@ -1,7 +1,7 @@
 <template>
   <div class="app-container">
     <el-card>
-      <el-table :data="messageList" v-loading="loading" empty-text="暂无记录">
+      <record-table :data="messageList" v-loading="loading" empty-text="暂无记录">
         <el-table-column prop="title" label="标题" />
         <el-table-column prop="content" label="内容" />
         <el-table-column prop="msg_type" label="类型" width="80">
@@ -22,7 +22,7 @@
             <el-button v-if="!row.is_read" size="small" @click="markRead(row)">标为已读</el-button>
           </template>
         </el-table-column>
-      </el-table>
+      </record-table>
     </el-card>
   </div>
 </template>

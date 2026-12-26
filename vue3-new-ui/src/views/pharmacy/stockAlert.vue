@@ -33,7 +33,7 @@
           show-icon
         />
 
-        <el-table :data="lowStockList" v-loading="loading" empty-text="暂无记录">
+        <record-table :data="lowStockList" v-loading="loading" empty-text="暂无记录">
           <el-table-column prop="name" label="药品名称" />
           <el-table-column prop="stock" label="当前库存" sortable>
             <template #default="scope">
@@ -62,7 +62,7 @@
                   drug_ids: [row.id],
                 }" /></template
           ></el-table-column>
-        </el-table>
+        </record-table>
       </el-tab-pane>
 
       <el-tab-pane label="有效期预警" name="nearExpiry">
@@ -90,7 +90,7 @@
           show-icon
         />
 
-        <el-table :data="nearExpiryList" v-loading="loading" empty-text="暂无记录">
+        <record-table :data="nearExpiryList" v-loading="loading" empty-text="暂无记录">
           <el-table-column prop="name" label="药品名称" />
           <el-table-column prop="stock" label="库存" />
           <el-table-column prop="expireddate" label="过期日期" sortable>
@@ -119,7 +119,7 @@
                   drug_ids: [row.id],
                 }" /></template
           ></el-table-column>
-        </el-table>
+        </record-table>
       </el-tab-pane>
     </el-tabs>
   </div>

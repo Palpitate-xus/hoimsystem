@@ -34,7 +34,7 @@
       </el-form>
     </el-card>
     <el-card>
-      <el-table :data="records" v-loading="loading" border empty-text="暂无急诊分诊记录"
+      <record-table :data="records" v-loading="loading" border empty-text="暂无急诊分诊记录"
         ><el-table-column prop="patient_name" label="患者" width="110" /><el-table-column
           label="级别"
           width="115"
@@ -66,7 +66,7 @@
               >取消</el-button
             ></template
           ></el-table-column
-        ></el-table
+        ></record-table
       >
     </el-card>
   </div>

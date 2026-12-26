@@ -25,7 +25,7 @@
     </el-card>
     <el-card>
       <div class="page-toolbar"><el-button @click="fetchList">刷新</el-button></div>
-      <el-table :data="records" v-loading="loading" border empty-text="暂无交接班记录">
+      <record-table :data="records" v-loading="loading" border empty-text="暂无交接班记录">
         <el-table-column prop="shift_type" label="班次" width="90" />
         <el-table-column prop="content" label="交班内容" min-width="350" show-overflow-tooltip />
         <el-table-column prop="handover_user_name" label="交班人" width="120" />
@@ -45,7 +45,7 @@
             ></template
           ></el-table-column
         >
-      </el-table>
+      </record-table>
     </el-card>
   </div>
 </template>

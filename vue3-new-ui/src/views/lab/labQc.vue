@@ -33,7 +33,7 @@
           </div>
         </div></template
       >
-      <el-table :data="records" v-loading="loading" size="small" empty-text="暂无质控记录"
+      <record-table :data="records" v-loading="loading" size="small" empty-text="暂无质控记录"
         ><el-table-column prop="qc_name" label="质控品" width="140" /><el-table-column
           prop="level"
           label="水平"
@@ -55,7 +55,7 @@
           prop="remark"
           label="备注"
           show-overflow-tooltip
-      /></el-table>
+      /></record-table>
     </el-card>
     <el-dialog v-model="dialogVisible" title="录入质控品" width="520px"
       ><el-form class="dialog-form" :model="form" label-width="90px"

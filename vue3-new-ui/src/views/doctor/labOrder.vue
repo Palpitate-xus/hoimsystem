@@ -14,7 +14,12 @@
           <el-button class="create-action" type="primary" @click="handleAdd">新增申请</el-button>
         </div>
       </div>
-      <el-table :data="paginatedList" v-loading="loading" empty-text="暂无记录">
+      <record-table
+        :current-page="currentPage"
+        :data="paginatedList"
+        v-loading="loading"
+        empty-text="暂无记录"
+      >
         <el-table-column prop="patient_name" label="患者" sortable />
         <el-table-column prop="check_type" label="检查类型" sortable />
         <el-table-column prop="status" label="状态">
@@ -26,7 +31,7 @@
           </template>
         </el-table-column>
         <el-table-column prop="create_time" label="申请时间" sortable />
-      </el-table>
+      </record-table>
       <el-pagination
         v-model:current-page="currentPage"
         v-model:page-size="pageSize"

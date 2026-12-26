@@ -26,12 +26,17 @@
           />
         </div>
       </div>
-      <el-table :data="paginatedVisits" v-loading="loading" empty-text="暂无记录">
+      <record-table
+        :current-page="currentPage"
+        :data="paginatedVisits"
+        v-loading="loading"
+        empty-text="暂无记录"
+      >
         <el-table-column prop="visit_time" label="就诊时间" sortable />
         <el-table-column prop="doctor_name" label="医生" sortable />
         <el-table-column prop="department" label="科室" sortable />
         <el-table-column prop="diagnosis" label="诊断" sortable />
-      </el-table>
+      </record-table>
       <el-pagination
         v-model:current-page="currentPage"
         v-model:page-size="pageSize"

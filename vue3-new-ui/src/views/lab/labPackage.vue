@@ -18,7 +18,7 @@
           </div>
         </div></template
       >
-      <el-table :data="packages" v-loading="loading" size="small" empty-text="暂无启用检验套餐">
+      <record-table :data="packages" v-loading="loading" size="small" empty-text="暂无启用检验套餐">
         <el-table-column prop="code" label="套餐编码" width="130" /><el-table-column
           prop="name"
           label="套餐名称"
@@ -33,7 +33,7 @@
             ><el-button size="small" @click="openEdit(row)">编辑</el-button></template
           ></el-table-column
         >
-      </el-table>
+      </record-table>
     </el-card>
     <el-dialog
       v-model="dialogVisible"

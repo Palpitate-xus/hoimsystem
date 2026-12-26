@@ -160,12 +160,17 @@
               <el-button type="primary" @click="queryWorkload">查询</el-button>
             </el-form-item>
           </el-form>
-          <el-table :data="paginatedWorkloadResult" v-loading="loading" empty-text="暂无数据">
+          <record-table
+            :current-page="currentPage"
+            :data="paginatedWorkloadResult"
+            v-loading="loading"
+            empty-text="暂无数据"
+          >
             <el-table-column prop="doctor_name" label="医生" sortable />
             <el-table-column prop="visit_count" label="接诊人数" />
             <el-table-column prop="prescription_count" label="处方数" />
             <el-table-column prop="lab_order_count" label="检查申请数" />
-          </el-table>
+          </record-table>
           <el-pagination
             v-model:current-page="currentPage"
             v-model:page-size="pageSize"
@@ -216,7 +221,7 @@
               departmentResult.totals.satisfaction_score ?? "暂无评价"
             }}</el-descriptions-item>
           </el-descriptions>
-          <el-table :data="departmentResult.items" v-loading="loading" empty-text="暂无数据">
+          <record-table :data="departmentResult.items" v-loading="loading" empty-text="暂无数据">
             <el-table-column prop="department_name" label="科室" sortable />
             <el-table-column prop="visit_count" label="接诊人数" sortable />
             <el-table-column prop="prescription_count" label="处方数" sortable />
@@ -225,7 +230,7 @@
             <el-table-column prop="satisfaction_score" label="满意度" sortable>
               <template #default="{ row }">{{ row.satisfaction_score ?? "暂无评价" }}</template>
             </el-table-column>
-          </el-table>
+          </record-table>
         </el-tab-pane>
       </el-tabs>
     </el-card>

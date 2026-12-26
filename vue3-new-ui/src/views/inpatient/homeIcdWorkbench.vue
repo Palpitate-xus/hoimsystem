@@ -3,7 +3,7 @@
     <el-tabs v-model="tab">
       <!-- 待编码 -->
       <el-tab-pane :label="`待编码（${uncoded.length}）`" name="todo">
-        <el-table :data="uncoded" v-loading="loading" border empty-text="暂无待编码病案">
+        <record-table :data="uncoded" v-loading="loading" border empty-text="暂无待编码病案">
           <el-table-column prop="admission_no" label="住院号" width="130" />
           <el-table-column prop="patient_name" label="患者" width="90" />
           <el-table-column
@@ -46,7 +46,7 @@
               />
             </template>
           </el-table-column>
-        </el-table>
+        </record-table>
       </el-tab-pane>
 
       <!-- 编码统计 -->
@@ -73,7 +73,7 @@
 
       <!-- 全部绑定 -->
       <el-tab-pane label="编码记录" name="all">
-        <el-table :data="bindings" v-loading="loading" border empty-text="暂无编码记录">
+        <record-table :data="bindings" v-loading="loading" border empty-text="暂无编码记录">
           <el-table-column prop="kind_text" label="类型" width="90" />
           <el-table-column prop="icd_code" label="ICD 编码" width="120" />
           <el-table-column prop="icd_name" label="名称" min-width="180" />
@@ -92,7 +92,7 @@
               <el-button size="small" type="danger" @click="removeBind(row)">删除</el-button>
             </template>
           </el-table-column>
-        </el-table>
+        </record-table>
       </el-tab-pane>
     </el-tabs>
 

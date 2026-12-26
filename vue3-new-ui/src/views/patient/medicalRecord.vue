@@ -11,7 +11,13 @@
           />
         </div>
       </div>
-      <el-table :data="paginatedList" v-loading="loading" border empty-text="暂无数据">
+      <record-table
+        :current-page="currentPage"
+        :data="paginatedList"
+        v-loading="loading"
+        border
+        empty-text="暂无数据"
+      >
         <el-table-column prop="consultation_time" label="就诊时间" sortable />
         <el-table-column prop="doctor_name" label="医生" sortable />
         <el-table-column prop="symptom" label="症状" show-overflow-tooltip sortable />
@@ -28,7 +34,7 @@
             <el-button size="small" @click="viewDetail(row)">查看</el-button>
           </template>
         </el-table-column>
-      </el-table>
+      </record-table>
       <el-pagination
         v-model:current-page="currentPage"
         v-model:page-size="pageSize"

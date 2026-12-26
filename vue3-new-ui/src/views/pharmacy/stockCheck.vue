@@ -19,7 +19,7 @@
 
     <el-card v-if="result.length > 0">
       <template #header>盘点结果</template>
-      <el-table :data="result" empty-text="暂无记录">
+      <record-table :data="result" empty-text="暂无记录">
         <el-table-column prop="name" label="药品" />
         <el-table-column prop="system_stock" label="系统库存" />
         <el-table-column prop="actual_stock" label="实盘数量" />
@@ -30,7 +30,7 @@
             <span v-else>0</span>
           </template>
         </el-table-column>
-      </el-table>
+      </record-table>
     </el-card>
   </div>
 </template>

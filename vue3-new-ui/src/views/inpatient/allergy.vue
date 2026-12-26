@@ -11,7 +11,7 @@
         <el-button type="primary" @click="openCreate">新增过敏标识</el-button>
         <el-button @click="fetchList">刷新</el-button>
       </div>
-      <el-table :data="filteredRows" v-loading="loading" border empty-text="暂无过敏标识">
+      <record-table :data="filteredRows" v-loading="loading" border empty-text="暂无过敏标识">
         <el-table-column prop="patient_name" label="患者" width="110" />
         <el-table-column prop="allergen" label="过敏原" width="140" />
         <el-table-column prop="reaction" label="反应表现" min-width="150" />
@@ -34,7 +34,7 @@
             ></template
           ></el-table-column
         >
-      </el-table>
+      </record-table>
     </el-card>
 
     <el-dialog

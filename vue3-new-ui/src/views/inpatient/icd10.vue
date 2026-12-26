@@ -17,7 +17,7 @@
       </template>
       <el-tabs v-model="activeTab" @tab-change="loadList">
         <el-tab-pane label="诊断编码" name="diagnosis">
-          <el-table
+          <record-table
             :data="diagnosisList"
             v-loading="loading"
             size="small"
@@ -32,10 +32,10 @@
                 ><el-button size="small" @click="openEdit(row)">编辑</el-button></template
               ></el-table-column
             >
-          </el-table>
+          </record-table>
         </el-tab-pane>
         <el-tab-pane label="手术操作编码" name="operation">
-          <el-table
+          <record-table
             :data="operationList"
             v-loading="loading"
             size="small"
@@ -50,7 +50,7 @@
                 ><el-button size="small" @click="openEdit(row)">编辑</el-button></template
               ></el-table-column
             >
-          </el-table>
+          </record-table>
         </el-tab-pane>
       </el-tabs>
     </el-card>

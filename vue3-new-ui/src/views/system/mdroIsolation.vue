@@ -14,7 +14,7 @@
         </el-select>
         <el-button type="primary" @click="dialogVisible = true">隔离登记</el-button>
       </div>
-      <el-table :data="tableData" v-loading="loading" border empty-text="暂无隔离记录">
+      <record-table :data="tableData" v-loading="loading" border empty-text="暂无隔离记录">
         <el-table-column prop="patient_name" label="患者" width="100" />
         <el-table-column prop="pathogen" label="耐药菌种" min-width="110" />
         <el-table-column prop="specimen" label="标本" width="90" />
@@ -46,7 +46,7 @@
             >
           </template>
         </el-table-column>
-      </el-table>
+      </record-table>
     </el-card>
 
     <el-dialog v-model="dialogVisible" title="隔离登记" width="480px">

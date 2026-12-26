@@ -37,7 +37,7 @@
       </el-form>
     </el-card>
     <el-card>
-      <el-table :data="records" v-loading="loading" border empty-text="暂无留观记录">
+      <record-table :data="records" v-loading="loading" border empty-text="暂无留观记录">
         <el-table-column prop="patient_name" label="患者" width="110" />
         <el-table-column prop="start_time" label="开始时间" width="175" />
         <el-table-column prop="end_time" label="结束时间" width="175" />
@@ -73,7 +73,7 @@
             ></template
           ></el-table-column
         >
-      </el-table>
+      </record-table>
     </el-card>
   </div>
 </template>

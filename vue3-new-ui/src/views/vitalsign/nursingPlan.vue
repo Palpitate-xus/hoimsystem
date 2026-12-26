@@ -31,7 +31,7 @@
       </el-form>
     </el-card>
     <el-card
-      ><el-table :data="records" v-loading="loading" border empty-text="暂无护理计划"
+      ><record-table :data="records" v-loading="loading" border empty-text="暂无护理计划"
         ><el-table-column prop="patient_name" label="患者" width="120" /><el-table-column
           prop="nursing_diagnosis"
           label="护理诊断"
@@ -64,7 +64,7 @@
               initial-feature="nursing_plan"
               :initial-input="{
                 nursing_plan_id: String(row.plan_id),
-              }" /></template></el-table-column></el-table
+              }" /></template></el-table-column></record-table
     ></el-card>
   </div>
 </template>

@@ -5,7 +5,7 @@
         ><el-button v-if="isAdmin" type="primary" @click="openCreate">新增收费项目</el-button
         ><el-button @click="fetchList">刷新</el-button></div
       >
-      <el-table :data="items" v-loading="loading" border empty-text="暂无收费项目"
+      <record-table :data="items" v-loading="loading" border empty-text="暂无收费项目"
         ><el-table-column prop="code" label="编码" width="120" /><el-table-column
           prop="name"
           label="项目名称"
@@ -30,7 +30,7 @@
               row.status ? "停用" : "启用"
             }}</el-button></template
           ></el-table-column
-        ></el-table
+        ></record-table
       >
     </el-card>
     <el-dialog

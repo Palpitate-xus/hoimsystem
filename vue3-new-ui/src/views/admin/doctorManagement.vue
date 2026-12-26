@@ -15,7 +15,8 @@
           <el-button class="create-action" type="primary" @click="handleAdd">新增医生</el-button>
         </div>
       </div>
-      <el-table
+      <record-table
+        :current-page="currentPage"
         :data="list"
         v-loading="loading"
         :empty-text="listError || (appliedSearch ? '未找到匹配医生' : '暂无记录')"
@@ -41,7 +42,7 @@
             <el-button size="small" type="danger" @click="handleDelete(row)">删除</el-button>
           </template>
         </el-table-column>
-      </el-table>
+      </record-table>
       <el-pagination
         :current-page="currentPage"
         :page-size="pageSize"

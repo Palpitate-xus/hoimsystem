@@ -41,7 +41,8 @@
             >
             <el-button :disabled="!canReadUsers" @click="fetchUsers">刷新用户</el-button>
           </div>
-          <el-table
+          <record-table
+            :current-page="userPage"
             :data="users"
             v-loading="usersLoading"
             :empty-text="
@@ -86,7 +87,7 @@
                 >
               </template></el-table-column
             >
-          </el-table>
+          </record-table>
           <el-pagination
             class="pagination-wrapper"
             v-model:current-page="userPage"

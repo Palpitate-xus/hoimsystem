@@ -9,7 +9,7 @@
           <el-button class="create-action" type="primary" @click="handleAdd">新增院区</el-button>
         </div>
       </div>
-      <el-table :data="list" v-loading="loading" empty-text="暂无院区">
+      <record-table :data="list" v-loading="loading" empty-text="暂无院区">
         <el-table-column prop="code" label="院区编码" />
         <el-table-column prop="name" label="院区名称" />
         <el-table-column prop="address" label="地址" />
@@ -28,7 +28,7 @@
             <el-button size="small" type="danger" @click="handleDelete(row)">删除</el-button>
           </template>
         </el-table-column>
-      </el-table>
+      </record-table>
     </el-card>
 
     <el-dialog v-model="dialogVisible" :title="isEdit ? '编辑院区' : '新增院区'" width="520px">

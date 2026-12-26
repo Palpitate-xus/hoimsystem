@@ -22,7 +22,7 @@
     </el-card>
     <el-card v-else><el-button @click="load">刷新</el-button></el-card>
     <el-card>
-      <el-table :data="records" v-loading="loading" border empty-text="暂无绿色通道申请">
+      <record-table :data="records" v-loading="loading" border empty-text="暂无绿色通道申请">
         <el-table-column prop="patient_name" label="患者" width="110" />
         <el-table-column prop="reason" label="申请理由" min-width="300" show-overflow-tooltip />
         <el-table-column prop="applicant_name" label="申请人" width="110" />
@@ -46,7 +46,7 @@
             ></template
           ></el-table-column
         >
-      </el-table>
+      </record-table>
     </el-card>
   </div>
 </template>

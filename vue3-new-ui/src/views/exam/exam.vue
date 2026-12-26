@@ -18,7 +18,12 @@
             >
           </div>
         </div>
-        <el-table :data="paginatedPackages" v-loading="packageLoading" empty-text="暂无记录">
+        <record-table
+          :current-page="packagePage"
+          :data="paginatedPackages"
+          v-loading="packageLoading"
+          empty-text="暂无记录"
+        >
           <el-table-column prop="name" label="套餐名称" sortable />
           <el-table-column prop="description" label="描述" show-overflow-tooltip />
           <el-table-column prop="price" label="价格" sortable>
@@ -40,7 +45,7 @@
               <el-button size="small" type="danger" @click="deletePackage(row)">删除</el-button>
             </template>
           </el-table-column>
-        </el-table>
+        </record-table>
         <el-pagination
           v-model:current-page="packagePage"
           v-model:page-size="packagePageSize"
@@ -68,7 +73,12 @@
             >
           </div>
         </div>
-        <el-table :data="paginatedItems" v-loading="itemLoading" empty-text="暂无记录">
+        <record-table
+          :current-page="itemPage"
+          :data="paginatedItems"
+          v-loading="itemLoading"
+          empty-text="暂无记录"
+        >
           <el-table-column prop="name" label="项目名称" sortable />
           <el-table-column prop="category" label="分类" sortable />
           <el-table-column prop="unit" label="单位" />
@@ -90,7 +100,7 @@
               <el-button size="small" type="danger" @click="deleteItem(row)">删除</el-button>
             </template>
           </el-table-column>
-        </el-table>
+        </record-table>
         <el-pagination
           v-model:current-page="itemPage"
           v-model:page-size="itemPageSize"
@@ -130,7 +140,8 @@
             >
           </div>
         </div>
-        <el-table
+        <record-table
+          :current-page="appointmentPage"
           :data="paginatedAppointments"
           v-loading="appointmentLoading"
           empty-text="暂无记录"
@@ -168,7 +179,7 @@
               >
             </template>
           </el-table-column>
-        </el-table>
+        </record-table>
         <el-pagination
           v-model:current-page="appointmentPage"
           v-model:page-size="appointmentPageSize"
@@ -194,7 +205,12 @@
             <el-button type="primary" @click="openRecordDialog()">登记体检</el-button>
           </div>
         </div>
-        <el-table :data="paginatedRecords" v-loading="recordLoading" empty-text="暂无记录">
+        <record-table
+          :current-page="recordPage"
+          :data="paginatedRecords"
+          v-loading="recordLoading"
+          empty-text="暂无记录"
+        >
           <el-table-column prop="patient_name" label="患者姓名" sortable />
           <el-table-column prop="package_name" label="体检套餐" sortable />
           <el-table-column prop="exam_time" label="体检日期" sortable />
@@ -223,7 +239,7 @@
               >
             </template>
           </el-table-column>
-        </el-table>
+        </record-table>
         <el-pagination
           v-model:current-page="recordPage"
           v-model:page-size="recordPageSize"

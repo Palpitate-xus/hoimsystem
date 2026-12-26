@@ -6,7 +6,7 @@
         <el-button @click="fetchList">刷新列表</el-button>
       </div>
 
-      <el-table :data="list" v-loading="loading" empty-text="暂无记录">
+      <record-table :data="list" v-loading="loading" empty-text="暂无记录">
         <el-table-column prop="filename" label="文件名" />
         <el-table-column prop="size_human" label="大小" width="120" />
         <el-table-column prop="create_time" label="创建时间" sortable width="180" />
@@ -17,7 +17,7 @@
             <el-button size="small" type="danger" @click="deleteBackup(row)"> 删除 </el-button>
           </template>
         </el-table-column>
-      </el-table>
+      </record-table>
     </el-card>
   </div>
 </template>

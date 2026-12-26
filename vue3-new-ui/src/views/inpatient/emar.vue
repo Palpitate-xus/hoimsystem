@@ -4,7 +4,7 @@
       <el-tab-pane label="待扫码给药" name="pending">
         <el-card>
           <el-button type="primary" @click="loadPending">刷新</el-button>
-          <el-table
+          <record-table
             :data="pending"
             v-loading="loading"
             style="margin-top: 16px"
@@ -19,12 +19,17 @@
                 <el-button type="primary" size="small" @click="openVerify(row)">开始扫码</el-button>
               </template>
             </el-table-column>
-          </el-table>
+          </record-table>
         </el-card>
       </el-tab-pane>
       <el-tab-pane label="给药记录" name="history">
         <el-card>
-          <el-table :data="history" v-loading="loading" empty-text="暂无给药记录">
+          <record-table
+            :current-page="page"
+            :data="history"
+            v-loading="loading"
+            empty-text="暂无给药记录"
+          >
             <el-table-column prop="patient_name" label="患者" width="120" />
             <el-table-column prop="medications" label="药品" min-width="220">
               <template #default="{ row }">{{ row.medications.join("、") }}</template>
@@ -33,7 +38,7 @@
             <el-table-column prop="status_text" label="状态" width="100" />
             <el-table-column prop="administration_time" label="给药时间" width="180" />
             <el-table-column prop="note" label="备注" />
-          </el-table>
+          </record-table>
           <el-pagination
             class="pagination-wrapper"
             v-model:current-page="page"

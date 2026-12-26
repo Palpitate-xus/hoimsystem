@@ -17,7 +17,7 @@
             /></el-select>
             <el-button :loading="loading" @click="load">查询项目映射</el-button>
           </div>
-          <el-table :data="items" v-loading="loading" empty-text="本页没有项目映射">
+          <record-table :data="items" v-loading="loading" empty-text="本页没有项目映射">
             <el-table-column
               prop="source_namespace"
               label="来源命名空间"
@@ -39,7 +39,7 @@
                 ><el-button @click="inspectMapping(row)">核对项目映射</el-button></template
               ></el-table-column
             >
-          </el-table>
+          </record-table>
         </el-tab-pane>
         <el-tab-pane label="检验来源全院审计" name="sources">
           <el-form class="page-filter-row" inline @submit.prevent="load"
@@ -68,7 +68,7 @@
             ></el-form
           >
 
-          <el-table :data="items" v-loading="loading" empty-text="本页没有匹配检验来源"
+          <record-table :data="items" v-loading="loading" empty-text="本页没有匹配检验来源"
             ><el-table-column prop="lab_source_id" label="来源ID" min-width="250" /><el-table-column
               label="原患者与住院"
               min-width="220"
@@ -91,7 +91,7 @@
               ><template #default="{ row }"
                 ><el-button @click="inspectSource(row)">核对冻结检验</el-button></template
               ></el-table-column
-            ></el-table
+            ></record-table
           >
         </el-tab-pane>
       </el-tabs>

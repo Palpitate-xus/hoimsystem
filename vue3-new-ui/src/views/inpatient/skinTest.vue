@@ -2,7 +2,7 @@
   <div class="app-container">
     <el-card>
       <div class="page-toolbar"><el-button @click="fetchList">刷新</el-button></div>
-      <el-table :data="orders" v-loading="loading" border empty-text="暂无皮试医嘱">
+      <record-table :data="orders" v-loading="loading" border empty-text="暂无皮试医嘱">
         <el-table-column prop="patient_name" label="患者" width="100" />
         <el-table-column prop="pharmaceutical_name" label="药品" width="140" />
         <el-table-column prop="dose" label="剂量" width="100" />
@@ -30,7 +30,7 @@
             </template>
           </template>
         </el-table-column>
-      </el-table>
+      </record-table>
     </el-card>
   </div>
 </template>

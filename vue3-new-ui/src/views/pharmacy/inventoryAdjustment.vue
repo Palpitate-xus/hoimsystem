@@ -5,7 +5,7 @@
         ><el-button type="primary" @click="openCreate">提交调整单</el-button
         ><el-button @click="fetchData">刷新</el-button></div
       >
-      <el-table :data="records" v-loading="loading" border empty-text="暂无库存调整单">
+      <record-table :data="records" v-loading="loading" border empty-text="暂无库存调整单">
         <el-table-column prop="pharmaceutical_name" label="药品" width="150" />
         <el-table-column label="类型" width="90"
           ><template #default="{ row }"
@@ -32,7 +32,7 @@
             >
           </template>
         </el-table-column>
-      </el-table>
+      </record-table>
     </el-card>
 
     <el-dialog v-model="dialogVisible" title="提交库存调整单" width="500px">

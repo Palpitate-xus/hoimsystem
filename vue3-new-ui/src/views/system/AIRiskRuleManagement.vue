@@ -17,7 +17,7 @@
                   :value="option.rule_id"
                   :label="option.rule_id" /></el-select></el-form-item
             ><el-button type="primary" @click="openCreate">新建固定规则审核草稿</el-button></el-form
-          ><el-table :data="items" v-loading="loading" empty-text="没有规则审核版本"
+          ><record-table :data="items" v-loading="loading" empty-text="没有规则审核版本"
             ><el-table-column prop="name" label="审核版本名称" /><el-table-column
               prop="rule_id"
               label="固定规则"
@@ -33,7 +33,7 @@
               ><template #default="{ row }"
                 ><el-button @click="inspect(row)">核对规则审核版本</el-button></template
               ></el-table-column
-            ></el-table
+            ></record-table
           ></el-tab-pane
         >
         <el-tab-pane label="NEWS2评估全院审计" name="assessments"
@@ -59,7 +59,7 @@
             ><el-button native-type="submit" :loading="loading"
               >查询全院NEWS2评估</el-button
             ></el-form
-          ><el-table :data="items" v-loading="loading" empty-text="没有匹配的评估来源"
+          ><record-table :data="items" v-loading="loading" empty-text="没有匹配的评估来源"
             ><el-table-column
               prop="assessment_id"
               label="评估来源ID"
@@ -80,7 +80,7 @@
               ><template #default="{ row }"
                 ><el-button @click="inspect(row)">核对冻结NEWS2评估</el-button></template
               ></el-table-column
-            ></el-table
+            ></record-table
           ></el-tab-pane
         ><el-tab-pane label="成人AKI评估全院审计" name="aki_assessments"
           ><el-form class="page-filter-row" inline @submit.prevent="load"
@@ -105,7 +105,7 @@
             ><el-button native-type="submit" :loading="loading"
               >查询全院成人AKI评估</el-button
             ></el-form
-          ><el-table :data="items" v-loading="loading" empty-text="没有匹配的AKI评估来源"
+          ><record-table :data="items" v-loading="loading" empty-text="没有匹配的AKI评估来源"
             ><el-table-column
               prop="assessment_id"
               label="评估来源ID"
@@ -126,7 +126,7 @@
               ><template #default="{ row }"
                 ><el-button @click="inspect(row)">核对冻结成人AKI评估</el-button></template
               ></el-table-column
-            ></el-table
+            ></record-table
           ></el-tab-pane
         ><el-tab-pane label="qSOFA评估全院审计" name="qsofa_assessments"
           ><el-form class="page-filter-row" inline @submit.prevent="load"
@@ -142,7 +142,7 @@
             ><el-button native-type="submit" :loading="loading"
               >查询全院qSOFA评估</el-button
             ></el-form
-          ><el-table :data="items" v-loading="loading"
+          ><record-table :data="items" v-loading="loading"
             ><el-table-column
               prop="assessment_id"
               label="原评估ID"
@@ -160,7 +160,7 @@
                 >{{ statusLabel(row.status) }} · v{{ row.revision
                 }}<el-button @click="inspect(row)">核对冻结qSOFA评估</el-button></template
               ></el-table-column
-            ></el-table
+            ></record-table
           ></el-tab-pane
         ><el-tab-pane label="GCS原分项全院审计" name="gcs_sources"
           ><inpatient-gcs-source-panel

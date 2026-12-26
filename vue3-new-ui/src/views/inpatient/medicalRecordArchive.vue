@@ -17,7 +17,7 @@
 
       <!-- 审批工作台 -->
       <template v-if="approvalDesk">
-        <el-table :data="requests" v-loading="loading" size="small" empty-text="暂无借阅申请">
+        <record-table :data="requests" v-loading="loading" size="small" empty-text="暂无借阅申请">
           <el-table-column prop="archive_no" label="归档号" width="140" />
           <el-table-column prop="patient_name" label="患者" width="90" />
           <el-table-column prop="borrower_name" label="申请人" width="100" />
@@ -47,11 +47,17 @@
               >
             </template>
           </el-table-column>
-        </el-table>
+        </record-table>
       </template>
 
       <!-- 档案列表 -->
-      <el-table v-else :data="archives" v-loading="loading" size="small" empty-text="暂无归档记录">
+      <record-table
+        v-else
+        :data="archives"
+        v-loading="loading"
+        size="small"
+        empty-text="暂无归档记录"
+      >
         <el-table-column prop="archive_no" label="归档号" width="140" />
         <el-table-column prop="admission_no" label="住院号" width="120" />
         <el-table-column prop="patient_name" label="患者" width="90" />
@@ -106,7 +112,7 @@
             >
           </template>
         </el-table-column>
-      </el-table>
+      </record-table>
     </el-card>
     <el-dialog v-model="dialogVisible" title="建立归档记录" width="500px">
       <el-form class="dialog-form" :model="form" label-width="100px">

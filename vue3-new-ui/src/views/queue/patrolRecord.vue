@@ -4,7 +4,7 @@
       <div class="page-toolbar">
         <el-button type="primary" @click="dialogVisible = true">新增巡视记录</el-button>
       </div>
-      <el-table :data="patrolList" v-loading="loading" border empty-text="暂无巡视记录">
+      <record-table :data="patrolList" v-loading="loading" border empty-text="暂无巡视记录">
         <el-table-column prop="nurse_name" label="护士" width="100" />
         <el-table-column prop="patient_name" label="病人" width="100">
           <template #default="{ row }">
@@ -23,7 +23,7 @@
           </template>
         </el-table-column>
         <el-table-column prop="create_time" label="记录时间" sortable width="180" />
-      </el-table>
+      </record-table>
     </el-card>
 
     <el-dialog v-model="dialogVisible" title="新增巡视记录" width="500px">

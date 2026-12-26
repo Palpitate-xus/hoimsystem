@@ -60,7 +60,7 @@
                 </el-select>
                 <el-button type="primary" size="small" @click="loadExecutions">查询</el-button>
               </div>
-              <el-table
+              <record-table
                 :data="filteredExecutions"
                 size="small"
                 v-loading="executionLoading"
@@ -93,7 +93,7 @@
                     >
                   </template>
                 </el-table-column>
-              </el-table>
+              </record-table>
             </el-tab-pane>
             <el-tab-pane label="护理记录" name="nursing">
               <div class="page-toolbar">
@@ -101,7 +101,7 @@
                   >新增护理记录</el-button
                 >
               </div>
-              <el-table
+              <record-table
                 :data="nursingRecords"
                 size="small"
                 v-loading="nursingLoading"
@@ -117,7 +117,7 @@
                 <el-table-column prop="intake" label="入量" width="80" />
                 <el-table-column prop="output" label="出量" width="80" />
                 <el-table-column prop="note" label="备注" show-overflow-tooltip />
-              </el-table>
+              </record-table>
             </el-tab-pane>
             <el-tab-pane label="体温单" name="temperature">
               <div class="page-toolbar">
@@ -132,7 +132,7 @@
                   >录入体温</el-button
                 >
               </div>
-              <el-table
+              <record-table
                 :data="temperatureRecords"
                 size="small"
                 v-loading="tempLoading"
@@ -148,7 +148,7 @@
                 <el-table-column prop="intake" label="入量" width="60" />
                 <el-table-column prop="output" label="出量" width="60" />
                 <el-table-column prop="note" label="备注" show-overflow-tooltip />
-              </el-table>
+              </record-table>
             </el-tab-pane>
           </el-tabs>
         </el-card>

@@ -14,7 +14,13 @@
           <el-button class="create-action" type="primary" @click="handleAdd">开处方</el-button>
         </div>
       </div>
-      <el-table :data="paginatedList" v-loading="loading" border empty-text="暂无数据">
+      <record-table
+        :current-page="currentPage"
+        :data="paginatedList"
+        v-loading="loading"
+        border
+        empty-text="暂无数据"
+      >
         <el-table-column prop="doctor_name" label="医生" sortable />
         <el-table-column prop="patient_name" label="患者" sortable />
         <el-table-column prop="status" label="状态">
@@ -58,7 +64,7 @@
             />
           </template>
         </el-table-column>
-      </el-table>
+      </record-table>
       <el-pagination
         v-model:current-page="currentPage"
         v-model:page-size="pageSize"

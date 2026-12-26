@@ -5,7 +5,7 @@
         <el-button v-if="canManageAdr" type="primary" @click="handleAdd">上报ADR</el-button>
         <span v-else>药师按处方业务范围查看患者记录；处理结果由管理角色核实。</span>
       </div>
-      <el-table :data="list" v-loading="loading" empty-text="暂无记录">
+      <record-table :data="list" v-loading="loading" empty-text="暂无记录">
         <el-table-column prop="patient_name" label="患者" />
         <el-table-column prop="pharmaceutical_name" label="药品" />
         <el-table-column prop="symptom" label="症状" show-overflow-tooltip />
@@ -51,7 +51,7 @@
             />
           </template>
         </el-table-column>
-      </el-table>
+      </record-table>
     </el-card>
     <el-dialog v-model="dialogVisible" title="上报ADR" width="500px">
       <el-form :model="form" label-width="80px" class="dialog-form">

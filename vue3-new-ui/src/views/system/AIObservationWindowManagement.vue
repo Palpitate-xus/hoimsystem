@@ -36,7 +36,7 @@
       </el-form>
       <p class="text-danger" v-if="error" role="alert">{{ error }}</p>
       <p v-if="truncated">仅显示部分记录，请缩小患者、住院或状态范围。</p>
-      <el-table :data="items" v-loading="loading" empty-text="暂无匹配观测窗">
+      <record-table :data="items" v-loading="loading" empty-text="暂无匹配观测窗">
         <el-table-column prop="window_id" label="窗口ID" min-width="280" />
         <el-table-column label="原患者与住院" min-width="240"
           ><template #default="{ row }"
@@ -60,7 +60,7 @@
             ><el-button @click="inspect(row)">核对冻结观测窗</el-button></template
           ></el-table-column
         >
-      </el-table>
+      </record-table>
       <el-dialog
         v-model="detailOpen"
         title="冻结住院观测窗审计"

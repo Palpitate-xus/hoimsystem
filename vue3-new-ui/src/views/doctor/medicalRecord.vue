@@ -14,7 +14,13 @@
           <el-button class="create-action" type="primary" @click="handleAdd">新增病历</el-button>
         </div>
       </div>
-      <el-table :data="paginatedList" v-loading="loading" border empty-text="暂无数据">
+      <record-table
+        :current-page="currentPage"
+        :data="paginatedList"
+        v-loading="loading"
+        border
+        empty-text="暂无数据"
+      >
         <el-table-column prop="consultation_time" label="就诊时间" min-width="168" sortable />
         <el-table-column prop="patient_name" label="患者" min-width="110" sortable />
         <el-table-column
@@ -75,7 +81,7 @@
             />
           </template>
         </el-table-column>
-      </el-table>
+      </record-table>
       <el-pagination
         v-model:current-page="currentPage"
         v-model:page-size="pageSize"

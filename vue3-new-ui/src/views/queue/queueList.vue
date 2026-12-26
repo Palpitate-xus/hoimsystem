@@ -11,7 +11,13 @@
           />
         </div>
       </div>
-      <el-table :data="paginatedList" v-loading="loading" border empty-text="暂无候诊患者">
+      <record-table
+        :current-page="currentPage"
+        :data="paginatedList"
+        v-loading="loading"
+        border
+        empty-text="暂无候诊患者"
+      >
         <el-table-column prop="queue_number" label="排队序号" width="100" align="center" />
         <el-table-column prop="patient_name" label="患者" sortable />
         <el-table-column prop="doctor_name" label="医生" sortable />
@@ -39,7 +45,7 @@
             </div>
           </template>
         </el-table-column>
-      </el-table>
+      </record-table>
       <el-pagination
         v-model:current-page="currentPage"
         v-model:page-size="pageSize"

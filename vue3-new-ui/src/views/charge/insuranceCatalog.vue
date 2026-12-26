@@ -25,7 +25,7 @@
           <el-button @click="importDialogVisible = true">批量导入</el-button>
         </div>
       </div>
-      <el-table :data="tableData" v-loading="loading" border empty-text="暂无对照记录">
+      <record-table :data="tableData" v-loading="loading" border empty-text="暂无对照记录">
         <el-table-column prop="local_item_type_text" label="类型" width="80" />
         <el-table-column
           prop="local_item_name"
@@ -51,7 +51,7 @@
             <el-button size="small" type="danger" @click="handleDelete(row)">删除</el-button>
           </template>
         </el-table-column>
-      </el-table>
+      </record-table>
     </el-card>
 
     <el-dialog

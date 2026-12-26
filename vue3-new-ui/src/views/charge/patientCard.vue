@@ -17,7 +17,7 @@
           >
         </div>
       </div>
-      <el-table :data="cards" v-loading="loading" border empty-text="暂无就诊卡">
+      <record-table :data="cards" v-loading="loading" border empty-text="暂无就诊卡">
         <el-table-column prop="card_no" label="卡号" width="210" />
         <el-table-column prop="patient_name" label="患者" width="120" />
         <el-table-column prop="identity" label="身份证号" width="190" />
@@ -37,7 +37,7 @@
             >
           </template>
         </el-table-column>
-      </el-table>
+      </record-table>
     </el-card>
     <el-dialog v-model="issueDialog" title="办理就诊卡" width="460px">
       <el-form class="dialog-form" :model="form" label-width="100px"

@@ -22,7 +22,7 @@
         </div>
       </div>
 
-      <el-table :data="list" v-loading="loading" empty-text="暂无记录">
+      <record-table :data="list" v-loading="loading" empty-text="暂无记录">
         <el-table-column prop="order_no" label="采购单号" />
         <el-table-column prop="supplier" label="供应商" />
         <el-table-column prop="total_amount" label="总金额" />
@@ -58,7 +58,7 @@
             >
           </template>
         </el-table-column>
-      </el-table>
+      </record-table>
     </el-card>
 
     <el-dialog v-model="dialogVisible" title="新建采购单" width="600px">

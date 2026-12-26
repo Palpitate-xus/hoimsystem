@@ -23,7 +23,7 @@
           <el-button @click="checkDialogVisible = true">处方预检</el-button>
         </div>
       </div>
-      <el-table
+      <record-table
         :data="tableData"
         v-loading="loading"
         border
@@ -73,7 +73,7 @@
             <el-button size="small" type="danger" @click="handleDelete(row)">删除</el-button>
           </template>
         </el-table-column>
-      </el-table>
+      </record-table>
     </el-card>
 
     <el-dialog

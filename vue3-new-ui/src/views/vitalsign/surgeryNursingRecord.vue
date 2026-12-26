@@ -44,7 +44,7 @@
     </el-card>
     <el-card
       ><div class="page-toolbar"><el-button :loading="loading" @click="load">刷新</el-button></div
-      ><el-table :data="records" v-loading="loading" border empty-text="暂无手术护理记录"
+      ><record-table :data="records" v-loading="loading" border empty-text="暂无手术护理记录"
         ><el-table-column prop="patient_name" label="患者" width="110" /><el-table-column
           prop="surgery_name"
           label="手术"
@@ -63,7 +63,10 @@
           width="150" /><el-table-column
           prop="record_time"
           label="记录时间"
-          width="175" /><el-table-column prop="nurse_name" label="记录护士" width="110" /></el-table
+          width="175" /><el-table-column
+          prop="nurse_name"
+          label="记录护士"
+          width="110" /></record-table
     ></el-card>
   </div>
 </template>

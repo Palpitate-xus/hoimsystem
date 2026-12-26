@@ -20,7 +20,13 @@
           />
         </div>
       </div>
-      <el-table :data="paginatedList" v-loading="loading" border empty-text="暂无数据">
+      <record-table
+        :current-page="currentPage"
+        :data="paginatedList"
+        v-loading="loading"
+        border
+        empty-text="暂无数据"
+      >
         <el-table-column prop="patient_name" label="就诊人" width="120" />
         <el-table-column prop="doctor" label="医生" />
         <el-table-column prop="department" label="科室" sortable />
@@ -48,7 +54,7 @@
             <el-button size="small" type="danger" @click="cancel(row)">取消</el-button>
           </template>
         </el-table-column>
-      </el-table>
+      </record-table>
       <el-pagination
         v-model:current-page="currentPage"
         v-model:page-size="pageSize"

@@ -25,7 +25,7 @@
           ><el-button size="small" @click="loadAll">刷新</el-button></div
         ></template
       >
-      <el-table :data="checks" v-loading="loading" size="small" empty-text="暂无质控记录">
+      <record-table :data="checks" v-loading="loading" size="small" empty-text="暂无质控记录">
         <el-table-column prop="admission_no" label="住院号" width="130" /><el-table-column
           prop="patient_name"
           label="患者"
@@ -47,7 +47,7 @@
           label="得分"
           width="70"
         /><el-table-column prop="checker_name" label="检查人" width="90" />
-      </el-table>
+      </record-table>
     </el-card>
     <el-dialog v-model="dialogVisible" title="新增质控检查" width="520px">
       <el-form class="dialog-form" :model="form" label-width="100px">

@@ -26,7 +26,7 @@
         style="margin-bottom: 12px"
       />
 
-      <el-table :data="filteredList" v-loading="loading" border empty-text="暂无数据">
+      <record-table :data="filteredList" v-loading="loading" border empty-text="暂无数据">
         <el-table-column prop="patient_name" label="患者姓名" min-width="120">
           <template #default="scope">
             <el-tag type="info" effect="plain">{{ scope.row.patient_name || "-" }}</el-tag>
@@ -45,7 +45,7 @@
             >
           </template>
         </el-table-column>
-      </el-table>
+      </record-table>
     </el-card>
 
     <el-dialog v-model="detailVisible" title="违约记录详情" width="500px">

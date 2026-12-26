@@ -26,7 +26,7 @@
         </el-select>
         <el-button type="primary" @click="load">查询</el-button>
       </div>
-      <el-table :data="rows" v-loading="loading" empty-text="暂无对接事件">
+      <record-table :current-page="page" :data="rows" v-loading="loading" empty-text="暂无对接事件">
         <el-table-column prop="created_at" label="创建时间" width="180" />
         <el-table-column prop="destination" label="目标" width="100" />
         <el-table-column prop="event_type" label="事件" min-width="180" />
@@ -51,7 +51,7 @@
             >
           </template>
         </el-table-column>
-      </el-table>
+      </record-table>
       <el-pagination
         class="pagination-wrapper"
         v-model:current-page="page"

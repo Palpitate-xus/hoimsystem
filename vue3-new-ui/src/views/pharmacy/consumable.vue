@@ -10,7 +10,7 @@
         </div>
       </div>
 
-      <el-table :data="list" v-loading="loading" empty-text="暂无记录">
+      <record-table :data="list" v-loading="loading" empty-text="暂无记录">
         <el-table-column prop="consumable_id" label="ID" width="60" />
         <el-table-column prop="name" label="名称" />
         <el-table-column prop="category" label="分类" width="100" />
@@ -56,7 +56,7 @@
             <el-button size="small" type="danger" @click="handleDelete(row)">删除</el-button>
           </template>
         </el-table-column>
-      </el-table>
+      </record-table>
     </el-card>
 
     <el-dialog v-model="dialogVisible" :title="isEdit ? '编辑耗材' : '新增耗材'" width="500px">

@@ -14,14 +14,19 @@
           <el-button type="primary" @click="handleAdd">录入体征</el-button>
         </div>
       </div>
-      <el-table :data="paginatedList" v-loading="loading" empty-text="暂无记录">
+      <record-table
+        :current-page="currentPage"
+        :data="paginatedList"
+        v-loading="loading"
+        empty-text="暂无记录"
+      >
         <el-table-column prop="patient_name" label="患者" sortable />
         <el-table-column prop="temperature" label="体温" />
         <el-table-column prop="blood_pressure" label="血压" />
         <el-table-column prop="pulse" label="脉搏" />
         <el-table-column prop="weight" label="体重" />
         <el-table-column prop="check_time" label="测量时间" sortable />
-      </el-table>
+      </record-table>
       <el-pagination
         v-model:current-page="currentPage"
         v-model:page-size="pageSize"

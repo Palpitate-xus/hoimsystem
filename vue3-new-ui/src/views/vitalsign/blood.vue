@@ -4,7 +4,7 @@
       <el-tab-pane label="用血申请" name="request"
         ><div class="page-toolbar"
           ><el-button type="primary" @click="requestDialog = true">新建用血申请</el-button></div
-        ><el-table :data="requests" border empty-text="暂无用血申请"
+        ><record-table :data="requests" border empty-text="暂无用血申请"
           ><el-table-column prop="patient_name" label="患者" /><el-table-column
             prop="blood_type"
             label="血型"
@@ -17,16 +17,16 @@
             ><template #default="{ row }">{{
               row.blood_type_verified ? "已复核" : "未复核"
             }}</template></el-table-column
-          ></el-table
+          ></record-table
         ></el-tab-pane
       >
       <el-tab-pane label="输血反应" name="reaction"
-        ><el-table :data="reactions" border empty-text="暂无输血反应"
+        ><record-table :data="reactions" border empty-text="暂无输血反应"
           ><el-table-column prop="patient_name" label="患者" /><el-table-column
             prop="symptoms"
             label="症状" /><el-table-column prop="severity" label="程度" /><el-table-column
             prop="action_taken"
-            label="处置措施" /><el-table-column prop="report_time" label="上报时间" /></el-table
+            label="处置措施" /><el-table-column prop="report_time" label="上报时间" /></record-table
       ></el-tab-pane>
     </el-tabs>
     <el-dialog v-model="requestDialog" title="新建用血申请" width="520px"

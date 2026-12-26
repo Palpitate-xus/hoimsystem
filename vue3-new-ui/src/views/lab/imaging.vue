@@ -6,7 +6,7 @@
           <el-button type="primary" @click="openOrderDialog">新建影像申请</el-button>
           <el-button @click="loadOrders">刷新</el-button>
         </div>
-        <el-table :data="orders" v-loading="loading" border empty-text="暂无影像申请">
+        <record-table :data="orders" v-loading="loading" border empty-text="暂无影像申请">
           <el-table-column prop="accession_no" label="检查号" width="210" />
           <el-table-column prop="patient_name" label="患者" width="120" />
           <el-table-column prop="modality" label="类型" width="100" />
@@ -27,10 +27,10 @@
               >
             </template>
           </el-table-column>
-        </el-table>
+        </record-table>
       </el-tab-pane>
       <el-tab-pane label="报告书写" name="reports">
-        <el-table :data="reports" v-loading="loading" border empty-text="暂无影像报告">
+        <record-table :data="reports" v-loading="loading" border empty-text="暂无影像报告">
           <el-table-column prop="accession_no" label="检查号" width="210" />
           <el-table-column prop="patient_name" label="患者" width="120" />
           <el-table-column prop="modality" label="类型" width="100" />
@@ -59,7 +59,7 @@
               >
             </template>
           </el-table-column>
-        </el-table>
+        </record-table>
       </el-tab-pane>
       <el-tab-pane label="报告模板" name="templates">
         <div class="page-toolbar"
@@ -76,7 +76,7 @@
           ><el-button type="primary" @click="openFilmDialog">新建胶片申请</el-button
           ><el-button @click="loadFilms">刷新</el-button></div
         >
-        <el-table :data="films" v-loading="loading" border empty-text="暂无胶片申请">
+        <record-table :data="films" v-loading="loading" border empty-text="暂无胶片申请">
           <el-table-column prop="accession_no" label="检查号" width="210" /><el-table-column
             prop="patient_name"
             label="患者"
@@ -107,7 +107,7 @@
               ></template
             ></el-table-column
           >
-        </el-table>
+        </record-table>
       </el-tab-pane>
     </el-tabs>
 

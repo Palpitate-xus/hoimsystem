@@ -20,7 +20,7 @@
             >登记器械包</el-button
           >
         </div>
-        <el-table :data="cssdData" v-loading="cssdLoading" border empty-text="暂无器械包">
+        <record-table :data="cssdData" v-loading="cssdLoading" border empty-text="暂无器械包">
           <el-table-column prop="package_code" label="包内卡号" width="110" />
           <el-table-column prop="package_name" label="器械包名" min-width="140" />
           <el-table-column prop="sterilize_method" label="灭菌方式" width="90" />
@@ -54,7 +54,7 @@
               >
             </template>
           </el-table-column>
-        </el-table>
+        </record-table>
       </el-tab-pane>
 
       <!-- PIVAS -->
@@ -67,7 +67,7 @@
             >创建批次</el-button
           >
         </div>
-        <el-table :data="pivasData" v-loading="pivasLoading" border empty-text="暂无批次">
+        <record-table :data="pivasData" v-loading="pivasLoading" border empty-text="暂无批次">
           <el-table-column prop="batch_no" label="批次号" width="100" />
           <el-table-column prop="plan_date" label="调配日期" width="105" />
           <el-table-column prop="ward_name" label="病区" width="110" />
@@ -93,7 +93,7 @@
               >
             </template>
           </el-table-column>
-        </el-table>
+        </record-table>
       </el-tab-pane>
 
       <!-- ICU 评分 -->
@@ -119,7 +119,7 @@
             >新建评分</el-button
           >
         </div>
-        <el-table :data="scoreData" v-loading="scoreLoading" border empty-text="暂无评分记录">
+        <record-table :data="scoreData" v-loading="scoreLoading" border empty-text="暂无评分记录">
           <el-table-column prop="patient_name" label="患者" width="90" />
           <el-table-column prop="score_type_text" label="类型" width="100" />
           <el-table-column prop="scene" label="场景原标记" width="110">
@@ -187,7 +187,7 @@
               /><span v-else>未关联住院，不提供本次就诊 AI</span></template
             ></el-table-column
           >
-        </el-table>
+        </record-table>
       </el-tab-pane>
 
       <!-- 临床路径 -->
@@ -216,7 +216,12 @@
             >患者入组</el-button
           >
         </div>
-        <el-table :data="pathwayData" v-loading="pathwayLoading" border empty-text="暂无入组记录">
+        <record-table
+          :data="pathwayData"
+          v-loading="pathwayLoading"
+          border
+          empty-text="暂无入组记录"
+        >
           <el-table-column prop="pathway_name" label="路径" min-width="140" />
           <el-table-column prop="patient_name" label="患者" width="90" />
           <el-table-column prop="status_text" label="状态" width="90">
@@ -306,7 +311,7 @@
               />
             </template>
           </el-table-column>
-        </el-table>
+        </record-table>
       </el-tab-pane>
     </el-tabs>
 

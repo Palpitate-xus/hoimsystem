@@ -15,7 +15,8 @@
           <el-button type="primary" @click="handleAdd">发布公告</el-button>
         </div>
       </div>
-      <el-table
+      <record-table
+        :current-page="currentPage"
         :data="list"
         v-loading="loading"
         border
@@ -42,7 +43,7 @@
             <el-button size="small" type="danger" @click="handleDelete(row)">删除</el-button>
           </template>
         </el-table-column>
-      </el-table>
+      </record-table>
       <el-pagination
         :current-page="currentPage"
         :page-size="pageSize"

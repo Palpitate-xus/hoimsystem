@@ -6,7 +6,7 @@
           <el-button type="primary" @click="openNodeDialog">新增节点</el-button>
           <el-button @click="loadData">刷新</el-button>
         </div>
-        <el-table :data="nodes" v-loading="loading" empty-text="暂无导航节点">
+        <record-table :data="nodes" v-loading="loading" empty-text="暂无导航节点">
           <el-table-column prop="code" label="编码" />
           <el-table-column prop="name" label="名称" />
           <el-table-column prop="node_type" label="类型" />
@@ -20,14 +20,14 @@
               ></template
             >
           </el-table-column>
-        </el-table>
+        </record-table>
       </el-tab-pane>
       <el-tab-pane label="路线连线" name="edges">
         <div class="page-toolbar">
           <el-button type="primary" @click="openEdgeDialog">新增路线</el-button>
           <el-button @click="loadData">刷新</el-button>
         </div>
-        <el-table :data="edges" v-loading="loading" empty-text="暂无路线">
+        <record-table :data="edges" v-loading="loading" empty-text="暂无路线">
           <el-table-column prop="from_node_name" label="起点" />
           <el-table-column prop="to_node_name" label="终点" />
           <el-table-column prop="distance" label="距离（米）" />
@@ -39,7 +39,7 @@
               ></template
             >
           </el-table-column>
-        </el-table>
+        </record-table>
       </el-tab-pane>
     </el-tabs>
 

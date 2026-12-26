@@ -11,7 +11,13 @@
           />
         </div>
       </div>
-      <el-table :data="paginatedList" v-loading="loading" border empty-text="暂无收费记录">
+      <record-table
+        :current-page="currentPage"
+        :data="paginatedList"
+        v-loading="loading"
+        border
+        empty-text="暂无收费记录"
+      >
         <el-table-column prop="patient_name" label="患者姓名" />
         <el-table-column prop="doctor_name" label="医生姓名" />
         <el-table-column prop="charge_time" label="创建时间" sortable />
@@ -24,7 +30,7 @@
             <el-tag v-else type="danger">已退费</el-tag>
           </template>
         </el-table-column>
-      </el-table>
+      </record-table>
       <el-pagination
         v-model:current-page="currentPage"
         v-model:page-size="pageSize"

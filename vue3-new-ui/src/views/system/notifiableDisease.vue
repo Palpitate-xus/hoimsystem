@@ -16,7 +16,7 @@
         </el-select>
         <el-button type="primary" @click="dialogVisible = true">填报报告卡</el-button>
       </div>
-      <el-table :data="tableData" v-loading="loading" border empty-text="暂无报告卡">
+      <record-table :data="tableData" v-loading="loading" border empty-text="暂无报告卡">
         <el-table-column prop="patient_name" label="患者" width="90" />
         <el-table-column prop="disease_name" label="病种" min-width="130" />
         <el-table-column prop="disease_class" label="分类" width="70">
@@ -63,7 +63,7 @@
             >
           </template>
         </el-table-column>
-      </el-table>
+      </record-table>
     </el-card>
 
     <el-dialog v-model="dialogVisible" title="填报传染病报告卡" width="520px">

@@ -307,6 +307,8 @@ Co-Authored-By: Claude Opus 4.7 (1M context) <noreply@anthropic.com>
 
 ## 六、自动化检查
 
+仓库根目录运行 `python scripts/check_docs.py`，检查仓库路径、标题锚点和文档中的接口引用。更改模型后用 `python fastapi_be/scripts/export_schema_docs.py` 更新表字段清单。发布时按[生成文件与版本检查](release-process.md)核对全部契约。
+
 ### 6.1 后端
 
 ```bash

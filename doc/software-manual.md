@@ -1,6 +1,6 @@
 # HOIM 医院信息系统 · 软件说明书
 
-适用版本 2.2.0 · 2026-12-24
+适用版本 2.2.0 · [工作站操作](hospital-apps.md) · [院内 Agent](../hospital_agent/README.md)
 
 [用户操作手册](user-manual.md) · [AI 助手操作手册](ai-assistant.md) · [业务流程图](flowcharts/README.md)
 
@@ -35,7 +35,7 @@ HOIM 医院信息系统（Hospital Information System，HIS）面向中小型医
 | 用户规模 | 11 种角色，支持多院区 |
 | 接口规模 | 1,098 个路由方法（全量权限以自动生成 RBAC 矩阵为准） |
 | 数据规模 | 271 个 ORM 表定义 |
-| 前端页面 | 160 个 Vue 页面文件 |
+| 前端页面 | 134 个 Vue 页面文件，主站与六个独立工作站 |
 
 ### 1.2 软件著作权特性
 
@@ -105,67 +105,17 @@ HOIM 医院信息系统（Hospital Information System，HIS）面向中小型医
 
 ## 三、安装与部署
 
-### 3.1 Docker Compose 一键部署（生产推荐）
-
-```bash
-# 1. 克隆代码
-git clone <仓库地址> hoimsystem && cd hoimsystem
-
-# 2. 配置环境变量（必须，缺失无法启动）
-cp fastapi_be/.env.example .env
-vim .env   # Compose 从仓库根目录读取变量
-
-# 3. 启动全部服务
-docker compose up -d
-
-# 4. migrate 服务成功后，交互式创建首个生产管理员
-docker compose exec backend python bootstrap_admin.py --username <管理员工号>
-```
-
-> 生产环境禁止运行演示账号初始化脚本；其他账号由首个管理员通过受控流程创建。
-
-### 3.2 必填环境变量
-
-| 变量 | 说明 | 生成方式 |
-|------|------|---------|
-| `SECRET_KEY` | JWT 签名密钥 | `openssl rand -base64 48` |
-| `POSTGRES_PASSWORD` | 数据库密码 | 自定强口令 |
-| `ALLOWED_ORIGINS` | CORS 白名单（精确域名） | 如 `https://his.hospital.cn` |
-| `ENVIRONMENT` | 启用生产安全校验 | 固定为 `production` |
-
-可选变量（启用对应集成时配置）：
-
-| 变量 | 用途 |
-|------|------|
-| `LIS_INTEGRATION_KEY` | 检验系统回调密钥 |
-| `PACS_INTEGRATION_KEY` | 影像系统回调密钥 |
-| `MEDICAL_INSURANCE_INTEGRATION_KEY` | 医保接口密钥 |
-| `PAYMENT_INTEGRATION_KEY` | 支付回调密钥 |
-| `TRANSPORT_RSA_PRIVATE_KEY_PEM` | 登录密码传输 RSA 私钥（多 worker 共享） |
-
-### 3.3 本地开发部署
-
-```bash
-# 后端
-cd fastapi_be
-python -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
-alembic upgrade head
-python -m uvicorn app.main:app --reload --port 8000
-
-# 前端
-cd vue3-new-ui
-npm install --legacy-peer-deps
-npm run serve:rspack   # http://localhost:8091，自动代理 /api → 8000
-```
-
-### 3.4 上线前检查
-
-按 `doc/security-launch-checklist.md` 逐项确认（安全初始化管理员、HTTPS 证书、生产 PostgreSQL、集成密钥等阻断项）。
-
----
+| 用途 | 入口 |
+| --- | --- |
+| 查看演示病例、工作站和模拟 AI | [本地演示](local-preview.md) |
+| 启动前端和 API 进行开发 | [开发环境](dev-setup.md) |
+| 安装、首次创建管理员、迁移、备份与升级 | [生产部署](installation-guide.md) · [上线检查](security-launch-checklist.md) |
 
 ## 四、系统功能结构
+
+### 临床工作站
+
+主站顶部「工作站」按授权打开门诊、住院、护理、影像、检验和药师站点。工作单按岗位组织，点记录后查看原始资料、发起跟进或调用助手。认领、交回、完成和取消均保留操作历史。参见[六站操作示例](hospital-apps.md)。
 
 ### 4.1 功能结构图
 
@@ -272,8 +222,8 @@ flowchart TD
 | 系统管理 | 14 | 日志/监控/定时任务/字典/参数/消息/备份/权限/不良事件/科研导出/CA 签名/**MDRO隔离/传染病报告卡/RCA与HQMS** | admin（MDRO 放宽 doctor/nurse；报卡放宽 doctor/lab；RCA/HQMS 放宽 director/doctor） |
 | 住院管理 | 20 | 病区床位/入院/医嘱/护士站/输液/注射/皮试/过敏/交接班/配药核对/住院费用/出院/EMR/病案首页/归档/ICD/质控/手术/**运营扩展(CSSD/PIVAS/评分/路径)/ICD编码工作台** | admin、doctor、nurse、director、pharmacist |
 | 体检管理 | 1 | 体检管理 | admin、doctor、director |
-| 药房管理（新增页） | — | **审方规则引擎**：药师维护配伍/禁忌/剂量/重复/过敏 5 类规则 + 处方预检 | admin、pharmacist、director、doctor |
-| 收费管理（新增页） | — | **医保目录对照**：本院项目↔医保目录映射，模板下载 + 粘贴批量导入 | admin、cashier |
+| 药房管理 | — | **审方规则引擎**：药师维护配伍/禁忌/剂量/重复/过敏 5 类规则 + 处方预检 | admin、pharmacist、director、doctor |
+| 收费管理 | — | **医保目录对照**：本院项目↔医保目录映射，模板下载 + 粘贴批量导入 | admin、cashier |
 
 ---
 
@@ -351,7 +301,7 @@ AI 平台收录 80 项能力，包含 63 项文本任务。业务人员从记录
 
 ### 7.1 数据库概览
 
-- **271 个 ORM 表定义**，命名前缀 `hoimsystem_`；核心表说明见 `doc/databaseDoc.md`，全量以 `app/models.py` 为准
+- **271 个 ORM 表定义**，命名前缀 `hoimsystem_`；参见[业务索引](databaseDoc.md)与[全量字段](schema.md)，全量以 `app/models.py` 为准
 - 状态码/枚举字典见 `doc/data-dictionary.md`
 - 数据库迁移：Alembic（`fastapi_be/alembic/`）；当前 head 以 `alembic heads` 输出为准，就绪探针会拒绝落后版本
 - 业务收费标准（管理员可配，`系统配置` 模块或 `/api/config/*` 维护）：
@@ -360,7 +310,6 @@ AI 平台收录 80 项能力，包含 63 项文本任务。业务人员从记录
   - `surgery_fee_base` / `surgery_fee_level_multiplier` 手术费基础价与等级系数（默认 500 / 1.5，费用 = 基础 × 系数^(级别-1)）
   - `anesthesia_fee_base` 麻醉费基础价（默认 300 元）
   - `deposit_warning_ratio` 预缴金预警线（默认 0.3）
-- 2026-08 第二轮业务审计新增：`purchase_order_item.received_quantity`（实收数量）、`lab_result.auditor_id/audit_time`（双人复核留痕）、`digital_signature_record`（电子签名存证）、`research_export_audit`（科研导出审计/限流）
 
 ### 7.2 核心数据实体关系
 
@@ -478,7 +427,7 @@ erDiagram
 
 - 开发环境搭建：`doc/dev-setup.md`
 - 代码规范：`doc/coding-standards.md`
-- API 文档：系统运行后访问 `http://<服务器>/docs`（Swagger）或 `doc/apiDoc.md`
+- API 文档：系统运行后访问 `http://127.0.0.1:8000/docs`（Swagger）或 `doc/apiDoc.md`
 
 ---
 

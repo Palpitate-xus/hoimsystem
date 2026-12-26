@@ -1,7 +1,6 @@
 # 架构决策记录（ADR - Architecture Decision Records）
 
-> 本目录记录项目中所有重要的架构决策。
-> 每个决策一份文档，便于后续追溯"为什么这么做"。
+当前部署和调用关系见[系统架构](../architecture.md)。以下记录保留作出决策时的背景。会话绑定、前后端权限和工作站授权以[权限管理](../permission-management.md)为准。
 
 ---
 

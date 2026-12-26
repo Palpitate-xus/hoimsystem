@@ -181,6 +181,12 @@
               v-model="v.form.body.declared_version"
               aria-label="声明版本"
           /></label>
+          <OriginalTextImport
+            :disabled="v.busy"
+            :current-value="v.form.body.content_text"
+            @import="v.form.body.content_text = $event"
+            @busy-change="importing = $event"
+          />
           <label
             >完整原文<el-input
               v-model="v.form.body.content_text"
@@ -265,7 +271,7 @@
             aria-label="本次撤回理由"
             type="textarea"
         /></label>
-        <el-button :disabled="!v.formValid" :loading="v.busy" @click="v.save"
+        <el-button :disabled="!v.formValid || importing" :loading="v.busy" @click="v.save"
           >提交明确登记或治理</el-button
         ><el-button @click="v.closeForm">关闭并清除本次草稿</el-button>
       </template>
@@ -273,7 +279,8 @@
   </section>
 </template>
 <script setup>
-import { reactive } from "vue";
+import { reactive, ref } from "vue";
+import OriginalTextImport from "./OriginalTextImport.vue";
 import { useOperationsSources } from "./useOperationsSources";
 const props = defineProps({
     active: { type: Boolean, default: true },
@@ -282,6 +289,7 @@ const props = defineProps({
   }),
   emit = defineEmits(["select", "source-changed", "invalidate"]);
 const v = reactive(useOperationsSources(props, emit));
+const importing = ref(false);
 </script>
 <style scoped>
 section {

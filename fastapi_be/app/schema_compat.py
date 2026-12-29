@@ -22,6 +22,11 @@ def create_schema(engine: Engine, *, adopting: bool = False) -> None:
     with engine.begin() as connection:
         existing = set(inspect(connection).get_table_names())
         Base.metadata.create_all(bind=connection)
+        if adopting and "hoimsystem_users" in existing and connection.dialect.name in {"mysql", "mariadb"}:
+            # Explicit adoption stamps the head directly, skipping incremental migrations.
+            columns = {c["name"]: c["type"] for c in inspect(connection).get_columns("hoimsystem_users")}
+            if getattr(columns.get("token_invalid_before"), "fsp", None) != 6:
+                connection.execute(text("ALTER TABLE hoimsystem_users MODIFY token_invalid_before DATETIME(6) NULL"))
         for domain in SEEDED_AI_GATES:
             table = Base.metadata.tables[f"hoimsystem_ai_{domain}_write_gate"]
             if table.name in existing:

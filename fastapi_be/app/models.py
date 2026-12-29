@@ -69,7 +69,7 @@ class User(Base):
     password = Column(String(128))
     user_role = Column(String(20))
     # 早于该时间签发的 token 一律拒绝（logout/改密后吊销旧 token）
-    token_invalid_before = Column(DateTime, nullable=True)
+    token_invalid_before = Column(DateTime().with_variant(mysql.DATETIME(fsp=6), "mysql", "mariadb"), nullable=True)
 
     notices = relationship("Notice", back_populates="writer")
     doctors = relationship("Doctor", back_populates="user")

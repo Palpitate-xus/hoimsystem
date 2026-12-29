@@ -25,7 +25,8 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def test_expanded_histories_and_additive_domains_preserve_all_twelve_artifact_domains():
     scripts = ScriptDirectory.from_config(Config(str(ROOT / "alembic.ini")))
-    assert scripts.get_heads() == ["20261229_ai_gate_seed"]
+    assert scripts.get_heads() == ["20261229_session_precision"]
+    assert scripts.get_revision("20261229_session_precision").down_revision == "20261229_ai_gate_seed"
     assert scripts.get_revision("20261229_ai_gate_seed").down_revision == "20261226_station_tasks"
     assert scripts.get_revision("20261226_station_tasks").down_revision == "20261029_session_binding"
     assert scripts.get_revision("20261029_session_binding").down_revision == "20261029_fine_permissions"

@@ -2,6 +2,8 @@
 
 按任务查[系统测试报告](validation/2026-12-29-full/README.md)与[验收用例](validation/2026-12-29-full/cases.md)。测试使用合成数据，模型回复由本地模拟。真实模型测试需要另行准备权重。
 
+[统一用户管理与单点登录验收](validation/2026-12-29-identity.md)覆盖同源登录、跨站退出、工作站独立授权、职工开户和权限委派。用后端测试环境运行 `python tests/frontend/check_pages.py --identity` 即可在临时数据库复测。
+
 六站岗位看板、跟进交班、数据范围、并发认领和读取性能见[工作站协作验证](validation/2026-12-26-station-work.md)。
 
 六个独立站点的登录、标签页联动、授权、移动端布局及启动耗时见[独立工作站验证](validation/2026-12-26-station-sites.md)。

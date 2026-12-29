@@ -24,10 +24,10 @@ const AUDITED_DYNAMIC = /* AUDITED_DYNAMIC */ {
   "src/layouts/components/VabSide/components/VabSubmenu.vue|template|getIconComponent(item.meta.icon)": "cd03d090402bd4a2686a7cefbf2a712a07af365e0172471dd276da9e82f49d10",
   "src/layouts/components/VabTabs/index.vue|template|getTabIcon(item)": "9593c3687d12bc24285e7d358299627f616f5f752c91def43754cd8c523f6b43",
   "src/plugins/index.js|render|iconComponent": "20f6f3e70c4a25a596334482d25ac1124a2f02a4e2ff084042139f0950d23b99",
-  "src/views/index/index.vue|template|item.destination ? 'button' : 'article'": "362e0d883330f044f899d4823e48de70eba54e641ed513511f5c6b0f71e48ebe",
-  "src/views/index/index.vue|template|item.icon": "362e0d883330f044f899d4823e48de70eba54e641ed513511f5c6b0f71e48ebe",
-  "src/views/index/index.vue|template|item.destination ? 'button' : 'div'": "362e0d883330f044f899d4823e48de70eba54e641ed513511f5c6b0f71e48ebe",
-  "src/views/index/index.vue|template|entry.icon": "362e0d883330f044f899d4823e48de70eba54e641ed513511f5c6b0f71e48ebe"
+  "src/views/index/index.vue|template|item.destination ? 'button' : 'article'": "a011791437478ad00ebce12c88deece5de009a399d44af4d16fab5ce6a54baff",
+  "src/views/index/index.vue|template|item.icon": "a011791437478ad00ebce12c88deece5de009a399d44af4d16fab5ce6a54baff",
+  "src/views/index/index.vue|template|item.destination ? 'button' : 'div'": "a011791437478ad00ebce12c88deece5de009a399d44af4d16fab5ce6a54baff",
+  "src/views/index/index.vue|template|entry.icon": "a011791437478ad00ebce12c88deece5de009a399d44af4d16fab5ce6a54baff"
 };
 const AUDITED_HELPERS = /* AUDITED_HELPERS */ {
   "src/utils/vab.js": "7c13bac0b52308b060d50bfbf14fefe663f5572bcb73af7883cd6a9cced644e8",

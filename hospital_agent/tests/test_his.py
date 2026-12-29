@@ -101,7 +101,12 @@ class HisTests(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(self.requests)
 
     async def test_no_implicit_writes_or_confused_steps(self):
-        for args in [{}, {"body": {"patient_id": 1}}, {"body": CREATE_BODY, "approved": True}]:
+        missing = await self.call(
+            "his_call", "invalid_parameters", operation=CREATE, arguments={"body": {"patient_id": 1}}
+        )
+        self.assertIn("bed_id", missing["validation"]["missing"])
+        self.assertEqual(missing["validation"]["field"], "body")
+        for args in [{}, {"body": CREATE_BODY, "approved": True}]:
             await self.call("his_call", "invalid_parameters", operation=CREATE, arguments=args)
         await self.call("his_call", "workflow_mismatch", operation=CREATE, workflow="admission", step=1)
         await self.call("his_call", "workflow_mismatch", operation=CREATE, workflow="module:admission", step=3)

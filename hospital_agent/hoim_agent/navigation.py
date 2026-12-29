@@ -199,9 +199,16 @@ class Navigator:
         reads = [c for c in self.allowed if not needs_review(c) and module(c) == module(code)]
         path = code.split(" ")[1].split("/")
         reads.sort(key=lambda c: (-sum(a == b for a, b in zip(path, c.split(" ")[1].split("/"))), c))
+        # A direct tool may be used without a workflow. Only infer a unique context.
+        inferred = {}
+        if len(matches) == 1:
+            inferred = self.context(code, *matches[0])
+        elif not matches:
+            inferred = self.context(code, fallback, 2)
         return {
+            **inferred,
             "module_workflow": fallback,
-            "workflows": [{**_summary(key), **_step(key, i, self.allowed)} for key, i in matches],
+            "workflows": [{**_step(key, i, self.allowed), **_summary(key)} for key, i in matches],
             "related_reads": [_brief(c) for c in reads[:5]],
-            "check": "核对来源编号、对象和当前状态。有匹配的业务流程时先用 his_guide 确认步骤。",
+            "check": "核对来源编号、对象和当前状态。多个流程或步骤共用此接口时，先用 his_guide 明确对应步骤。",
         }

@@ -153,9 +153,23 @@ def input_schema(code: str) -> dict:
     return _standalone(object_schema(properties, required))
 
 
+class InvalidParameters(Rejected):
+    """Explain contract failures without echoing field values or backend exception text."""
+
+    def __init__(self, error):
+        super().__init__("invalid_parameters")
+        self.hint = {"rule": error.validator}
+        location = [str(item) for item in error.absolute_path]
+        if location and all(re.fullmatch(r"[A-Za-z0-9_]{1,80}", item) for item in location):
+            self.hint["field"] = ".".join(location)
+        if error.validator == "required":
+            self.hint["missing"] = [name for name in error.validator_value if name not in error.instance]
+
+
 def validate(schema: dict, values: dict) -> None:
-    if not Draft202012Validator(schema).is_valid(values):
-        raise Rejected("invalid_parameters")
+    error = next(Draft202012Validator(schema).iter_errors(values), None)
+    if error is not None:
+        raise InvalidParameters(error)
 
 
 def required_inputs(code: str) -> list[str]:

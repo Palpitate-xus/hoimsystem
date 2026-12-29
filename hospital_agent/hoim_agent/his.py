@@ -17,6 +17,7 @@ from .catalog import (
     CODES,
     NAMES,
     OPERATIONS,
+    InvalidParameters,
     host_operations,
     input_schema,
     needs_review,
@@ -199,11 +200,12 @@ class HisBridge:
                 request, files = await asyncio.to_thread(self.bindings.prepare, code, args, self.settings.token)
                 plan = Plan(code, payload, access, files, workflow, step)
                 preview = {
+                    "server": self.settings.base,
                     "operation": code,
                     "title": OPERATIONS[code]["title"],
                     "arguments": args,
-                    "workflow": workflow,
-                    "step": step,
+                    "workflow": guidance.get("workflow"),
+                    "step": guidance.get("current"),
                     "file_sha256": dict(files),
                 }
                 if code in self.bindings.accounts:
@@ -216,6 +218,7 @@ class HisBridge:
                     "status": "pending_review",
                     "review_id": key,
                     "max_age_seconds": TTL,
+                    "current": guidance.get("current"),
                     "next": "等待宿主核对。批准后用此编号调用 his_commit 一次。",
                 }
             plan = Plan(code, payload, access, workflow=workflow, step=step)
@@ -224,6 +227,7 @@ class HisBridge:
 
     async def call_tool(self, context, params: types.CallToolRequestParams) -> types.CallToolResult:
         trace = uuid.uuid4().hex
+        details = {}
         tool = params.name if params.name in TOOLS or (self.direct and params.name in CODES) else "unknown"
         try:
             audit(self.settings.audit_path, trace, tool, "started")
@@ -233,6 +237,8 @@ class HisBridge:
             outcome = "ok"
         except Rejected as exc:
             outcome = str(exc)
+            if isinstance(exc, InvalidParameters):
+                details["validation"] = exc.hint
         except (ValueError, TypeError, KeyError, RecursionError, OverflowError):
             outcome = "submission_unknown" if tool == "his_commit" else "invalid_parameters"
         try:
@@ -243,6 +249,7 @@ class HisBridge:
             text = json.dumps(
                 {
                     "error": outcome,
+                    **details,
                     "request_id": trace,
                     "next": HELP.get(outcome, "停止当前步骤，核对来源和宿主配置。"),
                 },

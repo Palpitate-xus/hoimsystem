@@ -9,6 +9,24 @@ async function fillFields(page,value,path='',{skip=[]}={}){
  if(value===null){await field.locator(':scope > template').count();await field.locator(':scope > button').filter({hasText:'明确 null'}).click();return;}
  if(Array.isArray(value)){if(!value.length){await field.locator(':scope > fieldset > button').filter({hasText:'为空集合'}).click();return;}for(let i=0;i<value.length;i++){await field.locator(':scope > fieldset > button').filter({hasText:/^添加/}).click();await fillFields(page,value[i],path+'.'+i,{skip});}return;}
  if(value&&typeof value==='object'){for(const[k,v]of Object.entries(value))await fillFields(page,v,path?path+'.'+k:k,{skip});return;}
- const select=page.getByRole('combobox',{name:path,exact:true});if(await select.count()){await select.press('Enter');const options=page.getByRole('option');const exact=options.filter({hasText:new RegExp('^'+String(enumLabels[String(value)]??value).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'$')});if(await exact.count())await exact.last().click();else await options.filter({hasText:new RegExp(' · '+String(value)+'$')}).last().click();}else if(typeof value==='string'&&value.includes('\r')&&await page.getByLabel(path+'原始UTF8文件',{exact:true}).count())await page.getByLabel(path+'原始UTF8文件',{exact:true}).setInputFiles({name:'synthetic-original.txt',mimeType:'text/plain',buffer:Buffer.from(value,'utf8')});else await page.getByLabel(path,{exact:true}).fill(String(value));
+ const select = field.getByRole('combobox', { name: path, exact: true });
+ const textbox = field.getByRole('textbox', { name: path, exact: true });
+ // The editor mounts after the configuration request has resolved.
+ await select.or(textbox).waitFor({ state: 'visible' });
+ if (await select.count()) {
+   await select.press('Enter');
+   const options = page.getByRole('option');
+   const escape = text => String(text).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+   const exact = options.filter({ hasText: new RegExp('^' + escape(enumLabels[String(value)] ?? value) + '$') });
+   const withCode = options.filter({ hasText: new RegExp(' · ' + escape(value) + '$') });
+   await exact.or(withCode).last().click();
+   return;
+ }
+ const upload = field.getByLabel(path + '原始UTF8文件', { exact: true });
+ if (typeof value === 'string' && value.includes('\r') && await upload.count()) {
+   await upload.setInputFiles({ name: 'synthetic-original.txt', mimeType: 'text/plain', buffer: Buffer.from(value, 'utf8') });
+ } else {
+   await textbox.fill(String(value));
+ }
 }
 module.exports={clone,body,data,packets,openInfection,choose,fillFields};

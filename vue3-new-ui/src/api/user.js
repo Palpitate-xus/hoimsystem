@@ -31,6 +31,7 @@ export async function login(data) {
   return request({
     url: "login",
     method: "post",
+    headers: { "X-Requested-With": "HOIM-Web" },
     data: { ...data, password },
   });
 }

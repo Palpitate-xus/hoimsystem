@@ -9,6 +9,7 @@
 @use "./loading.scss";
 @use "./nav-icons.scss";
 @use "./design-tokens.scss";
+@use "./materials.scss";
 @use "./page-layout.scss";
 
 $base: ".vab";
@@ -73,13 +74,13 @@ a {
 html {
   body {
     position: relative;
-    height: 100vh;
+    min-height: 100vh;
     padding: 0;
     margin: 0;
     font-family: var(--el-font-family);
     font-size: $base-font-size-default;
     color: var(--ui-text);
-    background: var(--ui-canvas);
+    background: var(--ui-canvas-bg) no-repeat;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
 

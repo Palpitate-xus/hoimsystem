@@ -1,20 +1,9 @@
-@use "./variables.scss" as *;
-/**
-
- * @description vue过渡动画
- */
-
-@charset "utf-8";
-
 .fade-transform-leave-active,
 .fade-transform-enter-active {
-  transition: $base-transition;
+  transition: opacity 130ms ease;
 }
 
-.fade-transform-enter {
-  opacity: 0;
-}
-
+.fade-transform-enter-from,
 .fade-transform-leave-to {
   opacity: 0;
 }

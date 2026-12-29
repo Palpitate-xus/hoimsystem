@@ -6,10 +6,10 @@
   width: 36px;
   height: 36px;
   padding: 0;
-  color: var(--ui-text-secondary);
+  color: var(--ui-text);
   background: transparent;
   border: 0;
-  border-radius: var(--ui-radius);
+  border-radius: 50%;
   cursor: pointer;
 
   @media (pointer: coarse) {
@@ -27,7 +27,8 @@
 
   &:hover {
     color: var(--el-color-primary);
-    background: var(--el-color-primary-light-9);
+    background: var(--ui-surface);
+    box-shadow: var(--ui-shadow);
   }
   &:focus-visible {
     outline: 2px solid var(--el-color-primary);

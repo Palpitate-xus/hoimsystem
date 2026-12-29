@@ -1,16 +1,16 @@
 :root {
   color-scheme: light;
-  --ui-canvas: #f2f5fa;
+  --ui-canvas: #eff3f9;
   --ui-surface: #fff;
-  --ui-text: #182b45;
-  --ui-text-secondary: #536780;
-  --ui-text-muted: #718198;
-  --ui-border: #dce4ee;
-  --ui-border-soft: #e9eef5;
-  --ui-heading-bg: #f3f6fa;
-  --ui-shadow: 0 2px 5px rgb(37 56 87 / 4%);
-  --ui-radius: 8px;
-  --ui-card-radius: 12px;
+  --ui-text: #152439;
+  --ui-text-secondary: #4a5d76;
+  --ui-text-muted: #607089;
+  --ui-border: #d6dfea;
+  --ui-border-soft: #e6ecf3;
+  --ui-heading-bg: #f1f5fa;
+  --ui-shadow: 0 2px 4px rgb(29 57 102 / 3%), 0 8px 24px -8px rgb(29 57 102 / 9%);
+  --ui-radius: 10px;
+  --ui-card-radius: 18px;
   --ui-control-height: 36px;
   --ui-space-1: 4px;
   --ui-space-2: 8px;
@@ -18,13 +18,13 @@
   --ui-space-4: 16px;
   --ui-space-5: 20px;
   --ui-space-6: 24px;
-  --el-color-primary: #2463cf;
-  --el-color-primary-dark-2: #1952b0;
-  --el-color-primary-light-3: #3d73d6;
-  --el-color-primary-light-5: #9cbaeb;
-  --el-color-primary-light-7: #c4d5f3;
+  --el-color-primary: #1261d5;
+  --el-color-primary-dark-2: #104fae;
+  --el-color-primary-light-3: #276bda;
+  --el-color-primary-light-5: #99baec;
+  --el-color-primary-light-7: #c4dafb;
   --el-color-primary-light-8: #d7e3f7;
-  --el-color-primary-light-9: #edf4ff;
+  --el-color-primary-light-9: #eaf2ff;
   --el-color-success: #087c5e;
   --el-color-success-light-9: #edf8f3;
   --el-color-warning: #a46410;
@@ -35,7 +35,7 @@
   --el-color-info: #596b83;
   --el-color-info-light-9: #f3f5f8;
   --el-text-color-primary: var(--ui-text);
-  --el-text-color-regular: #344963;
+  --el-text-color-regular: #30435b;
   --el-text-color-secondary: var(--ui-text-secondary);
   --el-text-color-placeholder: var(--ui-text-muted);
   --el-border-color: var(--ui-border);
@@ -46,7 +46,8 @@
   --el-border-radius-base: var(--ui-radius);
   --el-component-size: var(--ui-control-height);
   --el-font-family:
-    -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    -apple-system, BlinkMacSystemFont, "PingFang SC", "Segoe UI", "Microsoft YaHei",
+    "Noto Sans CJK SC", sans-serif;
 }
 
 body.hoim-theme-green {

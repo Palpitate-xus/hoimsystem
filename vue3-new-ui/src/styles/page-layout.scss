@@ -56,6 +56,9 @@ html body {
     border-radius: var(--ui-radius);
     font-weight: 500;
   }
+  .el-button--primary:not(.is-link, .is-text, .is-plain, .is-disabled) {
+    background-image: var(--ui-control-sheen);
+  }
   .el-button:not(.is-link, .is-text) {
     min-height: var(--ui-control-height);
   }
@@ -478,7 +481,7 @@ html body .hoim-wrapper .app-main-container {
   .app-main-height:not(.dashboard-cockpit) .el-card {
     min-width: 0;
     margin-bottom: 0;
-    border: 1px solid var(--ui-border);
+    border: 1px solid var(--ui-border-soft);
     border-radius: var(--ui-card-radius);
     box-shadow: var(--ui-shadow);
 
@@ -497,7 +500,7 @@ html body .hoim-wrapper .app-main-container {
   /* Bare tab/list pages share the same surface as card-based pages. */
   > .app-main-height.app-container:not(:has(> .el-card, > .el-row)) {
     padding: 20px;
-    border: 1px solid var(--ui-border);
+    border: 1px solid var(--ui-border-soft);
     border-radius: var(--ui-card-radius);
     background: var(--ui-surface);
     box-shadow: var(--ui-shadow);

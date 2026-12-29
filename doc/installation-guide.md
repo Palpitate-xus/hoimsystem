@@ -146,7 +146,7 @@ MIGRATION_ADOPT_EXISTING=true python -m app.db_migrate
 
 `MIGRATION_ADOPT_EXISTING` 由迁移进程通过 `os.getenv` 读取，必须进入该进程的环境。仅把它写进 `.env` 不会启用接管；当前 Compose 也没有将此变量转发给 `migrate` 服务。使用上面的单次命令传入即可，常规启动和后续升级不设置此开关。
 
-接管只补建不存在的整表并将版本标记为当前 `head`，不会执行被跳过的历史迁移。`create_all` 不修改已有表的列、类型、约束或索引，因此接管不能替代结构迁移；标记为最新版本后，后续 `upgrade head` 也不会补跑此前跳过的变更。迁移入口不会替代人工结构比对，不能直接对未知 schema 执行 `stamp head`，也不能仅为了消除拒绝提示而启用接管。
+接管会创建缺少的表，补齐[七个 AI 模块空表的初始化记录](databaseDoc.md#ai-模块初始化)，然后将版本标记为当前 `head`。已有记录的修订号保持不变。`create_all` 不会修改已有表的列、类型、约束或索引。接管后，后续升级只会执行新版本的迁移，因此历史结构差异须在接管前处理。
 
 看到 `database migration: adopted` 后，再执行 `docker compose up -d`，按前面的日志和版本检查确认常规迁移服务成功。保留备份、结构差异处理记录及迁移日志，供回滚和后续升级使用。
 

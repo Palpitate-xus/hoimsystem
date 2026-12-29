@@ -1,13 +1,15 @@
 # 性能测试与定位
 
+[12 月 29 日混合负载复测](validation/2026-12-29-full/performance.md)在同一初始快照下分别运行 20 和 50 用户各 75 秒，共 8,617 次请求，失败 0 次。50 用户时整体 P95 为 250 毫秒，开方 P95 为 420 毫秒，处方列表 P99 为 1,200 毫秒。明细见[按接口统计](validation/2026-12-29-full/latency.csv)。
+
 ## 按问题选择测试
 
 | 问题 | 复现方式 | 观察指标 |
 | --- | --- | --- |
 | 日常读写何时开始变慢 | [混合负载与持续压测](validation/2026-12-26-full/performance.md#复跑) | 吞吐、失败率、P50、P95、P99、超时和长尾接口 |
-| 争抢同一号源、库存或任务 | [并发写入](validation/2026-12-26-full/concurrency.md#复现) · [交班认领](validation/2026-12-26-station-work.md) | 成功数、业务拒绝数、终态、重复记录与事件 |
-| 切换工作站或调阅影像慢 | [工作站接口负载](validation/2026-12-26-station-load.md) · [浏览器实测](validation/2026-12-26-ui-performance.md) | 列表、详情、首屏、调窗、缩放和关闭后的资源释放 |
-| Agent 响应慢 | [HIS 工作流测量](validation/2026-12-29-his-mcp.md) · [值班测量](validation/2026-12-26-mcp.md) | 工具发现、队列读取、业务接口、任务等待 |
+| 争抢同一号源、库存或任务 | [并发写入](validation/2026-12-29-full/http.md#复现) · [交班认领](validation/2026-12-26-station-work.md) | 成功数、业务拒绝数、终态、重复记录与事件 |
+| 切换工作站或调阅影像慢 | [工作站接口负载](validation/2026-12-29-full/station-load.md) · [浏览器实测](validation/2026-12-29-full/station-ui.md) | 列表、详情、首屏、调窗、缩放和关闭后的资源释放 |
+| Agent 响应慢 | [HIS 工作流与值班测量](validation/2026-12-29-full/mcp.md#性能) | 工具发现、队列读取、业务接口、任务等待 |
 | 打包后加载慢 | [前端构建](../vue3-new-ui/README.md) | 最大脚本、全部脚本、静态资源总量 |
 
 ## 建立可比基线

@@ -3,12 +3,15 @@
 import asyncio
 import json
 import os
+import re
 import sys
-
-from mcp import Client, StdioServerParameters
 
 SOURCE = "GET /api/admission/getList"
 DIRECT = "his_get_admission_get_list"
+PROBE = "POST /api/test"
+CREATE_HANDOVER = "POST /api/shiftHandover/create"
+LIST_HANDOVERS = "GET /api/shiftHandover/list"
+HANDOVER_BODY = {"shift_type": "模拟白班", "content": "模拟病区交班单，等待接班护士核对。"}
 
 
 async def call(client, tool, **arguments):
@@ -22,9 +25,48 @@ async def denied(client, tool, reason, **arguments):
     assert result.is_error and json.loads(result.content[0].text)["error"] == reason, result.content
 
 
+async def reviewed_call(client, operation, arguments, **context):
+    review = await call(client, "his_call", operation=operation, arguments=arguments, **context)
+    assert review["status"] == "pending_review" and "result" not in review
+    ticket = review["review_id"]
+    await denied(client, "his_commit", "approval_required", review_id=ticket)
+    print(ticket, flush=True)
+    if input() != "approved":
+        raise AssertionError("operator did not approve")
+    receipt = await call(client, "his_commit", review_id=ticket)
+    assert receipt["status"] == "received" and receipt["operation"] == operation
+    await denied(client, "his_commit", "review_unavailable", review_id=ticket)
+    return receipt
+
+
+async def handover(client):
+    guide = await call(client, "his_guide", workflow="shift_handover")
+    create = next(step for step in guide["steps"] if step.get("operation") == CREATE_HANDOVER)
+    receipt = await reviewed_call(
+        client, create["operation"], {"body": HANDOVER_BODY}, workflow=guide["workflow"], step=create["step"]
+    )
+    saved = receipt["result"]["data"]
+    assert saved["handover_id"] and saved["status"] == 0 and saved["handover_user_name"] == "mcp_nurse"
+    assert saved["shift_type"] == HANDOVER_BODY["shift_type"] and saved["content"] == HANDOVER_BODY["content"]
+    follow_up = receipt["guidance"]["after_check"][0]
+    assert follow_up["operation"] == LIST_HANDOVERS
+    fetched = await call(
+        client,
+        "his_call",
+        operation=follow_up["operation"],
+        workflow=guide["workflow"],
+        step=follow_up["step"],
+        arguments={"query": {"status": 0}},
+    )
+    assert fetched["result"]["data"] == [saved]
+    assert fetched["guidance"]["after_check"][0]["handoff"]
+
+
 async def exercise():
+    from mcp import Client, StdioServerParameters
+
     env = {key: value for key, value in os.environ.items() if key.startswith("HOIM_")}
-    if not env["HOIM_API_BASE"].startswith("http://127.0.0.1:"):
+    if not re.fullmatch(r"http://127\.0\.0\.1:[0-9]+/api", env["HOIM_API_BASE"]):
         raise ValueError("expected an isolated loopback HIS")
     server = StdioServerParameters(command=sys.executable, args=["-m", "hoim_agent.his"], env=env)
     async with Client(server, read_timeout_seconds=30) as client:
@@ -51,16 +93,9 @@ async def exercise():
         for result in (generic, guided, direct):
             assert result["status"] == "received" and result["guidance"]
             assert {row["admission_id"] for row in result["result"]["data"]} == {"A1", "other"}
-        review = await call(client, "his_call", operation="POST /api/test", arguments={})
-        assert review["status"] == "pending_review"
-        ticket = review["review_id"]
-        await denied(client, "his_commit", "approval_required", review_id=ticket)
-        print(ticket, flush=True)
-        if input() != "approved":
-            raise AssertionError("operator did not approve")
-        receipt = await call(client, "his_commit", review_id=ticket)
-        assert receipt["status"] == "received" and receipt["result"]["data"] == "ok"
-        await denied(client, "his_commit", "review_unavailable", review_id=ticket)
+        probe = await reviewed_call(client, PROBE, {})
+        assert probe["result"]["data"] == "ok"
+        await handover(client)
         print("revoke", flush=True)
         if input() != "revoked":
             raise AssertionError("operator did not revoke the role grant")

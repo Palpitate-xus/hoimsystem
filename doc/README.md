@@ -10,6 +10,7 @@
 | 按岗位查找操作 | [用户手册](user-manual.md) · [移动端](mobile-web-guide.md) · [院内导航](navigation-guide.md) |
 | 接诊、查房、护理、阅片、检验或审方 | [六个工作站](hospital-apps.md) · [待办与交班](hospital-apps.md#新增与交班) |
 | 核查病历、引用结果或继续追问 | [AI 助手](ai-assistant.md) · [模型报错与恢复](ai-error-handling.md) |
+| 职工开户、调岗、跨站登录和强制退出 | [统一用户管理](identity.md) |
 | 配置岗位和个人权限 | [权限管理](permission-management.md) · [默认接口权限矩阵](api-rbac-matrix.md) |
 | 查看患者就医路径 | [就医流程图](../doc_assets/PatientAccessFlow.png) · [分业务流程图](flowcharts/README.md) · [术语表](glossary.md) |
 

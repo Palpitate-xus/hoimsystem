@@ -2,16 +2,17 @@
 
 [安装依赖](README.md#安装与首次运行) · [管理员授权](../doc/permission-management.md#临床工作站与院内-agent) · [宿主提示词](HIS_PROMPT.md) · [测试报告](../doc/validation/2026-12-29-full/mcp.md)
 
-`hoim_agent.his` 是独立的本机 stdio 服务。它将 [HIS 权限矩阵](../fastapi_be/rbac_matrix.json)中的 1,098 个方法和路径模板映射到 MCP，涵盖 489 个 GET、584 个 POST、21 个 PUT 和 4 个 DELETE。保留的 `hoim_agent` 值班服务继续使用原有 9 个工具及独立授权。
+`hoim_agent.his` 是独立的本机 stdio 服务。它将 [HIS 权限矩阵](../fastapi_be/rbac_matrix.json)中的 1,100 个方法和路径模板映射到 MCP，涵盖 489 个 GET、586 个 POST、21 个 PUT 和 4 个 DELETE。保留的 `hoim_agent` 值班服务继续使用原有 9 个工具及独立授权。
 
 ## 查询工具与流程
 
-- [47 条流程速查](WORKFLOWS.md)可按业务名称定位步骤、前置条件、分支和复核要求。
-- [1,098 个接口对应的工具目录](OPERATIONS.csv)可按模块、操作、确认方式和工作流筛选。列出必填参数、宿主输入、文件回执和对应授权码。当前账号可调用的范围以 `his_find` 和 `his_describe` 为准。
+- `staff_account` 流程先核对目标职工，按办理事项选择开户或强制退出，最后核对权限和审计。开户由宿主提供整个请求体。调整工作站权限时使用 `permissions` 流程。
+- [48 条流程速查](WORKFLOWS.md)可按业务名称定位步骤、前置条件、分支和复核要求。
+- [1,100 个接口对应的工具目录](OPERATIONS.csv)可按模块、操作、确认方式和工作流筛选。列出必填参数、宿主输入、文件回执和对应授权码。当前账号可调用的范围以 `his_find` 和 `his_describe` 为准。
 
 ## 首次接入
 
-1. 在「系统设置 → 权限分配」选择角色或账号。先确认「业务权限」包含要用的接口，再在「HIS MCP」勾选对应方法和路径。普通岗位默认关闭 HIS MCP。超级管理员默认能访问 1,090 项，另外 8 项有特定岗位要求。
+1. 在[用户中心](../doc/identity.md)选择角色或账号。先确认「业务权限」包含要用的接口，再在「HIS MCP」勾选对应方法和路径。普通岗位默认关闭 HIS MCP。超级管理员默认能访问 1,092 项，另外 8 项有特定岗位要求。
 2. 在可信宿主中配置 `HOIM_API_BASE`、`HOIM_ACCESS_TOKEN`、`HOIM_AUDIT_FILE`，方法见[安装与首次运行](README.md#安装与首次运行)。建议先用测试账号和少量模块。新服务独立配置，请从该进程的环境移除值班专用的 `HOIM_TOOLS` 和 `HOIM_WATCH`。
 3. 宿主用下面的配置启动子进程。替换项目绝对路径，向子进程注入上述环境变量。将 [HIS_PROMPT.md](HIS_PROMPT.md) 加入此连接的宿主指令。禁止模型访问宿主终端、私有目录、审批套接字和进程环境。
 4. 连接后执行 `tools/list`，再试“看一下办理入院的流程，列出我有权限核对的环节”。只需查询时可以省略审批套接字。
@@ -153,7 +154,7 @@ read -r REVIEW_ID
 | `HOIM_HIS_OPERATIONS` | 可选。以逗号分隔准确的方法和路径模板，如 `GET /api/admission/getList,GET /api/admission/detail`。同时配置模块时取交集 |
 | `HOIM_HIS_ATTACHMENTS` | JSON 对象，将附件别名映射到宿主绝对路径。传入的文件名使用别名，保留原扩展名。心电的 `.hea` 和 `.dat` 名字须与头文件匹配 |
 | `HOIM_HIS_DOWNLOADS` | 宿主自有 0700 目录的绝对路径。14 个文件类响应按随机回执名保存为 0600 文件，包括 JSON 发布包。模型收到 `artifact`、大小、类型和 SHA-256 |
-| `HOIM_HIS_PRIVATE_BODIES` | 由凭据管理器按完整 `operation` 注入账号操作的完整请求体，包括登录、注册、医生注册、密码重置。模型不传这些请求体。`POST /api/userInfo` 自动使用本连接会话 |
+| `HOIM_HIS_PRIVATE_BODIES` | 由凭据管理器按完整 `operation` 注入账号操作的完整请求体，包括登录、注册、医生注册、职工开户、密码重置。模型不传这些请求体。`POST /api/userInfo` 自动使用本连接会话 |
 | `HOIM_HIS_INTEGRATION_KEYS` | 由宿主按完整回调操作注入对应集成凭据，仅用于 LIS、PACS、支付、医保回调。每个键对应一条路径模板 |
 
 例如宿主设置 `HOIM_HIS_ATTACHMENTS` 为 `{"report.pdf":"/srv/hoim/import/report.pdf"}`。调用 `POST /api/upload/report` 时传 `{"body":{"file":"report.pdf"}}` 作为 `arguments`。附件合计上限 64 MiB，具体格式和业务大小限制由原接口校验。单个文件响应上限 64 MiB，普通响应上限 32 MiB。请求参数按序列化后 8 MiB 限制。

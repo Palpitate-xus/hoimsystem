@@ -1,6 +1,6 @@
 # HOIM 医院信息系统 API 文档
 
-> **范围说明**：本文档覆盖核心模块接口的入参/响应/错误码详解。全量 **1,098** 个路由方法及角色权限矩阵见 [api-rbac-matrix.md](api-rbac-matrix.md)（由 `fastapi_be/scripts/generate_rbac_matrix.py` 自动生成）。两文档冲突时以 RBAC 矩阵与代码为准。
+> **范围说明**：本文档覆盖核心模块接口的入参/响应/错误码详解。全量 **1,100** 个路由方法及角色权限矩阵见 [api-rbac-matrix.md](api-rbac-matrix.md)（由 `fastapi_be/scripts/generate_rbac_matrix.py` 自动生成）。两文档冲突时以 RBAC 矩阵与代码为准。
 
 [工作站看板和跟进](#工作站看板与协作) · [模型与任务](ai-guide.md) · [HIS 工作流 MCP](../hospital_agent/HIS.md) · [接口与工具对应表](../hospital_agent/OPERATIONS.csv) · [值班工具](../hospital_agent/README.md) · [外部回调](integration-guide.md)
 
@@ -28,13 +28,15 @@
 
 ### 1.1 登录认证
 
+浏览器向同源 `POST /api/login` 发送 `X-Requested-With: HOIM-Web` 和浏览器自动生成的 Origin。成功响应设置 `hoim_session` Cookie，`data.accesstoken` 返回 `web_` 开头的配套标识。后续请求携带同源 Cookie 及 `accesstoken` 请求头。`/userInfo` 请求体也传同一个标识。原生客户端不设置该登录标头，继续把返回的 JWT 用于 API 和 MCP。两种方式均受账号状态与会话撤销控制。见[单点登录](identity.md)。
+
 | 状态 | url | method | payload | response |
 |:----:|:----------:|:------:|:-------:| -------- |
 | ✅ | /test | POST | `{ data?: string }` | `{ code, msg, data }` |
 | ✅ | /publicKey | GET | - | `{ code, msg, data: { publicKey, mockServer } }` |
 | ✅ | /login | POST | `{ username, password }` | `{ code, msg, data: { accesstoken } }` |
 | ✅ | /register | POST | `{ username, password, identity, address, sex, phone, birthday }` | `{ code, msg }` |
-| ✅ | /userInfo | POST | `{ accesstoken }` | `{ code, msg, data: { permissions, username, avatar } }` |
+| ✅ | /userInfo | POST | `{ accesstoken }` | `{ code, msg, data: { permissions, username, avatar, authorization } }` |
 | ✅ | /logout | POST | - | `{ code, msg }` |
 
 **字段说明：**
@@ -914,11 +916,15 @@
 
 ### 13.6 权限分配
 
+[用户中心](identity.md)按账号和操作授权。新增职工密码、重置密码与网页登录使用同一套传输加密。设置 `include_status=true` 时，用户行包含 `enabled`、`disabled`、`role_disabled` 和 `is_self`。
+
 | 状态 | url | method | payload | response |
 |:----:|:--------------------:|:------:|:-------:|:--------:|
-| ✅ | /user/getList | GET | `?role=` | `{ code, msg, data: User[] }` |
+| ✅ | /user/getList | GET | `keyword, role, enabled, include_status, page, page_size` | `{ code, msg, data: User[], total? }` |
+| ✅ | /user/create | POST | `{ username, password, user_role }` | `{ code, msg, data: { user_id, username, user_role } }` |
+| ✅ | /user/revokeSessions | POST | `{ user_id }` | `{ code, msg }` |
 | ✅ | /user/updateRole | POST | `{ user_id, user_role }` | `{ code, msg }` |
-| ✅ | /user/resetPassword | POST | `{ user_id }` | `{ code, msg, data: { new_password } }` |
+| ✅ | /user/resetPassword | POST | `{ user_id, new_password }` | `{ code, msg }` |
 | ✅ | /user/delete | POST | `{ user_id }` | `{ code, msg }` |
 
 ---
@@ -1092,14 +1098,14 @@
 
 ## 十五、接口状态汇总
 
-[自动生成的权限矩阵](api-rbac-matrix.md)收录 137 个模块的 1,098 个路由方法，其中 18 个标记为 PUBLIC，1,080 个要求登录。按请求方法和路径查找岗位权限，当前账号的可用操作还受具体授权及数据范围限制。
+[自动生成的权限矩阵](api-rbac-matrix.md)收录 137 个模块的 1,100 个路由方法，其中 18 个标记为 PUBLIC，1,082 个要求登录。按请求方法和路径查找岗位权限，当前账号的可用操作还受具体授权及数据范围限制。
 
 [本地 API 文档入口](local-preview.md) · [真实 HTTP 测试场景](validation/2026-12-29-full/http.md) · [系统回归报告](validation/2026-12-29-full/README.md)
 
 
 ## 工作站看板与协作
 
-沿用 `accesstoken` 请求头。站点名取值为 `outpatient`、`inpatient`、`nursing`、`imaging`、`laboratory`、`pharmacy`。管理员在「工作站协作」分别配置以下四项权限。
+沿用 `accesstoken` 请求头。站点名取值为 `outpatient`、`inpatient`、`nursing`、`imaging`、`laboratory`、`pharmacy`。后端检查 `APP <站点名>` 和工作站来源列表权限。管理员在「工作站协作」分别配置以下四项权限。
 
 | 方法和路径 | 请求参数 | 返回数据 |
 | --- | --- | --- |

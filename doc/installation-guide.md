@@ -178,6 +178,8 @@ docker compose exec backend alembic current
 curl -fsS http://127.0.0.1:8000/metrics | head
 ```
 
+将完整的前端构建发布在同一 HTTPS 站点根路径，保留 `/iam/`、`/apps/` 下各站点的 `index.html` 和 `/api/` 同源代理。`ALLOWED_ORIGINS` 填外部访问地址，含协议与非默认端口。生产模式的登录 Cookie 带 Secure。各 API 实例共用签名密钥和账号数据库。升级后检查自定义权限清单中的「工作站」授权，详见[统一用户管理](identity.md)。
+
 按[岗位与站点](hospital-apps.md#选择工作站)分别登录。核对独立网址、登录状态、列表、交班和退出联动。用无权限账号直接打开同一地址验证拦截。院内 Agent 作为独立进程按[接入手册](../hospital_agent/README.md)部署。
 
 ---
@@ -234,7 +236,7 @@ docker compose logs migrate
 ```
 
 4. 确认一次性 `migrate` 服务成功退出，`alembic current` 与当前代码的 `alembic heads` 一致，`/health/ready` 返回 200。迁移失败时保留停止状态，按日志排查，不手工跳过版本。
-5. 通过 `curl -fsS http://127.0.0.1:8000/api/version` 确认 `data.version` 为 `2.2.0`。核对迁移头 `20261229_ai_gate_seed`，重新登录并验证挂号、收费和[岗位权限](permission-management.md)。
+5. 通过 `curl -fsS http://127.0.0.1:8000/api/version` 确认 `data.version` 为 `2.2.0`。核对迁移头 `20261229_session_precision`，重新登录并验证挂号、收费和[岗位权限](permission-management.md)。
 6. 检查 `docker compose ps backend ai-worker`。在已授权的测试环境提交一条已配置任务，确认从排队到返回结果的流程。核对模型配置、当前 Prompt 和使用角色，详见[管理中心配置手册](ai-admin-quickstart.md)。
 7. 回滚时切回旧发布版本。若迁移不可向后兼容，按发布方案恢复备份。
 

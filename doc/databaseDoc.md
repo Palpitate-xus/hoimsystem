@@ -2,6 +2,10 @@
 
 [完整字段清单](schema.md)列出 271 张表的 3,661 个字段、主键、外键和可空性。新建数据库与升级均使用 `python -m app.db_migrate`，详见[安装部署](installation-guide.md)。
 
+## 登录会话与账号权限
+
+当前迁移头 [20261229_session_precision](../fastapi_be/alembic/versions/20261229_session_precision.py) 保留 PostgreSQL 和 SQLite 的时间精度，在 MySQL 与 MariaDB 上将 `hoimsystem_users.token_invalid_before` 调整为 `DATETIME(6)`，以区分同秒内的登录和强制退出。工作站入口沿用现有角色及个人策略，策略中的 `APP <站点名>` 记录单站授权。开户、调岗、强制退出、重置密码和删除与权限变更共用审计表。详见[统一用户管理](identity.md)。
+
 ## AI 模块初始化
 
 [20261229_ai_gate_seed](../fastapi_be/alembic/versions/20261229_ai_gate_seed.py) 补齐收费核对、编码、库存、运维、满意度、手术和临床教学的并发控制记录。新建数据库时，建表流程同步写入这些记录。已按旧版本建库的站点执行 `python -m app.db_migrate`，升级只补空表，保留已存在的版本值。

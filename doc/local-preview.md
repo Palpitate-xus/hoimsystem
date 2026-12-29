@@ -17,7 +17,7 @@
 
 | 登录账号 | 密码 | 建议先看 |
 | --- | --- | --- |
-| 超级管理员 `super01` | `123456` | 首页驾驶舱、系统设置 → AI 管理中心、权限分配 |
+| 超级管理员 `super01` | `123456` | [统一用户管理](http://localhost:51891/iam/)、首页驾驶舱、系统设置 → AI 管理中心 |
 | 医生 `doctor1` | `doctor123` | [门诊医师](http://localhost:51891/apps/outpatient/)、[住院医师](http://localhost:51891/apps/inpatient/) |
 | 护士 `nurse01` | `123456` | [病区护士](http://localhost:51891/apps/nursing/)的待执行项目与护理记录 |
 | 检验技师 `lab01` | `123456` | [影像](http://localhost:51891/apps/imaging/)与[检验](http://localhost:51891/apps/laboratory/) |

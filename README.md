@@ -6,7 +6,9 @@ HOIM 面向中小型医院，覆盖 **门诊、住院、护理、影像、检验
 
 门诊医师、住院医师、病区护士、影像、检验和药师各有[独立站点](doc/hospital-apps.md)。从顶部「工作站」选择已授权的站点，在新标签页打开。也可以收藏站点网址，直接登录。岗位看板按接诊进度、医嘱优先级、执行时间、检查或审核状态分组。选择记录可查阅相关病史、认领跟进、填写交班备注和调用助手。影像工作站支持本机 DICOM 预览、已登记原图及院内 PACS 链接。见[工作站操作与截图](doc/hospital-apps.md)。
 
-[院内 Agent](hospital_agent/README.md) 提供两套 MCP 服务。值班服务保留 7 个清单工具和 2 个摘要工具。[HIS 工作流服务](hospital_agent/HIS.md) 覆盖 1,098 个接口，提供 47 条业务流程和 137 个模块入口。Agent 可以先查步骤和权限，按条件处理分支、核对回执或交接给下一岗位。写入和文件下载由操作者独立确认。
+主站、六个工作站和[统一用户管理](doc/identity.md)使用同源单点登录。管理员从头像菜单选择「用户与权限」，或直接进入 [`/iam/`](http://localhost:51891/iam/)，办理职工开户、调岗、停用和强制退出，按岗位及个人配置工作站、业务操作和患者范围。
+
+[院内 Agent](hospital_agent/README.md) 提供两套 MCP 服务。值班服务保留 7 个清单工具和 2 个摘要工具。[HIS 工作流服务](hospital_agent/HIS.md) 覆盖 1,100 个接口，提供 48 条业务流程和 137 个模块入口。Agent 可以先查步骤和权限，按条件处理分支、核对回执或交接给下一岗位。写入和文件下载由操作者独立确认。
 
 AI 平台提供 [80 项能力](doc/ai-capabilities.md)，包括 63 项文本 LLM 任务，以及语音、影像、心电、风险评估、预测优化和本地固定统计。医护人员从现有业务按钮或右下角非模态悬浮助手发起任务，超级管理员统一管理模型、Prompt、知识、来源、权限和用量。参阅[助手操作手册](doc/ai-assistant.md)或[管理中心配置手册](doc/ai-admin-quickstart.md)。
 
@@ -27,9 +29,9 @@ LLM 任务按认证、限流、服务故障和响应格式等原因显示处理�
 | 维度 | 数量 |
 |:----:|:----:|
 | 后端路由模块 | **137** 个权限矩阵模块 |
-| API 接口 | **1,098** 个 RBAC 路由方法（见 [访问矩阵](doc/api-rbac-matrix.md)） |
+| API 接口 | **1,100** 个 RBAC 路由方法（见 [访问矩阵](doc/api-rbac-matrix.md)） |
 | 数据库表定义 | **271** 个 ORM 表定义（含 AI 来源与治理表） |
-| 前端页面 | **134** 个 Vue 页面文件 |
+| 前端页面 | **136** 个 Vue 页面文件 |
 | 用户角色 | **11** 种（含超级管理员、检验技师和挂号员） |
 | AI 能力目录 | **80** 项，其中 **63** 项使用文本 LLM |
 
@@ -279,7 +281,7 @@ LLM 任务按认证、限流、服务故障和响应格式等原因显示处理�
 
 | 目录 | 内容 |
 | --- | --- |
-| [vue3-new-ui](vue3-new-ui/) | 主站、[六个工作站](vue3-new-ui/src/apps/)、共享组件、浏览器测试 |
+| [vue3-new-ui](vue3-new-ui/) | 主站、[用户中心](doc/identity.md)、[六个工作站](vue3-new-ui/src/apps/)、共享组件、浏览器测试 |
 | [fastapi_be](fastapi_be/) | API、AI worker、定时任务、数据库模型与迁移 |
 | [hospital_agent](hospital_agent/) | 院内 Agent、MCP 工具、值班与审计 |
 | [fastapi_benchmark](fastapi_benchmark/) | 独立压测环境和模拟模型服务 |
@@ -351,7 +353,7 @@ python -m app.db_migrate
 python -m uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 ```
 
-启动后访问 http://localhost:8000/docs 查看自动生成的 Swagger 文档。当前迁移头为 `20261229_ai_gate_seed`。升级会补齐[七个 AI 模块的初始化记录](doc/databaseDoc.md#ai-模块初始化)，保留既有版本。
+启动后访问 http://localhost:8000/docs 查看自动生成的 Swagger 文档。当前迁移头为 `20261229_session_precision`。升级会补齐[七个 AI 模块的初始化记录](doc/databaseDoc.md#ai-模块初始化)，保留既有版本。
 
 需要处理 AI 排队任务时，从仓库根目录另开终端，使用相同虚拟环境和数据库配置运行：
 
@@ -458,7 +460,7 @@ python seed_default_accounts.py
 | [架构文档](doc/architecture.md) | 系统架构、技术选型、设计原则 |
 | [前端开发](vue3-new-ui/README.md) | 前端启动、API 配置、业务入口与构建检查 |
 | [需求文档](doc/demandDoc.md) | 功能需求、业务流程、非功能需求 |
-| [API 文档](doc/apiDoc.md) | 核心接口定义；当前 1,098 个 RBAC 路由方法见 [访问矩阵](doc/api-rbac-matrix.md) |
+| [API 文档](doc/apiDoc.md) | 核心接口定义；当前 1,100 个 RBAC 路由方法见 [访问矩阵](doc/api-rbac-matrix.md) |
 | [数据库文档](doc/databaseDoc.md) | 核心表结构说明；当前 271 个 ORM 表定义以模型源码为准 |
 | [权限管理](doc/permission-management.md) | 岗位与用户策略、接口与字段权限、数据范围、停用、审计和会话升级 |
 | [AI 助手操作手册](doc/ai-assistant.md) | 本地试用、岗位示例、快捷键、资料核对、追问与文书复制 |

@@ -150,9 +150,12 @@ class Navigator:
 
     def describe(self, code: str) -> dict:
         entry = OPERATIONS[code]
+        description = entry["description"]
+        if code.startswith("GET /api/healthRecord/"):
+            description = "查询当前登录患者本人资料，需先关联患者档案。"
         return {
             **_brief(code),
-            "description": entry["description"],
+            "description": description,
             "input_schema": input_schema(code),
             "required": required_inputs(code),
             "response_type": entry["response_type"],

@@ -4,7 +4,17 @@ import re
 import unittest
 from unittest.mock import patch
 
-from hoim_agent.catalog import CODES, NAMES, OPERATIONS, host_operations, input_schema, module, needs_review, visible
+from hoim_agent.catalog import (
+    CODES,
+    NAMES,
+    OPERATIONS,
+    host_operations,
+    input_schema,
+    module,
+    needs_review,
+    validate,
+    visible,
+)
 from hoim_agent.gateway import Rejected
 from hoim_agent.navigation import Navigator
 from hoim_agent.transport import route
@@ -76,3 +86,40 @@ class NavigationTests(unittest.TestCase):
         allowed = frozenset({LIST, CREATE, DETAIL, "GET /metrics"})
         grants = frozenset({LIST, "MCP " + LIST, CREATE, "MCP " + DETAIL, "MCP GET /metrics"})
         self.assertEqual(visible(allowed, grants), {LIST, "GET /metrics"})
+
+    def test_patient_scoped_case_queries_require_explicit_scope_or_named_audit(self):
+        for code in ("GET /api/ai/charge-reconciliation/cases", "GET /api/ai/coding-evidence/cases"):
+            schema = input_schema(code)
+            self.assertIn("query", schema["required"])
+            for invalid in ({}, {"patient_id": 3}, {"admission_id": "A1"}, {"audit_only": False}):
+                with self.assertRaises(Rejected):
+                    validate(schema, {"query": invalid})
+            validate(schema, {"query": {"patient_id": 3, "admission_id": "A1"}})
+            validate(schema, {"query": {"audit_only": True}})
+        with self.assertRaises(Rejected):
+            validate(
+                input_schema("GET /api/ai/charge-reconciliation/cases"),
+                {"query": {"audit_only": True, "patient_id": 3}},
+            )
+
+    def test_satisfaction_queries_require_a_complete_date_range_and_cohort(self):
+        schema = input_schema("GET /api/ai/satisfaction-sources/cases")
+        dates = {"date_from": "2026-12-01", "date_to": "2026-12-29"}
+        cohort = {**dates, "scope_kind": "explicit_doctor_cohort"}
+        for invalid in (
+            {},
+            dates,
+            cohort,
+            {**cohort, "doctor_ids": []},
+            {**cohort, "doctor_ids": [1, 1]},
+            {**dates, "scope_kind": "hospital_reviews", "doctor_ids": [1]},
+            {"audit_only": True, **dates},
+        ):
+            with self.assertRaises(Rejected):
+                validate(schema, {"query": invalid})
+        for valid in (
+            {"audit_only": True},
+            {**dates, "scope_kind": "hospital_reviews"},
+            {**cohort, "doctor_ids": [1, 2]},
+        ):
+            validate(schema, {"query": valid})

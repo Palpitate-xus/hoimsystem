@@ -27,6 +27,13 @@ PRIVATE_BODIES = frozenset(
 )
 SELF_INFO = "POST /api/userInfo"
 PROVIDERS = {"POST /api/ai/admin/providers", "PUT /api/ai/admin/providers/{provider_id}"}
+CASE_QUERIES = frozenset(
+    {
+        "GET /api/ai/charge-reconciliation/cases",
+        "GET /api/ai/coding-evidence/cases",
+        "GET /api/ai/satisfaction-sources/cases",
+    }
+)
 ATTACHMENT = r"^[A-Za-z0-9][A-Za-z0-9_.-]{0,79}$"
 
 
@@ -123,11 +130,51 @@ def _standalone(schema: dict) -> dict:
     return result
 
 
+def _case_query(code: str, base: dict) -> dict:
+    """Surface conditional scope requirements enforced inside the FastAPI handlers."""
+    audit = {
+        "type": "object",
+        "properties": {"audit_only": {"const": True}},
+        "required": ["audit_only"],
+        "description": "仅超级管理员按审计目的查看目录",
+    }
+    if code == "GET /api/ai/satisfaction-sources/cases":
+        description = "明确起止日期和评价范围。指定医生时按升序传入不重复的 doctor_ids。"
+        scope = {
+            "required": ["scope_kind", "date_from", "date_to"],
+            "properties": {"date_from": {"type": "string"}, "date_to": {"type": "string"}},
+            "oneOf": [
+                {"properties": {"scope_kind": {"const": "hospital_reviews"}, "doctor_ids": {"maxItems": 0}}},
+                {
+                    "properties": {
+                        "scope_kind": {"const": "explicit_doctor_cohort"},
+                        "doctor_ids": {"minItems": 1, "maxItems": 256, "uniqueItems": True},
+                    },
+                    "required": ["doctor_ids"],
+                },
+            ],
+        }
+        audit["properties"].update({key: {"type": "null"} for key in ("scope_kind", "date_from", "date_to")})
+        audit["properties"]["doctor_ids"] = {"maxItems": 0}
+    else:
+        description = "按同一患者和住院编号核对病例。"
+        scope = {
+            "required": ["patient_id", "admission_id"],
+            "properties": {"patient_id": {"type": "integer"}, "admission_id": {"type": "string", "minLength": 1}},
+        }
+        if code == "GET /api/ai/charge-reconciliation/cases":
+            audit["properties"].update({key: {"type": "null"} for key in ("patient_id", "admission_id")})
+    return {**base, "description": description + " 超级管理员审计目录可显式指定 audit_only。", "anyOf": [audit, scope]}
+
+
 @cache
 def input_schema(code: str) -> dict:
     op = OPERATIONS[code]
     properties = {key: op[key] for key in ("path", "query") if op[key]["properties"]}
     required = [key for key in properties if properties[key]["required"]]
+    if code in CASE_QUERIES:
+        properties["query"] = _case_query(code, op["query"])
+        required.append("query")
     if "Last-Event-ID" in op["headers"]["properties"]:
         properties["last_event_id"] = {"type": "string", "pattern": "^[a-fA-F0-9]{32}$"}
     if op["body"] and code not in PRIVATE_BODIES and code != SELF_INFO:

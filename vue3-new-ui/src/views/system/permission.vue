@@ -246,7 +246,7 @@
           </div>
           <el-checkbox-group
             v-else
-            :model-value="selected"
+            :model-value="displayedPermissions"
             class="permission-list"
             aria-label="接口权限"
             @update:model-value="updateSelection"
@@ -273,7 +273,8 @@
         </template>
       </div>
       <template #footer
-        ><el-button :disabled="policyLoading || saving" @click="reloadPolicy">重新加载</el-button
+        ><el-button :disabled="!canReadPolicy || policyLoading || saving" @click="reloadPolicy"
+          >重新加载</el-button
         ><el-button @click="policyVisible = false">关闭</el-button
         ><el-button
           type="primary"
@@ -369,10 +370,22 @@ const canCall = (code) =>
   store.getters["user/authorization"].permission_codes.includes(code);
 const canReadAudit = computed(() => authorized.value && canCall("GET /api/access/audit"));
 const canReadPolicy = computed(
-  () => authorized.value && canCall("GET /api/access/policies/{kind}/{key}")
+  () =>
+    authorized.value &&
+    canCall("GET /api/access/catalog") &&
+    canCall("GET /api/access/policies/{kind}/{key}")
 );
 const available = computed(() => new Set(policy.value?.available_permissions || []));
-const selectedCodes = computed(() => new Set(selected.value));
+// Keep the custom draft intact when previewing the inherited role or default permissions.
+const displayedPermissions = computed(() => {
+  if (!inherit.value || !policy.value) return selected.value;
+  if (policy.value.allowed_permissions === null) return policy.value.effective_permissions;
+  if (policy.value.kind === "user") return policy.value.available_permissions;
+  return policy.value.available_permissions.filter((code) =>
+    permissionLabels.value.get(code)?.default_roles?.includes(policy.value.role)
+  );
+});
+const selectedCodes = computed(() => new Set(displayedPermissions.value));
 const hasApps = computed(() => permissions.value.some((item) => item.method === "APP"));
 const hasMcp = computed(() => permissions.value.some((item) => item.method === "MCP"));
 const categoryPermissions = computed(() =>
@@ -414,7 +427,10 @@ const pagedPermissions = computed(() =>
   filteredPermissions.value.slice((permissionPage.value - 1) * 40, permissionPage.value * 40)
 );
 const canEdit = computed(
-  () => policy.value?.editable && canCall("PUT /api/access/policies/{kind}/{key}")
+  () =>
+    canReadPolicy.value &&
+    policy.value?.editable &&
+    canCall("PUT /api/access/policies/{kind}/{key}")
 );
 const canSelect = computed(
   () => canEdit.value && !inherit.value && !saving.value && !conflict.value
@@ -455,7 +471,7 @@ async function openPolicy(kind, key) {
     request = ++policyRequest;
   try {
     const { data } = await getAccessPolicy(kind, key);
-    if (serial !== generation || request !== policyRequest || !authorized.value) return;
+    if (serial !== generation || request !== policyRequest || !canReadPolicy.value) return;
     policy.value = data;
     inherit.value = data.allowed_permissions === null;
     updateSelection(data.allowed_permissions ?? data.effective_permissions);
@@ -521,7 +537,13 @@ async function submitPolicy() {
       await ElMessageBox.confirm(`将清空“${target.label}”的业务权限，确认保存？`, "清空权限", {
         type: "warning",
       });
-      if (serial !== generation || request !== policyRequest || target !== policy.value) return;
+      if (
+        serial !== generation ||
+        request !== policyRequest ||
+        target !== policy.value ||
+        !canEdit.value
+      )
+        return;
     }
     await saveAccessPolicy(target.kind, target.key, {
       expected_version: target.version,
@@ -560,7 +582,12 @@ watch([actor, () => props.userId, canReadPolicy], ([current, userId, canRead]) =
     if (props.iam && policyTarget?.[0] === "user") policyVisible.value = false;
     return;
   }
-  if (!/^[1-9][0-9]{0,9}$/.test(String(userId)) || Number(userId) >= 2 ** 31) {
+  if (
+    Array.isArray(userId) ||
+    !/^[1-9][0-9]{0,9}$/.test(String(userId)) ||
+    Number(userId) >= 2 ** 31
+  ) {
+    policyVisible.value = false;
     ElMessage.warning("用户编号无效");
     return;
   }
@@ -591,11 +618,11 @@ watch(
     permissions.value = [];
     audit.value = [];
     auditTotal.value = 0;
-    if (!authorized.value) return;
+    if (!authorized.value || !canCall("GET /api/access/catalog")) return;
     loading.value = true;
     try {
       const { data } = await getAccessCatalog();
-      if (serial !== generation || !authorized.value) return;
+      if (serial !== generation || !authorized.value || !canCall("GET /api/access/catalog")) return;
       actor.value = data.actor;
       roles.value = data.roles;
       permissions.value = data.permissions;

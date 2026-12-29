@@ -71,7 +71,13 @@ function harness(file, decision = "confirm") {
       getters: {
         "user/permissions": ["super_admin"],
         "user/username": "synthetic-admin",
-        "user/authorization": { permission_codes: ["PUT /api/access/policies/{kind}/{key}"] },
+        "user/authorization": {
+          permission_codes: [
+            "GET /api/access/catalog",
+            "GET /api/access/policies/{kind}/{key}",
+            "PUT /api/access/policies/{kind}/{key}",
+          ],
+        },
       },
     }),
     ElMessage: Object.fromEntries(

@@ -284,3 +284,31 @@ test('a user can receive only the workstation grants available through their rol
   await expect.poll(() => state.writes[0]?.allowed_permissions).toEqual(['clinical:0', 'APP outpatient']);
   expect(state.errors).toEqual([]);
 });
+
+test('previewing inherited station access restores the custom draft on return', async ({ page }) => {
+  const state = await open(page);
+  await doctorRole(page);
+  await custom(page);
+  await page.getByRole('radio', { name: '工作站', exact: true }).locator('..').click();
+  const outpatient = page.getByRole('checkbox', { name: '门诊医师工作站' });
+  await outpatient.locator('..').click();
+  await expect(outpatient).toBeChecked();
+  await page.getByRole('radio', { name: '继承默认权限' }).locator('..').click();
+  await expect(outpatient).toBeDisabled();
+  await expect(outpatient).not.toBeChecked();
+  await custom(page);
+  await expect(outpatient).toBeChecked();
+  expect(state.writes).toEqual([]);
+});
+
+test('account activity is summarized by role and opens the original event without an empty policy comparison', async ({ page }) => {
+  const raw = JSON.stringify({ kind: 'account', action: '调整岗位', role_before: 'doctor', role_after: 'nurse' });
+  const state = await open(page, { auditDetail: raw });
+  await page.getByRole('tab', { name: '权限审计' }).click();
+  await expect(page.locator('.audit-summary')).toHaveText('医生 → 护士');
+  await page.getByRole('button', { name: '查看详情' }).click();
+  const detail = page.getByRole('dialog', { name: '权限变更详情' });
+  await expect(detail.getByRole('tab', { name: '配置变化' })).toHaveCount(0);
+  await expect(detail.locator('.audit-raw')).toHaveText(raw);
+  expect(state.errors).toEqual([]);
+});

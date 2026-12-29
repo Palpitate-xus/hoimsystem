@@ -31,9 +31,10 @@ DESCRIPTIONS = {
 # Handlers returning Response/FileResponse/StreamingResponse directly still report
 # application/json in FastAPI's generated OpenAPI document.
 XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-RESPONSE_TYPES = {
-    "GET /metrics": "text/plain",
-    "GET /api/events/stream": "text/event-stream",
+# The MCP host stores files as artifacts even when HTTP serves them inline
+# (avatars, pixel data) or their format is JSON (deidentification releases).
+FILE_RESPONSES = {
+    "POST /api/ai/deidentification/releases/{release_id}/download": "application/json",
     "GET /api/invoice/pdf/{invoice_id}": "application/pdf",
     "GET /api/ai/audio-assets/{asset_id}/content": "audio/*",
     "GET /api/ai/ecg-assets/{asset_id}/content": "application/octet-stream",
@@ -47,6 +48,11 @@ RESPONSE_TYPES = {
     "GET /api/insuranceCatalog/template": XLSX,
     "POST /api/research/export": "text/csv",
     "POST /api/research/export/package": "application/zip",
+}
+RESPONSE_TYPES = {
+    **FILE_RESPONSES,
+    "GET /metrics": "text/plain",
+    "GET /api/events/stream": "text/event-stream",
 }
 
 # These handlers validate dicts inline, so their required fields are absent
@@ -162,6 +168,7 @@ def _operation(key: str, row: dict, spec: dict) -> dict:
         "body_required": bool(request.get("required")),
         "media_type": media_type,
         "response_type": RESPONSE_TYPES.get(key, next(iter(response), "application/json")),
+        "response_attachment": key in FILE_RESPONSES,
         "response_schema": response.get("application/json", {}).get("schema", {}),
     }
 

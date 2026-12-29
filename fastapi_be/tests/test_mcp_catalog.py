@@ -109,6 +109,26 @@ def test_file_fields_and_special_response_formats(catalog):
     assert operations["POST /api/research/export/package"]["response_type"] == "application/zip"
 
 
+def test_downloads_are_distinct_from_inline_json_events_and_metrics(catalog):
+    downloads = {key: op["response_type"] for key, op in catalog["operations"].items() if op["response_attachment"]}
+    assert downloads == {
+        "GET /api/ai/audio-assets/{asset_id}/content": "audio/*",
+        "GET /api/ai/ecg-assets/{asset_id}/content": "application/octet-stream",
+        "GET /api/ai/image-assets/{asset_id}/content": "application/dicom",
+        "GET /api/ai/image-assets/{asset_id}/pixels": "application/octet-stream",
+        "GET /api/backup/download/{filename}": "application/octet-stream",
+        "GET /api/dataImportExport/export/{entity}": XLSX,
+        "GET /api/dataImportExport/template/{entity}": XLSX,
+        "GET /api/insuranceCatalog/template": XLSX,
+        "GET /api/invoice/pdf/{invoice_id}": "application/pdf",
+        "GET /api/uploads/avatars/{filename}": "image/*",
+        "GET /api/uploads/reports/{filename}": "application/octet-stream",
+        "POST /api/ai/deidentification/releases/{release_id}/download": "application/json",
+        "POST /api/research/export": "text/csv",
+        "POST /api/research/export/package": "application/zip",
+    }
+
+
 def test_legacy_dict_hints_and_runtime_validated_models(catalog):
     operations = catalog["operations"]
     reset = operations["POST /api/user/resetPassword"]["body"]

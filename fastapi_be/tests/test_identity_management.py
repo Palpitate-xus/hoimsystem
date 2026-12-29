@@ -197,3 +197,27 @@ async def test_account_deletion_preserves_doctor_records_and_removes_unlinked_po
     assert db_session.get(User, user_id) is None
     assert db_session.get(AccessPolicy, ("user", str(user_id))) is None
     assert [row.action for row in db_session.query(AccessPolicyAudit).order_by(AccessPolicyAudit.id)] == ["创建职工账号", "删除账号"]
+
+
+@pytest.mark.parametrize(
+    ("new_role", "policy"),
+    [("nurse", {"data_scope": "assigned"}), ("super_admin", {"allowed_json": "[]"}), ("super_admin", {"disabled": True})],
+)
+async def test_job_change_rejects_personal_policies_unusable_in_target_role(async_client, seed_data, auth_headers, db_session, new_role, policy):
+    doctor = seed_data["doctor_user"]
+    db_session.add(AccessPolicy(kind="user", subject_key=str(doctor.user_id), **policy))
+    db_session.commit()
+    response = await async_client.post("/api/user/updateRole", headers=auth_headers(seed_data["super_admin_user"].username), json={"user_id": doctor.user_id, "user_role": new_role})
+    assert response.status_code == 409, response.text
+    db_session.refresh(doctor)
+    assert doctor.user_role == "doctor"
+    assert not db_session.query(AccessPolicyAudit).count()
+
+
+async def test_unchanged_role_does_not_force_signout(async_client, admin, seed_data, auth_headers, db_session):
+    nurse = seed_data["nurse_user"]
+    current = auth_headers(nurse.username)
+    result = await async_client.post("/api/user/updateRole", headers=admin, json={"user_id": nurse.user_id, "user_role": nurse.user_role})
+    assert result.status_code == 200
+    assert (await async_client.get("/api/access/me", headers=current)).status_code == 200
+    assert not db_session.query(AccessPolicyAudit).count()

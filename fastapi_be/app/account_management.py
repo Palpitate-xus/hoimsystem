@@ -121,10 +121,12 @@ def _personal_policy(db, target):
 
 
 def _change_role(db, target, new_role, now):
-    if target.user_role == new_role:
-        return
     policy = _personal_policy(db, target)
     if policy:
+        if policy.data_scope == "assigned" and new_role not in {"doctor", "director"}:
+            raise HTTPException(409, "请先在账号权限中调整本人接诊患者范围")
+        if new_role == ROLE_SUPER_ADMIN and (policy.disabled or policy.allowed_json is not None):
+            raise HTTPException(409, "请先启用账号并恢复继承角色权限")
         # Explicit account grants can only carry over if both roles permit them.
         if policy.allowed_json is not None:
             previous = effective_permissions(db, target, fresh=True)
@@ -162,6 +164,8 @@ def change_account(db, actor, user_id, operation, background_tasks, *, new_role=
     now = datetime.datetime.now(datetime.UTC).replace(tzinfo=None)
     before = target.user_role
     if operation == "role":
+        if before == new_role:
+            return {"code": 200, "msg": "success"}
         _change_role(db, target, new_role, now)
     elif operation == "reset_password":
         target.password = hash_password(new_password)

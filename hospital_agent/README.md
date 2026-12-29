@@ -1,9 +1,10 @@
 # 院内 Agent 与 MCP 工具
 
-`hospital_agent/` 是独立的本机进程，复用 HOIM 当前账号的后端权限、患者范围和 AI 审核流程。支持两种用法。
+`hospital_agent/` 提供两个独立的本机 MCP 服务，复用 HOIM 当前账号的后端权限、患者范围和 AI 审核流程。
 
+- [HIS 工作流服务](HIS.md)通过 `hoim_agent.his` 接入 1,098 个接口。可按业务目标查流程、分支和交接条件，逐项确认写入并核对结果。见[工作流提示词](HIS_PROMPT.md)。
 - 本机定时任务可以运行 `hoim_agent.digest` 收集岗位工作单。它通过 MCP 读取状态、统计当前页并列出来源编号，无需模型。
-- 院内 Agent 宿主可以启动 `hoim_agent`，按工作需要发现和调用工具。只读模式提供 7 个工具，另有 2 个可选的摘要工具。
+- 值班服务用 `hoim_agent` 启动，按工作需要发现和调用工具。只读模式提供 7 个工具，另有 2 个可选的摘要工具。
 
 [站点与岗位](../doc/hospital-apps.md#选择工作站) · [配置工具权限](../doc/permission-management.md#临床工作站与院内-agent) · [联调结果](../doc/validation/2026-12-26-mcp.md)
 
@@ -58,7 +59,7 @@ unset HOIM_ACCESS_TOKEN
 
 按 Ctrl+C 或向值班进程发送 SIGTERM 可正常停止并回收子进程。令牌失效、权限版本、数据范围或可用工具变化时，进程丢弃当前轮结果并以非零状态退出。查询和审计失败也会停止。请核对审计日志与授权，使用有效令牌重新启动，重新建立基线。`--limit` 和 `--admissions` 仅用于单次概览。
 
-## 接入 Agent 宿主
+## 值班服务接入 Agent 宿主
 
 采用 [MCP stdio](https://modelcontextprotocol.io/specification/2025-11-25/basic/transports)。宿主启动子进程，使用标准输入输出传输 MCP 消息。依照宿主支持的配置项设置以下内容，工作目录和解释器需改为实际绝对路径。
 
@@ -97,7 +98,7 @@ unset HOIM_ACCESS_TOKEN
 
 ## 管理与排错
 
-在「系统设置 → 权限分配 → 院内 Agent 工具」按岗位或用户收窄授权。工具发现和调用均从 `GET /api/access/me` 重新取得权限，要求同时持有 `MCP <工具名>`、对应的 API 权限和适用的 AI 能力权限。后端再次执行账号及数据范围校验。撤回授权后，即使宿主缓存了列表，执行也会被拒绝。桥接层没有提供任意 HTTP、数据库、开立医嘱、签名、审核或发药工具。HOIM 凭据仍具备原账号权限，部署时应隔离进程和凭据，禁止模型访问宿主命令行及密钥。
+在「系统设置 → 权限分配 → 值班 MCP」按岗位或用户收窄授权。工具发现和调用均从 `GET /api/access/me` 重新取得权限，要求同时持有 `MCP <工具名>`、对应的 API 权限和适用的 AI 能力权限。后端再次执行账号及数据范围校验。撤回授权后，即使宿主缓存了列表，执行也会被拒绝。业务操作通过单独授权的 [HIS 工作流服务](HIS.md)接入。HOIM 凭据仍具备原账号权限，部署时应隔离进程和凭据，禁止模型访问宿主命令行及密钥。
 
 审计在每次发现或调用之前和结束后追加 UTC 时间、请求 ID、工具名及结果码。上游请求使用同一 `x-request-id`。审计文件由当前用户持有，禁止组和其他用户访问，禁止符号链接。审计不可写时拒绝执行或返回数据。
 
@@ -118,8 +119,12 @@ unset HOIM_ACCESS_TOKEN
 .venv/bin/python -m unittest discover -s tests -v
 BACKEND_PYTHON="${BACKEND_PYTHON:-../fastapi_be/venv/bin/python}"
 "$BACKEND_PYTHON" tests/check_his.py
+"$BACKEND_PYTHON" tests/smoke_his.py
+"$BACKEND_PYTHON" tests/benchmark_workflows.py
 "$BACKEND_PYTHON" tests/benchmark_his.py --sessions 3 --samples 100 --cold-starts 5
 ```
+
+`smoke_his.py` 使用临时 SQLite 复核 HIS 工具授权、护士交班单写入、回查和撤权。`benchmark_workflows.py` 测量流程检索和三会话读取。详见[工作流 MCP 用例和结果](../doc/validation/2026-12-29-his-mcp.md)。
 
 `benchmark_his.py` 在独立的临时库中测量进程冷启动、工具发现、在院记录、医嘱串查、拒绝越权和多会话并行读取。每组可设 1 到 100 次采样、2 到 4 个并发会话、1 到 10 次冷启动。快速检查可用 `--sessions 2 --samples 2 --cold-starts 1`。
 

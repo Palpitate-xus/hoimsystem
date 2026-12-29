@@ -1,5 +1,6 @@
 """Check every role against a private browser build and fresh local database."""
 
+import argparse
 import os
 import subprocess
 import sys
@@ -13,6 +14,10 @@ from isolated_his import isolated_his  # noqa: E402
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--identity", action="store_true", help="Run the real multi-tab SSO and IAM workflow")
+    args = parser.parse_args()
+    script = "test-identity.js" if args.identity else "test-pages.js"
     frontend = ROOT / "vue3-new-ui/dist"
     output = Path(
         os.environ.get("PAGE_REPORT", ROOT / ".local-preview/roles")
@@ -24,7 +29,7 @@ def main():
 
         seed_default_accounts()
         subprocess.run(
-            ["node", str(HERE / "test-pages.js")],
+            ["node", str(HERE / script)],
             cwd=ROOT,
             env={
                 **os.environ,

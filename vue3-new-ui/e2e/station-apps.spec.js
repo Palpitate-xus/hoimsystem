@@ -12,6 +12,10 @@ let server, backend;
 test.beforeAll(async () => {
   [server, backend] = await Promise.all([startEmptyProductionServer(), startEmptyBackend()]);
 });
+test.afterEach(async ({ page }) => {
+  // Stop the app's event stream and reconnect timer before Playwright removes API routes.
+  if (!page.isClosed()) await page.goto("about:blank");
+});
 test.afterAll(async () => {
   await Promise.all([server?.close(), backend?.close()]);
   expect(server?.unhandled).toEqual([]);

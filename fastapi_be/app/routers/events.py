@@ -9,7 +9,7 @@ from starlette.responses import StreamingResponse
 
 from app import database
 from app.access_control import current_data_scope, enforce_request_permissions
-from app.dependencies import resolve_access_token
+from app.dependencies import resolve_request_user
 from app.event_bus import can_receive, listen_events, recent_events
 from app.models import Patient
 
@@ -22,7 +22,7 @@ def get_event_identity(
 ) -> tuple[int, str, str]:
     """Authenticate an event stream without holding a request-scoped DB session."""
     with database.SessionLocal() as db:
-        user = resolve_access_token(access_token, db)
+        user = resolve_request_user(request, access_token, db)
         enforce_request_permissions(db, user, request)
         identity = (user.user_id, user.username, user.user_role)
     request.state.auth_identity = identity
@@ -32,7 +32,7 @@ def get_event_identity(
 def _current_event_visibility(request: Request, identity: tuple[int, str, str], event: dict | None = None) -> bool:
     """Recheck authority in a short session that ends before any SSE yield."""
     with database.SessionLocal() as db:
-        user = resolve_access_token(request.headers.get("accesstoken"), db)
+        user = resolve_request_user(request, request.headers.get("accesstoken"), db)
         if (user.user_id, user.username, user.user_role) != identity:
             raise HTTPException(403, "实时通知登录身份已变更")
         enforce_request_permissions(db, user, request)

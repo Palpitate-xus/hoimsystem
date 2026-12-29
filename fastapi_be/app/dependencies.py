@@ -6,6 +6,7 @@ import jwt
 from fastapi import Depends, Header, HTTPException, Request
 from sqlalchemy.orm import Session
 
+from app.browser_session import session_credentials
 from app.config import settings
 from app.database import get_db
 from app.models import User
@@ -71,11 +72,16 @@ def decode_access_token(token: str) -> str | None:
     return payload["sub"] if payload else None
 
 
-def resolve_access_token(access_token: str | None, db: Session) -> User:
+def resolve_request_user(request: Request, token: str | None, db: Session) -> User:
+    credential, marker = session_credentials(request, token)
+    return resolve_access_token(credential, db, browser=marker)
+
+
+def resolve_access_token(access_token: str | None, db: Session, *, browser: str | None = None) -> User:
     if not access_token:
         raise HTTPException(status_code=401, detail="Missing accesstoken")
     payload = _decode_access_payload(access_token)
-    if payload is None:
+    if payload is None or payload.get("browser") != browser:
         raise HTTPException(status_code=401, detail="Invalid or expired accesstoken")
     user = db.query(User).filter(User.user_id == payload["uid"], User.username == payload["sub"], User.auth_subject == payload["sid"]).populate_existing().first()
     if not user:
@@ -98,7 +104,7 @@ def get_current_user(
     access_token: str = Header(None, alias="accesstoken"),
     db: Session = Depends(get_db),
 ) -> User:
-    user = resolve_access_token(access_token, db)
+    user = resolve_request_user(request, access_token, db)
     from app.access_control import enforce_request_permissions
 
     request.state.current_user = user

@@ -2,7 +2,7 @@ import datetime
 from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 
 import jwt
-from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, Request
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, Request, Response
 from fastapi.responses import JSONResponse
 from sqlalchemy import func
 from sqlalchemy.orm import Session
@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 from app import database
 from app.access_control import assert_account_enabled, authorization_snapshot
 from app.account_management import AccountRoute, RevokeSessionsRequest, StaffAccountRequest, change_account, create_staff, directory
+from app.browser_session import SESSION_SECONDS, new_browser_marker, set_session_cookie
 from app.config import settings
 from app.database import get_db
 from app.dependencies import (
@@ -20,7 +21,7 @@ from app.dependencies import (
     get_current_user,
     is_admin,
     require_roles,
-    resolve_access_token,
+    resolve_request_user,
 )
 from app.models import Patient, PrepaidTransaction, User
 from app.schemas import LoginRequest, RegisterRequest, UserInfoRequest
@@ -85,12 +86,11 @@ def _clear_login_failures(key: str, db: Session):
     from app.models import LoginLockout
 
     db.query(LoginLockout).filter(LoginLockout.lock_key == key).delete()
-    db.commit()
 
 
-def create_access_token(username: str, user: User | None = None) -> str:
+def create_access_token(username: str, user: User | None = None, *, browser: str | None = None) -> str:
     issued_at = datetime.datetime.now(datetime.UTC)
-    expire = issued_at + datetime.timedelta(hours=24)
+    expire = issued_at + datetime.timedelta(seconds=SESSION_SECONDS)
     if user is None:
         with database.SessionLocal() as db:
             identity = db.query(User.user_id, User.auth_subject).filter(User.username == username).first()
@@ -100,6 +100,8 @@ def create_access_token(username: str, user: User | None = None) -> str:
             raise ValueError("认证账号与用户名不一致")
         user_id, subject = user.user_id, user.auth_subject
     payload = {"sub": username, "uid": user_id, "sid": subject, "exp": expire, "iat": issued_at.timestamp()}
+    if browser:
+        payload["browser"] = browser
     return jwt.encode(payload, settings.SECRET_KEY, algorithm="HS256")
 
 
@@ -122,12 +124,14 @@ def get_public_key():
 
 
 @router.post("/login")
-def login(req: LoginRequest, request: Request, db: Session = Depends(get_db)):
+def login(req: LoginRequest, request: Request, response: Response, db: Session = Depends(get_db)):
+    marker = new_browser_marker(request)
     key = _login_key(request, req.username)
     if _too_many_login_failures(key, db):
         return JSONResponse(status_code=429, content={"code": 429, "msg": "登录失败次数过多，请5分钟后重试"})
     password = decrypt_transport_password(req.password)
-    user = db.query(User).filter(User.username == req.username).order_by(User.user_id.desc()).first()
+    # Serialize password verification and issuance with account resets and revocations.
+    user = db.query(User).filter(User.username == req.username).order_by(User.user_id.desc()).with_for_update().first()
     if not password or not user or not verify_password(password, user.password):
         _record_login_failure(key, db)
         return {"code": 500, "msg": "账户或密码不正确"}
@@ -135,9 +139,12 @@ def login(req: LoginRequest, request: Request, db: Session = Depends(get_db)):
     _clear_login_failures(key, db)
     if not is_bcrypt_hash(user.password):
         user.password = hash_password(password)
-        db.commit()
-    token = create_access_token(user.username, user=user)
-    return {"code": 200, "msg": "success", "data": {"accesstoken": token}}
+    token = create_access_token(user.username, user=user, browser=marker)
+    db.commit()
+    response.headers["Cache-Control"] = "no-store"
+    if marker:
+        set_session_cookie(request, response, token)
+    return {"code": 200, "msg": "success", "data": {"accesstoken": marker or token}}
 
 
 def parse_date_str(val):
@@ -183,9 +190,8 @@ def register(req: RegisterRequest, db: Session = Depends(get_db)):
 
 
 @router.post("/userInfo")
-def get_user_info(req: UserInfoRequest, db: Session = Depends(get_db)):
-    user = resolve_access_token(req.accesstoken, db)
-    assert_account_enabled(db, user)
+def get_user_info(req: UserInfoRequest, request: Request, db: Session = Depends(get_db)):
+    user = resolve_request_user(request, req.accesstoken, db)
     if user.user_role == "super_admin":
         permissions = ["super_admin", "admin"]
     elif user.user_role == "admin":
@@ -204,10 +210,12 @@ def get_user_info(req: UserInfoRequest, db: Session = Depends(get_db)):
 
 
 @router.post("/logout")
-def logout(db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+def logout(request: Request, response: Response, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
     """登出：吊销该用户当前时间之前的所有 token（服务端可撤销）。"""
     current_user.token_invalid_before = datetime.datetime.now(datetime.UTC).replace(tzinfo=None)
     db.commit()
+    if request.headers.get("accesstoken", "").startswith("web_"):
+        set_session_cookie(request, response, None)
     return {"code": 200, "msg": "success"}
 
 

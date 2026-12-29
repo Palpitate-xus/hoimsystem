@@ -264,6 +264,16 @@
             /></el-form-item>
           </el-form>
           <div class="permission-controls">
+            <el-radio-group
+              v-if="hasMcp"
+              v-model="category"
+              aria-label="权限类型"
+              @change="switchCategory"
+            >
+              <el-radio-button value="business">业务权限</el-radio-button>
+              <el-radio-button value="duty">值班 MCP</el-radio-button>
+              <el-radio-button value="his">HIS MCP</el-radio-button>
+            </el-radio-group>
             <el-select
               v-model="module"
               filterable
@@ -296,15 +306,21 @@
               >取消本页</el-button
             ></div
           >
-          <el-checkbox-group v-model="selected" class="permission-list" aria-label="接口权限">
+          <el-checkbox-group
+            :model-value="selected"
+            class="permission-list"
+            aria-label="接口权限"
+            @update:model-value="updateSelection"
+          >
             <el-checkbox
               v-for="item in pagedPermissions"
               :key="item.code"
               :value="item.code"
-              :disabled="!canSelect || !available.has(item.code)"
+              :disabled="!canSelect || !canGrant(item)"
             >
-              <span>{{ item.label }}</span
-              ><code>{{ item.method }} {{ item.path }}</code>
+              <span>{{ item.label }}</span>
+              <small v-if="available.has(item.code) && !canGrant(item)">未选对应业务权限</small>
+              <code>{{ item.method }} {{ item.path }}</code>
             </el-checkbox>
           </el-checkbox-group>
           <el-pagination
@@ -373,6 +389,7 @@ const roleVisible = ref(false),
   scope = ref("existing"),
   disabled = ref(false),
   conflict = ref(false),
+  category = ref("business"),
   module = ref(""),
   search = ref(""),
   permissionPage = ref(1);
@@ -430,9 +447,20 @@ const accountAllowed = (row, operation) =>
   (operation === "password" || row.user_id !== actor.value?.user_id) &&
   (isSuper.value || manageable(row.user_role));
 const available = computed(() => new Set(policy.value?.available_permissions || []));
+const selectedCodes = computed(() => new Set(selected.value));
+const hasMcp = computed(() => permissions.value.some((item) => item.method === "MCP"));
+const categoryPermissions = computed(() =>
+  permissions.value.filter((item) => {
+    if (item.method !== "MCP") return category.value === "business";
+    return category.value === (Object.hasOwn(item, "api_permission") ? "his" : "duty");
+  })
+);
 const modules = computed(() => [
   ...new Map(
-    permissions.value.map((item) => [item.module, { key: item.module, label: item.module_label }])
+    categoryPermissions.value.map((item) => [
+      item.module,
+      { key: item.module, label: item.module_label },
+    ])
   ).values(),
 ]);
 const scopeOptions = computed(
@@ -443,7 +471,7 @@ const scopeOptions = computed(
 const scopeLabel = (value) =>
   scopeOptions.value.find((item) => item.value === value)?.label || value;
 const filteredPermissions = computed(() => {
-  return permissions.value.filter(
+  return categoryPermissions.value.filter(
     (item) =>
       (!module.value || item.module === module.value) &&
       matchesSearch(search.value, [
@@ -596,6 +624,7 @@ async function openPolicy(kind, key) {
   policy.value = null;
   conflict.value = false;
   selected.value = [];
+  category.value = "business";
   search.value = "";
   permissionPage.value = 1;
   const serial = generation,
@@ -605,7 +634,7 @@ async function openPolicy(kind, key) {
     if (serial !== generation || request !== policyRequest || !authorized.value) return;
     policy.value = data;
     inherit.value = data.allowed_permissions === null;
-    selected.value = [...(data.allowed_permissions ?? data.effective_permissions)];
+    updateSelection(data.allowed_permissions ?? data.effective_permissions);
     scope.value = data.data_scope;
     disabled.value = data.disabled;
     module.value = "";
@@ -618,13 +647,29 @@ async function openPolicy(kind, key) {
 function reloadPolicy() {
   if (policyTarget) openPolicy(...policyTarget);
 }
+function switchCategory() {
+  module.value = "";
+  permissionPage.value = 1;
+}
+function canGrant(item) {
+  return (
+    available.value.has(item.code) &&
+    (!item.api_permission || selectedCodes.value.has(item.api_permission))
+  );
+}
+function updateSelection(codes) {
+  // Removing a source API must also remove its MCP grant on the other tab.
+  const allowed = new Set(codes.filter((code) => available.value.has(code)));
+  selected.value = [...allowed].filter((code) => {
+    const required = permissionLabels.value.get(code)?.api_permission;
+    return !required || allowed.has(required);
+  });
+}
 function selectPage(include) {
-  const codes = pagedPermissions.value
-    .filter((item) => available.value.has(item.code))
-    .map((item) => item.code);
-  selected.value = include
-    ? [...new Set([...selected.value, ...codes])]
-    : selected.value.filter((code) => !codes.includes(code));
+  const codes = pagedPermissions.value.filter(canGrant).map((item) => item.code);
+  updateSelection(
+    include ? [...selected.value, ...codes] : selected.value.filter((code) => !codes.includes(code))
+  );
 }
 async function submitPolicy() {
   if (!canEdit.value || conflict.value || saving.value) return;
@@ -753,6 +798,10 @@ watch(
 .permission-list :deep(.el-checkbox__label) {
   white-space: normal;
   overflow-wrap: anywhere;
+}
+.permission-list small {
+  margin-left: 8px;
+  color: var(--el-text-color-secondary);
 }
 .permission-list code {
   display: block;

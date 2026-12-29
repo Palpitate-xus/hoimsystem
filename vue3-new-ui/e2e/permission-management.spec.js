@@ -7,6 +7,12 @@ test.afterAll(async () => { await harness?.close(); });
 const roleNames = { super_admin: '超级管理员', admin: '管理员', doctor: '医生', director: '科室主任', nurse: '护士', pharmacist: '药师', cashier: '收费员', guide: '导诊员', lab_technician: '检验技师', registrar: '挂号员', patient: '患者' };
 const roles = Object.entries(roleNames).map(([key, label]) => ({ key, label, manageable: !['super_admin', 'admin'].includes(key), scope_options: [{ value: 'existing', label: '现有业务范围' }, { value: 'assigned', label: '本人负责患者' }] }));
 const permissions = Array.from({ length: 95 }, (_, i) => ({ code: `clinical:${i}`, label: `病历接口 ${i}`, module: 'clinical', module_label: '临床病历', method: i % 2 ? 'POST' : 'GET', path: `/clinical/action${i}`, default_roles: ['doctor'], action: i % 2 ? 'write' : 'read' }));
+const mcpGrants = [
+  { code: 'MCP list_admissions', label: '查看在院患者', module: 'hospital_agent', module_label: '院内 Agent 工具', method: 'MCP', path: 'list_admissions' },
+  { code: 'MCP GET /clinical/action0', label: '查看病历', module: 'clinical', module_label: '临床病历', method: 'MCP', path: 'GET /clinical/action0', api_permission: 'clinical:0' },
+  { code: 'MCP POST /clinical/action1', label: '创建病历', module: 'clinical', module_label: '临床病历', method: 'MCP', path: 'POST /clinical/action1', api_permission: 'clinical:1' },
+  { code: 'MCP GET /api/version', label: '查看系统版本', module: 'version', module_label: '系统版本', method: 'MCP', path: 'GET /api/version', api_permission: null },
+];
 const users = [{ user_id: 1, username: 'synthetic-super', user_role: 'super_admin' }, { user_id: 2, username: 'synthetic-doctor', user_role: 'doctor' }, { user_id: 3, username: 'synthetic-other-super', user_role: 'super_admin' }];
 async function open(page, { initialRoles = ['super_admin'], conflict = false, auditDetail = { version: 2 }, auditCount = 1 } = {}) {
   const catalog = auditCount > 1 ? Array.from({ length: 650 }, (_, i) => ({ ...permissions[i % permissions.length], code: `clinical:${i}`, label: `病历接口 ${i}`, method: i % 2 ? 'POST' : 'GET', path: `/clinical/action${i}` })) : permissions;
@@ -18,14 +24,14 @@ async function open(page, { initialRoles = ['super_admin'], conflict = false, au
     const request = route.request(), pathname = new URL(request.url()).pathname;
     state.calls.push({ path: pathname, method: request.method() });
     let data = [];
-    if (pathname === '/api/access/catalog') data = { roles, permissions: catalog, actor: { user_id: 1, role: initialRoles[0] }, catalog_revision: 'synthetic' };
+    if (pathname === '/api/access/catalog') data = { roles, permissions: [...catalog, ...mcpGrants], actor: { user_id: 1, role: initialRoles[0] }, catalog_revision: 'synthetic' };
     else if (pathname === '/api/user/getList') data = users;
     else if (pathname === '/api/user/updateRole') state.accountWrites.push(request.postDataJSON());
     else if (pathname === '/api/access/audit') data = { list: Array.from({ length: auditCount }, (_, i) => ({ id: i + 1, actor: 'synthetic-super', subject: 'role:doctor', action: 'policy_update', created_at: '2026-10-29T12:00:00Z', detail: auditDetail })), total: auditCount };
     else if (pathname.startsWith('/api/access/policies/')) {
       const [, kind, key] = pathname.split('/').slice(-3);
       if (request.method() === 'PUT') { state.writes.push(request.postDataJSON()); if (conflict) return route.fulfill({ status: 409, json: { code: 409, detail: 'synthetic concurrent edit' } }); data = {}; }
-      else { state.policies++; data = { kind, key, label: kind === 'user' ? 'synthetic-doctor' : roleNames[key], role: 'doctor', version: state.policies, allowed_permissions: null, available_permissions: kind === 'user' ? ['clinical:0', 'clinical:1'] : permissions.map(item => item.code), effective_permissions: ['clinical:0'], data_scope: 'existing', effective_data_scope: 'assigned', disabled: false, editable: key !== 'super_admin' }; }
+      else { state.policies++; data = { kind, key, label: kind === 'user' ? 'synthetic-doctor' : roleNames[key], role: 'doctor', version: state.policies, allowed_permissions: null, available_permissions: kind === 'user' ? ['clinical:0', 'clinical:1'] : [...permissions, ...mcpGrants].map(item => item.code), effective_permissions: ['clinical:0'], data_scope: 'existing', effective_data_scope: 'assigned', disabled: false, editable: key !== 'super_admin' }; }
     }
     await route.fulfill({ json: { code: 200, data } });
   });
@@ -46,6 +52,36 @@ test('catalog supplies all 11 roles, protects super admin users and renders one 
   await expect(page.getByText('当前匹配 95 项', { exact: false })).toBeVisible();
   await page.getByRole('textbox', { name: '搜索接口权限', exact: true }).fill('/clinical/action94');
   await expect(page.getByRole('group', { name: '接口权限', exact: true }).getByRole('checkbox')).toHaveCount(1);
+  expect(state.errors).toEqual([]);
+});
+test('HIS MCP grants remain separate from duty tools and follow source API selection', async ({ page }) => {
+  const state = await open(page);
+  await doctorRole(page);
+  await custom(page);
+  const category = name => page.getByRole('radio', { name, exact: true }).locator('..').click();
+  const selectAll = page.getByRole('button', { name: '选中本页', exact: true });
+  const search = page.getByRole('textbox', { name: '搜索接口权限', exact: true });
+  const grants = page.getByRole('group', { name: '接口权限', exact: true });
+  await category('值班 MCP');
+  await expect(grants.getByRole('checkbox')).toHaveCount(1);
+  await expect(grants.getByText('查看在院患者')).toBeVisible();
+  await category('HIS MCP');
+  await expect(grants.getByRole('checkbox')).toHaveCount(3);
+  await expect(grants.getByRole('checkbox', { name: /创建病历/ })).toBeDisabled();
+  await selectAll.click();
+  await expect(grants.getByRole('checkbox', { name: /查看系统版本/ })).toBeChecked();
+  await expect(grants.getByRole('checkbox', { name: /创建病历/ })).not.toBeChecked();
+  await search.fill('/clinical/action0');
+  await expect(grants.getByRole('checkbox')).toHaveCount(1);
+  await expect(grants.getByRole('checkbox', { name: /查看病历/ })).toBeChecked();
+  await category('业务权限');
+  await grants.getByRole('checkbox', { name: /病历接口 0/ }).locator('..').click();
+  await category('HIS MCP');
+  await expect(grants.getByRole('checkbox', { name: /查看病历/ })).toBeDisabled();
+  await expect(grants.getByRole('checkbox', { name: /查看病历/ })).not.toBeChecked();
+  await page.getByRole('button', { name: '保存权限', exact: true }).click();
+  await expect.poll(() => state.writes.length).toBe(1);
+  expect(state.writes[0].allowed_permissions).toEqual(['MCP GET /api/version']);
   expect(state.errors).toEqual([]);
 });
 test('role policy persists explicit API permissions and optimistic version', async ({ page }) => {

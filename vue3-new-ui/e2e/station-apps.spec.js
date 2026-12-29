@@ -6,6 +6,9 @@ const {
 } = require("./fixtures/page-layout-empty.cjs");
 const { expectHealthyState, settledWorkspace } = require("./fixtures/ui-layout-measurements.cjs");
 
+// A controlling worker can bypass these tests' page.route API fixtures in WebKit.
+test.use({ serviceWorkers: "block" });
+
 test.describe.configure({ mode: "default" });
 test.setTimeout(120000);
 let server, backend;

@@ -3,6 +3,9 @@ const { leafRoutes, startEmptyBackend, setupEmptyPage, startEmptyProductionServe
 const { settledWorkspace, toolbarGeometry, expectAlignedToolbars, formGeometry, expectHealthyState } = require('./fixtures/ui-layout-measurements.cjs');
 const { selectManagementTab } = require('./fixtures/ai-management-navigation.cjs');
 
+// A controlling worker can bypass these tests' page.route API fixtures in WebKit.
+test.use({ serviceWorkers: 'block' });
+
 const routes = new Map(leafRoutes().map(route => [route.name, route]));
 let server, backend;
 test.beforeAll(async () => {

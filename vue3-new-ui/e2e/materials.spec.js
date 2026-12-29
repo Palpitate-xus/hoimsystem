@@ -1,6 +1,9 @@
 const { test, expect } = require("@playwright/test");
 const { startDashboardProductionServer, setupDashboard } = require("./fixtures/dashboard-cockpit.cjs");
 
+// A controlling worker can bypass these tests' page.route API fixtures in WebKit.
+test.use({ serviceWorkers: "block" });
+
 let server;
 test.beforeAll(async () => {
   server = await startDashboardProductionServer();
@@ -48,7 +51,8 @@ for (const [name, value] of [
   ["prefers-contrast", "more"],
   ["forced-colors", "active"],
 ]) {
-  test(name + " 使用实色并在偏好恢复后切回轻透", async ({ page }) => {
+  test(name + " 使用实色并在偏好恢复后切回轻透", async ({ page, browserName }) => {
+    test.skip(browserName !== "chromium", "此用例使用 Chromium DevTools 协议模拟系统偏好");
     await cockpit(page);
     const cdp = await page.context().newCDPSession(page);
     await cdp.send("Emulation.setEmulatedMedia", { features: [{ name, value }] });
@@ -76,7 +80,7 @@ test("减少动态效果下切换菜单无需等待动画", async ({ page }) => 
 });
 
 test("小屏触控工具和账号菜单保留各自点击区域", async ({ browser }) => {
-  const context = await browser.newContext({ hasTouch: true });
+  const context = await browser.newContext({ hasTouch: true, serviceWorkers: "block" });
   try {
     const page = await context.newPage();
     await cockpit(page, 320);

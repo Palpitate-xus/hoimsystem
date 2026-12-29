@@ -11,7 +11,14 @@ async function combo(page,label,labels){const c=page.getByRole('combobox',{name:
 async function inspect(page,kind='lessons'){await page.getByRole('button',{name:kind==='lessons'?'读取课程技术目录':'读取独立审核目录',exact:true}).click();await page.getByRole('button',{name:'核对当前技术头',exact:true}).click();return page.getByRole('dialog',{name:'培训来源当前技术头与受控原件',exact:true});}
 async function expand(page,kind='lessons'){const d=await inspect(page,kind);await d.getByRole('button',{name:'显式核对完整课程和全部参考',exact:true}).click();await expect(d.getByRole('article',{name:'受控完整课程原件',exact:true})).toBeVisible();return d;}
 test('ordinary never reads governance metadata or answers even if component is directly mounted',async({page})=>{const s=await setup(page,{role:'doctor'});await expect(page.getByText('当前身份或会话不可读取来源治理。',{exact:true})).toBeVisible();expect(s.seen).toEqual([]);});
-test('Super technical directory does not prefetch any answer/whole reference part',async({page})=>{const s=await setup(page);await inspect(page);expect(s.seen.map(x=>x.path)).toEqual([B+'/lessons',B+'/lessons/'+F.lesson.lesson_id]);await expect(page.locator('body')).not.toContainText('PRIVATE_REVIEWED_RATIONALE_SENTINEL');expect(s.unknown).toEqual([]);});
+test('Super technical directory does not prefetch any answer/whole reference part', async ({ page }) => {
+  const state = await setup(page);
+  const dialog = await inspect(page);
+  await expect(dialog.getByRole('button', { name: '显式核对完整课程和全部参考', exact: true })).toBeEnabled();
+  expect(state.seen.map(request => request.path)).toEqual([B + '/lessons', B + '/lessons/' + F.lesson.lesson_id]);
+  await expect(page.locator('body')).not.toContainText('PRIVATE_REVIEWED_RATIONALE_SENTINEL');
+  expect(state.unknown).toEqual([]);
+});
 test('explicit full source verifies all private/public/reference bytes then may request independent review',async({page})=>{const s=await setup(page);const d=await expand(page);await expect(d).toContainText('PRIVATE_REVIEWED_RATIONALE_SENTINEL');await expect(d.getByRole('button',{name:'以独立账户核查本完整课程',exact:true})).toBeEnabled();expect(s.seen.filter(x=>x.path.includes('/parts/'))).toHaveLength(3);expect(s.unknown).toEqual([]);});
 for(const rawScenario of [true,false]){
 test(rawScenario?'original UTF-8 file import preserves the complete source and verifies the independent receipt':'textarea normalizes CRLF and a receipt for different bytes is rejected',async({page})=>{const s=await setup(page);s.rawScenario=rawScenario;const body=JSON.parse(F.find('POST',B+'/lessons').request_body),ids=body.questions.flatMap(q=>[q.question_id,...q.options.map(o=>o.option_id)]);await page.evaluate(ids=>{const next=[...ids],native=crypto.randomUUID.bind(crypto);crypto.randomUUID=()=>next.shift()||native();},ids);await page.getByRole('button',{name:'登记明确合成课程',exact:true}).click();const d=page.getByRole('dialog',{name:'明确培训课程登记与治理',exact:true});await d.getByRole('textbox',{name:'明确课程版本',exact:true}).fill(body.version_label);await d.getByRole('textbox',{name:'课程标题',exact:true}).fill(body.title);const scenario=d.getByRole('textbox',{name:'完整合成情景',exact:true});

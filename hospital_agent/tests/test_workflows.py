@@ -56,6 +56,15 @@ class WorkflowTests(unittest.TestCase):
             ],
             "procurement": ["purchase/create", "purchase/approve", "purchase/storage"],
             "clinical_ai": ["ai/context", "ai/runs", "ai/runs/{run_id}/feedback"],
+            "archive_loan": [
+                "medicalRecordArchive/borrow",
+                "medicalRecordArchive/borrowApprove",
+                "medicalRecordArchive/return",
+            ],
+            "quality_rca": ["rca/create", "rca/advance"],
+            "hqms": ["hqms/create", "hqms/batchImport", "hqms/submit"],
+            "ai_image": ["ai/image-assets", "ai/context", "ai/runs"],
+            "ai_knowledge": ["ai/admin/knowledge", "ai/admin/knowledge/{document_id}/review"],
             "ai_prompt": ["ai/admin/prompts/{key}", "ai/admin/prompts/{key}/activate"],
         }
         for key, actions in sequences.items():
@@ -71,6 +80,9 @@ class WorkflowTests(unittest.TestCase):
             "emar": ["emar/administer"],
             "station_handoff": ["station/task/create", "station/task/transition"],
             "discharge": ["discharge/doDischarge"],
+            "hqms": ["hqms/create", "hqms/batchImport", "hqms/submit"],
+            "schedule_change": ["scheduleChange/approve", "scheduleChange/reject"],
+            "quality_rca": ["rca/advance"],
             "integration": ["integration/outbox/{event_id}/retry"],
         }
         for key, actions in branches.items():
@@ -101,3 +113,53 @@ class WorkflowTests(unittest.TestCase):
             self.assertEqual(step["code"], "POST /api/station/context")
         self.assertIn("version", steps[index]["requires"])
         self.assertIn("actions", steps[index]["requires"])
+
+    def test_ai_source_reviews_require_a_current_eligible_record_before_submitting(self):
+        sources = {
+            "ai_charge": "charge-reconciliation/cases/{identifier}",
+            "ai_inventory": "inventory-scenarios/{scenario_id}",
+            "ai_roster": "roster-plans/{plan_id}",
+        }
+        for key, source in sources.items():
+            with self.subTest(key=key):
+                steps = WORKFLOWS[key]["steps"]
+                operations = codes(key)
+                review = operations.index(f"POST /api/ai/{source}/review")
+                run = operations.index("POST /api/ai/runs")
+                self.assertIn("can_review", steps[review]["when"])
+                self.assertEqual(operations[review - 1], f"GET /api/ai/{source}")
+                self.assertEqual(operations[review + 1], f"GET /api/ai/{source}")
+                self.assertIn("eligible", steps[review + 1]["check"])
+                self.assertLess(review + 1, run)
+                self.assertIn("when", steps[run])
+                self.assertNotIn("POST /api/purchase/create", operations)
+                self.assertNotIn("POST /api/scheduleChange/approve", operations)
+                self.assertNotIn("POST /api/chargeManagement/refund", operations)
+
+    def test_dedicated_ai_tasks_read_the_same_task_before_accessing_parts(self):
+        for key, prefix in (("ai_training", "clinical-training"), ("ai_operations", "operations-support")):
+            with self.subTest(key=key):
+                base = f"/api/ai/{prefix}"
+                operations = codes(key)
+                self.assertEqual(operations[0], f"GET {base}/task-descriptor")
+                submit = operations.index(f"POST {base}/tasks")
+                self.assertEqual(operations[submit + 1], f"GET {base}/tasks/{{run_id}}")
+                self.assertEqual(operations[submit + 2], f"GET {base}/tasks/{{run_id}}/parts/{{part_name}}")
+                self.assertIn("available", WORKFLOWS[key]["steps"][submit + 2]["when"])
+
+    def test_grant_creation_and_revocation_are_distinct_choices(self):
+        steps = WORKFLOWS["ai_grants"]["steps"]
+        create = codes("ai_grants").index("POST /api/ai/admin/grants")
+        revoke = codes("ai_grants").index("DELETE /api/ai/admin/grants/{grant_id}")
+        self.assertNotEqual(steps[create]["when"], steps[revoke]["when"])
+        self.assertEqual(steps[-1]["code"], "GET /api/ai/admin/grants")
+
+    def test_equipment_return_to_service_is_separate_from_work_order_completion(self):
+        steps = WORKFLOWS["equipment_service"]["steps"]
+        operations = codes("equipment_service")
+        completion = operations.index("POST /api/equipment/maintenance/status")
+        inspection = operations.index("POST /api/equipment/inspection/create")
+        self.assertLess(completion, inspection)
+        self.assertEqual(steps[-1]["code"], "POST /api/equipment/status")
+        self.assertIn("when", steps[-1])
+        self.assertIn("pass_flag", steps[inspection]["requires"])

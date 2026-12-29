@@ -2,7 +2,7 @@
 
 [接入手册](HIS.md) · [工具目录 CSV](OPERATIONS.csv) · [权限管理](../doc/permission-management.md) · [流程定义](hoim_agent/workflows.py)
 
-共 47 条流程、272 步。将流程标识传给 `his_guide`，查看本次登录账号的可用操作和交接安排。调用 `his_call` 时传入流程标识、步骤号和操作。条件列为空的步骤按顺序核对，条件列有值时先判断是否适用。
+共 48 条流程、277 步。将流程标识传给 `his_guide`，查看本次登录账号的可用操作和交接安排。调用 `his_call` 时传入流程标识、步骤号和操作。条件列为空的步骤按顺序核对，条件列有值时先判断是否适用。
 
 | 流程 | 标识 | 步骤数 |
 | --- | --- | ---: |
@@ -33,6 +33,7 @@
 | [急诊分诊与绿色通道](#emergency) | `emergency` | 7 |
 | [药品采购与入库](#procurement) | `procurement` | 7 |
 | [患者 AI 辅助与人工复核](#clinical_ai) | `clinical_ai` | 7 |
+| [职工账号管理](#staff_account) | `staff_account` | 5 |
 | [角色与用户授权](#permissions) | `permissions` | 5 |
 | [运营指标核对](#operations) | `operations` | 4 |
 | [收费日结核对](#reconciliation) | `reconciliation` | 4 |
@@ -388,9 +389,21 @@
 | 6 | 读取执行状态和结果<br>`GET /api/ai/runs/{run_id}` | 使用同一个 run_id |  | 排队中限次间隔查询，失败时保留原因，成功后由专业人员对照来源复核 |  |
 | 7 | 记录复核意见<br>`POST /api/ai/runs/{run_id}/feedback` | 复核人核实任务结果并提供本人意见 | 任务允许反馈且复核人要求记录 | 核对反馈回执，后续业务操作另行确认 | 需要 |
 
+## staff_account
+
+**职工账号管理**　按批准的岗位创建职工账号或强制退出已有账号，复核权限和审计记录。
+
+| 步骤 | 操作 | 前置条件 | 分支条件 | 结果核对 | 确认 |
+| ---: | --- | --- | --- | --- | --- |
+| 1 | 核对账号<br>`GET /api/user/getList` | 管理员明确账号和处理事项，keyword 填账号，include_status 设为 true |  | 按完整用户名核对编号、岗位和状态，已有同名账号时停止创建 |  |
+| 2 | 开通职工账号<br>`POST /api/user/create` | 由宿主私密绑定账号、初始密码和岗位，管理员确认新职工身份和岗位 | 新职工入职且已核准开户 | 保留返回的 user_id，结果不明时先查账号，避免重复提交 | 需要 |
+| 3 | 强制退出<br>`POST /api/user/revokeSessions` | 管理员确认目标 user_id 及该账号所有终端将退出 | 管理员要求撤销已有职工的全部会话 | 确认撤销成功，若需持续停用则转入角色与用户授权流程 | 需要 |
+| 4 | 检查账号权限<br>`GET /api/access/policies/{kind}/{key}` | kind 用 user，key 用已核对的 user_id |  | 核对生效的工作站、业务操作和数据范围，需要调整时走角色与用户授权流程 |  |
+| 5 | 复核办理记录<br>`GET /api/access/audit` | 按目标 user_id 和操作时间核对 |  | 确认操作人、账号及办理事项 |  |
+
 ## permissions
 
-**角色与用户授权**　按业务接口和 MCP 调用权限的依赖关系更新策略并核对审计记录。
+**角色与用户授权**　按工作站、业务接口和 MCP 调用权限的依赖关系更新策略并核对审计记录。
 
 | 步骤 | 操作 | 前置条件 | 分支条件 | 结果核对 | 确认 |
 | ---: | --- | --- | --- | --- | --- |

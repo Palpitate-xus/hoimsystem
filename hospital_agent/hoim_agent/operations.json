@@ -26282,6 +26282,22 @@
       "query": {
         "additionalProperties": false,
         "properties": {
+          "enabled": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Enabled"
+          },
+          "include_status": {
+            "default": false,
+            "title": "Include Status",
+            "type": "boolean"
+          },
           "keyword": {
             "default": "",
             "maxLength": 128,
@@ -51088,6 +51104,43 @@
       "response_type": "application/json",
       "title": "查看报表：附件上传"
     },
+    "POST /api/user/create": {
+      "auth": [
+        "admin",
+        "super_admin"
+      ],
+      "body": {
+        "$ref": "#/components/schemas/StaffAccountRequest"
+      },
+      "body_required": true,
+      "description": "创建职工账号",
+      "function": "create_staff_account",
+      "headers": {
+        "additionalProperties": false,
+        "properties": {},
+        "required": [],
+        "type": "object"
+      },
+      "media_type": "application/json",
+      "module": "user.py",
+      "module_label": "账号",
+      "path": {
+        "additionalProperties": false,
+        "properties": {},
+        "required": [],
+        "type": "object"
+      },
+      "query": {
+        "additionalProperties": false,
+        "properties": {},
+        "required": [],
+        "type": "object"
+      },
+      "response_attachment": false,
+      "response_schema": {},
+      "response_type": "application/json",
+      "title": "创建职工账号"
+    },
     "POST /api/user/delete": {
       "auth": "ANY",
       "body": {
@@ -51181,6 +51234,43 @@
       "response_schema": {},
       "response_type": "application/json",
       "title": "重置密码：用户账号"
+    },
+    "POST /api/user/revokeSessions": {
+      "auth": [
+        "admin",
+        "super_admin"
+      ],
+      "body": {
+        "$ref": "#/components/schemas/RevokeSessionsRequest"
+      },
+      "body_required": true,
+      "description": "强制账号退出全部会话",
+      "function": "revoke_user_sessions",
+      "headers": {
+        "additionalProperties": false,
+        "properties": {},
+        "required": [],
+        "type": "object"
+      },
+      "media_type": "application/json",
+      "module": "user.py",
+      "module_label": "账号",
+      "path": {
+        "additionalProperties": false,
+        "properties": {},
+        "required": [],
+        "type": "object"
+      },
+      "query": {
+        "additionalProperties": false,
+        "properties": {},
+        "required": [],
+        "type": "object"
+      },
+      "response_attachment": false,
+      "response_schema": {},
+      "response_type": "application/json",
+      "title": "强制账号退出全部会话"
     },
     "POST /api/user/updateRole": {
       "auth": "ANY",
@@ -67521,6 +67611,22 @@
       "title": "Revoke",
       "type": "object"
     },
+    "RevokeSessionsRequest": {
+      "additionalProperties": false,
+      "properties": {
+        "user_id": {
+          "exclusiveMaximum": 2147483648.0,
+          "exclusiveMinimum": 0.0,
+          "title": "User Id",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "user_id"
+      ],
+      "title": "RevokeSessionsRequest",
+      "type": "object"
+    },
     "RiskProfileReference": {
       "additionalProperties": false,
       "properties": {
@@ -68970,6 +69076,35 @@
         "reason"
       ],
       "title": "SpecialDrugRegisterCreateRequest",
+      "type": "object"
+    },
+    "StaffAccountRequest": {
+      "additionalProperties": false,
+      "properties": {
+        "password": {
+          "format": "password",
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Password",
+          "type": "string",
+          "writeOnly": true
+        },
+        "user_role": {
+          "title": "User Role",
+          "type": "string"
+        },
+        "username": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{2,19}$",
+          "title": "Username",
+          "type": "string"
+        }
+      },
+      "required": [
+        "username",
+        "password",
+        "user_role"
+      ],
+      "title": "StaffAccountRequest",
       "type": "object"
     },
     "StaffDeclaration": {

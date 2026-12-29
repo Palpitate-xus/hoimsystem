@@ -973,9 +973,45 @@ WORKFLOWS: dict[str, Workflow] = {
             when="任务允许反馈且复核人要求记录",
         ),
     ),
+    "staff_account": _workflow(
+        "职工账号管理",
+        "按批准的岗位创建职工账号或强制退出已有账号，复核权限和审计记录。",
+        _step(
+            "GET /api/user/getList",
+            "核对账号",
+            "管理员明确账号和处理事项，keyword 填账号，include_status 设为 true",
+            "按完整用户名核对编号、岗位和状态，已有同名账号时停止创建",
+        ),
+        _step(
+            "POST /api/user/create",
+            "开通职工账号",
+            "由宿主私密绑定账号、初始密码和岗位，管理员确认新职工身份和岗位",
+            "保留返回的 user_id，结果不明时先查账号，避免重复提交",
+            when="新职工入职且已核准开户",
+        ),
+        _step(
+            "POST /api/user/revokeSessions",
+            "强制退出",
+            "管理员确认目标 user_id 及该账号所有终端将退出",
+            "确认撤销成功，若需持续停用则转入角色与用户授权流程",
+            when="管理员要求撤销已有职工的全部会话",
+        ),
+        _step(
+            "GET /api/access/policies/{kind}/{key}",
+            "检查账号权限",
+            "kind 用 user，key 用已核对的 user_id",
+            "核对生效的工作站、业务操作和数据范围，需要调整时走角色与用户授权流程",
+        ),
+        _step(
+            "GET /api/access/audit",
+            "复核办理记录",
+            "按目标 user_id 和操作时间核对",
+            "确认操作人、账号及办理事项",
+        ),
+    ),
     "permissions": _workflow(
         "角色与用户授权",
-        "按业务接口和 MCP 调用权限的依赖关系更新策略并核对审计记录。",
+        "按工作站、业务接口和 MCP 调用权限的依赖关系更新策略并核对审计记录。",
         _step(
             "GET /api/access/catalog", "查权限目录", "管理员明确变更对象和业务范围", "核对角色、权限标识及业务接口依赖"
         ),

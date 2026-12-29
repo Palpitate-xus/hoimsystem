@@ -4,6 +4,7 @@ import json
 import unittest
 from pathlib import Path
 
+from hoim_agent.catalog import PRIVATE_BODIES
 from hoim_agent.workflows import WORKFLOWS
 
 
@@ -12,6 +13,15 @@ def codes(workflow: str) -> list[str]:
 
 
 class WorkflowTests(unittest.TestCase):
+    def test_staff_provisioning_and_revocation_require_distinct_decisions(self):
+        steps = WORKFLOWS["staff_account"]["steps"]
+        self.assertEqual(steps[0]["code"], "GET /api/user/getList")
+        self.assertIn("POST /api/user/create", PRIVATE_BODIES)
+        self.assertEqual([step["code"] for step in steps if "when" in step], [
+            "POST /api/user/create", "POST /api/user/revokeSessions",
+        ])
+        self.assertEqual(steps[-1]["code"], "GET /api/access/audit")
+
     def test_each_step_has_a_backend_route_and_explicit_checks(self):
         matrix = Path(__file__).resolve().parents[2] / "fastapi_be/rbac_matrix.json"
         routes = {f"{row['method']} {row['path']}" for row in json.loads(matrix.read_text(encoding="utf-8"))}

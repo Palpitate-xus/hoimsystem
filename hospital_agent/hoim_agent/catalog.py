@@ -19,6 +19,7 @@ PRIVATE_BODIES = frozenset(
     {
         "POST /api/login",
         "POST /api/register",
+        "POST /api/user/create",
         "POST /api/user/resetPassword",
         "POST /api/doctorManagement/register",
     }

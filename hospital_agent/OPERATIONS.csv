@@ -946,10 +946,10 @@ ICD-10诊断编码,module:icd10,修改：ICD-10诊断编码,PUT /api/icd10/opera
 绩效统计,module:performance,新增：绩效统计,POST /api/performance/create,his_post_performance_create,是,body,,application/json,否,,MCP POST /api/performance/create
 绩效统计,module:performance,提交：绩效统计,POST /api/performance/submit,his_post_performance_submit,是,body,,application/json,否,,MCP POST /api/performance/submit
 绩效统计,module:performance,修改：绩效统计,POST /api/performance/update,his_post_performance_update,是,body,,application/json,否,,MCP POST /api/performance/update
-权限管理,module:permission_management,查看审计记录,GET /api/access/audit,his_get_access_audit,否,,,application/json,否,permissions #5,MCP GET /api/access/audit
+权限管理,module:permission_management,查看审计记录,GET /api/access/audit,his_get_access_audit,否,,,application/json,否,staff_account #5、permissions #5,MCP GET /api/access/audit
 权限管理,module:permission_management,查看权限目录,GET /api/access/catalog,his_get_access_catalog,否,,,application/json,否,permissions #1,MCP GET /api/access/catalog
 权限管理,module:permission_management,查看本人权限,GET /api/access/me,his_get_access_me,否,,,application/json,否,,MCP GET /api/access/me
-权限管理,module:permission_management,查看权限策略详情,GET /api/access/policies/{kind}/{key},his_get_access_policies_kind_key,否,path.kind、path.key,,application/json,否,permissions #2、permissions #4,MCP GET /api/access/policies/{kind}/{key}
+权限管理,module:permission_management,查看权限策略详情,GET /api/access/policies/{kind}/{key},his_get_access_policies_kind_key,否,path.kind、path.key,,application/json,否,staff_account #4、permissions #2、permissions #4,MCP GET /api/access/policies/{kind}/{key}
 权限管理,module:permission_management,修改：权限策略,PUT /api/access/policies/{kind}/{key},his_put_access_policies_kind_key,是,path.kind、path.key、body.expected_version,,application/json,否,permissions #3,MCP PUT /api/access/policies/{kind}/{key}
 药房,module:pharmacy,查看：药房,GET /api/pharmacy/batch/ledger,his_get_pharmacy_batch_ledger,否,,,application/json,否,procurement #7,MCP GET /api/pharmacy/batch/ledger
 药房,module:pharmacy,查看列表：药房,GET /api/pharmacy/batch/list,his_get_pharmacy_batch_list,否,,,application/json,否,,MCP GET /api/pharmacy/batch/list
@@ -1074,7 +1074,7 @@ ICD-10诊断编码,module:icd10,修改：ICD-10诊断编码,PUT /api/icd10/opera
 账号,module:user,查看：预交金,GET /api/prepaid/getBalance,his_get_prepaid_get_balance,否,query.identity,,application/json,否,,MCP GET /api/prepaid/getBalance
 账号,module:user,查看：预交金,GET /api/prepaid/getTransactions,his_get_prepaid_get_transactions,否,query.identity,,application/json,否,,MCP GET /api/prepaid/getTransactions
 账号,module:user,获取登录公钥,GET /api/publicKey,his_get_public_key,否,,,application/json,否,,MCP GET /api/publicKey
-账号,module:user,查看列表：用户账号,GET /api/user/getList,his_get_user_get_list,否,,,application/json,否,,MCP GET /api/user/getList
+账号,module:user,查看列表：用户账号,GET /api/user/getList,his_get_user_get_list,否,,,application/json,否,staff_account #1,MCP GET /api/user/getList
 账号,module:user,登录账号,POST /api/login,his_post_login,是,,账号请求体,application/json,否,,MCP POST /api/login
 账号,module:user,退出登录,POST /api/logout,his_post_logout,是,,,application/json,否,,MCP POST /api/logout
 账号,module:user,扣款：预交金,POST /api/prepaid/deduct,his_post_prepaid_deduct,是,body,,application/json,否,,MCP POST /api/prepaid/deduct
@@ -1082,8 +1082,10 @@ ICD-10诊断编码,module:icd10,修改：ICD-10诊断编码,PUT /api/icd10/opera
 账号,module:user,退费：预交金,POST /api/prepaid/refund,his_post_prepaid_refund,是,body,,application/json,否,,MCP POST /api/prepaid/refund
 账号,module:user,注册账号,POST /api/register,his_post_register,是,,账号请求体,application/json,否,,MCP POST /api/register
 账号,module:user,测试账号接口,POST /api/test,his_post_test,是,,,application/json,否,,MCP POST /api/test
+账号,module:user,创建职工账号,POST /api/user/create,his_post_user_create,是,,账号请求体,application/json,否,staff_account #2,MCP POST /api/user/create
 账号,module:user,删除：用户账号,POST /api/user/delete,his_post_user_delete,是,body.user_id,,application/json,否,,MCP POST /api/user/delete
 账号,module:user,重置密码：用户账号,POST /api/user/resetPassword,his_post_user_reset_password,是,,账号请求体,application/json,否,,MCP POST /api/user/resetPassword
+账号,module:user,强制账号退出全部会话,POST /api/user/revokeSessions,his_post_user_revoke_sessions,是,body.user_id,,application/json,否,staff_account #3,MCP POST /api/user/revokeSessions
 账号,module:user,修改角色：用户账号,POST /api/user/updateRole,his_post_user_update_role,是,body.user_id、body.user_role,,application/json,否,,MCP POST /api/user/updateRole
 账号,module:user,查看登录账号资料,POST /api/userInfo,his_post_user_info,是,,当前账号会话,application/json,否,,MCP POST /api/userInfo
 系统版本,module:version,查看系统版本,GET /api/version,his_get_version,否,,,application/json,否,,MCP GET /api/version

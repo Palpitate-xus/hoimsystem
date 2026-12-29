@@ -1,9 +1,9 @@
 {
   "schema_version": "global_ai_usage_actual_packets_v1",
   "scope": "Seven exact positive actual Main/JWT usage HTTP responses and original role-denial status controls from whole16-case API/current-read suite; one separate actual78 local worker/service aggregate, explicitly not HTTP. Synthetic controlled data only. No result/Source content certification.",
-  "backend_capture_head": "93b5f424ad2eeee47488cca97a8d0bf4b49576bd",
-  "backend_source_freeze_sha256": "f87e6967e42caa9a735c8c1fc23a13b3093665e25a9ef9dbb4d9e27111d54113",
-  "capture_sha256": "42f3f6a4e10156b7a43a7d140dca8e8f159821d5c0ebd7c178129ec36e623dab",
+  "backend_capture_head": "a102dd537229d080fac02cbfb2ae6ad4e8748e7c",
+  "backend_source_freeze_sha256": "5bc1016caac36626fe8b751026471a38835a02c38b3283b0d431eccd2bdae675",
+  "capture_sha256": "3cf9e7c5b642eed3d9ee6ce4f62d5e55876b0df5e8fe99bfef925f7ae61492a5",
   "backend_bindings": {
     "fastapi_be/app/routers/ai_admin.py": "c3a23a5ba39dceeff60a7e2c0a536e2ef67f4010bd976083a885adf4d8496a1b",
     "fastapi_be/app/ai/admin_read_snapshot.py": "6b46463d6ccfa2cea4c635bdf05cfe39289f02c03a65b9e35c1310e533a34e62",
@@ -11,7 +11,7 @@
     "fastapi_be/app/ai/admin_usage_summary.py": "a5447fd08ec8eefb62b316db24fb9ec6f090dc5f918c7ad2d400e0163abae503",
     "fastapi_be/app/ai/models.py": "590f786f02ab6744b9bb9678d0246aded840edff5ecc73b3f49e2c35abbe1467",
     "fastapi_be/app/ai/native_task_routing.py": "b3f3558d3ecff503b856020f062e9fef9de7755431249dbbf2d6334a8109ed02",
-    "fastapi_be/app/dependencies.py": "f9a999076c7fd2b8c97d4c3c6e02fb794f37668d2aceed4ad9b51b36b8740ebc",
+    "fastapi_be/app/dependencies.py": "27b2284a87cbb2ecc1f71622a7d51bba7293207666faf60fe725b0e43d797783",
     "fastapi_be/tests/test_ai_admin_usage_main.py": "e069e7e1d8902482880b5a944f443335255624ad34171f1bfe4d5dd0c0b30648",
     "fastapi_be/tests/ai_admin_usage_assertions.py": "694482b2e9b3373ba442aef47ab1cb1af00f2ffde9ee772da58054c56d96feeb"
   },
@@ -461,7 +461,7 @@
             "local_calculation_attempted_count": 1,
             "local_calculation_unattempted_count": 0,
             "local_calculation_unknown_count": 0,
-            "local_calculation_ms_known_sum": 10,
+            "local_calculation_ms_known_sum": 7,
             "local_calculation_ms_known_count": 1
           }
         ]

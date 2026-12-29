@@ -11,6 +11,7 @@ from app.access_control import base_permissions
 from app.access_models import AccessPolicy, AccessPolicyAudit
 from app.models import User
 from app.security import is_bcrypt_hash, verify_password
+from tests.test_browser_session import sign_in
 
 pytestmark = pytest.mark.asyncio
 PASSWORD = "Trial-Passphrase-127"
@@ -134,14 +135,17 @@ async def test_self_reset_and_self_revocation_are_blocked(async_client, db_sessi
 
 async def test_force_signout_expires_all_previous_sessions_and_keeps_account_usable(async_client, seed_data, auth_headers, admin, db_session):
     nurse = seed_data["nurse_user"]
-    sessions = [auth_headers(nurse.username) for _ in range(2)]
+    native = auth_headers(nurse.username)
+    web = await sign_in(async_client, {"username": nurse.username, "password": "123456"})
+    for headers in (native, web):
+        assert (await async_client.get("/api/access/me", headers=headers)).status_code == 200
     denied = await async_client.post("/api/user/revokeSessions", headers=admin, json={"user_id": seed_data["super_admin_user"].user_id})
     assert denied.status_code == 403
     result = await async_client.post("/api/user/revokeSessions", headers=admin, json={"user_id": nurse.user_id})
     assert result.status_code == 200, result.text
-    for headers in sessions:
+    for headers in (native, web):
         assert (await async_client.get("/api/access/me", headers=headers)).status_code == 401
-        assert (await async_client.post("/api/userInfo", json=headers)).status_code == 401
+        assert (await async_client.post("/api/userInfo", headers=headers, json=headers)).status_code == 401
     assert db_session.query(AccessPolicyAudit).one().action == "强制退出"
     login = await async_client.post("/api/login", json={"username": nurse.username, "password": "123456"})
     assert login.status_code == 200

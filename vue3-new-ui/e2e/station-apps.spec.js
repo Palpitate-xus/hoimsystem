@@ -160,6 +160,40 @@ test("撤销工作站后隐藏入口并拒绝直接进入", async ({ page }) => 
   expectHealthyState(state);
 });
 
+test("收回护士工作站后，住院医师工作站和主系统仍能访问在院列表", async ({ page }) => {
+  const state = await setupEmptyPage(page, server, backend, "admin", {
+    deniedRoutes: ["NursingStationApp"],
+  });
+  const worklist = "/api/admission/getInpatientList";
+  await page.goto(server.origin + "/#/account");
+  await settledWorkspace(page, state);
+  await page.getByRole("button", { name: "切换工作站" }).click();
+  await expect(page.locator('.app-option[href="/apps/inpatient/"]')).toBeVisible();
+  await expect(page.locator('.app-option[href="/apps/nursing/"]')).toHaveCount(0);
+
+  for (const url of ["/apps/nursing/", "/apps/nursing/#/inpatient/nursingStation"]) {
+    await page.goto(server.origin + url);
+    await expect(page).toHaveURL(/#\/401$/);
+    await expect(page.locator(".station-desk")).toHaveCount(0);
+  }
+  expect(state.reads.some(({ path }) => path === worklist || path === "/api/station/board")).toBe(
+    false
+  );
+
+  await page.goto(server.origin + "/apps/inpatient/");
+  await expect(page.locator(".site-brand")).toHaveText("住院医师工作站");
+  await expect(page.locator(".station-desk")).toBeVisible();
+  await settledWorkspace(page, state);
+  expect(state.reads.some(({ path }) => path === worklist)).toBe(true);
+
+  const previous = state.reads.length;
+  await page.goto(server.origin + "/#/inpatient/nursingStation");
+  await settledWorkspace(page, state);
+  await expect(page.getByRole("textbox", { name: "搜索在院患者" })).toBeVisible();
+  expect(state.reads.slice(previous).some(({ path }) => path === worklist)).toBe(true);
+  expectHealthyState(state);
+});
+
 test("患者无临床应用入口，直达地址不读取临床列表", async ({ page }) => {
   const state = await setupEmptyPage(page, server, backend, "patient");
   await page.goto(server.origin + "/#/account");

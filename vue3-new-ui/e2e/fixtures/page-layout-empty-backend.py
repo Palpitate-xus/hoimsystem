@@ -39,6 +39,7 @@ from app.main import app  # noqa: E402
 from app.models import Department, Doctor, Patient, User  # noqa: E402
 from app.routers import backup  # noqa: E402
 from app.routers.user import create_access_token  # noqa: E402
+from app.station_sites import SITES  # noqa: E402
 
 engine = create_engine("sqlite:///:memory:", connect_args={"check_same_thread": False}, poolclass=StaticPool)
 Sessions = sessionmaker(bind=engine)
@@ -69,6 +70,8 @@ def reset(role, denied_routes=None):
         db.flush()
         if denied_routes:
             requirements = json.loads((Path(__file__).resolve().parents[3] / "fastapi_be/app/access_route_map.json").read_text())
+            # A station can be revoked independently of other pages sharing its worklist.
+            requirements.update({site.route: ["APP " + key] for key, site in SITES.items()})
             unknown = set(denied_routes) - requirements.keys()
             if unknown:
                 raise ValueError(f"Unknown route permission requirements: {sorted(unknown)}")

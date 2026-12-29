@@ -221,7 +221,7 @@ python -m app.db_migrate
 python -m uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 ```
 
-Visit http://localhost:8000/docs for the auto-generated Swagger UI. The current migration head is `20261226_station_tasks`. The migration adds [station follow-ups and action history](doc/databaseDoc.md#临床工作站协作).
+Visit http://localhost:8000/docs for the auto-generated Swagger UI. The current migration head is `20261229_ai_gate_seed`. It restores missing [AI initialization records](doc/databaseDoc.md#ai-模块初始化) for seven modules and preserves existing revisions.
 
 To process queued AI tasks, open another terminal at the repository root and use the same virtual environment and database configuration:
 

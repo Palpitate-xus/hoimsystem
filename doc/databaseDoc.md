@@ -2,6 +2,18 @@
 
 [完整字段清单](schema.md)列出 271 张表的 3,661 个字段、主键、外键和可空性。新建数据库与升级均使用 `python -m app.db_migrate`，详见[安装部署](installation-guide.md)。
 
+## AI 模块初始化
+
+[20261229_ai_gate_seed](../fastapi_be/alembic/versions/20261229_ai_gate_seed.py) 补齐收费核对、编码、库存、运维、满意度、手术和临床教学的并发控制记录。新建数据库时，建表流程同步写入这些记录。已按旧版本建库的站点执行 `python -m app.db_migrate`，升级只补空表，保留已存在的版本值。
+
+如果教学或运维的多个查询同时返回 409，先检查数据库迁移头，再执行以下只读查询。两张表应各有一条 `gate_id=1`、`revision=1` 的记录。已经迁移到最新版本但记录异常时，检查迁移日志和数据库恢复记录。
+
+```sql
+SELECT 'training' AS module, gate_id, revision FROM hoimsystem_ai_training_write_gate
+UNION ALL
+SELECT 'operations', gate_id, revision FROM hoimsystem_ai_operations_write_gate;
+```
+
 ## 临床工作站协作
 
 迁移 [20261226_station_tasks](../fastapi_be/alembic/versions/20261226_station_tasks.py) 新增两张表。六站看板从原业务表实时汇总。全库共 271 个 ORM 表定义。

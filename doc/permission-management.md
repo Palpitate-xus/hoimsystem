@@ -127,6 +127,6 @@ python -m app.db_migrate
 alembic current
 ```
 
-当前迁移头为 **`20261226_station_tasks`**，包括工作站跟进事项、操作记录、权限策略和账号会话绑定。JWT 绑定用户 ID 与 `auth_subject` 账号唯一标识；删除后重新创建同名账号会取得新标识。旧版本登录令牌在升级后需要重新登录一次。
+当前迁移头为 **`20261229_ai_gate_seed`**，包括工作站跟进事项、操作记录、权限策略和账号会话绑定。JWT 绑定用户 ID 与 `auth_subject` 账号唯一标识；删除后重新创建同名账号会取得新标识。旧版本登录令牌在升级后需要重新登录一次。
 
 接口岗位资格见 [API 访问矩阵](api-rbac-matrix.md)，部署流程见 [部署手册](installation-guide.md)。

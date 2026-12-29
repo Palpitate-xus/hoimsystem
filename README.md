@@ -351,7 +351,7 @@ python -m app.db_migrate
 python -m uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 ```
 
-启动后访问 http://localhost:8000/docs 查看自动生成的 Swagger 文档。当前迁移头为 `20261226_station_tasks`。本次新增[跟进事项与操作历史](doc/databaseDoc.md#临床工作站协作)。
+启动后访问 http://localhost:8000/docs 查看自动生成的 Swagger 文档。当前迁移头为 `20261229_ai_gate_seed`。升级会补齐[七个 AI 模块的初始化记录](doc/databaseDoc.md#ai-模块初始化)，保留既有版本。
 
 需要处理 AI 排队任务时，从仓库根目录另开终端，使用相同虚拟环境和数据库配置运行：
 

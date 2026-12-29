@@ -18,7 +18,7 @@
 - [管理中心](ai-admin-quickstart.md)介绍模型服务、任务开关、授权、Prompt 版本和用量。
 - [能力清单](ai-capabilities.md)与[默认 Prompt](ai-prompts.json)由代码导出。专用模型、来源和任务接口见[平台指南](ai-guide.md)和[科研任务](ai-research.md)。
 - [模拟服务](../fastapi_benchmark/llm_simulator.md)用于本地生成和重试测试。
-- [HIS 工作流 MCP](../hospital_agent/HIS.md)介绍流程检索、按接口授权、人工审批、回查和交接。另见[工作流提示词](../hospital_agent/HIS_PROMPT.md)。
+- [HIS 工作流 MCP](../hospital_agent/HIS.md)介绍流程检索、按接口授权、人工审批、回查和交接。另见[流程速查](../hospital_agent/WORKFLOWS.md)、[工具目录](../hospital_agent/OPERATIONS.csv)和[工作流提示词](../hospital_agent/HIS_PROMPT.md)。
 - [院内 Agent](../hospital_agent/README.md)介绍身份配置、交班摘要和值班监测。另见[值班提示词](../hospital_agent/PROMPT.md)。
 
 ## 开发与集成

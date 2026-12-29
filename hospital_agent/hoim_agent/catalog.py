@@ -7,8 +7,6 @@ import re
 from functools import cache
 from pathlib import Path
 
-from jsonschema import Draft202012Validator
-
 from .gateway import Rejected
 
 _CATALOG = json.loads(Path(__file__).with_name("operations.json").read_text(encoding="utf-8"))
@@ -214,6 +212,9 @@ class InvalidParameters(Rejected):
 
 
 def validate(schema: dict, values: dict) -> None:
+    # Offline documentation generation also uses the catalog in the backend environment.
+    from jsonschema import Draft202012Validator
+
     error = next(Draft202012Validator(schema).iter_errors(values), None)
     if error is not None:
         raise InvalidParameters(error)

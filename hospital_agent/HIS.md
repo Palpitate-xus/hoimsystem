@@ -4,6 +4,11 @@
 
 `hoim_agent.his` 是独立的本机 stdio 服务。它将 [HIS 权限矩阵](../fastapi_be/rbac_matrix.json)中的 1,098 个方法和路径模板映射到 MCP，涵盖 489 个 GET、584 个 POST、21 个 PUT 和 4 个 DELETE。保留的 `hoim_agent` 值班服务继续使用原有 9 个工具及独立授权。
 
+## 查询工具与流程
+
+- [47 条流程速查](WORKFLOWS.md)可按业务名称定位步骤、前置条件、分支和复核要求。
+- [1,098 个接口对应的工具目录](OPERATIONS.csv)可按模块、操作、确认方式和工作流筛选。列出必填参数、宿主输入、文件回执和对应授权码。当前账号可调用的范围以 `his_find` 和 `his_describe` 为准。
+
 ## 首次接入
 
 1. 在「系统设置 → 权限分配」选择角色或账号。先确认「业务权限」包含要用的接口，再在「HIS MCP」勾选对应方法和路径。普通岗位默认关闭 HIS MCP。超级管理员默认能访问 1,090 项，另外 8 项有特定岗位要求。
@@ -45,6 +50,18 @@
 携带流程标识时，服务核对接口与步骤是否匹配。同一路径在流程中多次出现时必须指定 `step`。前置条件、分支和回执由操作者及 Agent 结合当前数据核对，业务状态转换由原接口控制。服务不会自动串行提交整个流程。
 
 如需每个接口独立注册，设置 `HOIM_HIS_EXPOSE=direct`。流程入口仍可用，`tools/list` 每页最多 32 项，按 `nextCursor` 继续获取。独立工具使用 `input_schema` 直接传参，例如 `his_get_admission_get_list` 接受 `{"query":{"page":1,"page_size":10}}`。只有一种匹配步骤时响应带出后续指引，多个流程共用时先选流程。
+
+### 查询范围
+
+收费核对、编码和满意度病例目录的筛选字段相互关联。`his_describe` 返回的 `input_schema.properties.query.anyOf` 列出可用组合，普通查询必须在选定范围内进行。
+
+| 目录 | 传入 `arguments.query` 的内容 |
+| --- | --- |
+| `GET /api/ai/charge-reconciliation/cases`、`GET /api/ai/coding-evidence/cases` | 同一就诊的 `patient_id` 和 `admission_id` |
+| `GET /api/ai/satisfaction-sources/cases` | `scope_kind`、`date_from`、`date_to`。指定 `explicit_doctor_cohort` 时提供升序、去重的 `doctor_ids`。全院范围使用 `hospital_reviews` |
+| `GET /api/healthRecord/getProfile` 和 `GET /api/healthRecord/getVisits` | 使用关联患者档案的本人会话 |
+
+仅超级管理员审计上述病例目录时可显式传 `{"audit_only":true}`。业务查询缺少范围时先补充信息。
 
 ## 示例一　护士核对交班单
 
@@ -128,4 +145,4 @@ read -r REVIEW_ID
 
 审计按 `request_id` 关联工具、操作和结果，批准记录通过确认编号关联。接口目录从 FastAPI、权限矩阵和现有请求模型生成。旧接口中有 163 个开放字典，静态可识别的字段名会显示在结构中，未声明的类型、必填及跨字段条件由原业务接口校验。
 
-在仓库根目录用后端 Python 执行 `python fastapi_be/scripts/export_mcp_catalog.py` 更新 [operations.json](hoim_agent/operations.json)。变更流程时同步修改 [workflows.py](hoim_agent/workflows.py) 和[流程用例](tests/test_workflows.py)。发布检查会校验生成结果、流程步骤、条件和接口引用。测试命令见[本轮报告](../doc/validation/2026-12-29-his-mcp.md)。
+在仓库根目录用后端 Python 执行 `python fastapi_be/scripts/export_mcp_catalog.py` 更新 [operations.json](hoim_agent/operations.json)。变更流程时同步修改 [workflows.py](hoim_agent/workflows.py) 和[流程用例](tests/test_workflows.py)。在 `hospital_agent/` 执行 `python -m hoim_agent.reference` 更新速查表和工具目录。发布检查会校验生成结果、流程步骤、条件和接口引用。测试命令见[本轮报告](../doc/validation/2026-12-29-his-mcp.md)。

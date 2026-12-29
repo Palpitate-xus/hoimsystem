@@ -5,11 +5,20 @@
       class="nav-icon"
       aria-label="主题配置"
       title="主题配置"
-      @click="handleOpenTheme"
+      :aria-expanded="drawerVisible"
+      aria-haspopup="dialog"
+      @click="open"
     >
       <Brush aria-hidden="true" />
     </button>
-    <el-drawer v-model="drawerVisible" append-to-body direction="rtl" size="300px" title="主题配置">
+    <el-drawer
+      v-model="drawerVisible"
+      append-to-body
+      direction="rtl"
+      size="min(328px, 100vw)"
+      title="主题配置"
+      @close="discard"
+    >
       <div class="theme-config-container">
         <section class="config-section">
           <h3>主题颜色</h3>
@@ -29,13 +38,20 @@
           </div>
         </section>
         <section class="config-section">
-          <h3>布局设置</h3>
+          <h3>界面材质</h3>
           <el-radio-group
-            v-model="theme.layout"
-            class="layout-options"
-            aria-label="布局设置"
-            @change="handleSaveTheme(false)"
+            v-model="theme.material"
+            class="segmented"
+            aria-label="界面材质"
+            @change="preview"
           >
+            <el-radio-button value="glass">轻透</el-radio-button>
+            <el-radio-button value="solid">实色</el-radio-button>
+          </el-radio-group>
+        </section>
+        <section class="config-section">
+          <h3>布局设置</h3>
+          <el-radio-group v-model="theme.layout" class="segmented" aria-label="布局设置">
             <el-radio-button value="vertical">纵向布局</el-radio-button>
             <el-radio-button value="horizontal">横向布局</el-radio-button>
           </el-radio-group>
@@ -49,117 +65,78 @@
               active-value="fixed"
               inactive-value="noFixed"
               aria-label="固定头部"
-              @change="handleSaveTheme(false)"
+              @change="preview"
             />
           </div>
           <div class="feature-item">
             <span>多标签页</span>
-            <el-switch
-              v-model="theme.tabsBar"
-              aria-label="多标签页"
-              @change="handleSaveTheme(false)"
-            />
+            <el-switch v-model="theme.tabsBar" aria-label="多标签页" @change="preview" />
           </div>
         </section>
       </div>
       <template #footer>
         <el-button @click="drawerVisible = false">取消</el-button>
-        <el-button type="primary" @click="handleSaveTheme(true)">保存设置</el-button>
+        <el-button type="primary" @click="save">保存设置</el-button>
       </template>
     </el-drawer>
   </span>
 </template>
 
-<script>
-import { mapActions, mapGetters } from "vuex";
+<script setup>
+import { computed, onBeforeUnmount, ref, watch } from "vue";
+import { useStore } from "vuex";
 import { Brush } from "@element-plus/icons-vue";
-import { parseThemeSettings } from "@/utils/themeSettings";
 
-export default {
-  name: "VabTheme",
-  components: { Brush },
-  data() {
-    return {
-      drawerVisible: false,
-      colors: [
-        { name: "default", label: "蓝色" },
-        { name: "green", label: "绿色" },
-        { name: "glory", label: "紫色" },
-      ],
-      theme: { name: "default", layout: "vertical", header: "fixed", tabsBar: true },
-    };
-  },
-  computed: {
-    ...mapGetters({
-      layout: "settings/layout",
-      header: "settings/header",
-      tabsBar: "settings/tabsBar",
-      themeBar: "settings/themeBar",
-    }),
-  },
-  created() {
-    let saved = {};
-    try {
-      saved = parseThemeSettings(localStorage.getItem("hoim-theme"));
-    } catch {
-      /* Keep the current appearance when browser storage is unavailable. */
-    }
-    this.theme = {
-      name: "default",
-      layout: this.layout,
-      header: this.header,
-      tabsBar: this.tabsBar === true || this.tabsBar === "true",
-      ...saved,
-    };
-    this.applyTheme();
-  },
-  methods: {
-    ...mapActions({
-      changeLayout: "settings/changeLayout",
-      changeHeader: "settings/changeHeader",
-      changeTabsBar: "settings/changeTabsBar",
-    }),
-    handleIsMobile() {
-      return window.innerWidth < 992;
-    },
-    handleOpenTheme() {
-      this.drawerVisible = true;
-    },
-    selectColor(name) {
-      this.theme.name = name;
-      this.handleSaveTheme(false);
-    },
-    applyTheme() {
-      this.changeLayout(this.handleIsMobile() ? "vertical" : this.theme.layout);
-      this.changeHeader(this.theme.header);
-      this.changeTabsBar(this.theme.tabsBar);
-      for (const name of Array.from(document.body.classList)) {
-        if (name.startsWith("hoim-theme-")) document.body.classList.remove(name);
-      }
-      document.body.classList.add(`hoim-theme-${this.theme.name}`);
-    },
-    handleSaveTheme(closeDrawer = false) {
-      const settings = parseThemeSettings(JSON.stringify(this.theme));
-      this.theme = { ...this.theme, ...settings };
-      try {
-        localStorage.setItem("hoim-theme", JSON.stringify(settings));
-      } catch {
-        /* Appearance still applies for this session. */
-      }
-      this.applyTheme();
-      if (closeDrawer) this.drawerVisible = false;
-    },
-  },
-};
+defineOptions({ name: "VabTheme" });
+
+const colors = [
+  { name: "default", label: "蓝色" },
+  { name: "green", label: "绿色" },
+  { name: "glory", label: "紫色" },
+];
+const store = useStore();
+const themeBar = computed(() => store.getters["settings/themeBar"]);
+const savedTheme = computed(() => store.getters["settings/savedTheme"]);
+const theme = ref({ ...savedTheme.value });
+const drawerVisible = ref(false);
+
+function open() {
+  theme.value = { ...savedTheme.value };
+  drawerVisible.value = true;
+}
+
+function selectColor(name) {
+  theme.value.name = name;
+  preview();
+}
+
+function preview() {
+  store.commit("settings/previewTheme", theme.value);
+}
+
+function discard() {
+  store.commit("settings/previewTheme", null);
+}
+
+function save() {
+  store.dispatch("settings/saveTheme", theme.value);
+  drawerVisible.value = false;
+}
+
+// If another tab saves a preference while this drawer is open, refresh its controls.
+watch(savedTheme, (saved) => {
+  if (drawerVisible.value) theme.value = { ...saved };
+});
+onBeforeUnmount(discard);
 </script>
 
 <style lang="scss" scoped>
 .theme-config-container {
   display: grid;
-  gap: 28px;
+  gap: 24px;
 }
 .config-section h3 {
-  margin: 0 0 14px;
+  margin: 0 0 10px;
   color: var(--ui-text);
   font-size: 14px;
   font-weight: 600;
@@ -199,22 +176,53 @@ export default {
   border-radius: 50%;
 }
 .swatch-default {
-  background: #3974d8;
+  background: #2463cf;
 }
 .swatch-green {
-  background: #16856c;
+  background: #087760;
 }
 .swatch-glory {
-  background: #7561bb;
+  background: #6652ad;
 }
-.layout-options {
+.segmented {
   display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 14px;
+  background: var(--ui-heading-bg);
 }
-.layout-options :deep(.el-radio-button) {
+.segmented :deep(.el-radio-button) {
   flex: 1;
+  border-radius: 10px;
 }
-.layout-options :deep(.el-radio-button__inner) {
+.segmented :deep(.el-radio-button .el-radio-button__inner) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   width: 100%;
+  min-height: 36px;
+  padding: 6px;
+  border: 0;
+  border-radius: inherit;
+  color: var(--ui-text-secondary);
+  background: transparent;
+  box-shadow: none;
+}
+.segmented :deep(.el-radio-button.is-active .el-radio-button__inner) {
+  color: var(--el-color-primary-dark-2);
+  font-weight: 600;
+  background: var(--ui-surface);
+  box-shadow: 0 1px 4px rgb(28 51 90 / 14%);
+}
+.segmented :deep(.el-radio-button:has(:focus-visible)) {
+  outline: 2px solid var(--el-color-primary);
+  outline-offset: 1px;
+}
+@media (forced-colors: active) {
+  .theme-option.active,
+  .segmented :deep(.el-radio-button.is-active .el-radio-button__inner) {
+    border: 2px solid Highlight;
+  }
 }
 .feature-item {
   display: flex;

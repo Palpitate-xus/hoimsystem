@@ -1,3 +1,5 @@
+export const THEME_STORAGE_KEY = "hoim-theme";
+
 /** Read persisted appearance settings without accepting unrelated fields. */
 export function parseThemeSettings(raw) {
   if (typeof raw !== "string") return {};
@@ -12,6 +14,7 @@ export function parseThemeSettings(raw) {
   const settings = {};
   const allowed = {
     name: ["default", "green", "glory"],
+    material: ["glass", "solid"],
     layout: ["vertical", "horizontal"],
     header: ["fixed", "noFixed"],
   };
@@ -24,4 +27,22 @@ export function parseThemeSettings(raw) {
       settings.tabsBar = value.tabsBar.trim() === "true";
   }
   return settings;
+}
+
+export function readThemeSettings() {
+  try {
+    return parseThemeSettings(localStorage.getItem(THEME_STORAGE_KEY));
+  } catch {
+    return {};
+  }
+}
+
+export function applyThemeAppearance({ name, material }) {
+  const classes = document.body.classList;
+  const active = "hoim-theme-" + name;
+  for (const current of [...classes]) {
+    if (current !== active && current.startsWith("hoim-theme-")) classes.remove(current);
+  }
+  classes.add(active);
+  classes.toggle("hoim-material-solid", material === "solid");
 }

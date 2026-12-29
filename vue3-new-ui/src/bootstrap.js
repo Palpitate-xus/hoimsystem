@@ -1,4 +1,5 @@
 import { createApp } from "vue";
+import { THEME_STORAGE_KEY, applyThemeAppearance, parseThemeSettings } from "@/utils/themeSettings";
 import { tokenTableName } from "@/config";
 import router from "./router";
 import store from "@/store"; // 导入Vuex store
@@ -17,6 +18,11 @@ import { title } from "@/config";
 
 export function mount(App) {
   const app = createApp(App);
+
+  // The sign-in screen, workstations and IAM also render without a portal toolbar.
+  store.watch((_, getters) => getters["settings/currentTheme"], applyThemeAppearance, {
+    immediate: true,
+  });
 
   // 使用Vuex
   app.use(store);
@@ -94,10 +100,11 @@ export function mount(App) {
   // 挂载应用
   // Other tabs may sign out or change accounts while a clinical record is open.
   window.addEventListener("storage", (event) => {
-    if (
-      event.storageArea === localStorage &&
-      (event.key === tokenTableName || event.key === null)
-    ) {
+    if (event.storageArea !== localStorage) return;
+    if (event.key === THEME_STORAGE_KEY || event.key === null) {
+      store.commit("settings/replaceTheme", parseThemeSettings(event.newValue));
+    }
+    if (event.key === tokenTableName || event.key === null) {
       const nextSession = localStorage.getItem(tokenTableName) || "";
       if (nextSession !== (store.state.user.accessToken || "")) {
         app.unmount();

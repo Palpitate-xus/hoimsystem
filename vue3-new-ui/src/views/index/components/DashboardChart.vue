@@ -21,7 +21,16 @@ async function render() {
   const { init } = await import("@/utils/echarts");
   if (current !== version || !active || !host.value) return;
   if (!chart) chart = init(host.value, null, { renderer: "canvas" });
-  chart.setOption(props.option, { notMerge: true });
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  chart.setOption(
+    {
+      ...props.option,
+      animation: !reduceMotion,
+      animationDuration: 200,
+      animationDurationUpdate: 180,
+    },
+    { notMerge: true }
+  );
   chart.resize();
 }
 function dispose() {

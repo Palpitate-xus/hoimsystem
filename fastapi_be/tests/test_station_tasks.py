@@ -1,7 +1,9 @@
+import json
 from datetime import datetime, timedelta
 
 import pytest
 
+from app.access_control import base_permissions
 from app.access_models import AccessPolicy
 from app.models import Admission, Charge, ImagingOrder, InpatientOrder, LabOrder, LabResult, MedicalRecord, OrderExecution, PrePha, Prescription
 from app.station_models import StationEvent, StationTask
@@ -146,10 +148,6 @@ async def test_assigned_doctor_cannot_read_unassigned_scans_or_notes(call, recor
 
 
 async def test_board_cannot_bypass_denied_source_or_secondary_read(call, records, db_session):
-    import json
-
-    from app.access_control import base_permissions
-
     allowed = base_permissions("nurse") - {"GET /api/inpatientOrder/getExecutionList", "POST /api/station/context"}
     policy = AccessPolicy(kind="role", subject_key="nurse", allowed_json=json.dumps(sorted(allowed)))
     db_session.add(policy)
@@ -186,3 +184,16 @@ async def test_board_paginates_before_opening_a_record(call, records, db_session
     assert [len(page["items"]) for page in pages] == [8, 2]
     assert len({row["record_id"] for page in pages for row in page["items"]}) == 10
     await call("lab_tech", "board", dict(station="imaging", lane="invalid"), 422)
+
+
+async def test_legacy_policy_without_station_entry_blocks_reads_and_mutations(call, records, db_session):
+    task = await call("nurse", "task/create", dict(records, kind="observe", priority=1, minutes=60))
+    legacy = sorted(code for code in base_permissions("nurse") if not code.startswith("APP "))
+    db_session.add(AccessPolicy(kind="role", subject_key="nurse", allowed_json=json.dumps(legacy)))
+    db_session.commit()
+    await call("nurse", "board", dict(station="nursing"), 403)
+    await call("nurse", "context", records, 403)
+    await call("nurse", "task/create", dict(records, kind="handoff", priority=0, minutes=30), 403)
+    await call("nurse", "task/transition", dict(records, task_id=task["id"], version=1, action="claim"), 403)
+    assert db_session.query(StationTask).one().version == 1
+    assert db_session.query(StationEvent).one().action == "create"

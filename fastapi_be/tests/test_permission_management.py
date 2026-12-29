@@ -263,3 +263,100 @@ async def test_stale_mcp_grant_does_not_restore_source_access(async_client, db_s
     response = await async_client.get("/api/access/me", headers=doctor)
     assert response.json()["data"]["permission_codes"] == []
     assert (await async_client.get("/api/admission/getInpatientList", headers=doctor)).status_code == 403
+
+
+@pytest.mark.asyncio
+async def test_role_and_user_can_restrict_ward_apps_independently_on_the_same_session(async_client, seed_data, auth_headers):
+    actor = auth_headers(seed_data["super_admin_user"].username)
+    admin = auth_headers(seed_data["admin_user"].username)
+    uid = str(seed_data["admin_user"].user_id)
+    common = ["GET /api/admission/getInpatientList", "GET /api/station/board"]
+
+    async def verify(allowed):
+        snapshot = (await async_client.get("/api/access/me", headers=admin)).json()["data"]
+        profile = await async_client.post("/api/userInfo", json={"accesstoken": admin["accesstoken"]})
+        assert profile.json()["data"]["authorization"] == snapshot
+        for slug, route in (("nursing", "NursingStationApp"), ("inpatient", "InpatientStation")):
+            assert ("APP " + slug in snapshot["permission_codes"]) == (slug in allowed)
+            assert (route in snapshot["denied_route_names"]) == (slug not in allowed)
+            board = await async_client.get("/api/station/board", headers=admin, params={"station": slug})
+            assert board.status_code == (200 if slug in allowed else 403)
+        assert (await async_client.get("/api/admission/getInpatientList", headers=admin)).status_code == 200
+
+    await verify({"inpatient", "nursing"})
+    assert (await write(async_client, actor, "role", "admin", [*common, "APP inpatient"])).status_code == 200
+    await verify({"inpatient"})
+    assert (await write(async_client, actor, "user", uid, [*common, "APP nursing"])).status_code == 422
+    assert (await write(async_client, actor, "role", "admin", None, version=1)).status_code == 200
+    assert (await write(async_client, actor, "user", uid, [*common, "APP nursing"])).status_code == 200
+    await verify({"nursing"})
+    assert (await write(async_client, actor, "user", uid, common, version=1)).status_code == 200
+    await verify(set())
+    assert (await write(async_client, actor, "user", uid, None, version=2)).status_code == 200
+    await verify({"inpatient", "nursing"})
+
+
+@pytest.mark.asyncio
+async def test_station_grants_require_both_qualification_and_worklist(async_client, seed_data, auth_headers, db_session):
+    actor = auth_headers(seed_data["super_admin_user"].username)
+    nurse = auth_headers(seed_data["nurse_user"].username)
+    uid = str(seed_data["nurse_user"].user_id)
+    # A patient can read their own records but cannot use the physician workstation.
+    assert (await write(async_client, actor, "role", "patient", ["GET /api/medicalRecord/getList", "APP outpatient"])).status_code == 422
+    for kind, key in [("role", "nurse"), ("user", uid)]:
+        orphan = await write(async_client, actor, kind, key, ["APP nursing"])
+        assert orphan.status_code == 422
+        assert "工作站" in orphan.text
+    assert db_session.query(AccessPolicy).count() == db_session.query(AccessPolicyAudit).count() == 0
+
+    db_session.add(AccessPolicy(kind="user", subject_key=uid, allowed_json=json.dumps(["GET /api/station/board", "APP nursing"])))
+    db_session.commit()
+    snapshot = (await async_client.get("/api/access/me", headers=nurse)).json()["data"]
+    assert snapshot["permission_codes"] == ["GET /api/station/board"]
+    assert "NursingStationApp" in snapshot["denied_route_names"]
+    assert (await async_client.get("/api/station/board", params={"station": "nursing"}, headers=nurse)).status_code == 403
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "station,route,account",
+    [
+        ("outpatient", "OutpatientStation", "doctor_user"),
+        ("inpatient", "InpatientStation", "doctor_user"),
+        ("nursing", "NursingStationApp", "nurse_user"),
+        ("imaging", "ImagingStation", "lab_tech_user"),
+        ("laboratory", "LaboratoryStation", "lab_tech_user"),
+        ("pharmacy", "PharmacyStation", "pharmacist_user"),
+    ],
+)
+async def test_station_revocation_updates_policy_and_user_snapshot_together(async_client, seed_data, auth_headers, station, route, account):
+    from app.station_sites import SITES
+
+    actor = auth_headers(seed_data["super_admin_user"].username)
+    user = seed_data[account]
+    uid = str(user.user_id)
+    headers = auth_headers(user.username)
+    common = [SITES[station].source, "GET /api/station/board"]
+    app = "APP " + station
+    revisions = set()
+
+    async def check(granted):
+        policy = (await async_client.get(f"/api/access/policies/user/{uid}", headers=actor)).json()["data"]
+        snapshot = (await async_client.get("/api/access/me", headers=headers)).json()["data"]
+        assert snapshot["permission_codes"] == policy["effective_permissions"]
+        assert snapshot["version"] not in revisions
+        revisions.add(snapshot["version"])
+        assert set(common) <= set(snapshot["permission_codes"])
+        assert (app in snapshot["permission_codes"]) == granted
+        assert (route in snapshot["denied_route_names"]) != granted
+        board = await async_client.get("/api/station/board", params={"station": station}, headers=headers)
+        assert board.status_code == (200 if granted else 403)
+
+    assert (await write(async_client, actor, "user", uid, [*common, app])).status_code == 200
+    await check(True)
+    # An explicit personal grant must stop working when its role loses the app.
+    assert (await write(async_client, actor, "role", user.user_role, common)).status_code == 200
+    await check(False)
+    assert (await write(async_client, actor, "user", uid, common, version=1)).status_code == 200
+    assert (await write(async_client, actor, "role", user.user_role, None, version=1)).status_code == 200
+    await check(False)

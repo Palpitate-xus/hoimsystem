@@ -335,11 +335,11 @@
     gap: 14px;
   }
   .station-desk .station-tools {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(132px, 100%), 1fr));
     gap: 8px;
     > :deep(.el-button),
     a {
+      box-sizing: border-box;
+      flex: 1 1 132px;
       min-height: 40px;
       padding-inline: 6px;
       font-size: 13px;
@@ -352,9 +352,9 @@
 }
 @media (max-width: 575px) {
   .station-desk .station-tools {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    a:last-child:nth-child(odd) {
-      grid-column: 1/-1;
+    > :deep(.el-button),
+    a {
+      flex-basis: calc(50% - 4px);
     }
   }
 }

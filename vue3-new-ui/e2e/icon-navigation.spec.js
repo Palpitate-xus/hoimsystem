@@ -170,6 +170,10 @@ test('生产超级管理员侧栏逐项显示业务图标，展开后的叶子�
 test('生产侧栏支持键盘收起展开，收起后首页图标保留且与页签图标一致', async ({ page }) => {
   const state = await openHome(page);
   const home = page.locator(".side-container .el-menu").first().locator(':scope > .el-menu-item[data-route-name="Index"]');
+  await expect(page.locator('#tabs-container')).toBeHidden();
+  await page.getByRole('button', { name: '账户菜单', exact: true }).click();
+  await page.getByRole('menuitem', { name: '个人中心', exact: true }).click();
+  await expect(page).toHaveURL(/#\/account$/);
   const tab = page.getByRole('tab', { name: '首页', exact: true });
   await assertDrawn(home.locator('.vab-fas-icon svg'));
   await assertDrawn(tab.locator('.tab-icon svg'));
@@ -229,7 +233,7 @@ test('生产导航工具保留约 20px 的真实图标，键盘可打开主题�
   checked(state);
 });
 
-test('生产横向布局菜单与工具图标实际绘制，20px 工具在深色背景保持清楚可见', async ({ page }) => {
+test('生产横向布局菜单与工具图标实际绘制，20px 工具在玻璃导航上保持清楚可见', async ({ page }) => {
   const state = await openHome(page, { layout: 'horizontal' });
   const top = page.locator('.top-container');
   await expect(top).toBeVisible();
@@ -250,7 +254,9 @@ test('生产横向布局菜单与工具图标实际绘制，20px 工具在深色
     const contrast = await svg.evaluate(element => {
       const read = color => color.match(/[\d.]+/g).map(Number);
       const foreground = read(getComputedStyle(element).color);
-      const background = read(getComputedStyle(element.closest('.top-container')).backgroundColor);
+      // Test the minimum contrast over black, ignoring the extra white highlights.
+      const base = read(getComputedStyle(element.closest('.workspace-header')).backgroundColor);
+      const background = base.slice(0, 3).map(channel => channel * (base[3] ?? 1));
       const alpha = foreground[3] ?? 1;
       const composite = foreground.slice(0, 3).map((value, index) => value * alpha + background[index] * (1 - alpha));
       const luminance = values => values.slice(0, 3).map(value => {
@@ -260,7 +266,7 @@ test('生产横向布局菜单与工具图标实际绘制，20px 工具在深色
       const light = luminance(composite), dark = luminance(background);
       return { ratio: (Math.max(light, dark) + 0.05) / (Math.min(light, dark) + 0.05), background: background.slice(0, 3) };
     });
-    expect(contrast.background.every(channel => channel < 80)).toBe(true);
+    expect(contrast.background.every(channel => channel > 145)).toBe(true);
     expect(contrast.ratio).toBeGreaterThanOrEqual(4.5);
   }
   await assertNoUnresolvedIcons(page);

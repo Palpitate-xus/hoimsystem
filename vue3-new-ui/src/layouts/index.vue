@@ -4,17 +4,13 @@
       v-if="'horizontal' === layout"
       :class="{
         fixed: header === 'fixed',
-        'no-tabs-bar': tabsBar === 'false' || tabsBar === false,
+        'no-tabs-bar': !showTabs,
       }"
       class="layout-container-horizontal"
     >
-      <div :class="header === 'fixed' ? 'fixed-header' : ''">
+      <div class="workspace-header ui-glass" :class="{ 'fixed-header': header === 'fixed' }">
         <vab-top />
-        <div v-if="tabsBar === 'true' || tabsBar === true" :class="{ 'tag-view-show': tabsBar }">
-          <el-scrollbar>
-            <vab-tabs />
-          </el-scrollbar>
-        </div>
+        <vab-tabs v-if="tabsEnabled" v-show="showTabs" />
       </div>
       <div class="vab-main main-padding">
         <vab-app-main />
@@ -24,7 +20,7 @@
       v-else
       :class="{
         fixed: header === 'fixed',
-        'no-tabs-bar': tabsBar === 'false' || tabsBar === false,
+        'no-tabs-bar': !showTabs,
       }"
       class="layout-container-vertical"
     >
@@ -35,9 +31,9 @@
       />
       <vab-side />
       <div :class="collapse ? 'is-collapse-main' : ''" class="vab-main">
-        <div :class="header === 'fixed' ? 'fixed-header' : ''">
+        <div class="workspace-header ui-glass" :class="{ 'fixed-header': header === 'fixed' }">
           <vab-nav />
-          <vab-tabs v-if="tabsBar === 'true' || tabsBar === true" />
+          <vab-tabs v-if="tabsEnabled" v-show="showTabs" />
         </div>
         <vab-app-main />
       </div>
@@ -56,13 +52,16 @@ import { provideAiAssistant } from "@/composables/useAiAssistant";
 const store = useStore();
 const aiAssistant = provideAiAssistant();
 
-const oldLayout = ref("");
 const controller = ref(new window.AbortController());
 let wasMobile;
 let desktopCollapse;
 
 const layout = computed(() => store.getters["settings/layout"]);
-const tabsBar = computed(() => store.getters["settings/tabsBar"]);
+const tabsEnabled = computed(() => [true, "true"].includes(store.getters["settings/tabsBar"]));
+// Keep tracking open routes, but give the space back when Home is the only tab.
+const showTabs = computed(
+  () => tabsEnabled.value && store.getters["tabsBar/visitedRoutes"].length > 1
+);
 const collapse = computed(() => store.getters["settings/collapse"]);
 const header = computed(() => store.getters["settings/header"]);
 const device = computed(() => store.getters["settings/device"]);
@@ -84,12 +83,11 @@ const handleIsMobile = () => {
 const handleResize = () => {
   const isMobile = handleIsMobile();
   if (isMobile && wasMobile !== true) {
-    oldLayout.value = layout.value;
     desktopCollapse = collapse.value;
     store.dispatch("settings/changeLayout", "vertical");
     store.dispatch("settings/foldSideBar");
   } else if (!isMobile && wasMobile === true) {
-    store.dispatch("settings/changeLayout", oldLayout.value);
+    store.dispatch("settings/changeLayout", store.getters["settings/preferredLayout"]);
     store.dispatch(desktopCollapse ? "settings/foldSideBar" : "settings/openSideBar");
   }
 
@@ -106,170 +104,94 @@ handleResize();
 </script>
 
 <style lang="scss" scoped>
-@mixin fix-header {
-  position: fixed;
-  top: 0;
-  right: 0;
-  left: 0;
-  z-index: $base-z-index - 2;
-  width: 100%;
-  overflow: hidden;
-}
-
 .hoim-wrapper {
-  --nav-tabs-height: 44px;
-  --page-chrome-height: calc(#{$base-nav-bar-height} + var(--nav-tabs-height));
   --page-gutter: 20px;
+  --nav-tabs-height: 44px;
+  --rail-width: 0px;
+  --bar-height: #{$base-nav-bar-height};
   position: relative;
-  width: 100%;
-  height: 100%;
+  min-height: 100%;
 
   .layout-container-horizontal {
-    --page-chrome-height: calc(#{$base-top-bar-height} + var(--nav-tabs-height));
-    position: relative;
-
-    &.no-tabs-bar {
-      --page-chrome-height: #{$base-top-bar-height};
-    }
-
-    &.fixed {
-      padding-top: var(--page-chrome-height);
-    }
-
-    :deep() {
-      .vab-main {
-        width: calc(100% - 2 * var(--page-gutter));
-        margin: auto;
-      }
-
-      .fixed-header {
-        @include fix-header;
-      }
-
-      .tag-view-show {
-        background: $base-color-white;
-        box-shadow: none;
-      }
-
-      .nav-container {
-        .fold-unfold {
-          display: none;
-        }
-      }
-
-      .main-padding {
-        .app-main-container {
-          margin-top: var(--page-gutter);
-          margin-bottom: var(--page-gutter);
-          background: transparent;
-        }
-      }
+    --bar-height: #{$base-top-bar-height};
+    > .vab-main {
+      width: calc(100% - 2 * var(--page-gutter));
+      margin: auto;
     }
   }
 
   .layout-container-vertical {
+    --rail-width: #{$base-left-menu-width};
+    .is-collapse-main {
+      --rail-width: #{$base-left-menu-width-min};
+    }
+    .vab-main {
+      margin-left: var(--rail-width);
+      transition: margin-left $base-transition-time;
+    }
+    :deep(.app-main-container) {
+      width: calc(100% - var(--page-gutter) * 2);
+    }
+  }
+
+  .layout-container-horizontal,
+  .layout-container-vertical {
+    --tabs-height: var(--nav-tabs-height);
+    --page-chrome-height: calc(var(--bar-height) + var(--tabs-height) + var(--ui-dock-inset));
     position: relative;
-
+    display: flow-root;
+    padding-top: var(--ui-dock-inset);
     &.no-tabs-bar {
-      --page-chrome-height: #{$base-nav-bar-height};
+      --tabs-height: 0px;
     }
-
-    .mask {
-      position: fixed;
-      top: 0;
-      right: 0;
-      bottom: 0;
-      left: 0;
-      z-index: $base-z-index - 1;
-      width: 100%;
-      height: 100vh;
-      overflow: hidden;
-      background: rgb(12 28 50 / 42%);
-    }
-
     &.fixed {
       padding-top: var(--page-chrome-height);
     }
-
-    .vab-main {
-      position: relative;
-      min-height: 100%;
-      margin-left: $base-left-menu-width;
-      background: var(--ui-canvas);
-      transition: margin-left $base-transition-time;
-
-      :deep() {
-        .fixed-header {
-          @include fix-header;
-
-          left: $base-left-menu-width;
-          width: $base-right-content-width;
-          box-shadow: none;
-          transition:
-            left $base-transition-time,
-            width $base-transition-time;
-        }
-
-        .nav-container {
-          position: relative;
-          box-sizing: border-box;
-        }
-
-        .tabs-container {
-          box-sizing: border-box;
-        }
-
-        .app-main-container {
-          width: calc(100% - var(--page-gutter) * 2);
-          margin: var(--page-gutter) auto;
-          background: transparent;
-        }
-      }
-
-      &.is-collapse-main {
-        margin-left: $base-left-menu-width-min;
-
-        :deep() {
-          .fixed-header {
-            left: $base-left-menu-width-min;
-            width: calc(100% - 65px);
-          }
-        }
-      }
+    :deep(.app-main-container) {
+      margin: var(--page-gutter) auto;
+      background: transparent;
     }
   }
 
-  /* 手机端开始 */
+  .workspace-header {
+    position: relative;
+    z-index: $base-z-index - 2;
+    margin: 0 var(--page-gutter);
+    border-radius: 21px;
+
+    &.fixed-header {
+      position: fixed;
+      inset: var(--ui-dock-inset) 0 auto var(--rail-width);
+      transition: left $base-transition-time;
+    }
+  }
+
+  .mask {
+    position: fixed;
+    inset: 0;
+    z-index: $base-z-index - 1;
+    background: rgb(12 28 50 / 38%);
+  }
+
   &.mobile {
-    :deep() {
-      .el-pager,
-      .el-pagination__jump {
-        display: none;
-      }
-
-      .layout-container-vertical {
-        .side-container.is-collapse {
-          width: 0;
-        }
-
-        .vab-main {
-          width: 100%;
-          margin-left: 0;
-        }
-      }
-
-      .vab-main {
-        .fixed-header {
-          left: 0 !important;
-          width: 100% !important;
-        }
-      }
+    .layout-container-vertical .vab-main {
+      --rail-width: 0px;
+    }
+    :deep(.side-container.is-collapse) {
+      width: 0;
+      visibility: hidden;
+    }
+    :deep(.el-pager),
+    :deep(.el-pagination__jump) {
+      display: none;
     }
   }
 
-  /* 手机端结束 */
   @media (max-width: 767px) {
     --page-gutter: 12px;
+    .workspace-header {
+      border-radius: 18px;
+    }
   }
 }
 </style>

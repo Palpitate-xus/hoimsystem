@@ -132,7 +132,7 @@ const settings = () => {
   gap: 10px;
   padding: 6px 8px;
   border: 0;
-  border-radius: var(--ui-radius);
+  border-radius: 14px;
   background: transparent;
   color: var(--ui-text);
   font: inherit;
@@ -161,8 +161,8 @@ const settings = () => {
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  background: var(--el-color-primary-light-9);
-  color: var(--el-color-primary);
+  background: var(--el-color-primary-light-8);
+  color: var(--el-color-primary-dark-2);
   font-size: 16px;
   font-weight: 600;
 }

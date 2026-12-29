@@ -47,7 +47,7 @@ export default {
   width: 100%;
   height: 100%;
   padding: 0 20px;
-  color: $base-title-color;
+  color: var(--ui-text);
   text-decoration: none;
 
   &:focus-visible {
@@ -59,10 +59,10 @@ export default {
 
 .title {
   flex: none;
-  font-size: 21px;
+  font-size: 22px;
   font-weight: 700;
   line-height: 1;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.015em;
   white-space: nowrap;
 }
 

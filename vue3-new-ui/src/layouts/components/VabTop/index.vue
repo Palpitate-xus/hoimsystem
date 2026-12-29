@@ -5,13 +5,10 @@
         <vab-logo />
 
         <el-menu
-          active-text-color=" hsla(0, 0%, 100%, 0.95)"
-          background-color="#172940"
           :collapse="collapse"
           :collapse-transition="false"
           :default-active="activeMenu"
           :default-openeds="defaultOpens"
-          text-color=" hsla(0, 0%, 100%, 0.95)"
           menu-trigger="hover"
           mode="horizontal"
         >
@@ -94,7 +91,7 @@ onBeforeUnmount(() => {
 
 <style lang="scss" scoped>
 .top-container {
-  background: #172940;
+  padding-inline: var(--page-gutter);
 }
 
 .horizontal-bar {
@@ -104,18 +101,25 @@ onBeforeUnmount(() => {
   height: $base-top-bar-height;
   gap: 24px;
   :deep(.el-menu--horizontal) {
+    --el-menu-bg-color: transparent;
+    --el-menu-text-color: var(--el-text-color-regular);
+    --el-menu-hover-bg-color: var(--el-color-primary-light-9);
+    align-items: center;
     height: 100%;
     min-width: 0;
     border: none;
     > .el-menu-item,
     > .el-sub-menu > .el-sub-menu__title {
-      height: 100%;
+      height: 40px;
+      border-radius: 12px;
       padding-inline: 12px;
       border: none;
     }
     > .is-active {
-      box-shadow: inset 0 -3px var(--el-color-primary-light-3);
-      background: rgb(255 255 255 / 9%);
+      border-radius: 12px;
+      box-shadow: var(--ui-shadow);
+      background: var(--ui-surface);
+      font-weight: 600;
       > .el-sub-menu__title {
         border: none;
       }
@@ -135,17 +139,6 @@ onBeforeUnmount(() => {
 }
 
 .right-panel :deep() {
-  .avatar-container,
-  .avatar-dropdown-icon,
-  .user-role,
-  .nav-icon {
-    color: #e5edf7;
-  }
-  .avatar-container:hover,
-  .nav-icon:hover {
-    color: #fff;
-    background: rgb(255 255 255 / 10%);
-  }
   .user-info {
     max-width: 120px;
   }

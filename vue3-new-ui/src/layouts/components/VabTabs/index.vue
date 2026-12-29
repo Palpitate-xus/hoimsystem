@@ -240,8 +240,7 @@ export default {
   height: var(--nav-tabs-height);
   box-sizing: border-box;
   padding: 0 var(--page-gutter);
-  border-bottom: 1px solid var(--ui-border);
-  background: var(--ui-surface);
+  border-top: 1px solid var(--ui-border-soft);
 }
 .tabs-content {
   flex: 1;
@@ -303,7 +302,9 @@ export default {
     align-items: center;
     gap: 6px;
     box-sizing: border-box;
-    height: calc(var(--nav-tabs-height) - 1px);
+    height: 33px;
+    margin: 5px 3px;
+    border-radius: 11px;
     padding: 0 13px;
     border: none;
     color: var(--ui-text-secondary);
@@ -316,7 +317,10 @@ export default {
     }
     &.is-active {
       color: var(--el-color-primary);
-      box-shadow: inset 0 -2px currentColor;
+      background: var(--ui-surface);
+      box-shadow:
+        0 0 0 1px rgb(24 67 123 / 6%),
+        0 1px 4px rgb(24 67 123 / 10%);
       font-weight: 600;
     }
     &:focus-visible {

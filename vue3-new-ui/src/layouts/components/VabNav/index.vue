@@ -17,7 +17,7 @@
     <div class="right-panel">
       <station-switcher />
       <vab-full-screen />
-      <vab-theme class="hidden-xs-only" />
+      <vab-theme />
       <button
         type="button"
         class="nav-icon"
@@ -63,8 +63,7 @@ const refreshRoute = () => {
   gap: 16px;
   height: $base-nav-bar-height;
   padding: 0 $base-padding;
-  border-bottom: 1px solid var(--ui-border-soft);
-  background: var(--ui-surface);
+  box-sizing: border-box;
 }
 .left-panel,
 .right-panel {
@@ -83,19 +82,33 @@ const refreshRoute = () => {
   flex: none;
   :deep(.avatar-container) {
     margin-left: 8px;
-    padding-right: 0;
+    padding-right: 4px;
   }
 }
 @media (max-width: 767px) {
   .nav-container {
     gap: 8px;
-    padding: 0 10px;
+    padding: 0 8px;
   }
   .right-panel {
     gap: 2px;
     :deep(.avatar-container) {
       margin-left: 2px;
     }
+  }
+}
+@media (max-width: 540px) {
+  .right-panel :deep(.avatar-dropdown-icon) {
+    display: none;
+  }
+}
+@media (max-width: 380px) {
+  .right-panel :deep(.nav-icon) {
+    width: 34px;
+    flex-basis: 34px;
+  }
+  .left-panel :deep(.breadcrumb-container) {
+    display: none;
   }
 }
 </style>

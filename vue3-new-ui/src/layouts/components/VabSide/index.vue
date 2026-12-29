@@ -6,7 +6,7 @@
     :class="{ 'is-collapse': collapse }"
     :inert="mobile && collapse ? true : undefined"
     :aria-hidden="mobile && collapse ? 'true' : undefined"
-    class="side-container"
+    class="side-container ui-glass"
   >
     <div class="side-brand">
       <vab-logo />
@@ -39,14 +39,11 @@
     <el-scrollbar ref="scroll" class="side-scroll">
       <el-menu
         ref="menu"
-        active-text-color="#fff"
-        background-color="#172940"
         :collapse="collapse && !mobile"
         :collapse-transition="false"
         :default-active="activeMenu"
         :default-openeds="defaultOpens"
         :unique-opened="uniqueOpened && !query.trim()"
-        text-color="#cedae9"
         mode="vertical"
       >
         <template v-for="route in routes" :key="route.path">
@@ -189,17 +186,14 @@ watch(
 
 <style lang="scss" scoped>
 .side-container {
-  --nav-surface: #172940;
   position: fixed;
-  inset: 0 auto 0 0;
+  inset: var(--ui-dock-inset) auto var(--ui-dock-inset) var(--ui-dock-inset);
   z-index: $base-z-index;
   display: flex;
   flex-direction: column;
-  width: $base-left-menu-width;
-  height: 100vh;
-  height: 100dvh;
+  width: calc(#{$base-left-menu-width} - var(--ui-dock-inset));
+  border-radius: 23px;
   overflow: hidden;
-  background: var(--nav-surface);
   transition: width $base-transition-time;
 }
 
@@ -209,38 +203,35 @@ watch(
   justify-content: space-between;
   flex: none;
   padding-right: 12px;
-
-  .nav-icon {
-    color: #e0eaf6;
-
-    &:hover {
-      background: rgb(255 255 255 / 10%);
-    }
-  }
 }
+
 .menu-search {
-  padding: 0 16px 14px;
-  color: #aabdd4;
-  border-bottom: 1px solid rgb(255 255 255 / 8%);
+  margin: 0 14px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--ui-border);
 
   :deep(.el-input) {
-    --el-input-placeholder-color: #bbcadc;
-    --el-input-text-color: #fff;
-    --el-input-icon-color: #bbcadc;
+    --el-input-placeholder-color: var(--ui-text-secondary);
+    --el-input-text-color: var(--ui-text);
+    --el-input-icon-color: var(--ui-text-secondary);
   }
   :deep(.el-input__wrapper) {
-    border-radius: 9px;
-    background: rgb(255 255 255 / 7%);
-    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 12%);
+    border-radius: 13px;
+    background: var(--ui-heading-bg);
+    box-shadow:
+      inset 0 1px 3px rgb(27 49 88 / 8%),
+      inset 0 0 0 1px rgb(30 60 102 / 5%);
   }
   :deep(.el-input__wrapper.is-focus) {
-    box-shadow: inset 0 0 0 2px var(--el-color-primary-light-5);
+    background: var(--ui-surface);
+    box-shadow: inset 0 0 0 2px var(--el-color-primary);
   }
   kbd {
     padding: 0 5px;
-    border: 1px solid rgb(255 255 255 / 20%);
-    border-radius: 4px;
-    color: #d0dced;
+    border: 1px solid var(--ui-border);
+    border-radius: 5px;
+    background: var(--ui-surface);
+    color: var(--ui-text-secondary);
     font: 11px/18px var(--el-font-family);
     white-space: nowrap;
   }
@@ -248,7 +239,7 @@ watch(
 
 .menu-empty {
   margin: 20px 0;
-  color: #bbc9db;
+  color: var(--ui-text-secondary);
   font-size: 13px;
   text-align: center;
 }
@@ -269,28 +260,31 @@ watch(
 .side-container :deep() {
   .el-menu {
     border: none;
-    --el-menu-hover-bg-color: rgb(255 255 255 / 8%);
+    --el-menu-bg-color: transparent;
+    --el-menu-text-color: var(--el-text-color-regular);
+    --el-menu-hover-bg-color: var(--el-color-primary-light-9);
+    --el-menu-active-color: var(--el-color-primary-dark-2);
   }
   .el-menu-item,
   .el-sub-menu__title {
     box-sizing: border-box;
     height: 42px;
     line-height: 42px;
-    margin: 3px 12px;
-    border-radius: 9px;
+    margin: 3px 10px;
+    border-radius: 13px;
     padding-left: 14px;
     &:hover,
     &:focus-visible {
-      color: #fff;
-      background: rgb(255 255 255 / 9%);
+      color: var(--el-color-primary-dark-2);
+      background: var(--el-menu-hover-bg-color);
     }
     &:focus-visible {
-      outline: 2px solid var(--el-color-primary-light-5);
+      outline: 2px solid var(--el-color-primary);
       outline-offset: -2px;
     }
   }
   .el-sub-menu.is-opened > .el-sub-menu__title {
-    color: #fff;
+    color: var(--ui-text);
     font-weight: 600;
   }
   .el-sub-menu .el-menu--inline {
@@ -300,7 +294,7 @@ watch(
       min-width: 0;
       height: 38px;
       line-height: 38px;
-      margin-left: 28px;
+      margin-left: 24px;
       padding-left: 15px;
       padding-right: 12px;
       font-size: 13px;
@@ -308,8 +302,15 @@ watch(
   }
   .el-menu-item.is-active,
   .el-menu--collapse .is-active > .el-sub-menu__title {
-    background: var(--el-color-primary);
+    background: var(--ui-control-sheen), var(--el-color-primary);
     color: #fff;
+    &:focus-visible {
+      outline-color: #fff;
+      outline-offset: -4px;
+    }
+    box-shadow:
+      inset 0 1px 1px rgb(255 255 255 / 28%),
+      0 3px 8px var(--el-color-primary-light-8);
     font-weight: 600;
   }
   .vab-fas-icon {
@@ -333,17 +334,18 @@ watch(
 }
 
 .side-container.is-collapse {
-  width: $base-left-menu-width-min;
+  width: calc(#{$base-left-menu-width-min} - var(--ui-dock-inset));
+  border-radius: 19px;
   .side-brand {
     justify-content: center;
     padding: 0;
   }
   :deep(.el-menu--collapse) {
-    width: $base-left-menu-width-min;
+    width: 100%;
     .el-menu-item,
     .el-sub-menu__title {
       justify-content: center;
-      margin-inline: 10px;
+      margin-inline: 5px;
       padding: 0;
     }
     .vab-fas-icon {

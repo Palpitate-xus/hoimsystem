@@ -22,5 +22,7 @@ const glyph = "/medical-cross.svg?v=hoim-20261103#hoim-glyph";
   width: var(--brand-mark-size, 34px);
   height: var(--brand-mark-size, 34px);
   color: var(--el-color-primary, #3974d8);
+  border-radius: 29%;
+  box-shadow: 0 4px 10px var(--el-color-primary-light-8);
 }
 </style>

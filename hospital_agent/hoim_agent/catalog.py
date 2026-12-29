@@ -34,8 +34,13 @@ def module(code: str) -> str:
     return OPERATIONS[code]["module"].removesuffix(".py")
 
 
+def download(code: str) -> bool:
+    op = OPERATIONS[code]
+    return op.get("response_attachment", False) or op["response_type"] not in INLINE
+
+
 def needs_review(code: str) -> bool:
-    return not code.startswith("GET ") or OPERATIONS[code]["response_type"] not in INLINE
+    return not code.startswith("GET ") or download(code)
 
 
 def _name(code: str) -> str:
@@ -133,7 +138,13 @@ def input_schema(code: str) -> dict:
                 fields[key] = {"type": "string", "pattern": ATTACHMENT, "description": "宿主提供的附件别名"}
             if code in PROVIDERS:
                 fields.pop("api_key", None)
-                fields.pop("api_key_env", None)
+                fields["api_key_env"] = {
+                    "type": "string",
+                    "pattern": r"^(?:OPENAI_API_KEY|AI_(?:MODEL|PROVIDER_[A-Z0-9_]+)_API_KEY)?$",
+                    "description": "仅填写后端凭据环境变量名。修改时沿用原引用，显式留空会清除引用。",
+                }
+                if code.startswith("PUT "):
+                    body["required"] = [*body["required"], "api_key_env"]
                 body["additionalProperties"] = False
             body["properties"] = fields
         properties["body"] = body

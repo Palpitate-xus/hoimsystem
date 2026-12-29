@@ -8,6 +8,7 @@ from .catalog import (
     OPERATIONS,
     PRIVATE_BODIES,
     attachments,
+    download,
     input_schema,
     module,
     needs_review,
@@ -120,16 +121,23 @@ class Navigator:
                 "title": OPERATIONS[choices[0]]["module_label"],
                 "steps": [
                     {
+                        "step": 1,
                         "action": "核对目标和当前状态",
                         "choose_read": reads,
                         "check": "选用相关查询或由负责岗位提供来源编号和最新记录",
                     },
                     {
+                        "step": 2,
                         "action": "按目标选一项操作",
                         "choose_one": [_brief(code) for code in choices],
                         "check": "用 his_describe 核实必填项。需要确认时取得本次人工批准，只提交一次",
                     },
-                    {"action": "核对回执", "check": "按原编号复查状态，结果不明确时停下并转人工核对"},
+                    {
+                        "step": 3,
+                        "action": "核对回执",
+                        "choose_read": reads,
+                        "check": "按原编号复查状态，结果不明确时停下并转人工核对",
+                    },
                 ],
             }
         guide = WORKFLOWS.get(workflow)
@@ -148,6 +156,7 @@ class Navigator:
             "input_schema": input_schema(code),
             "required": required_inputs(code),
             "response_type": entry["response_type"],
+            "download": download(code),
             "host_body": code in PRIVATE_BODIES,
             "attachment_fields": sorted(attachments(code)),
             "host_headers": [key for key in entry["headers"]["properties"] if key.lower() == "x-integration-key"],
@@ -157,7 +166,18 @@ class Navigator:
     def context(self, code: str, workflow: str | None = None, step: int | None = None) -> dict:
         matches = _INDEX.get(code, [])
         fallback = f"module:{module(code)}"
-        if workflow and workflow != fallback:
+        if workflow == fallback:
+            number = 2 if step is None else step
+            if number not in (1, 2, 3) or (number != 2 and needs_review(code)):
+                raise Rejected("workflow_mismatch")
+            steps = self.guide(fallback)["steps"]
+            current = steps[number - 1]
+            return {
+                "workflow": fallback,
+                "current": {**_brief(code), "step": number, "action": current["action"], "check": current["check"]},
+                "after_check": steps[number : number + 1],
+            }
+        if workflow:
             positions = [i for key, i in matches if key == workflow and step in (None, i)]
             if not positions:
                 raise Rejected("workflow_mismatch")

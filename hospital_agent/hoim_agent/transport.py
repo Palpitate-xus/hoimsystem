@@ -9,7 +9,7 @@ from urllib.parse import quote
 import httpx
 
 from .bindings import FILE_LIMIT, Bindings, filtered
-from .catalog import INLINE, JSON, OPERATIONS, needs_review
+from .catalog import JSON, OPERATIONS, download, needs_review
 from .gateway import MAX_RESPONSE_BYTES, Gateway, Rejected
 from .review import Plan
 
@@ -79,7 +79,8 @@ async def _events(response: httpx.Response) -> dict:
     return {"events": events}
 
 
-async def _receive(response: httpx.Response, expected: str, bindings: Bindings) -> dict:
+async def _receive(response: httpx.Response, code: str, bindings: Bindings) -> dict:
+    expected = OPERATIONS[code]["response_type"]
     _status(response.status_code)
     if response.headers.get("content-encoding", "identity") != "identity":
         raise Rejected("unexpected_response")
@@ -88,22 +89,25 @@ async def _receive(response: httpx.Response, expected: str, bindings: Bindings) 
     media = response.headers.get("content-type", "").split(";")[0].lower()
     if expected == media == "text/event-stream":
         return await _events(response)
-    limit = MAX_RESPONSE_BYTES if expected in INLINE or media == JSON else FILE_LIMIT
+    as_file = download(code)
+    limit = FILE_LIMIT if as_file else 32 * 1024 * 1024
     data = bytearray()
     async for chunk in response.aiter_bytes():
         if len(data) + len(chunk) > limit:
             raise Rejected("response_too_large")
         data.extend(chunk)
+    if as_file and media == JSON and "attachment" in response.headers.get("content-disposition", "").lower():
+        return await asyncio.to_thread(bindings.store, data, media)
     if media == JSON:
         envelope = json.loads(data)
         if isinstance(envelope, dict) and type(envelope.get("code")) is int:
             _status(envelope["code"])
-        if expected != JSON:
+        if expected != JSON or as_file:
             raise Rejected("unexpected_response")
         return filtered(envelope)
     if expected == media == "text/plain":
         return {"text": data.decode("utf-8")}
-    if expected in INLINE or not media or media in {"text/html", "application/xhtml+xml"}:
+    if not as_file or not media or media in {"text/html", "application/xhtml+xml"}:
         raise Rejected("unexpected_response")
     return await asyncio.to_thread(bindings.store, data, media)
 
@@ -124,7 +128,7 @@ async def submit(api: Gateway, bindings: Bindings, plan: Plan) -> dict:
     try:
         async with asyncio.timeout(30):
             async with api.client.stream(method, url, headers=headers, follow_redirects=False, **request) as response:
-                result = await _receive(response, OPERATIONS[code]["response_type"], bindings)
+                result = await _receive(response, code, bindings)
                 json.dumps(result, allow_nan=False)
                 return result
     except (httpx.HTTPError, TimeoutError):

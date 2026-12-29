@@ -14,7 +14,8 @@ from pathlib import Path
 from .gateway import Rejected, audit
 
 TTL = 300
-MAX_LINE = 2 * 1024 * 1024
+MAX_REQUEST = 8 * 1024 * 1024
+MAX_LINE = MAX_REQUEST + 64 * 1024
 TICKET = r"^[0-9a-f]{32}$"
 Access = tuple[frozenset[str], str, str]
 
@@ -58,7 +59,10 @@ class Reviews:
         for key, item in self.pending.items():
             if item.plan == plan:
                 return key
-        if len(self.pending) >= 16:
+        if (
+            len(self.pending) >= 16
+            or sum(len(p.preview) for p in self.pending.values()) + len(plan.payload) > 32 * 1024 * 1024
+        ):
             raise Rejected("review_queue_full")
         content = json.dumps({"review_id": trace, **preview}, allow_nan=False).encode()
         if len(content) >= MAX_LINE:

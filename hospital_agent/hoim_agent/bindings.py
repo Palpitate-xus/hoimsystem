@@ -10,13 +10,13 @@ import uuid
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from .catalog import ATTACHMENT, INLINE, OPERATIONS, PRIVATE_BODIES, SELF_INFO, attachments
+from .catalog import ATTACHMENT, OPERATIONS, PRIVATE_BODIES, SELF_INFO, attachments, download
 from .gateway import Rejected
 from .review import private_directory
 
 FILE_LIMIT = 64 * 1024 * 1024
 SECRET = re.compile(
-    r"password|passwd|^(?:access|auth|refresh|session|bearer|lease|id)?token$|secret|^apikey|integrationkey|privatekey|authorization$|cookie$",
+    r"password|passwd|^(?:access|auth|refresh|session|bearer|lease|id)?token$|secret|^apikey(?!env$)|integrationkey|privatekey|authorization$|cookie$",
     re.I,
 )
 
@@ -75,7 +75,7 @@ class Bindings:
             raise Rejected("host_body_required")
         if "x-integration-key" in OPERATIONS[code]["headers"]["properties"] and code not in self.keys:
             raise Rejected("host_key_required")
-        if OPERATIONS[code]["response_type"] not in INLINE and not self.downloads:
+        if download(code) and not self.downloads:
             raise Rejected("download_directory_required")
 
     def prepare(self, code: str, args: dict, token: str) -> tuple[dict, tuple]:

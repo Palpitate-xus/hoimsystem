@@ -26,7 +26,7 @@ from .catalog import (
 )
 from .gateway import Gateway, Rejected, Settings, audit
 from .navigation import Navigator
-from .review import TICKET, TTL, Plan, Reviews
+from .review import MAX_REQUEST, TICKET, TTL, Plan, Reviews
 from .transport import route, submit
 
 INSTRUCTIONS = (
@@ -192,7 +192,7 @@ class HisBridge:
             validate(input_schema(code), args)
             route(code, args)
             payload = json.dumps(args, sort_keys=True, allow_nan=False).encode()
-            if len(payload) > 1024 * 1024:
+            if len(payload) > MAX_REQUEST:
                 raise Rejected("request_too_large")
             audit(self.settings.audit_path, trace, NAMES[code], "preparing" if needs_review(code) else "reading")
             if needs_review(code):

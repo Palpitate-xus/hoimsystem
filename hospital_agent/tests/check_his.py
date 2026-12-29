@@ -2,22 +2,16 @@
 
 import asyncio
 import json
-import os
-import secrets
-import socket
 import subprocess
 import sys
-import tempfile
-import threading
 import time
-from contextlib import chdir, contextmanager
 from datetime import datetime, timedelta
 from pathlib import Path
 
-import uvicorn
-
 AGENT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(AGENT.parent / "fastapi_be"))
+sys.path.insert(0, str(AGENT.parent / "tests"))
+
+from isolated_his import isolated_his  # noqa: E402
 
 
 def seed():
@@ -190,50 +184,6 @@ def verify(base: str, temp: str):
             assert result.returncode == 1 and not result.stdout
             assert {entry["tool"] for entry in events} == {"tools/list"}
         print(f"{role} passed", flush=True)
-
-
-@contextmanager
-def isolated_his():
-    """Use once per test process. The backend binds settings and database at import time."""
-    with socket.socket() as sock, tempfile.TemporaryDirectory() as temp, chdir(temp):
-        sock.bind(("127.0.0.1", 0))
-        base = f"http://127.0.0.1:{sock.getsockname()[1]}"
-        os.environ.update(
-            DATABASE_URL=f"sqlite:///{temp}/check.db",
-            ENVIRONMENT="development",
-            ALLOWED_ORIGINS=base,
-            SECRET_KEY=secrets.token_urlsafe(38),
-            SCHEDULER_ENABLED="false",
-            AUTO_CREATE_SCHEMA="false",
-            REDIS_URL="",
-            LIS_OUTBOUND_URL="",
-            PACS_OUTBOUND_URL="",
-            PAYMENT_OUTBOUND_URL="",
-            MEDICAL_INSURANCE_OUTBOUND_URL="",
-        )
-        from app.main import app
-        from app.database import Base, engine
-
-        if str(engine.url) != os.environ["DATABASE_URL"]:
-            raise RuntimeError("expected an isolated SQLite database")
-        Base.metadata.create_all(engine)
-        server = uvicorn.Server(uvicorn.Config(app, log_level="warning", timeout_graceful_shutdown=2))
-        thread = threading.Thread(target=server.run, kwargs={"sockets": [sock]}, daemon=True)
-        thread.start()
-        try:
-            for _ in range(100):
-                if server.started:
-                    break
-                if not thread.is_alive():
-                    raise RuntimeError("server failed")
-                time.sleep(0.1)
-            if not server.started:
-                raise RuntimeError("server startup timeout")
-            yield base + "/api", temp
-        finally:
-            server.should_exit = True
-            thread.join(7)
-            engine.dispose()
 
 
 if __name__ == "__main__":

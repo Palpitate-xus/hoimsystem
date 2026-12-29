@@ -117,7 +117,22 @@ async function openRoute(page, route, pending) {
       }),
     )
     .toBe(true);
-  await expect.poll(() => pending.size, { timeout: 15000 }).toBe(0);
+  // Also wait for requests scheduled after the component has mounted.
+  try {
+    await expect
+      .poll(
+        () =>
+          pending.active.size === 0 &&
+          performance.now() - pending.lastChange >= 150,
+        { timeout: 15000 },
+      )
+      .toBe(true);
+  } catch (error) {
+    const paths = [...pending.active].map(
+      (request) => new URL(request.url()).pathname,
+    );
+    throw Error("Unfinished requests " + paths.join(", "), { cause: error });
+  }
   await page.evaluate(
     () =>
       new Promise((resolve) =>
@@ -137,18 +152,29 @@ async function inspect(browser, account) {
   const page = await browser.newPage({
     viewport: { width: 1440, height: 900 },
   });
-  const pending = new Set();
+  const pending = { active: new Set(), lastChange: performance.now() };
+  const finish = (request) => {
+    if (pending.active.delete(request)) pending.lastChange = performance.now();
+  };
   const issues = [];
   const rows = [];
   page.on("pageerror", (error) => issues.push("pageerror " + error.name));
   page.on("request", (request) => {
+    // Chromium can discard in-flight requests without a terminal event on
+    // document replacement. Never count the previous site's work on the new page.
+    if (request.isNavigationRequest() && request.frame() === page.mainFrame()) {
+      pending.active.clear();
+      pending.lastChange = performance.now();
+    }
     if (request.headers().accept === "text/event-stream") return;
-    if (new URL(request.url()).pathname.startsWith("/api/"))
-      pending.add(request);
+    if (new URL(request.url()).pathname.startsWith("/api/")) {
+      pending.active.add(request);
+      pending.lastChange = performance.now();
+    }
   });
-  page.on("requestfinished", (request) => pending.delete(request));
+  page.on("requestfinished", finish);
   page.on("requestfailed", (request) => {
-    pending.delete(request);
+    finish(request);
     if (request.failure()?.errorText !== "net::ERR_ABORTED") {
       issues.push("network " + new URL(request.url()).pathname);
     }

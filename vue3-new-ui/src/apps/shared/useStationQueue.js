@@ -7,9 +7,23 @@ const pageSize = 40;
 
 // Admission and imaging APIs return the authorized list. The other worklists
 // search on the server so a match outside the first page can still be opened.
-export function useStationQueue(station, current) {
+export function useStationQueue(station, current, site) {
   const store = useStore();
   const router = useRouter();
+  const token = computed(() => store.getters["user/accessToken"]);
+  const access = computed(() => store.getters["user/authorization"]);
+  const canEnter = computed(() => {
+    const codes = access.value?.permission_codes;
+    return (
+      Boolean(token.value) &&
+      Array.isArray(codes) &&
+      codes.includes("APP " + site) &&
+      codes.includes(station.source)
+    );
+  });
+  const canBoard = computed(
+    () => canEnter.value && access.value.permission_codes.includes("GET /api/station/board")
+  );
   const items = shallowRef([]);
   const keyword = ref("");
   const group = ref("");
@@ -67,9 +81,8 @@ export function useStationQueue(station, current) {
   async function load(target = 1) {
     invalidate();
     const id = request;
-    const access = store.getters["user/authorization"];
-    if (!store.getters["user/accessToken"] || !access) return;
-    if (!access.permission_codes?.includes(station.source)) return router.replace("/401");
+    if (!token.value || !access.value) return;
+    if (!canEnter.value) return router.replace("/401");
     page.value = target;
     loading.value = true;
     try {
@@ -104,7 +117,7 @@ export function useStationQueue(station, current) {
   );
 
   watch(
-    [() => store.getters["user/authorization"], () => store.getters["user/accessToken"]],
+    [access, token, canEnter],
     () => {
       resetFilters();
       load();
@@ -116,6 +129,8 @@ export function useStationQueue(station, current) {
     request++;
   });
   return {
+    canEnter,
+    canBoard,
     items,
     keyword,
     group,

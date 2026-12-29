@@ -1,5 +1,5 @@
 <template>
-  <div class="station-desk">
+  <div v-if="canEnter" class="station-desk">
     <nav
       v-if="(links.length || $slots.tools) && !(small && current)"
       class="station-tools"
@@ -228,7 +228,6 @@ const resize = () => {
 };
 screen.addEventListener("change", resize);
 
-const canBoard = computed(() => can(station.source) && can("GET /api/station/board"));
 const showBoard = ref(false);
 const opening = ref(false);
 const current = shallowRef(null);
@@ -236,6 +235,8 @@ const heading = ref(null);
 let opener;
 let detailRequest = 0;
 const {
+  canEnter,
+  canBoard,
   items,
   keyword,
   group,
@@ -250,11 +251,11 @@ const {
   failed,
   load,
   resetFilters,
-} = useStationQueue(station, current);
+} = useStationQueue(station, current, route.meta.station);
 
 let selectionId = 0;
 watch(
-  [access, keyword, group, loading, showBoard],
+  [access, canBoard, keyword, group, loading, showBoard],
   () => {
     selectionId++;
     opening.value = false;
@@ -262,6 +263,7 @@ watch(
   { flush: "sync" }
 );
 async function fromBoard(row, event) {
+  if (!canBoard.value) return;
   const id = ++selectionId;
   const button = event.currentTarget;
   opening.value = true;
@@ -289,6 +291,7 @@ async function fromBoard(row, event) {
   }
 }
 function selectItem(item, event) {
+  if (!canEnter.value) return;
   selectionId++;
   opening.value = false;
   opener = event.currentTarget;

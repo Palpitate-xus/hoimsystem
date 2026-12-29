@@ -65,8 +65,7 @@ function refreshAccess(event) {
     .catch((error) => {
       // access/me is available to every active account, even when all apps are disabled.
       if (error.response?.status === 403 && store.getters["user/accessToken"] === token) {
-        store.dispatch("user/resetAccessToken");
-        location.reload();
+        return store.dispatch("user/endSession");
       }
     })
     .finally(() => {

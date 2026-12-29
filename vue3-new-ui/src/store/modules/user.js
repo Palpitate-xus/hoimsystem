@@ -102,8 +102,12 @@ const actions = {
   },
   async logout({ dispatch }) {
     await logout();
+    await dispatch("endSession");
+  },
+  async endSession({ dispatch }) {
     await dispatch("resetAccessToken");
     await resetRouter();
+    history.replaceState(null, "", location.pathname + "#/login");
     location.reload();
   },
   resetAccessToken({ commit, state }) {

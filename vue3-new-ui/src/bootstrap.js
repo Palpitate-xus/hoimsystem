@@ -98,8 +98,12 @@ export function mount(App) {
       event.storageArea === localStorage &&
       (event.key === tokenTableName || event.key === null)
     ) {
-      if ((localStorage.getItem(tokenTableName) || "") !== (store.state.user.accessToken || "")) {
+      const nextSession = localStorage.getItem(tokenTableName) || "";
+      if (nextSession !== (store.state.user.accessToken || "")) {
         app.unmount();
+        // A new account starts at the site root, without the previous account's
+        // record, query parameters or access-denied screen.
+        history.replaceState(null, "", location.pathname + (nextSession ? "" : "#/login"));
         window.location.reload();
       }
     }

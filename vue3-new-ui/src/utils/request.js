@@ -43,6 +43,10 @@ const handleCode = (code, msg) => {
       }
       break;
     case noPermissionCode:
+      if (store.state.user.accessToken?.startsWith("web_")) {
+        store.dispatch("user/endSession");
+        break;
+      }
       store.dispatch("user/resetAccessToken");
       router.push({ path: "/login" }).catch(() => {});
       break;

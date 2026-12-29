@@ -91,6 +91,24 @@ class WorkflowTests(unittest.TestCase):
                     index = codes(key).index(f"POST /api/{action}")
                     self.assertIn("when", WORKFLOWS[key]["steps"][index])
 
+    def test_charge_workflows_use_the_request_field_for_each_operation(self):
+        catalog_path = Path(__file__).resolve().parents[1] / "hoim_agent/operations.json"
+        catalog = json.loads(catalog_path.read_text(encoding="utf-8"))
+        for key, endpoint in (
+            ("charge", "chargeManagement/charge"),
+            ("charge", "invoice/create"),
+            ("payment", "payment/create"),
+            ("refund", "chargeManagement/refund"),
+        ):
+            with self.subTest(key=key, endpoint=endpoint):
+                code = f"POST /api/{endpoint}"
+                body = catalog["operations"][code]["body"]
+                if "$ref" in body:
+                    body = catalog["schemas"][body["$ref"].split("/")[-1]]
+                instructions = WORKFLOWS[key]["steps"][codes(key).index(code)]["requires"]
+                for field in body["required"]:
+                    self.assertRegex(instructions, rf"\b{field}\b")
+
     def test_drug_administration_is_kept_on_the_barcode_path(self):
         office = WORKFLOWS["inpatient_order"]["steps"]
         execute = codes("inpatient_order").index("POST /api/inpatientOrder/execute")

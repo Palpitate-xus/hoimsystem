@@ -245,31 +245,31 @@ WORKFLOWS: dict[str, Workflow] = {
             "GET /api/chargeManagement/getList",
             "匹配待收费单",
             "收费员核实患者和业务单据",
-            "取 id 作为 charge_id，核对关联单据、金额和未缴费状态",
+            "核对关联单据、金额和未缴费状态，保留收费单 id",
         ),
         _step(
             "POST /api/chargeManagement/charge",
             "登记收款",
-            "收费员确认收到现金，并核对费用单和金额",
+            "收费员确认实收金额与原单一致，收款请求的 id 使用收费单 id",
             "若响应中断，先核账，避免二次收款",
         ),
         _step(
             "GET /api/chargeManagement/getList",
             "核对到账",
-            "按原 charge_id 查询",
+            "用收费单 id 匹配列表中的原记录",
             "确认金额一致且已缴费，状态不明交收费员处理",
         ),
         _step(
             "GET /api/invoice/getList",
             "核对已有发票",
-            "使用已缴费单据",
-            "按 charge_id 核对已有发票，已开票时沿用原票",
+            "将已缴费单据的 id 与发票的 charge_id 匹配",
+            "已开票时沿用原票",
             when="患者需要发票",
         ),
         _step(
             "POST /api/invoice/create",
             "开具发票",
-            "收费员确认费用单与开票信息",
+            "收费员确认开票，charge_id 使用已缴费单据的 id",
             "记录 invoice_no，回查发票列表核对金额",
             when="患者要求开票且该单尚未开票",
         ),
@@ -284,7 +284,10 @@ WORKFLOWS: dict[str, Workflow] = {
             "取 id 作为 charge_id，核对待缴金额",
         ),
         _step(
-            "POST /api/payment/create", "申请支付单", "缴费人确认支付方式和金额", "保留 payment_no，交缴费人完成支付"
+            "POST /api/payment/create",
+            "申请支付单",
+            "缴费人确认支付渠道 channel 和金额 amount，charge_id 使用收费单 id",
+            "保留 payment_no，交缴费人完成支付",
         ),
         _step(
             "GET /api/payment/query/{payment_no}",
@@ -305,16 +308,19 @@ WORKFLOWS: dict[str, Workflow] = {
         _step(
             "GET /api/payment/getList",
             "核对原支付",
-            "使用原收费单关联信息",
+            "用原收费单 id 匹配支付流水中的 charge_id",
             "已退款、金额不符或存在争议时停止办理并核账",
         ),
         _step(
-            "POST /api/chargeManagement/refund", "登记退款", "收费员确认原单、金额和退款原因", "结果不明确时只回查原单"
+            "POST /api/chargeManagement/refund",
+            "登记退款",
+            "收费员核实金额，charge_id 使用原收费单 id，reason 填写确认的退款原因",
+            "结果不明确时只回查原单",
         ),
         _step(
             "GET /api/chargeManagement/getList",
             "核对退款状态",
-            "匹配同一 charge_id",
+            "用原 charge_id 匹配收费列表中的 id",
             "确认原单已退费，另由收费员核对实际资金退回情况",
         ),
     ),

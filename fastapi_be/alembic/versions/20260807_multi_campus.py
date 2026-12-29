@@ -1,11 +1,11 @@
 """add hospital campus master data and department association"""
 
-from collections.abc import Sequence
 import datetime
+from collections.abc import Sequence
 
 import sqlalchemy as sa
-from alembic import op
 
+from alembic import op
 
 revision: str = "20260807_multi_campus"
 down_revision: str | Sequence[str] | None = "20260807_query_indexes"

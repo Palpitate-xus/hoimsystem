@@ -3,8 +3,8 @@
 from collections.abc import Sequence
 
 import sqlalchemy as sa
-from alembic import op
 
+from alembic import op
 
 revision: str = "20260808_registration_counter"
 down_revision: str | Sequence[str] | None = "20260807_navigation_graph"

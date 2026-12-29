@@ -5,9 +5,10 @@ Revises: 20260818_merge_user_role_fork
 Create Date: 2026-08-19
 """
 
-from typing import Sequence
+from collections.abc import Sequence
 
 import sqlalchemy as sa
+
 from alembic import op
 
 revision: str = "20260819_purchase_received"

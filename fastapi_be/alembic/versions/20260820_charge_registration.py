@@ -9,8 +9,9 @@ Revision ID: 20260820_charge_registration
 Revises: 20260819_research_audit
 Create Date: 2026-08-20
 """
-from alembic import op
 import sqlalchemy as sa
+
+from alembic import op
 
 # revision identifiers, used by Alembic.
 revision: str = "20260820_charge_registration"

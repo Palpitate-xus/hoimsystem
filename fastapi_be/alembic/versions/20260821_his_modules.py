@@ -8,8 +8,9 @@ Revision ID: 20260821_his_modules
 Revises: 20260820_charge_registration
 Create Date: 2026-08-21
 """
-from alembic import op
 import sqlalchemy as sa
+
+from alembic import op
 
 # revision identifiers, used by Alembic.
 revision: str = "20260821_his_modules"

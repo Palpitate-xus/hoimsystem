@@ -40,7 +40,7 @@ flowchart LR
 
 助手提交明确任务与来源。API 保存任务，[worker](../fastapi_be/app/ai/worker.py)领取任务并调用已启用的服务，结果通过任务 ID 查询。模型配置、Prompt 版本、授权和用量由超级管理员维护。参见[平台契约](ai-guide.md)和[失败恢复](ai-error-handling.md)。
 
-[院内 Agent](../hospital_agent/README.md)作为独立客户端运行，通过 MCP 调用已授权的工作单和摘要工具。部署时按账号、工具及患者范围验证授权。值班模式和临床页面使用同一 API 权限边界。
+[院内 Agent](../hospital_agent/README.md)通过独立的 stdio 进程接入值班工具或 [HIS 工作流](../hospital_agent/HIS.md)。工作流服务从 FastAPI 与权限矩阵[导出接口目录](../fastapi_be/scripts/export_mcp_catalog.py)，按当前会话筛选可见步骤。写入和文件下载先冻结参数，操作者通过宿主私有套接字核对并确认。原连接重新核对权限后仅提交一次，后端按业务权限、数据范围和记录状态校验。
 
 ## 数据与部署
 

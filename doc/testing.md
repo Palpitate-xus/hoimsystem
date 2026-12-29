@@ -6,6 +6,8 @@
 
 六个独立站点的登录、标签页联动、授权、移动端布局及启动耗时见[独立工作站验证](validation/2026-12-26-station-sites.md)。
 
+[HIS 工作流 MCP 验证](validation/2026-12-29-his-mcp.md)包含接口目录、审批与交班写入、并发提交、即时撤权和三会话性能测试。
+
 工作站和院内 Agent 的浏览器检查、权限、分页、队列及 MCP 联调见 [2026-12-26 工作站验证](validation/2026-12-26-clinical-stations.md)。
 
 最新回归见[系统测试报告](validation/2026-12-26-full/README.md)。按业务查看[验收用例](validation/2026-12-26-full/cases.md)，按测试名查[后端结果](validation/2026-12-26-full/backend.csv)与[浏览器结果](validation/2026-12-26-full/browser.csv)。

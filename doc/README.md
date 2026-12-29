@@ -18,7 +18,8 @@
 - [管理中心](ai-admin-quickstart.md)介绍模型服务、任务开关、授权、Prompt 版本和用量。
 - [能力清单](ai-capabilities.md)与[默认 Prompt](ai-prompts.json)由代码导出。专用模型、来源和任务接口见[平台指南](ai-guide.md)和[科研任务](ai-research.md)。
 - [模拟服务](../fastapi_benchmark/llm_simulator.md)用于本地生成和重试测试。
-- [院内 Agent](../hospital_agent/README.md)介绍 MCP 工具、身份配置、交班摘要和值班模式。另见[运行提示词](../hospital_agent/PROMPT.md)。
+- [HIS 工作流 MCP](../hospital_agent/HIS.md)介绍流程检索、按接口授权、人工审批、回查和交接。另见[工作流提示词](../hospital_agent/HIS_PROMPT.md)。
+- [院内 Agent](../hospital_agent/README.md)介绍身份配置、交班摘要和值班监测。另见[值班提示词](../hospital_agent/PROMPT.md)。
 
 ## 开发与集成
 
@@ -44,5 +45,5 @@
 | --- | --- |
 | 工作站 | [业务入口与授权](validation/2026-12-26-clinical-stations.md) · [独立站点](validation/2026-12-26-station-sites.md) · [岗位看板和交班](validation/2026-12-26-station-work.md) |
 | 主站和助手 | [桌面与手机布局](validation/2026-12-26-ui-workspace.md) · [悬浮助手](validation/2026-12-24-assistant.md) · [代码审查](validation/2026-12-24-code-review.md) |
-| 接口与并发 | [Agent 和 MCP](validation/2026-12-26-mcp.md) · [并发写入](validation/2026-12-26-full/concurrency.md) |
+| 接口与并发 | [HIS 工作流](validation/2026-12-29-his-mcp.md) · [值班 MCP](validation/2026-12-26-mcp.md) · [并发写入](validation/2026-12-26-full/concurrency.md) |
 | 性能 | [测试方法](performance.md) · [混合负载](validation/2026-12-26-full/performance.md) · [工作站接口](validation/2026-12-26-station-load.md) · [工作站与阅片](validation/2026-12-26-ui-performance.md) |

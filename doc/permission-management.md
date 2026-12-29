@@ -1,6 +1,6 @@
 # 权限管理
 
-[按岗位选择站点](hospital-apps.md#选择工作站) · [工具接入](../hospital_agent/README.md) · [角色编码](data-dictionary.md#一用户角色)
+[按岗位选择站点](hospital-apps.md#选择工作站) · [值班工具](../hospital_agent/README.md) · [HIS 工作流接入](../hospital_agent/HIS.md) · [角色编码](data-dictionary.md#一用户角色)
 
 入口：**系统设置 → 权限分配**，地址为 `/#/system/permission`。页面包含“用户权限”“角色权限”和“权限审计”。
 

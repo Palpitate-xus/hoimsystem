@@ -6,17 +6,21 @@
       aria-label="相关业务"
     >
       <slot name="tools" />
-      <router-link v-for="link in links" :key="link.name" :to="link.path">{{
-        link.meta.title
-      }}</router-link>
+      <router-link v-for="link in links" :key="link.name" :to="link.path">
+        <vab-icon v-if="link.meta.icon" :icon="link.meta.icon" />
+        {{ link.meta.title }}
+      </router-link>
     </nav>
-    <div v-if="small && canBoard && !current" class="station-filters mobile-tabs">
-      <el-button :type="showBoard ? 'default' : 'primary'" @click="showBoard = false">{{
+    <div
+      v-if="small && canBoard && !current"
+      class="mobile-tabs"
+      role="group"
+      aria-label="工作单视图"
+    >
+      <button type="button" :aria-pressed="!showBoard" @click="showBoard = false">{{
         station.queue
-      }}</el-button>
-      <el-button :type="showBoard ? 'primary' : 'default'" @click="showBoard = true"
-        >岗位待办</el-button
-      >
+      }}</button>
+      <button type="button" :aria-pressed="showBoard" @click="showBoard = true">岗位待办</button>
     </div>
     <div class="station-panels">
       <section
@@ -46,7 +50,12 @@
           :placeholder="station.search"
           :aria-label="station.search"
         />
-        <div v-if="groups.length" class="station-filters">
+        <div
+          v-if="groups.length"
+          class="station-filters"
+          role="group"
+          :aria-label="station.queue + '筛选'"
+        >
           <button
             v-for="value in ['', ...groups]"
             :key="value"

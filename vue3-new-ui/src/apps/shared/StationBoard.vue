@@ -125,7 +125,6 @@ onBeforeUnmount(() => {
 <style lang="scss" scoped>
 .board {
   min-width: 0;
-  align-self: start;
 }
 header,
 footer,
@@ -147,7 +146,7 @@ h2 {
 button {
   background: transparent;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--ui-radius);
 }
 button:disabled {
   opacity: 0.65;
@@ -201,6 +200,9 @@ button:disabled {
   }
 }
 .board-list {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
   min-height: 128px;
 }
 .summary {
@@ -258,6 +260,9 @@ footer {
   justify-content: flex-end;
 }
 .empty {
+  display: grid;
+  flex: 1;
+  place-items: center;
   padding: 32px;
   text-align: center;
   color: var(--ui-text-secondary);

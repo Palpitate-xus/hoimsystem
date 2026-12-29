@@ -3,10 +3,13 @@
   min-width: 0;
   color: var(--ui-text);
   font-size: 14px;
-  button:not(.el-button) {
+  :where(button:not(.el-button)) {
     font: inherit;
     color: inherit;
     cursor: pointer;
+  }
+  :is(button, a, h2[tabindex]) {
+    scroll-margin-block-start: calc(var(--page-chrome-height) + 12px);
   }
   :is(button, a):focus-visible {
     outline: 2px solid var(--el-color-primary);
@@ -45,26 +48,49 @@
 .station-tools {
   a {
     display: inline-flex;
-    gap: 9px;
+    gap: 7px;
     align-items: center;
+    justify-content: center;
     min-height: 36px;
-    padding: 0 14px;
+    padding: 0 13px;
+    border: 1px solid var(--ui-border-soft);
+    border-radius: var(--ui-radius);
     color: var(--el-text-color-regular);
     background: var(--ui-surface);
-    border-radius: var(--ui-radius);
-    border: 1px solid var(--ui-border);
+    font-weight: 550;
+    box-shadow: var(--ui-shadow);
   }
-  a::after {
-    content: "";
-    width: 6px;
-    height: 6px;
-    border: solid currentColor;
-    border-width: 1.5px 1.5px 0 0;
-    transform: rotate(45deg);
+  .el-icon {
+    color: var(--el-color-primary);
+    font-size: 17px;
   }
   a:hover {
-    color: var(--el-color-primary);
-    border-color: var(--el-color-primary-light-5);
+    color: var(--el-color-primary-dark-2);
+    border-color: var(--el-color-primary-light-7);
+    background: var(--el-color-primary-light-9);
+  }
+}
+.mobile-tabs {
+  display: flex;
+  gap: 3px;
+  padding: 3px;
+  background: var(--ui-border-soft);
+  border-radius: calc(var(--ui-radius) + 3px);
+  box-shadow: inset 0 1px 2px rgb(18 47 84 / 7%);
+  button {
+    flex: 1;
+    border: 0;
+    min-height: 38px;
+    color: var(--ui-text-secondary);
+    background: transparent;
+    border-radius: var(--ui-radius);
+    font-weight: 550;
+  }
+  [aria-pressed="true"] {
+    color: var(--el-color-primary-dark-2);
+    background: var(--ui-surface);
+    box-shadow: 0 1px 4px rgb(18 47 84 / 14%);
+    font-weight: 650;
   }
 }
 .station-panels {
@@ -95,13 +121,20 @@
     button {
       border: 0;
       padding: 7px 10px;
-      border-radius: 7px;
+      min-height: 32px;
+      overflow-wrap: anywhere;
+      border-radius: var(--ui-radius);
       background: var(--ui-heading-bg);
       color: var(--ui-text-secondary);
       font-size: 13px;
       span {
         margin-left: 3px;
         font-weight: 600;
+        font-variant-numeric: tabular-nums;
+      }
+      &:hover {
+        color: var(--el-color-primary-dark-2);
+        background: var(--el-color-primary-light-9);
       }
       &[aria-pressed="true"] {
         background: var(--el-color-primary);
@@ -130,14 +163,15 @@
     border: 1px solid transparent;
     border-bottom-color: var(--ui-border-soft);
     background: transparent;
-    border-radius: 9px;
+    border-radius: var(--ui-radius);
     &:hover {
       background: var(--ui-heading-bg);
     }
     &[aria-pressed="true"] {
       border-color: var(--el-color-primary-light-7);
       background: var(--el-color-primary-light-9);
-      color: var(--el-color-primary);
+      color: var(--el-color-primary-dark-2);
+      box-shadow: inset 3px 0 var(--el-color-primary);
     }
   }
   .station-title {
@@ -218,8 +252,8 @@
   }
   .station-suggestions {
     padding: 14px;
-    border-radius: 10px;
-    background: linear-gradient(110deg, var(--el-color-primary-light-9), var(--ui-heading-bg));
+    border-radius: var(--ui-radius);
+    background: var(--ui-heading-bg);
     button {
       display: inline-flex;
       align-items: center;
@@ -227,7 +261,7 @@
       background: var(--ui-surface);
       color: var(--el-color-primary-dark-2);
       border: 1px solid var(--el-color-primary-light-8);
-      border-radius: 8px;
+      border-radius: var(--ui-radius);
       padding: 9px 12px;
     }
     button:hover {
@@ -300,11 +334,33 @@
     grid-template-columns: minmax(0, 1fr);
     gap: 14px;
   }
-  .station-tools {
-    gap: 6px;
+  .station-desk .station-tools {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(132px, 100%), 1fr));
+    gap: 8px;
+    > :deep(.el-button),
+    a {
+      min-height: 40px;
+      padding-inline: 6px;
+      font-size: 13px;
+    }
   }
-  .station-tools a {
-    padding: 0 10px;
-    font-size: 13px;
+  .station-queue .station-filters button,
+  .station-detail .station-back {
+    min-height: 38px;
+  }
+}
+@media (max-width: 575px) {
+  .station-desk .station-tools {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    a:last-child:nth-child(odd) {
+      grid-column: 1/-1;
+    }
+  }
+}
+@media (forced-colors: active) {
+  .station-desk [aria-pressed="true"] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
   }
 }

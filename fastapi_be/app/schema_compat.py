@@ -1,6 +1,9 @@
 """Small, idempotent schema compatibility updates for existing development databases."""
 
-from sqlalchemy import Engine, inspect, text
+from sqlalchemy import Engine, inspect, select, text
+
+# The incremental migrations insert these singletons when creating their tables.
+SEEDED_AI_GATES = ("charge", "coding", "inventory", "operations", "satisfaction", "surgery", "training")
 
 OPERATION_LOG_COLUMNS = {
     "username": "VARCHAR(50)",
@@ -10,6 +13,21 @@ OPERATION_LOG_COLUMNS = {
     "method": "VARCHAR(10)",
     "path": "VARCHAR(200)",
 }
+
+
+def create_schema(engine: Engine, *, adopting: bool = False) -> None:
+    """Match incremental migration seeds on fresh tables and explicit legacy adoption."""
+    from app.models import Base
+
+    with engine.begin() as connection:
+        existing = set(inspect(connection).get_table_names())
+        Base.metadata.create_all(bind=connection)
+        for domain in SEEDED_AI_GATES:
+            table = Base.metadata.tables[f"hoimsystem_ai_{domain}_write_gate"]
+            if table.name in existing:
+                if not adopting or connection.scalar(select(table.c.gate_id).limit(1)) is not None:
+                    continue
+            connection.execute(table.insert().values(gate_id=1, revision=1))
 
 
 def ensure_operation_log_schema(engine: Engine) -> None:

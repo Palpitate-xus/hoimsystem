@@ -354,10 +354,10 @@ class OperationLogMiddleware(BaseHTTPMiddleware):
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     if settings.AUTO_CREATE_SCHEMA:
-        from app.database import Base, engine
-        from app.schema_compat import ensure_operation_log_schema
+        from app.database import engine
+        from app.schema_compat import create_schema, ensure_operation_log_schema
 
-        Base.metadata.create_all(bind=engine)
+        create_schema(engine)
         ensure_operation_log_schema(engine)
 
     if settings.SCHEDULER_ENABLED:

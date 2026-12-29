@@ -11,7 +11,7 @@ from sqlalchemy import MetaData, Table, create_engine, inspect, select
 from alembic import command
 from app.config import settings
 from app.database_url import normalize_database_url
-from app.models import Base
+from app.schema_compat import create_schema
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 
@@ -35,14 +35,14 @@ def migrate(database_url: str | None = None) -> str:
         alembic_config.set_main_option("sqlalchemy.url", url.replace("%", "%%"))
 
         if not application_tables:
-            Base.metadata.create_all(bind=engine)
+            create_schema(engine)
             command.stamp(alembic_config, "head")
             return "bootstrapped"
 
         if "alembic_version" not in tables:
             if os.getenv("MIGRATION_ADOPT_EXISTING", "").lower() not in {"1", "true", "yes"}:
                 raise RuntimeError("检测到未纳入 Alembic 管理的既有数据库；请先备份并完成结构核对，确认兼容后设置 MIGRATION_ADOPT_EXISTING=true 进行一次性接管")
-            Base.metadata.create_all(bind=engine)
+            create_schema(engine, adopting=True)
             command.stamp(alembic_config, "head")
             return "adopted"
 

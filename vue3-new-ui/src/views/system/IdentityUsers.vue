@@ -35,7 +35,7 @@
           <el-option label="停用" :value="false" />
         </el-select>
         <el-button type="primary" :disabled="!canRead" @click="searchUsers">搜索</el-button>
-        <el-button :disabled="!canRead" @click="fetchUsers">刷新用户</el-button>
+        <el-button :disabled="!canRead" aria-label="刷新用户" @click="fetchUsers">刷新</el-button>
       </div>
       <div class="page-actions">
         <el-button
@@ -379,7 +379,29 @@ onBeforeUnmount(() => {
   width: 148px;
 }
 .more-actions {
-  margin-left: 12px;
   vertical-align: middle;
+}
+@media (max-width: 767px) {
+  .identity-users .page-toolbar {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .identity-users .page-toolbar > div {
+    display: contents;
+  }
+  .identity-users .page-filter-row > .page-search-input {
+    grid-column: 1 / -1;
+    width: 100%;
+  }
+  .identity-users .page-toolbar .el-select,
+  .identity-users .page-actions > .el-button,
+  .identity-users .page-toolbar:not(:has(.page-actions .el-button)) .el-button {
+    grid-column: span 2;
+    width: 100%;
+  }
+  .identity-users .page-toolbar .el-button {
+    padding-inline: 6px;
+  }
 }
 </style>

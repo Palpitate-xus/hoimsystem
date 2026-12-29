@@ -157,7 +157,7 @@
                 ><el-radio :value="false">自定义权限</el-radio></el-radio-group
               >
             </el-form-item>
-            <el-form-item label="数据范围"
+            <el-form-item v-if="scopeOptions.length > 1" label="数据范围"
               ><el-select v-model="scope" aria-label="数据范围" :disabled="!canEdit || saving"
                 ><el-option
                   v-for="item in scopeOptions"
@@ -165,9 +165,15 @@
                   :label="item.label"
                   :value="item.value" /></el-select
             ></el-form-item>
-            <el-form-item v-if="policy.kind === 'user'" label="当前生效范围">{{
-              scopeLabel(policy.effective_data_scope ?? policy.data_scope)
-            }}</el-form-item>
+            <el-form-item
+              v-if="
+                policy.kind === 'user' &&
+                policy.effective_data_scope &&
+                policy.effective_data_scope !== scope
+              "
+              label="当前生效范围"
+              >{{ scopeLabel(policy.effective_data_scope ?? policy.data_scope) }}</el-form-item
+            >
             <el-form-item v-if="policy.kind === 'user'" label="停用访问"
               ><el-switch v-model="disabled" aria-label="停用访问" :disabled="!canEdit || saving"
             /></el-form-item>
@@ -206,17 +212,21 @@
               @input="permissionPage = 1"
             />
           </div>
-          <p class="selection-count"
-            >{{ inherit ? "继承策略" : `已选择 ${selected.length} 项` }} · 当前匹配
-            {{ filteredPermissions.length }} 项</p
-          >
-          <div class="permission-actions"
-            ><el-button size="small" :disabled="!canSelect" @click="selectPage(true)"
-              >选中本页</el-button
-            ><el-button size="small" :disabled="!canSelect" @click="selectPage(false)"
-              >取消本页</el-button
-            ></div
-          >
+          <div class="permission-actions">
+            <span v-if="category === 'apps'" class="selection-count">
+              已选工作站
+              {{ filteredPermissions.filter((item) => selectedCodes.has(item.code)).length }} /
+              {{ filteredPermissions.length }}
+            </span>
+            <span v-else class="selection-count">
+              {{ inherit ? "继承策略" : `已选择 ${selected.length} 项` }} · 当前匹配
+              {{ filteredPermissions.length }} 项
+            </span>
+            <template v-if="canSelect">
+              <el-button size="small" @click="selectPage(true)">选中本页</el-button>
+              <el-button size="small" @click="selectPage(false)">取消本页</el-button>
+            </template>
+          </div>
           <div
             v-if="category === 'apps'"
             role="group"
@@ -637,10 +647,12 @@ watch(
 </script>
 
 <style scoped>
-.permission-page :deep(.el-select) {
+.permission-controls .el-select,
+.dialog-form .el-select {
   width: 190px;
 }
 .permission-controls {
+  margin-top: 14px;
   display: flex;
   gap: 12px;
   flex-wrap: wrap;
@@ -670,8 +682,13 @@ watch(
 }
 .permission-actions {
   display: flex;
+  align-items: center;
+  flex-wrap: wrap;
   gap: 8px;
   margin: 12px 0;
+}
+.permission-actions .el-button + .el-button {
+  margin-left: 0;
 }
 .permission-list {
   display: flex;
@@ -700,6 +717,7 @@ watch(
   color: var(--el-text-color-secondary);
 }
 .selection-count {
+  margin-right: auto;
   color: var(--el-text-color-secondary);
 }
 .audit-summary {
@@ -740,5 +758,18 @@ watch(
 .permission-page :deep(.el-pagination),
 :deep(.el-drawer .el-pagination) {
   margin-top: 16px;
+}
+@media (max-width: 440px) {
+  .permission-controls .el-radio-group {
+    width: 100%;
+  }
+  .permission-controls :deep(.el-radio-button) {
+    flex: 1;
+  }
+  .permission-controls :deep(.el-radio-button__inner) {
+    width: 100%;
+    padding-inline: 4px;
+    font-size: 13px;
+  }
 }
 </style>

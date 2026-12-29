@@ -1,0 +1,67 @@
+{
+  "cases": [
+    {
+      "scenario": "his_find",
+      "attempts": 30,
+      "failures": 0,
+      "passed_pct": 100.0,
+      "elapsed_s": 1.5786,
+      "passed_per_s": 19.004,
+      "first_ms": 67.455,
+      "max_ms": 102.084,
+      "p50_ms": 45.222,
+      "p95_ms": 94.97,
+      "p99_ms": 102.084
+    },
+    {
+      "scenario": "his_guide",
+      "attempts": 30,
+      "failures": 0,
+      "passed_pct": 100.0,
+      "elapsed_s": 1.3259,
+      "passed_per_s": 22.627,
+      "first_ms": 54.261,
+      "max_ms": 88.734,
+      "p50_ms": 40.007,
+      "p95_ms": 82.983,
+      "p99_ms": 88.734
+    },
+    {
+      "scenario": "his_call",
+      "attempts": 30,
+      "failures": 0,
+      "passed_pct": 100.0,
+      "elapsed_s": 2.3729,
+      "passed_per_s": 12.643,
+      "first_ms": 63.836,
+      "max_ms": 203.079,
+      "p50_ms": 69.113,
+      "p95_ms": 162.981,
+      "p99_ms": 203.079
+    },
+    {
+      "scenario": "parallel_his_call",
+      "attempts": 90,
+      "failures": 0,
+      "passed_pct": 100.0,
+      "elapsed_s": 4.3778,
+      "passed_per_s": 20.558,
+      "first_ms": 109.599,
+      "max_ms": 325.154,
+      "p50_ms": 132.495,
+      "p95_ms": 274.642,
+      "p99_ms": 325.154
+    }
+  ],
+  "versions": {
+    "mcp_python": "3.12.3",
+    "mcp": "2.4.1",
+    "backend_python": "3.12.13",
+    "fastapi": "0.162.0",
+    "sqlite": "3.50.4"
+  },
+  "samples": 30,
+  "sessions": 3,
+  "nurse_get_operations": 170,
+  "audit_ok": true
+}

@@ -1,0 +1,95 @@
+{
+  "config": {
+    "samples": 100,
+    "sessions": 3,
+    "cold_starts": 5
+  },
+  "versions": {
+    "mcp_python": "3.12.3",
+    "mcp": "2.4.1",
+    "backend_python": "3.12.13",
+    "fastapi": "0.162.0",
+    "sqlite": "3.50.4"
+  },
+  "audit_ok": true,
+  "cases": [
+    {
+      "scenario": "cold_discovery",
+      "attempts": 5,
+      "failures": 0,
+      "passed_pct": 100.0,
+      "elapsed_s": 16.155,
+      "passed_per_s": 0.31,
+      "first_ms": 5692.592,
+      "max_ms": 5692.592,
+      "p50_ms": 2084.067,
+      "p95_ms": 5692.592,
+      "p99_ms": 5692.592
+    },
+    {
+      "scenario": "discovery",
+      "attempts": 100,
+      "failures": 0,
+      "passed_pct": 100.0,
+      "elapsed_s": 5.7358,
+      "passed_per_s": 17.434,
+      "first_ms": 150.874,
+      "max_ms": 150.874,
+      "p50_ms": 48.111,
+      "p95_ms": 110.501,
+      "p99_ms": 148.983
+    },
+    {
+      "scenario": "admissions",
+      "attempts": 100,
+      "failures": 0,
+      "passed_pct": 100.0,
+      "elapsed_s": 6.8687,
+      "passed_per_s": 14.559,
+      "first_ms": 63.912,
+      "max_ms": 178.226,
+      "p50_ms": 64.01,
+      "p95_ms": 99.305,
+      "p99_ms": 131.621
+    },
+    {
+      "scenario": "ward_orders",
+      "attempts": 100,
+      "failures": 0,
+      "passed_pct": 100.0,
+      "elapsed_s": 14.4324,
+      "passed_per_s": 6.929,
+      "first_ms": 152.593,
+      "max_ms": 302.569,
+      "p50_ms": 133.719,
+      "p95_ms": 244.05,
+      "p99_ms": 252.33
+    },
+    {
+      "scenario": "denied",
+      "attempts": 100,
+      "failures": 0,
+      "passed_pct": 100.0,
+      "elapsed_s": 4.286,
+      "passed_per_s": 23.332,
+      "first_ms": 38.821,
+      "max_ms": 109.096,
+      "p50_ms": 40.984,
+      "p95_ms": 52.888,
+      "p99_ms": 66.151
+    },
+    {
+      "scenario": "parallel_admissions",
+      "attempts": 300,
+      "failures": 0,
+      "passed_pct": 100.0,
+      "elapsed_s": 12.9744,
+      "passed_per_s": 23.122,
+      "first_ms": 104.087,
+      "max_ms": 391.028,
+      "p50_ms": 122.346,
+      "p95_ms": 179.383,
+      "p99_ms": 269.06
+    }
+  ]
+}

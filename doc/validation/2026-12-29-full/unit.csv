@@ -1,0 +1,509 @@
+﻿范围,用例,结果,耗时毫秒
+前端,userInfo retains legacy role identity separately from effective API permissions,passed,12.608502
+前端,identity mutations and logout remove a previous authorization snapshot,passed,7.08089
+前端,a delayed permission refresh cannot attach a previous token or user authorization,passed,6.290261
+前端,late userInfo and malformed authorization cannot restore an old session,passed,4.175046
+前端,the actual router guard blocks denied registered routes and denied ancestors,passed,14.060634
+前端,403 and access policy SSE coalesce a snapshot refresh without replaying the original request,passed,2.929344
+前端,an authorization refresh from a replaced token never updates routes,passed,2.27422
+前端,route store filters visible menus by the snapshot while guarded route names remain resolvable,passed,4.780348
+前端,legacy role-only sessions do not start a new authorization transport on a denied request,passed,3.034293
+前端,an access-denied notification from a previous stream token cannot refresh a replacement login,passed,2.460513
+前端,station detail routes obey both the station permission and the original menu permission,passed,5.059527
+前端,clinical document tasks have a separate copy policy from patient answers and native extraction,passed,1.986979
+前端,"only selected clinical sections enter the clipboard, with original text and order preserved",passed,0.638359
+前端,missing clinical sections never silently fall back to summaries or warning text,passed,1.332933
+前端,"review requirements remain explicit, distinct and unchanged outside the copied body",passed,0.418884
+前端,"actual stream stops on 401, notifies the snapshot refresh once and schedules no reconnect",passed,18.138821
+前端,"actual stream stops on 403, notifies the snapshot refresh once and schedules no reconnect",passed,5.222499
+前端,a late forbidden response from a replaced token cannot stop or notify the new stream,passed,5.694197
+前端,manual stop suppresses a delayed access-denied notification,passed,8.98999
+前端,transient transport failure retains the existing bounded reconnect delay,passed,5.467717
+前端,the archive command packages complete nested Unicode files and excludes its own output,passed,603.368376
+前端,schema-utils resolves URI references and still rejects invalid nested configuration,passed,354.039939
+前端,"the installed watcher reports file creation, content changes and removal, then closes",passed,188.256282
+前端,HTML template and service directives,passed,17.253005
+前端,four services and named aliases,passed,22.64355
+前端,JSX and static render aliases,passed,9.081291
+前端,direct named component render,passed,5.421194
+前端,static component selector,passed,5.974169
+前端,script-only reexport,passed,2.321506
+前端,deep component and direct CSS imports are preserved,passed,64.284937
+前端,"real installed child dependency closure includes select, tree and checkbox styles",passed,37.959456
+前端,unknown dynamic template fails closed,passed,3.379902
+前端,unknown dynamic render fails closed,passed,4.765044
+前端,namespace import fails closed,passed,2.826896
+前端,unclassified package entry fails closed,passed,0.771924
+前端,CommonJS dynamic namespace fails closed,passed,0.543673
+前端,default whole install fails closed,passed,0.987084
+前端,lazy component import fails closed,passed,0.553785
+前端,external script fails closed,passed,1.863874
+前端,external template fails closed,passed,0.782376
+前端,Sass library import fails closed,passed,0.471889
+前端,reviewed current dynamic selector cannot change its script silently,passed,33.412767
+前端,unknown installed component and path escape are refused,passed,7.749643
+前端,a library style module cannot execute code during generation,passed,3.423654
+前端,current complete source scan preserves each literal el tag independently,passed,9019.49917
+前端,actual converter resolves @/views/index/index,passed,9.427393
+前端,actual converter resolves views/index/index,passed,5.349849
+前端,actual converter resolves index/index,passed,2.768852
+前端,actual converter resolves @/views/inpatient/surgery.vue,passed,2.343078
+前端,actual converter resolves views/system/aiManagement.vue,passed,2.727344
+前端,actual converter resolves system/aiManagement,passed,2.58232
+前端,actual converter resolves /views/index/index.vue,passed,3.165796
+前端,actual converter resolves ./views/index/index.vue,passed,2.240178
+前端,layout sentinels retain their existing imports,passed,3.486392
+前端,an actual rejected page load awaits the original 404 fallback,passed,2.838478
+前端,malformed components use the original parse-failure fallback,passed,5.308467
+前端,empty and nested menus retain metadata and remove null children,passed,2.808978
+前端,mixed server menus resolve clinical pages and fall back for retired pages,passed,4.201835
+前端,original role filtering remains the intersection of real ancestor/child menus,passed,20.219371
+前端,effective policy removes denied route names and empty parent menus without mutating defaults,passed,2.30083
+前端,both independently bounded public records retain their complete source text and original bytes,passed,6430.44883
+前端,an extension module uses its own actual reader and exact strings after the real Babel result hook,passed,44.345656
+前端,each record rejects another group or stale source identities before authorizing string indexes,passed,37.373376
+前端,all extension lookups are exact and invalid indexes never coerce or fall back to another record,passed,1.566219
+前端,actual production pool loader verifies build bindings and retains every runtime text while omitting only build metadata,passed,982.837581
+前端,the complete generated pool equals all selected public source literals with current source bindings,passed,12516.615593
+前端,every shared runtime lookup preserves its original complete string and rejects non-indices,passed,3.145417
+前端,"stale source bindings, duplicate text or unordered values fail the closed pool check",passed,108.581432
+前端,"compiled interface strings preserve runtime value, CRLF, BOM, supplementary characters and repeated identity",passed,95.102559
+前端,"public strings are inert data, including HTML and code-like quotes",passed,13.484906
+前端,"import sources, export sources and object keys retain static grammar",passed,8.740742
+前端,other source and clinical modules cannot use the interface loader,passed,1.231172
+前端,canonical Babel loader remains directly discoverable by existing isolated harnesses,passed,742.550114
+前端,shared text is callable before module initialization in a circular import,passed,18.274056
+前端,a shared pool returns complete strings without coercion and leaves unknown compiled literals intact,passed,11.047546
+前端,"module requests, URL assets and named module keys keep their static grammar",passed,6.589687
+前端,API contract strings keep exact runtime values while Vue ASCII component names stay static,passed,8.81237
+前端,"ASCII API import, require resolution and bundler URL dependencies keep literal arguments",passed,4.371262
+前端,synchronous SHA matches independent native crypto across block boundaries and the full byte cap,passed,244.208836
+前端,every whole generated contract retains original UTF8 bytes and complete constraints through the inert document,passed,1452.116362
+前端,refuse the whole static registry or record on missing,passed,30.2342
+前端,refuse the whole static registry or record on duplicate,passed,25.253981
+前端,refuse the whole static registry or record on registry_extra,passed,24.815172
+前端,refuse the whole static registry or record on record_extra,passed,24.682592
+前端,refuse the whole static registry or record on encoded_sha,passed,30.353052
+前端,refuse the whole static registry or record on short,passed,28.547512
+前端,refuse the whole static registry or record on binding,passed,33.689608
+前端,refuse the whole static registry or record on non_ascii,passed,43.182518
+前端,"loader and HTML plugin move data only, preserve ordinary assets and reject damaged build records",passed,78.777128
+前端,development loader remains synchronous and inlines the same complete schema data,passed,32.8501
+前端,"all installed named exports preserve component identity, default SVG attributes and caller attributes exactly once",passed,295.96203
+前端,complete public source bytes and its exact compiled contract survive src/api/bedFixedPolicy.json,passed,1057.768551
+前端,complete public source bytes and its exact compiled contract survive src/api/iconGallery.json,passed,55.61071
+前端,complete public source bytes and its exact compiled contract survive src/api/ai/researchVariableTaskFixed.json,passed,74.970833
+前端,complete public source bytes and its exact compiled contract survive src/api/ai/researchVariableSourceColumns.json,passed,23.132309
+前端,complete public source bytes and its exact compiled contract survive src/api/publicInterfaceTextPool.json,passed,1387.483099
+前端,complete public source bytes and its exact compiled contract survive src/api/publicInterfaceExtensionTextPool.json,passed,447.901618
+前端,complete public source bytes and its exact compiled contract survive src/api/ai/chargeReconciliationFixedPolicy.json,passed,20.864011
+前端,complete public source bytes and its exact compiled contract survive src/api/ai/chargeReconciliationUiFixed.json,passed,22.857628
+前端,complete public source bytes and its exact compiled contract survive src/api/ai/codingFixedPolicy.json,passed,18.581319
+前端,complete public source bytes and its exact compiled contract survive src/api/ai/documentChangeFixed.json,passed,40.640445
+前端,complete public source bytes and its exact compiled contract survive src/api/ai/rcaEvidenceFixed.json,passed,21.118651
+前端,complete public source bytes and its exact compiled contract survive src/api/ai/documentExtractionFixed.json,passed,23.876879
+前端,complete public source bytes and its exact compiled contract survive src/api/ai/drugLabelSourcePolicy.json,passed,9.978628
+前端,complete public source bytes and its exact compiled contract survive src/api/ai/drugLabelTaskFixed.json,passed,28.283912
+前端,complete public source bytes and its exact compiled contract survive src/api/ai/drugLabelTaskSchemaLinks.json,passed,10.450184
+前端,complete public source bytes and its exact compiled contract survive src/api/ai/inventoryFixedPolicy.json,passed,29.031673
+前端,complete public source bytes and its exact compiled contract survive src/api/ai/supplyFixedPolicy.json,passed,31.514387
+前端,complete public source bytes and its exact compiled contract survive src/api/ai/surgeryFixedPolicy.json,passed,41.502863
+前端,complete public source bytes and its exact compiled contract survive src/api/ai/surgeryScenarioFields.json,passed,6.434779
+前端,arbitrary resource paths never enter the public document,passed,1.471157
+前端,schema registry contract stays closed independently of general static JSON storage,passed,9.254116
+前端,"storage rejects malformed UTF8 JSON, oversized original bytes and incomplete JSON",passed,0.788629
+前端,large audit summaries stay bounded while complete original values and actual permission changes survive,passed,11.683019
+前端,summarizing a frozen audit object does not mutate its policies or permission order,passed,1.676077
+前端,继承 → 禁止全部业务 preserves inherited versus explicit policies without inventing historical effective grants,passed,0.788818
+前端,禁止全部业务 → 继承 preserves inherited versus explicit policies without inventing historical effective grants,passed,0.390509
+前端,继承 → 自定义 1 项 preserves inherited versus explicit policies without inventing historical effective grants,passed,0.67359
+前端,自定义 1 项 → 继承 preserves inherited versus explicit policies without inventing historical effective grants,passed,0.385755
+前端,empty explicit policies still show scope and activation changes and have no permission deltas,passed,0.48231
+前端,legacy records retain their full raw detail even when no structured comparison exists,passed,0.528558
+前端,backend route map covers every actual titled route and keeps basic or public pages ungated,passed,4.907034
+前端,every route permission exists in the protected backend METHOD + path catalog,passed,2.251825
+前端,"every mapped permission has AST evidence in the actual page, imported API function or child component",passed,3641.474038
+前端,primary business lists remain the gate when auxiliary patient and department directories are allowed,passed,1.164258
+前端,pages using public endpoints retain their original role boundaries without an ungrantable permission gate,passed,17.632002
+前端,canceling spreadsheet import (cancel) makes no import request,passed,82.21023
+前端,canceling spreadsheet import (close) makes no import request,passed,10.385663
+前端,confirmed spreadsheet import submits the selected entity and exact file,passed,14.470452
+前端,canceling an empty custom permission policy (cancel) makes no save request,passed,139.18089
+前端,canceling an empty custom permission policy (close) makes no save request,passed,33.945997
+前端,confirmed empty permission policy saves the exact explicit empty policy,passed,29.263593
+前端,inherited and nonempty policies keep their existing payloads without empty-policy confirmation,passed,48.189397
+前端,canceling unmasked handleExport (cancel) sends no export request or download,passed,13.130522
+前端,canceling unmasked handleExport (close) sends no export request or download,passed,5.096492
+前端,confirmed unmasked handleExport preserves its selected export payload,passed,5.975992
+前端,masked handleExport proceeds without the unmasked-data confirmation,passed,4.042419
+前端,canceling unmasked handleExportPackage (cancel) sends no export request or download,passed,3.918662
+前端,canceling unmasked handleExportPackage (close) sends no export request or download,passed,6.156067
+前端,confirmed unmasked handleExportPackage preserves its selected export payload,passed,6.556105
+前端,masked handleExportPackage proceeds without the unmasked-data confirmation,passed,6.692696
+前端,doctorManagement: server paging and independent remote search preserve edit IDs,passed,164.271802
+前端,doctorManagement: late previous search cannot replace current rows or total,passed,22.233648
+前端,doctorManagement: current failures clear stale results and old failures cannot clear newer results,passed,18.883062
+前端,departmentManagement: server paging and independent remote search preserve edit IDs,passed,63.727715
+前端,departmentManagement: late previous search cannot replace current rows or total,passed,12.668753
+前端,departmentManagement: current failures clear stale results and old failures cannot clear newer results,passed,13.102952
+前端,patientManagement uses the server total and resets the page on search,passed,33.172459
+前端,noticeManagement uses the server total and resets the page on search,passed,31.123693
+前端,patient edits send numeric sex and omit hidden or unrelated fields,passed,14.332344
+前端,notice edits preserve recipient arrays and exclude directory-only fields,passed,19.864877
+前端,only an authorized directory can activate a handoff and a revoked selection is cleared immediately,passed,22.928052
+前端,leaving the page invalidates pending patient selection,passed,4.974802
+前端,same-name patients and other admissions cannot appear in a selected execution list,passed,6.494945
+前端,rapidly switching A to B to A rejects late results from both prior selections,passed,4.774435
+前端,business context is a detached snapshot of permitted props only,passed,5.13963
+前端,"source snapshots preserve explicit undefined, null, zero, false and Unicode",passed,0.551679
+前端,opening another business record replaces rather than merges all previous context,passed,0.972992
+前端,minimizing and restoring preserve the exact active generation and input snapshot,passed,0.503335
+前端,an old source owner cannot invalidate a newer patient session,passed,2.074052
+前端,close destroys context and presentation state and a later open starts fresh,passed,0.566748
+前端,presentation controls cannot recreate a closed session,passed,0.417293
+前端,"source comparisons distinguish missing bindings, explicit null, undefined and array types",passed,0.59537
+前端,cyclic business packets can be snapshotted and compared without retaining the caller object,passed,0.614772
+前端,an own prototype-looking input field stays data and cannot modify object prototypes,passed,0.591635
+前端,an explicit feature takes precedence over initial references,passed,8.560924
+前端,ambiguous references keep the existing panel until a single source remains,passed,1.817511
+前端,research variable batches and document drafts remain in their own workflows,passed,2.459757
+前端,"knowledge: reject failed searches, ignore old failures and invalidate same-role authorization",passed,507.030329
+前端,"grants: reject failed searches, ignore old failures and invalidate same-role authorization",passed,85.075187
+前端,authorization failures distinguish expired login from insufficient permission,passed,3.879774
+前端,safe backend messages take precedence over Axios implementation text,passed,1.299338
+前端,binary API failures decode only structured safe messages,passed,0.603735
+前端,provider HTTP and attempt diagnostics remain separate from the readable failure,passed,1.013831
+前端,technical exceptions and credential-bearing upstream text never become visible messages,passed,2.772387
+前端,known terminal failures are actionable without changing the task object,passed,0.587911
+前端,submission fingerprints retain scope and values while ignoring JSON object property order,passed,0.911162
+前端,safe backend guidance for PROVIDER_HTTP_ERROR takes priority over generic code mappings: 模型服务拒绝请求（HTTP 400，已尝试 1/3 次），请检查模型参数和接口格式。,passed,0.396222
+前端,safe backend guidance for PROVIDER_HTTP_ERROR takes priority over generic code mappings: 模型服务账单异常（HTTP 402，已尝试 1/3 次），请管理员核对账单。,passed,1.436404
+前端,safe backend guidance for INVALID_PROVIDER_RESPONSE takes priority over generic code mappings: 模型未返回合格的结构化输出，请检查结构化输出设置。,passed,1.032158
+前端,safe backend guidance for INCOMPLETE_RESPONSE takes priority over generic code mappings: 模型输出未完成，请管理员提高输出上限后重新提交。,passed,0.496517
+前端,"safe guidance is bounded, and application authentication status still takes priority",passed,0.372554
+前端,favorites persist for one account and are separate across accounts and role changes,passed,5.852622
+前端,invalid stored values do not become task selections,passed,0.542331
+前端,an unavailable browser store and an anonymous session are handled without exceptions,passed,0.455019
+前端,"Chinese names, numbers, padded numbers and literal English keys find existing features",passed,6.853898
+前端,common abbreviations and business synonyms cover tasks whose names omit them,passed,0.819194
+前端,"input, deliverable and category terms support AND tokens across fields",passed,1.380589
+前端,search keeps category and item order and removes empty groups,passed,0.437635
+前端,only supplied authorized business-entry features can be returned,passed,0.759533
+前端,search never mutates source options or changes disabled-feature state,passed,0.529489
+前端,empty and cleared searches restore every group while unmatched literal text returns none,passed,0.75664
+前端,optional metadata and future categories keep searchable labels without invented values,passed,0.501886
+前端,"DICOM LINEAR published endpoints and half-value offset, including threshold width one",passed,26.162844
+前端,LINEAR_EXACT supports fractional positive widths and differs from LINEAR midpoint,passed,0.509774
+前端,SIGMOID follows the four-over-width coefficient and stays finite on both tails,passed,0.78525
+前端,"rescale precedes windowing, the resolved inversion applies once, and padding remains black",passed,2.497203
+前端,padding mask is inclusive and stays in stored space with reversed limits and negative slope,passed,0.594677
+前端,reactive window reads stay constant per frame and a new level changes the next frame,passed,8.646419
+前端,automatic minmax excludes padding and explicitly uses a display-only exact window,passed,0.729562
+前端,i32le pixels decode without host endian assumptions and validate signed source bounds,passed,3.834937
+前端,pixel statistics and all-padding records remain source-bound,passed,0.675491
+前端,"invalid dimensions, multiple frames, missing calibration and unsupported windows fail explicitly",passed,0.981974
+前端,private pixel digest binds actual binary bytes to the frozen source,passed,14.965918
+前端,actual grayscale mapping agrees with the independent pinned pydicom window oracle,passed,3.751508
+前端,all 41 existing management panes remain findable once with their exact names and permission guards,passed,4.361155
+前端,"four task-oriented groups include configuration, data, tasks and access without dropping a dedicated domain",passed,0.971217
+前端,a source change invalidates a held directory before it can restore an initial window,passed,52.975005
+前端,creating a new window does not automatically reselect the old initial deep link,passed,28.532958
+前端,inpatient_window_v1 deep link is checked once; a manual refresh requires a fresh explicit selection,passed,22.586251
+前端,inpatient_window_v2 deep link is checked once; a manual refresh requires a fresh explicit selection,passed,14.309816
+前端,session changes drop the held directory and never auto-restore its initial selection,passed,18.660537
+前端,role changes drop the held directory and never auto-restore its initial selection,passed,19.12768
+前端,reactivating a component does not restore an initial window discarded on deactivation,passed,10.861449
+前端,an explicitly changed initial source identity permits one new deep-link check,passed,13.027422
+前端,a v2 member with null body never marks the actual selector ready,passed,8.498754
+前端,a v2 member with missing body never marks the actual selector ready,passed,7.937593
+前端,a v2 member with array body never marks the actual selector ready,passed,10.114813
+前端,a v2 member with missing projection never marks the actual selector ready,passed,6.781089
+前端,a v2 member with unsupported projection never marks the actual selector ready,passed,6.084258
+前端,a v2 member with wrong nested parent patient never marks the actual selector ready,passed,10.497261
+前端,a v2 member with broken original report chain never marks the actual selector ready,passed,10.95011
+前端,metadata-only source directories remain readable while full v2 windows reject missing bodies,passed,0.383909
+前端,new text providers default to three total attempts with an unchanged timeout,passed,2.590398
+前端,all three configured text attempt limits survive editing and the CAS write payload,passed,0.796187
+前端,specialist adapters remain single-attempt even with a stored or edited text retry value,passed,0.420871
+前端,changing the service kind derives a single attempt without losing the previous text setting,passed,0.415774
+前端,provider reads never refill a saved API key and explicit new or cleared credentials retain their meaning,passed,0.455887
+前端,"editing attempts preserves independent feature choices, zero temperature and patient transmission scope",passed,1.814641
+前端,invalid explicit text attempt values are retained for server rejection instead of silently enabling defaults,passed,1.972773
+前端,the three actual legacy manual provider frames remain closed and byte-preserved without adding a retry field,passed,5.293127
+前端,manual provider frames accept only explicit integer attempts one through three without rewriting their original fields,passed,0.990576
+前端,explicit null booleans strings and out-of-range attempts cannot become legacy missing-field fallback,passed,0.619519
+前端,the optional retry field does not relax any original provider key or admit foreign content,passed,0.78958
+前端,provider key closure rejects nonobjects and hidden-field substitutions,passed,0.382957
+前端,generated provider contracts retain legacy frames and enforce strict retry attempts: chargeReconciliationResultSchemas.json,passed,6.851549
+前端,generated provider contracts retain legacy frames and enforce strict retry attempts: codingResultSchemas.json,passed,3.181043
+前端,generated provider contracts retain legacy frames and enforce strict retry attempts: deidentificationTaskSchemas.json,passed,13.566688
+前端,generated provider contracts retain legacy frames and enforce strict retry attempts: documentExtractionSchemas.json,passed,3.005438
+前端,generated provider contracts retain legacy frames and enforce strict retry attempts: documentChangeResultSchemas.json,passed,11.910827
+前端,generated provider contracts retain legacy frames and enforce strict retry attempts: drugLabelTaskSchemas.json,passed,11.927005
+前端,generated provider contracts retain legacy frames and enforce strict retry attempts: researchVariableTaskSchemas.json,passed,13.521883
+前端,generated provider contracts retain legacy frames and enforce strict retry attempts: rcaEvidenceSchemas.json,passed,20.415703
+前端,generated provider contracts retain legacy frames and enforce strict retry attempts: satisfactionResultSchemas.json,passed,3.491408
+前端,poll failure pauses queries while preserving true running status and GET recovery never resubmits,passed,8.910423
+前端,lost POST acknowledgement blocks identical manual resubmission and removes the old success card,passed,4.137152
+前端,known create acknowledgement survives follow-up read failure and continues only the accepted task,passed,3.53177
+前端,query 401 removes inaccessible results and has a distinct reason,passed,2.602362
+前端,query 403 removes inaccessible results and has a distinct reason,passed,2.737275
+前端,a stale polling failure cannot replace a later selected task or message,passed,2.503431
+前端,protected receipt recovery rechecks the original acknowledgement instead of skipping its scope binding,passed,2.790626
+前端,a created but unverifiable task remains protected against identical resubmission,passed,3.744017
+前端,an explicit rejected POST is reported without falsely locking a task that was not created,passed,4.353323
+前端,opening a different historical task cannot reuse an unrelated unknown submission recovery target,passed,3.283528
+前端,"patient results, failures and feature changes respect the most recent search",passed,4.319463
+前端,actual Main generic/76/77 packets remain bound to current backend and keep original source traces denied,passed,96.074691
+前端,actual closed Main pages are admitted as independently owned metadata,passed,69.710772
+前端,actual67-task service pages retain full totals and disjoint first three pages,passed,47.612646
+前端,"Source fields, physical zero counts and broken native identities cannot enter the technical view",passed,13.593068
+前端,"duplicate, truncated and cross-page envelopes reject rather than manufacture completeness",passed,55.432373
+前端,lost authority rejects both before transport and after a held complete reply,passed,5.582869
+前端,task starters stay within enabled text services,passed,3.170894
+前端,a clear intent proposes only a compatible authorized task,passed,1.224962
+前端,"follow-ups include only the chosen excerpt, never transport or source identifiers",passed,0.822213
+前端,independent partial counts keep exact known sums and unknown labels,passed,73.975128
+前端,real zero is rendered zero only when every member has a known zero,passed,31.076664
+前端,"closed aggregate rejects private extras, invented zero, false completeness and truncated populations",passed,21.78663
+前端,admitted replies are owned and both sides of await retain current super authority,passed,21.648962
+前端,seven exact Main/JWT replies and separate actual local CPU service aggregate validate with current backend bindings,passed,77.380277
+前端,"/doctor/medicalRecord selects only the fresh authorized row once, with no identifiers in browser history",passed,24.529665
+前端,"/inpatient/emr selects only the fresh authorized row once, with no identifiers in browser history",passed,5.910498
+前端,"/inpatient/inpatientOrder selects only the fresh authorized row once, with no identifiers in browser history",passed,6.159916
+前端,"/inpatient/nursingStation selects only the fresh authorized row once, with no identifiers in browser history",passed,6.750684
+前端,"/lab/imaging selects only the fresh authorized row once, with no identifiers in browser history",passed,6.074108
+前端,"/lab/labResult selects only the fresh authorized row once, with no identifiers in browser history",passed,1.673176
+前端,"/pharmacy/dispense selects only the fresh authorized row once, with no identifiers in browser history",passed,15.139557
+前端,"missing, ambiguous, changed and reassigned records cannot be reopened",passed,7.832316
+前端,"redirect, grant changes, user changes and leaving a page discard outstanding requests",passed,17.88093
+前端,unknown targets or incomplete records cannot navigate,passed,1.240823
+前端,cash amounts keep decimal precision beyond JavaScript safe integers,passed,3.505738
+前端,unknown metrics stay unknown and actual zero is visible,passed,44.17268
+前端,"day comparison handles missing, zero and negative baselines without invented rates",passed,1.998516
+前端,"shortcuts respect denied ancestors, exact route denies, hidden pages and parent role gates",passed,0.940873
+前端,"each equipment tab searches only its displayed values, independently",passed,29.737284
+前端,equipment creation deduplicates submissions and permission changes clear old rows,passed,10.959996
+前端,persisted package and item identifiers select update/delete and serialize package item IDs,passed,70.978985
+前端,"appointment creation uses the chosen patient, package, date and note DTO",passed,18.972072
+前端,"appointment actions render actual check-in, registration and cancel transitions",passed,174.110183
+前端,"registration excludes unarrived, completed, canceled and previously recorded appointments",passed,20.092607
+前端,"result editing loads original values, preserves flags and submits one server DTO per item",passed,22.477354
+前端,"a failed result write retains edits, stops later writes and never advances the record",passed,15.176351
+前端,report reads send a scalar record ID and saves use the actual conclusion and advice fields,passed,14.542988
+前端,"completion uses record_id, requires a conclusion in rendered controls and hides edits after completion",passed,60.345095
+前端,all installed icon names and each original SVG geometry survive the static gallery,passed,162.753298
+前端,"gallery retains the exact locked dependency identity, complete asset digest and MIT text",passed,6.518827
+前端,all configured route icons resolve to their exact registered SVG component,passed,3.184867
+前端,dashboard shortcuts remain visually distinct for each role even when permission filtering replaces an entry,passed,3.873503
+前端,"visible top-level business modules use distinct, resolved icons",passed,1.21463
+前端,"configured PascalCase names, kebab-case names and FA arrays share the same identity",passed,5.221376
+前端,canonical Element Plus names take precedence when a historical alias has the same spelling,passed,1.211866
+前端,historical icon names preserve the expected business/action meaning,passed,1.619987
+前端,"unknown, malformed and inherited names render a stable question icon",passed,5.382528
+前端,each distinct route icon and the unknown fallback actually renders SVG geometry,passed,37.53882
+前端,each medical component is explicitly imported and registered by its own exact name,passed,191.383046
+前端,"local DICOM strips unused high bits, sign extends and only returns image display fields",passed,9.155817
+前端,native implicit VR and odd byte padding preserve the three actual samples,passed,1.070981
+前端,"local reader rejects unsupported syntax, duplicate tags, multi-frame, LUTs, short pixels and trailing bytes",passed,5.226079
+前端,PACS and film links require HTTPS and never accept embedded credentials,passed,4.491223
+前端,"unusable sources are skipped, wrong patients, wrong orders and path fragments are rejected",passed,1.225977
+前端,raster preflight rejects oversized dimensions before decoding,passed,2.787409
+前端,"ward search matches only explicit patient, bed, room, admission, diagnosis, department and doctor fields",passed,10.491485
+前端,ward search normalizes full-width text and combines words across fields,passed,0.598296
+前端,cleared and unmatched searches keep original record references without selecting or changing patients,passed,0.542016
+前端,optional or missing DTO values never crash or become invented search matches,passed,1.186673
+前端,local medical SVGs use one outline system and draw distinct workflow geometry,passed,37.453702
+前端,medical components forward visible and accessible caller attributes once,passed,12.874806
+前端,the fifteen workflow groups use the agreed medical symbols,passed,75.922201
+前端,super_admin: workflow preserves exactly the authorized real leaves and original route metadata,passed,16.235986
+前端,admin: workflow preserves exactly the authorized real leaves and original route metadata,passed,15.630012
+前端,director: workflow preserves exactly the authorized real leaves and original route metadata,passed,7.021686
+前端,doctor: workflow preserves exactly the authorized real leaves and original route metadata,passed,6.878808
+前端,nurse: workflow preserves exactly the authorized real leaves and original route metadata,passed,4.569642
+前端,pharmacist: workflow preserves exactly the authorized real leaves and original route metadata,passed,5.748502
+前端,lab_technician: workflow preserves exactly the authorized real leaves and original route metadata,passed,2.447908
+前端,cashier: workflow preserves exactly the authorized real leaves and original route metadata,passed,6.153359
+前端,registrar: workflow preserves exactly the authorized real leaves and original route metadata,passed,3.694675
+前端,guide: workflow preserves exactly the authorized real leaves and original route metadata,passed,7.039453
+前端,patient: workflow preserves exactly the authorized real leaves and original route metadata,passed,5.700302
+前端,"workstation order follows clinical, operational and registration workflows rather than source order",passed,12.669272
+前端,denied real parents and exact children remain denied after moving destinations into new groups,passed,23.701843
+前端,every real named-route revocation preserves ancestor restrictions for all eleven identities,passed,660.888677
+前端,"ancestor role restrictions, hidden branches, empty permission sets and emptied groups fail closed",passed,1.675983
+前端,entry deduplication retains each backup when its canonical destination is unavailable,passed,4.42686
+前端,"unknown server-defined leaves retain their original grouping, paths, titles and permissions",passed,1.40235
+前端,"relative, absolute, nested and external paths resolve without inheriting virtual menu group paths",passed,4.759417
+前端,search uses only the current authorized tree and supports displayed and original Chinese titles,passed,11.482178
+前端,"active destination and breadcrumb trail follow canonical, alias and explicit activeMenu destinations",passed,1.024853
+前端,"patient-specific risks, units and timestamps remain exact",passed,3.71917
+前端,repeated introductions are omitted while actual missing data stays visible,passed,0.513279
+前端,historical task notices use a direct statement of the missing fact,passed,0.310109
+前端,presentation preserves the original frozen result and numeric states,passed,0.468581
+前端,AKI summaries retain the observed stage when removing a stock suffix,passed,6.02175
+前端,frozen document disclaimers are omitted from notices while quoted text remains available,passed,0.401743
+前端,historical rule explanations stay out of result notices while failures and clinical findings remain,passed,0.367684
+前端,"whole original paste retains BOM, CRLF, emoji and combining marks",passed,3.198489
+前端,"leave ordinary edits, partial selections and protected controls to the browser",passed,0.84071
+前端,whole actual public fixed file survives byte-for-byte: bedFixedPolicy.json,passed,97.004522
+前端,whole actual public fixed file survives byte-for-byte: iconGallery.json,passed,44.441215
+前端,whole actual public fixed file survives byte-for-byte: researchVariableTaskFixed.json,passed,115.61118
+前端,whole actual public fixed file survives byte-for-byte: researchVariableSourceColumns.json,passed,17.604106
+前端,whole actual public fixed file survives byte-for-byte: publicInterfaceTextPool.json,passed,1438.28068
+前端,whole actual public fixed file survives byte-for-byte: publicInterfaceExtensionTextPool.json,passed,454.647545
+前端,whole actual public fixed file survives byte-for-byte: chargeReconciliationFixedPolicy.json,passed,15.871012
+前端,whole actual public fixed file survives byte-for-byte: chargeReconciliationUiFixed.json,passed,25.890165
+前端,whole actual public fixed file survives byte-for-byte: codingFixedPolicy.json,passed,17.733285
+前端,whole actual public fixed file survives byte-for-byte: documentChangeFixed.json,passed,31.733109
+前端,whole actual public fixed file survives byte-for-byte: rcaEvidenceFixed.json,passed,24.630464
+前端,whole actual public fixed file survives byte-for-byte: documentExtractionFixed.json,passed,22.241598
+前端,whole actual public fixed file survives byte-for-byte: drugLabelSourcePolicy.json,passed,9.336215
+前端,whole actual public fixed file survives byte-for-byte: drugLabelTaskFixed.json,passed,29.31695
+前端,whole actual public fixed file survives byte-for-byte: drugLabelTaskSchemaLinks.json,passed,11.260102
+前端,whole actual public fixed file survives byte-for-byte: inventoryFixedPolicy.json,passed,34.421177
+前端,whole actual public fixed file survives byte-for-byte: supplyFixedPolicy.json,passed,35.142423
+前端,whole actual public fixed file survives byte-for-byte: surgeryFixedPolicy.json,passed,44.921561
+前端,whole actual public fixed file survives byte-for-byte: surgeryScenarioFields.json,passed,11.711412
+前端,"whole public fixed UTF8 boundary retains whitespace, BOM inside values and exact numeric lexemes",passed,81.690759
+前端,"wrong whole fixed shape, overflow numbers, forbidden object keys and surrogate text refuse",passed,1.174542
+前端,fixed node and depth limits reject whole input rather than returning a prefix,passed,244.307652
+前端,fixed mode is build-only and exact path allowlisted; schema mode remains strict,passed,12.339508
+前端,build process reports stats_error through its exit status,passed,117.09553
+前端,build process reports callback_error through its exit status,passed,72.146214
+前端,build process reports success through its exit status,passed,106.207466
+前端,complete original bytes and constraints survive storage: ai/chargeReconciliationResultSchemas.json,passed,144.668368
+前端,complete original bytes and constraints survive storage: ai/chargeReconciliationSourceSchemas.json,passed,114.828484
+前端,complete original bytes and constraints survive storage: ai/clinicalTrainingSourceSchemas.json,passed,56.342432
+前端,complete original bytes and constraints survive storage: ai/clinicalTrainingTaskSchemas.json,passed,57.593179
+前端,complete original bytes and constraints survive storage: ai/codingEvidenceSchemas.json,passed,88.253771
+前端,complete original bytes and constraints survive storage: ai/codingResultSchemas.json,passed,37.673781
+前端,complete original bytes and constraints survive storage: ai/deidentificationSourceSchemas.json,passed,36.960844
+前端,complete original bytes and constraints survive storage: ai/deidentificationTaskSchemas.json,passed,37.010167
+前端,complete original bytes and constraints survive storage: ai/documentChangeResultSchemas.json,passed,133.284721
+前端,complete original bytes and constraints survive storage: ai/documentChangeSourceSchemas.json,passed,80.498118
+前端,complete original bytes and constraints survive storage: ai/documentEvidenceSchemas.json,passed,40.809786
+前端,complete original bytes and constraints survive storage: ai/documentExtractionSchemas.json,passed,36.297185
+前端,complete original bytes and constraints survive storage: ai/drugLabelSourceSchemas.json,passed,59.768041
+前端,complete original bytes and constraints survive storage: ai/drugLabelTaskSchemas.json,passed,65.916837
+前端,complete original bytes and constraints survive storage: ai/infectionClusterSchemas.json,passed,144.713847
+前端,complete original bytes and constraints survive storage: ai/inventoryResultSchemas.json,passed,87.13122
+前端,complete original bytes and constraints survive storage: ai/inventoryScenarioSchemas.json,passed,31.604168
+前端,complete original bytes and constraints survive storage: ai/inventorySourceSchemas.json,passed,56.501905
+前端,complete original bytes and constraints survive storage: ai/operationsSupportSchemas.json,passed,56.568375
+前端,complete original bytes and constraints survive storage: ai/rcaEvidenceSchemas.json,passed,186.779546
+前端,complete original bytes and constraints survive storage: ai/researchCohortResultSchemas.json,passed,13.35969
+前端,complete original bytes and constraints survive storage: ai/researchCohortSourceSchemas.json,passed,52.734775
+前端,complete original bytes and constraints survive storage: ai/researchVariableSourceSchemas.json,passed,32.061963
+前端,complete original bytes and constraints survive storage: ai/researchVariableTaskSchemas.json,passed,110.285279
+前端,complete original bytes and constraints survive storage: ai/satisfactionResultSchemas.json,passed,99.430406
+前端,complete original bytes and constraints survive storage: ai/satisfactionSchemas.json,passed,65.316448
+前端,complete original bytes and constraints survive storage: ai/supplyResultSchemas.json,passed,78.501667
+前端,complete original bytes and constraints survive storage: ai/supplySeriesSchemas.json,passed,26.465172
+前端,complete original bytes and constraints survive storage: ai/supplySourceSchemas.json,passed,47.420858
+前端,complete original bytes and constraints survive storage: ai/surgeryProviderSchemas.json,passed,14.06707
+前端,complete original bytes and constraints survive storage: ai/surgeryScenarioSchemas.json,passed,155.630562
+前端,complete original bytes and constraints survive storage: ai/surgerySourceSchemas.json,passed,103.568292
+前端,complete original bytes and constraints survive storage: bedResultSchemas.json,passed,64.298452
+前端,complete original bytes and constraints survive storage: bedSeriesSchemas.json,passed,56.916837
+前端,complete original bytes and constraints survive storage: bedSourceSchemas.json,passed,22.435702
+前端,complete original bytes and constraints survive storage: rosterSchemas.json,passed,66.913622
+前端,complete original bytes and constraints survive storage: sofaSchemas.json,passed,155.868847
+前端,"literal Unicode, line boundaries and independent decoded objects",passed,0.801511
+前端,invalid declared original byte length 0,passed,0.598177
+前端,invalid declared original byte length -1,passed,0.162673
+前端,invalid declared original byte length 1.5,passed,0.183246
+前端,invalid declared original byte length true,passed,0.153831
+前端,invalid declared original byte length 12,passed,0.198111
+前端,invalid declared original byte length 262145,passed,0.160077
+前端,invalid declared original byte length Infinity,passed,0.16194
+前端,"invalid code/base64/UTF8/JSON """"",passed,0.261087
+前端,"invalid code/base64/UTF8/JSON ""@@@@""",passed,0.167531
+前端,"invalid code/base64/UTF8/JSON ""eAA=\n""",passed,0.139736
+前端,"invalid code/base64/UTF8/JSON ""eA==""",passed,0.14479
+前端,"invalid code/base64/UTF8/JSON ""AAAAAA==""",passed,0.143236
+前端,"invalid code/base64/UTF8/JSON ""AAE=""",passed,0.128187
+前端,"invalid code/base64/UTF8/JSON ""AAACAQ==""",passed,0.135854
+前端,"invalid code/base64/UTF8/JSON ""/wA=""",passed,0.125562
+前端,complete output cannot exceed or fall short of declared length,passed,0.337234
+前端,whole static source boundary; malformed registry and UTF8 refuse,passed,60.588756
+前端,wrapped complete registries retain literal metadata and reject partial or unknown wrappers,passed,18.840555
+前端,loader emits only data decoding; source modules and validation are retained,passed,2.627358
+前端,fatal UTF8 decoding and JSON parsing are independently enforced,passed,0.691846
+前端,complete large source survives the bounded 16-bit lookback window,passed,1045.64765
+前端,overlapping matches decode forward and invalid references refuse,passed,0.83632
+前端,"matches words across name, identifier and category without depending on their order",passed,2.284683
+前端,"normalizes full-width text, whitespace and English case, retaining Chinese and zero",passed,0.475737
+前端,search treats regex and wildcard characters literally,passed,0.389678
+前端,only indexes supplied primitive fields and does not stringify objects,passed,0.518103
+前端,"independent Node zlib stored, fixed and dynamic blocks restore exact bounded bytes",passed,512.417415
+前端,every original public schema and fixed JSON retains exact UTF8 bytes through the chosen old or new codec,passed,2398.759329
+前端,"exact output bounds reject short or overlong declarations, truncation, trailing bytes and expansions before producing a prefix",passed,372.142437
+前端,"reserved block/symbol/count, impossible Huffman trees and references before output fail closed",passed,1.597651
+前端,new framing is unambiguous to the original zero-distance rule and malformed UTF8 is never replaced,passed,1.345929
+前端,radix85 versioned words preserve independent fixed numeric vectors,passed,4.536226
+前端,"all single-byte values, word tails and block boundaries preserve exact original bytes",passed,236.030594
+前端,the original canonical base64 remains readable and noncanonical old padding is rejected,passed,7.195967
+前端,"unknown versions, illegal words, overflow, lengths and nonzero padding fail before admission",passed,1.139396
+前端,original512KiB code bound remains exact for both binary transports,passed,216.930991
+前端,every real public JSON retains full UTF8 and SHA in the actual inert HTML envelope,passed,2589.427154
+前端,closeOtherstabs resolves the current query-bearing page and retains its navigation arguments,passed,4.002318
+前端,closeLefttabs resolves the current query-bearing page and retains its navigation arguments,passed,0.519053
+前端,closeRighttabs resolves the current query-bearing page and retains its navigation arguments,passed,0.657076
+前端,closing all tabs from a query-bearing page navigates to the surviving affixed page,passed,0.795096
+前端,closing other tabs before the current route is recorded safely uses the actual current route,passed,0.453781
+前端,appearance settings retain valid values and boolean false through JSON round trips,passed,3.521197
+前端,legacy tab switches accept padded true/false strings and normalize them to booleans,passed,0.773804
+前端,"corrupt storage, primitive values and arrays produce no appearance overrides",passed,0.718313
+前端,only supported appearance values survive and unrelated or prototype keys are discarded,passed,1.019693
+前端,the settings store starts with malformed or inaccessible storage and retains a saved disabled tabs setting,passed,4.25806
+前端,theme application preserves unrelated body classes and forces vertical layout on mobile,passed,293.260901
+MCP,test_audit_requires_unique_complete_pairs_and_expected_denials (test_benchmark.BenchmarkTests.test_audit_requires_unique_complete_pairs_and_expected_denials),passed,
+MCP,test_nearest_rank_includes_failures_but_throughput_excludes_them (test_benchmark.BenchmarkTests.test_nearest_rank_includes_failures_but_throughput_excludes_them),passed,
+MCP,test_endpoint_validation (test_bridge.ConfigurationTests.test_endpoint_validation),passed,
+MCP,test_invalid_allowlist_does_not_enable_everything (test_bridge.ConfigurationTests.test_invalid_allowlist_does_not_enable_everything),passed,
+MCP,test_private_regular_audit_destination_required (test_bridge.ConfigurationTests.test_private_regular_audit_destination_required),passed,
+MCP,test_deny_revoked_invalid_and_redirected_requests (test_bridge.ProtocolTests.test_deny_revoked_invalid_and_redirected_requests),passed,
+MCP,test_encounter_bound_summary_without_cross_run_access (test_bridge.ProtocolTests.test_encounter_bound_summary_without_cross_run_access),passed,
+MCP,test_rate_limit_inconsistent_total_and_unavailable_audit (test_bridge.ProtocolTests.test_rate_limit_inconsistent_total_and_unavailable_audit),passed,
+MCP,test_read_only_discovery_projection_and_digest (test_bridge.ProtocolTests.test_read_only_discovery_projection_and_digest),passed,
+MCP,test_summary_lost_acknowledgement_does_not_repeat_submission (test_bridge.ProtocolTests.test_summary_lost_acknowledgement_does_not_repeat_submission),passed,
+MCP,test_watch_cli_reaps_child_when_stopped (test_bridge.ProtocolTests.test_watch_cli_reaps_child_when_stopped),passed,
+MCP,test_watch_stops_on_expired_token (test_bridge.ProtocolTests.test_watch_stops_on_expired_token),passed,
+MCP,test_watch_suppresses_initial_and_unchanged_totals_and_exits_on_scope_change (test_bridge.ProtocolTests.test_watch_suppresses_initial_and_unchanged_totals_and_exits_on_scope_change),passed,
+MCP,test_failure_exits_and_never_prints_partial_data (test_digest_cli.CLITests.test_failure_exits_and_never_prints_partial_data),passed,
+MCP,test_single_run_unchanged (test_digest_cli.CLITests.test_single_run_unchanged),passed,
+MCP,test_watch_bounds_and_single_run_flags (test_digest_cli.CLITests.test_watch_bounds_and_single_run_flags),passed,
+MCP,test_arrays_stream_and_root_routes (test_his.HisTests.test_arrays_stream_and_root_routes),passed,
+MCP,test_concurrent_commit_and_role_changes (test_his.HisTests.test_concurrent_commit_and_role_changes),passed,
+MCP,test_integration_and_account_inputs_stay_on_host (test_his.HisTests.test_integration_and_account_inputs_stay_on_host),passed,
+MCP,test_no_implicit_writes_or_confused_steps (test_his.HisTests.test_no_implicit_writes_or_confused_steps),passed,
+MCP,test_one_approved_write_per_ticket_with_guidance (test_his.HisTests.test_one_approved_write_per_ticket_with_guidance),passed,
+MCP,test_paginated_tool_names_and_schemas (test_his.HisTests.test_paginated_tool_names_and_schemas),passed,
+MCP,test_private_downloads_include_json_artifacts (test_his.HisTests.test_private_downloads_include_json_artifacts),passed,
+MCP,test_put_delete_and_direct_mode (test_his.HisTests.test_put_delete_and_direct_mode),passed,
+MCP,test_readonly_mode_and_permission_intersection (test_his.HisTests.test_readonly_mode_and_permission_intersection),passed,
+MCP,test_state_conflict_stops_guidance (test_his.HisTests.test_state_conflict_stops_guidance),passed,
+MCP,test_timeout_never_replays_a_submission (test_his.HisTests.test_timeout_never_replays_a_submission),passed,
+MCP,test_upload_by_alias_and_attachment_change (test_his.HisTests.test_upload_by_alias_and_attachment_change),passed,
+MCP,test_each_curated_step_resolves_and_describes_a_next_check (test_navigation.NavigationTests.test_each_curated_step_resolves_and_describes_a_next_check),passed,
+MCP,test_every_operation_has_a_standalone_contract_and_fallback (test_navigation.NavigationTests.test_every_operation_has_a_standalone_contract_and_fallback),passed,
+MCP,test_host_limits_and_grants_are_intersected (test_navigation.NavigationTests.test_host_limits_and_grants_are_intersected),passed,
+MCP,test_patient_scoped_case_queries_require_explicit_scope_or_named_audit (test_navigation.NavigationTests.test_patient_scoped_case_queries_require_explicit_scope_or_named_audit),passed,
+MCP,test_satisfaction_queries_require_a_complete_date_range_and_cohort (test_navigation.NavigationTests.test_satisfaction_queries_require_a_complete_date_range_and_cohort),passed,
+MCP,test_workflow_choices_hide_unauthorized_steps (test_navigation.NavigationTests.test_workflow_choices_hide_unauthorized_steps),passed,
+MCP,test_all_operations (test_operation_roundtrip.RoundTripTest.test_all_operations),passed,
+MCP,test_expiry_and_permissions_invalidate_plan (test_review.SocketReviewTests.test_expiry_and_permissions_invalidate_plan),passed,
+MCP,test_only_operator_can_approve_then_consume_once (test_review.SocketReviewTests.test_only_operator_can_approve_then_consume_once),passed,
+MCP,test_rejection_removes_review (test_review.SocketReviewTests.test_rejection_removes_review),passed,
+MCP,test_ai_source_reviews_require_a_current_eligible_record_before_submitting (test_workflows.WorkflowTests.test_ai_source_reviews_require_a_current_eligible_record_before_submitting),passed,
+MCP,test_alternatives_require_a_branch_decision (test_workflows.WorkflowTests.test_alternatives_require_a_branch_decision),passed,
+MCP,test_charge_workflows_use_the_request_field_for_each_operation (test_workflows.WorkflowTests.test_charge_workflows_use_the_request_field_for_each_operation),passed,
+MCP,test_dedicated_ai_tasks_read_the_same_task_before_accessing_parts (test_workflows.WorkflowTests.test_dedicated_ai_tasks_read_the_same_task_before_accessing_parts),passed,
+MCP,test_discharge_uses_the_individual_admission_bill (test_workflows.WorkflowTests.test_discharge_uses_the_individual_admission_bill),passed,
+MCP,test_drug_administration_is_kept_on_the_barcode_path (test_workflows.WorkflowTests.test_drug_administration_is_kept_on_the_barcode_path),passed,
+MCP,test_each_step_has_a_backend_route_and_explicit_checks (test_workflows.WorkflowTests.test_each_step_has_a_backend_route_and_explicit_checks),passed,
+MCP,test_equipment_return_to_service_is_separate_from_work_order_completion (test_workflows.WorkflowTests.test_equipment_return_to_service_is_separate_from_work_order_completion),passed,
+MCP,test_grant_creation_and_revocation_are_distinct_choices (test_workflows.WorkflowTests.test_grant_creation_and_revocation_are_distinct_choices),passed,
+MCP,test_guides_start_with_inspection_and_exclude_simulated_or_external_callbacks (test_workflows.WorkflowTests.test_guides_start_with_inspection_and_exclude_simulated_or_external_callbacks),passed,
+MCP,test_review_and_execution_order (test_workflows.WorkflowTests.test_review_and_execution_order),passed,
+MCP,test_station_transition_is_bracketed_by_current_context_reads (test_workflows.WorkflowTests.test_station_transition_is_bracketed_by_current_context_reads),passed,

@@ -10,7 +10,7 @@ const assert = require("node:assert/strict");
 
 const dist = path.resolve(process.env.UI_PERF_DIST || path.join(__dirname, "../dist"));
 const output = path.resolve(
-  process.env.UI_PERF_OUT || path.join(__dirname, "../../.local-preview/full-20261226/ui-perf")
+  process.env.UI_PERF_OUT || path.join(__dirname, "../../.local-preview/ui-perf")
 );
 const count = Number(process.env.UI_PERF_COUNT || 10);
 const size = Number(process.env.UI_PERF_ROWS || 2000);

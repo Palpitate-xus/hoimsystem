@@ -18,7 +18,7 @@ from sqlalchemy.engine import URL
 from benchmark_database import BACKEND_DIR, POSTGRES_BENCHMARK_DATABASE, PROJECT_ROOT
 from station_dataset import ACCOUNTS, user_name
 
-OUTPUT = PROJECT_ROOT / ".local-preview/full-20261226/station-load"
+OUTPUT = PROJECT_ROOT / ".local-preview/station-load"
 PG_PORT = 56988  # socket filename only; PostgreSQL has no TCP listener
 
 

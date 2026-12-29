@@ -8,12 +8,12 @@ import unittest
 from pathlib import Path
 
 import httpx
+from mcp import types
 
 from hoim_agent.bindings import Bindings
-from hoim_agent.catalog import OPERATIONS, PRIVATE_BODIES, attachments, download, input_schema, validate
-from hoim_agent.gateway import Gateway, Settings
-from hoim_agent.review import Plan
-from hoim_agent.transport import submit
+from hoim_agent.catalog import OPERATIONS, PRIVATE_BODIES, attachments, download, input_schema, module, needs_review
+from hoim_agent.gateway import Settings
+from hoim_agent.his import HisBridge
 
 # Representative schema values only. Business records are created separately in smoke_his.py.
 SAMPLES = (
@@ -78,7 +78,23 @@ class RoundTripTest(unittest.TestCase):
         settings = Settings("https://his.test/api", "test", root / "audit", frozenset(OPERATIONS))
         seen = []
 
+        async def invoke(name, **params):
+            nonlocal check_access
+            check_access = True
+            result = await bridge.call_tool(None, types.CallToolRequestParams(name=name, arguments=params))
+            self.assertFalse(result.is_error, result.content)
+            self.assertFalse(check_access, "missing permission refresh")
+            return result.structured_content
+
         def handle(request):
+            nonlocal check_access
+            # Access is checked before each tool, including the access/me operation itself.
+            if check_access:
+                self.assertEqual((request.method, request.url.path), ("GET", "/api/access/me"))
+                check_access = False
+                access = {"permission_codes": [code, "MCP " + code], "version": "1", "data_scope": "assigned"}
+                return httpx.Response(200, json={"code": 200, "data": access})
+            self.assertEqual(request.url.params, httpx.QueryParams(args.get("query", {})))
             self.assertEqual(request.method, method)
             self.assertEqual(request.url.host, "his.test")
             self.assertEqual(request.url.path, template.format(**args.get("path", {})))
@@ -97,7 +113,8 @@ class RoundTripTest(unittest.TestCase):
             return httpx.Response(200, content=b": connected\n\n", headers={"Content-Type": media})
 
         async with httpx.AsyncClient(transport=httpx.MockTransport(handle)) as client:
-            api = Gateway(settings, client, "fixture")
+            bridge = HisBridge(settings, client, bindings, socket=root / "operator.sock")
+            check_access = False
             for code, op in OPERATIONS.items():
                 with self.subTest(operation=code):
                     method, template = code.split()
@@ -105,9 +122,25 @@ class RoundTripTest(unittest.TestCase):
                     args = example(schema, schema.get("$defs", {}))
                     for field in attachments(code):
                         args["body"][field] = "sample.dat"
-                    validate(schema, args)
-                    _, files = bindings.prepare(code, args, settings.token)
-                    plan = Plan(code, json.dumps(args).encode(), (settings.allowed, "1", "assigned"), files)
-                    result = await submit(api, bindings, plan)
-                    self.assertEqual("artifact" in result, download(code))
-        self.assertEqual(len(seen), len(OPERATIONS))
+                    flow = "module:" + module(code)
+                    before = len(seen)
+                    reply = await invoke("his_call", operation=code, workflow=flow, step=2, arguments=args)
+                    if needs_review(code):
+                        self.assertEqual(reply["status"], "pending_review")
+                        self.assertEqual(len(seen), before)
+                        key = reply["review_id"]
+                        pending = bridge.reviews.get(key)
+                        preview = json.loads(pending.preview)
+                        self.assertEqual((preview["operation"], preview["arguments"]), (code, args))
+                        # Stand-in operator, only for the network-free transport. Real sockets are tested separately.
+                        pending.approved = True
+                        reply = await invoke("his_commit", review_id=key)
+                        self.assertNotIn(key, bridge.reviews.pending)
+                    self.assertEqual(len(seen), before + 1)
+                    self.assertEqual(reply["status"], "received")
+                    self.assertEqual(reply["operation"], code)
+                    self.assertEqual(reply["guidance"]["workflow"], flow)
+                    self.assertEqual(reply["guidance"]["current"]["step"], 2)
+                    self.assertEqual(reply["guidance"]["after_check"][0]["step"], 3)
+                    self.assertEqual("artifact" in reply["result"], download(code))
+        self.assertEqual(seen, list(OPERATIONS))

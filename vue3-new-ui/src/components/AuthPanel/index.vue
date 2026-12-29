@@ -3,7 +3,7 @@
     <section class="auth-panel" :aria-label="heading">
       <header class="auth-heading">
         <div class="auth-brand">
-          <StationMark v-if="site" :type="site.station" favicon />
+          <StationMark v-if="site?.station" :type="site.station" favicon />
           <BrandMark v-else />
           <span>{{ site?.title || title }}</span>
           <svg class="pulse" viewBox="0 0 92 40" fill="none" aria-hidden="true">

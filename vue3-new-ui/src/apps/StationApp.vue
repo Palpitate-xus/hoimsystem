@@ -1,22 +1,33 @@
 <template>
-  <div v-if="active" class="hoim-wrapper station-site" :class="{ mobile }">
+  <div v-if="active" class="hoim-wrapper station-site" :class="{ mobile, iam }">
     <header class="site-header">
       <router-link to="/" class="site-brand">
-        <station-mark :type="currentSite" favicon />
+        <brand-mark v-if="iam" />
+        <station-mark v-else :type="currentSite" favicon />
         <span>{{ station.title }}</span>
       </router-link>
-      <span v-if="!route.meta.station" class="section-title">{{ route.meta.title }}</span>
-      <nav aria-label="工作站导航">
-        <router-link v-if="!route.meta.station" to="/" class="queue-link">返回工作单</router-link>
+      <nav v-if="iam" aria-label="用户与权限" class="identity-tabs">
+        <router-link v-for="page in pages" :key="page.name" :to="page.path">
+          {{ page.meta.title }}
+        </router-link>
+      </nav>
+      <span v-else-if="!route.meta.station" class="section-title">{{ route.meta.title }}</span>
+      <nav aria-label="站点导航">
+        <router-link v-if="!iam && !route.meta.station" to="/" class="queue-link"
+          >返回工作单</router-link
+        >
         <a href="/" class="portal">主系统</a>
         <station-switcher />
-        <el-dropdown trigger="click" @command="logout">
+        <el-dropdown trigger="click" @command="accountAction">
           <button class="identity" type="button" :aria-label="username + '，账号菜单'">
             <span>{{ username.slice(0, 1).toUpperCase() }}</span>
             <strong>{{ username }}</strong>
           </button>
           <template #dropdown>
             <el-dropdown-menu>
+              <el-dropdown-item v-if="!iam && pages.length" command="identity"
+                >用户与权限</el-dropdown-item
+              >
               <el-dropdown-item command="logout">退出登录</el-dropdown-item>
             </el-dropdown-menu>
           </template>
@@ -26,7 +37,7 @@
     <main class="app-main-container">
       <router-view class="app-main-height" />
     </main>
-    <ai-floating-assistant :host="assistant" />
+    <ai-floating-assistant v-if="!iam" :host="assistant" />
   </div>
   <router-view v-else />
 </template>
@@ -37,18 +48,26 @@ import { useRoute } from "vue-router";
 import { asyncRoutes } from "@/router";
 import { provideAiAssistant } from "@/composables/useAiAssistant";
 import AiFloatingAssistant from "@/components/AIFloatingAssistant/index.vue";
+import BrandMark from "@/components/BrandMark/index.vue";
+import { identityPages, identityTitle } from "./identity";
 import StationMark from "./shared/StationMark.vue";
 import StationSwitcher from "./shared/StationSwitcher.vue";
 import { currentSite } from "./siteRoutes";
 
-const station = asyncRoutes
-  .find((item) => item.path === "/")
-  .children.find((item) => item.meta?.station === currentSite).meta;
+const iam = currentSite === "iam";
+const station = iam
+  ? { title: identityTitle }
+  : asyncRoutes
+      .find((item) => item.path === "/")
+      .children.find((item) => item.meta?.station === currentSite).meta;
 provide("stationMeta", station);
 const route = useRoute();
 const store = useStore();
-const assistant = provideAiAssistant();
-const active = computed(() => route.meta.station || route.meta.stationParent);
+const pages = computed(() => identityPages(store));
+const assistant = iam ? null : provideAiAssistant();
+const active = computed(
+  () => route.meta.identity || route.meta.station || route.meta.stationParent
+);
 const username = computed(() => store.getters["user/username"] || "");
 const screen = window.matchMedia("(max-width: 767px)");
 const mobile = ref(screen.matches);
@@ -59,7 +78,11 @@ function resize() {
 resize();
 screen.addEventListener("change", resize);
 onBeforeUnmount(() => screen.removeEventListener("change", resize));
-function logout() {
+function accountAction(command) {
+  if (command === "identity") {
+    window.open("/iam/", "_blank", "noopener,noreferrer");
+    return;
+  }
   store.dispatch("user/logout");
 }
 </script>
@@ -114,6 +137,21 @@ nav .queue-link,
 nav a:hover {
   color: var(--el-color-primary);
 }
+.identity-tabs {
+  align-self: stretch;
+  margin-left: 22px;
+  gap: 22px;
+}
+.identity-tabs a {
+  display: inline-flex;
+  align-items: center;
+  height: 100%;
+  font-weight: 600;
+}
+.identity-tabs .router-link-active {
+  color: var(--el-color-primary);
+  box-shadow: inset 0 -3px currentColor;
+}
 .identity {
   cursor: pointer;
   background: transparent;
@@ -149,6 +187,22 @@ nav a:hover {
   .station-site {
     --page-chrome-height: 58px;
     --page-gutter: 12px;
+  }
+  .iam {
+    --page-chrome-height: 98px;
+  }
+  .iam .site-header {
+    flex-wrap: wrap;
+    row-gap: 0;
+    padding-top: 8px;
+  }
+  .iam .identity-tabs {
+    order: 1;
+    flex-basis: 100%;
+    margin: 0;
+    height: 42px;
+    justify-content: space-around;
+    font-size: 14px;
   }
   .site-header,
   nav,

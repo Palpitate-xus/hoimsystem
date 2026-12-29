@@ -1,4 +1,5 @@
 import router, { asyncRoutes } from "@/router";
+import { identityPages, identityRoutes, identityTitle } from "@/apps/identity";
 import { siteUrl } from "@/apps/sites.cjs";
 import store from "@/store";
 import { currentSite, siteRoutes } from "@/apps/siteRoutes";
@@ -17,6 +18,9 @@ import {
 VabProgress.configure({ easing: "ease", speed: 500, trickleSpeed: 200, showSpinner: false });
 const denied = (route) => {
   if (routesWhiteList.includes(route.path)) return false;
+  if (currentSite === "iam") {
+    return route.meta?.identity && !identityPages(store).some((page) => page.name === route.name);
+  }
   const names = store.getters["user/authorization"]?.denied_route_names || [];
   return (
     [route, ...(route.matched || [])].some(
@@ -35,7 +39,12 @@ async function updateRoutes() {
     authentication === "all"
       ? await store.dispatch("routes/setAllRoutes")
       : await store.dispatch("routes/setRoutes", store.getters["user/permissions"]);
-  const registered = currentSite ? siteRoutes(routes || [], currentSite) : routes || [];
+  const registered =
+    currentSite === "iam"
+      ? identityRoutes(store)
+      : currentSite
+        ? siteRoutes(routes || [], currentSite)
+        : routes || [];
   registered.forEach((route) => router.addRoute(route));
 }
 let refreshing;
@@ -44,14 +53,22 @@ function refreshAccess(event) {
   if (!store.getters["user/accessToken"] || !store.getters["user/authorization"] || refreshing)
     return refreshing;
   const token = store.getters["user/accessToken"];
+  const version = store.getters["user/authorization"].version;
   refreshing = store
     .dispatch("user/refreshAuthorization")
     .then(async (snapshot) => {
-      if (!snapshot || token !== store.getters["user/accessToken"]) return;
+      if (!snapshot || snapshot.version === version || token !== store.getters["user/accessToken"])
+        return;
       await updateRoutes();
       if (denied(router.currentRoute.value)) await router.replace("/401");
     })
-    .catch(() => {})
+    .catch((error) => {
+      // access/me is available to every active account, even when all apps are disabled.
+      if (error.response?.status === 403 && store.getters["user/accessToken"] === token) {
+        store.dispatch("user/resetAccessToken");
+        location.reload();
+      }
+    })
     .finally(() => {
       refreshing = null;
     });
@@ -61,6 +78,22 @@ eventBus.on("access-denied", refreshAccess);
 eventBus.on("clinical-event", (event) => {
   if (event.type === "access.policy_changed") refreshAccess();
 });
+
+// Policy events cover active sessions. A suspended tab or an account without
+// event permissions also rechecks on return and once a minute while visible.
+function checkVisibleSession() {
+  if (
+    document.visibilityState === "visible" &&
+    store.getters["user/accessToken"]?.startsWith("web_")
+  ) {
+    refreshAccess();
+  }
+}
+document.addEventListener("visibilitychange", checkVisibleSession);
+window.addEventListener("pageshow", (event) => {
+  if (event.persisted) checkVisibleSession();
+});
+window.setInterval(checkVisibleSession, 60000);
 
 router.beforeEach(async (to, from, next) => {
   // An old bookmark may have been opened in this tab or pasted after login.
@@ -104,7 +137,7 @@ router.beforeEach(async (to, from, next) => {
 });
 router.afterEach((to, from, failure) => {
   if (currentSite && !failure) {
-    const name = stationHome?.meta?.title || "临床工作站";
+    const name = currentSite === "iam" ? identityTitle : stationHome?.meta?.title || "临床工作站";
     document.title = to.meta.title && to.meta.title !== name ? to.meta.title + " · " + name : name;
     if (to.path === "/" && location.hash === "#/") {
       history.replaceState(history.state, "", location.pathname + location.search);

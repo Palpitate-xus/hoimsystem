@@ -46,6 +46,11 @@
           <span>个人中心</span>
         </el-dropdown-item>
 
+        <el-dropdown-item v-if="canOpenIdentity" command="identity" class="dropdown-item">
+          <UserFilled class="dropdown-icon" />
+          <span>用户与权限</span>
+        </el-dropdown-item>
+
         <el-dropdown-item v-if="canManageSystem" command="settings" class="dropdown-item">
           <Setting class="dropdown-icon" />
           <span>系统设置</span>
@@ -65,10 +70,10 @@
 <script setup>
 import { computed, ref, watch } from "vue";
 import { useStore } from "vuex";
-import { useRouter, useRoute } from "vue-router";
-import { recordRoute } from "@/config";
+import { useRouter } from "vue-router";
+import { identityPages } from "@/apps/identity";
 import { roleLabel, userInitial } from "@/utils/userPresentation";
-import { ArrowDown, User, Setting, SwitchButton } from "@element-plus/icons-vue";
+import { ArrowDown, User, UserFilled, Setting, SwitchButton } from "@element-plus/icons-vue";
 
 defineOptions({
   name: "VabAvatar",
@@ -76,7 +81,7 @@ defineOptions({
 
 const store = useStore();
 const router = useRouter();
-const route = useRoute();
+const canOpenIdentity = computed(() => identityPages(store).length > 0);
 
 const avatar = computed(() => store.getters["user/avatar"]);
 const username = computed(() => store.getters["user/username"]);
@@ -97,7 +102,10 @@ const userRole = computed(() => roleLabel(store.getters["user/permissions"]));
 const handleCommand = (command) => {
   switch (command) {
     case "logout":
-      logout();
+      store.dispatch("user/logout");
+      break;
+    case "identity":
+      window.open("/iam/", "_blank", "noopener,noreferrer");
       break;
     case "personalCenter":
       personalCenter();
@@ -114,14 +122,6 @@ const personalCenter = () => {
 
 const settings = () => {
   router.push({ name: "Config" });
-};
-
-const logout = () => {
-  store.dispatch("user/logout");
-  if (recordRoute) {
-    const fullPath = route.fullPath;
-    router.push(`/login?redirect=${fullPath}`);
-  }
 };
 </script>
 

@@ -97,7 +97,7 @@ const actions = {
     if (!token) return null;
     const { data } = await getMyAccess();
     if (state.accessToken !== token || state.username !== username) return null;
-    commit("setAuthorization", data);
+    if (state.authorization?.version !== data.version) commit("setAuthorization", data);
     return state.authorization;
   },
   async logout({ dispatch }) {
@@ -106,7 +106,13 @@ const actions = {
     await resetRouter();
     location.reload();
   },
-  resetAccessToken({ commit }) {
+  resetAccessToken({ commit, state }) {
+    // A late failure from this tab must not remove a different login from another tab.
+    const saved = getAccessToken();
+    if (saved && state?.accessToken && saved !== state.accessToken) {
+      location.reload();
+      return;
+    }
     commit("setPermissions", []);
     commit("setAuthorization", null);
     commit("setUsername", "");

@@ -59,7 +59,8 @@ function guardHarness({ roles = ['doctor'], authorization = snapshot(), pendingR
   new vm.Script(source).runInContext(vm.createContext({
     currentSite, siteUrl: require('../src/apps/sites.cjs').siteUrl,
     asyncRoutes: [{ path: '/', children: [{ name: 'OutpatientStation', meta: { station: 'outpatient' } }] }],
-    router, store, eventBus, VabProgress: { configure() {}, start() {}, done() {} }, getPageTitle: value => value, authentication: 'intelligence', loginInterception: true, progressBar: false, recordRoute: true, routesWhiteList: ['/login', '/401'], document: {} }));
+    router, store, eventBus, VabProgress: { configure() {}, start() {}, done() {} }, getPageTitle: value => value, authentication: 'intelligence', loginInterception: true, progressBar: false, recordRoute: true, routesWhiteList: ['/login', '/401'], document: { visibilityState: 'visible', addEventListener: (type, fn) => callbacks.set(type, fn) },
+    window: { setInterval: fn => callbacks.set('interval', fn), addEventListener: (type, fn) => callbacks.set(type, fn) } }));
   return { state, callbacks, nexts, dispatches, added, redirects, navigate: to => router.before({ path: '/medicalRecord', fullPath: '/medicalRecord', meta: {}, matched: [], ...to }, {}, value => nexts.push(value)) };
 }
 test('the actual router guard blocks denied registered routes and denied ancestors', async () => {
@@ -120,4 +121,27 @@ test('station detail routes obey both the station permission and the original me
     await guard.navigate({ path: '/401' });
     assert.equal(guard.nexts.pop(), undefined);
   }
+});
+
+test('visible browser sessions recheck on foreground and timer without re-registering unchanged routes', async () => {
+  const guard = guardHarness({ authorization: snapshot('2') });
+  guard.state.token = 'web_synthetic';
+  guard.callbacks.get('visibilitychange')();
+  guard.callbacks.get('pageshow')({persisted: true});
+  guard.callbacks.get('interval')();
+  await new Promise(resolve => setImmediate(resolve));
+  assert.deepEqual(guard.dispatches, ['user/refreshAuthorization']);
+  assert.deepEqual(guard.redirects, []);
+  guard.state.token = '';
+  guard.callbacks.get('interval')();
+  assert.equal(guard.dispatches.length, 1);
+});
+
+test('a late failure from a replaced tab preserves the new sign-in', () => {
+  let reloaded = false;
+  const user = userModule({ location: {reload: () => {reloaded = true;}} });
+  user.state.accessToken = 'web_previous';
+  user.actions.resetAccessToken(user.context);
+  assert.equal(reloaded, true);
+  assert.equal(user.state.accessToken, 'web_previous');
 });

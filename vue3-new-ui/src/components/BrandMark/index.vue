@@ -12,7 +12,7 @@
 </template>
 
 <script setup>
-const glyph = "medical-cross.svg?v=hoim-20261103#hoim-glyph";
+const glyph = "/medical-cross.svg?v=hoim-20261103#hoim-glyph";
 </script>
 
 <style scoped>

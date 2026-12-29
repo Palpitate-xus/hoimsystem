@@ -14,13 +14,13 @@ const {
   devPort,
 } = require("./src/config");
 const { sites } = require("./src/apps/sites.cjs");
-const stationPages = Object.keys(sites).map((station) => new HtmlRspackPlugin({
+const sitePages = [...Object.keys(sites), "iam"].map((station) => new HtmlRspackPlugin({
   template: "./public/station.html",
-  filename: `apps/${station}/index.html`,
+  filename: station === "iam" ? "iam/index.html" : `apps/${station}/index.html`,
   publicPath: "/",
   chunks: ["platform", "station"],
   inject: "body",
-  templateParameters: { station, stationTitle: "临床工作站" },
+  templateParameters: { station, stationTitle: station === "iam" ? "统一用户管理" : "临床工作站" },
 }));
 const dayjs = require("dayjs");
 const time = dayjs().format("YYYY-M-D HH:mm:ss");
@@ -245,7 +245,7 @@ module.exports = {
             }
           : false,
     }),
-    ...stationPages,
+    ...sitePages,
     new CopyRspackPlugin({
       patterns: [
         { from: "public/manifest.webmanifest", to: "manifest.webmanifest" },

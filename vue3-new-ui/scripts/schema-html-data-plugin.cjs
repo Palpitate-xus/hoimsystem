@@ -58,7 +58,7 @@ function embedSchemaData(compilation, html, external = false) {
 class SchemaHtmlDataPlugin {
   apply(compiler) {
     compiler.hooks.compilation.tap('HoimStaticSchemaData', compilation => {
-      HtmlRspackPlugin.getCompilationHooks(compilation).beforeEmit.tap('HoimStaticSchemaData', data => ({...data, html: embedSchemaData(compilation, data.html, data.outputName.startsWith("apps/"))}));
+      HtmlRspackPlugin.getCompilationHooks(compilation).beforeEmit.tap('HoimStaticSchemaData', data => ({...data, html: embedSchemaData(compilation, data.html, data.outputName.startsWith("apps/") || data.outputName === "iam/index.html")}));
     });
   }
 }

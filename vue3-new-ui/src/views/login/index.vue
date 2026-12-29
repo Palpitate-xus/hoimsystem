@@ -67,6 +67,10 @@ const { formRef, loading, submit } = useAuthSubmit(async () => {
   await store.dispatch("user/login", { ...form });
   if (!store.getters["user/accessToken"]) return;
   const { redirect, ...query } = router.currentRoute.value.query;
-  await router.replace({ path: redirect || "/", query });
+  if (typeof redirect === "string" && /^\/(?![\/\\])/.test(redirect)) {
+    await router.replace(redirect);
+  } else {
+    await router.replace({ path: "/", query });
+  }
 });
 </script>

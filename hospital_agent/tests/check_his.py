@@ -70,7 +70,7 @@ def seed():
 
 def verify_summary(base: str, temp: str, token: str):
     import httpx
-    from app.ai.models import AIFeatureConfig, AIProvider
+    from app.ai.models import AIAuditEvent, AIFeatureConfig, AIProvider, AIRun
     from app.ai.runtime import claim_next_run, execute_claimed
     from app.database import SessionLocal
     from app.models import Admission, User
@@ -83,6 +83,7 @@ def verify_summary(base: str, temp: str, token: str):
             name="fixture",
             api_base="http://localhost:11434/v1",
             kind="chat",
+            max_attempts=2,
             model="isolated-test-model",
             enabled=1,
             allows_patient_data=1,
@@ -105,7 +106,12 @@ def verify_summary(base: str, temp: str, token: str):
         patient_id = db.get(Admission, "A1").patient_id
         db.commit()
 
+    requests = []
+
     def respond(request):
+        requests.append(request.content)
+        if len(requests) == 1:
+            return httpx.Response(503, headers={"Retry-After": "0"})
         report = {"summary": "合成资料摘要", "sections": [], "warnings": [], "missing_data": []}
         choice = {"finish_reason": "stop", "message": {"content": json.dumps(report)}}
         return httpx.Response(200, json={"choices": [choice], "usage": {"prompt_tokens": 5, "completion_tokens": 7}})
@@ -135,7 +141,15 @@ def verify_summary(base: str, temp: str, token: str):
         finally:
             if client.poll() is None:
                 client.kill()
-    print("summary passed", flush=True)
+    assert len(requests) == 2 and requests[0] == requests[1]
+    with SessionLocal() as db:
+        run = db.query(AIRun).one()
+        assert run.status == "succeeded" and run.feature_key == "patient_summary"
+        event = db.query(AIAuditEvent).filter_by(action="run.text_model.usage", target=run.run_id).one()
+        details = json.loads(event.detail_json)
+        assert details["max_attempts"] == details["attempts"] == 2
+        assert details["terminal_status"] == "succeeded" and details["http_status"] == 200
+    print("summary passed: 503 then 200, one task and one usage event", flush=True)
 
 
 def verify(base: str, temp: str):

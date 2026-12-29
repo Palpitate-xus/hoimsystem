@@ -58,7 +58,7 @@
       v-if="host.available.value && !legacyWorkbench"
       ref="launcher"
       type="button"
-      class="ai-floating-launcher"
+      class="ai-floating-launcher ui-glass"
       :class="{ 'is-idle': !session.context }"
       :aria-label="session.context && session.minimized ? '恢复AI助手' : '打开AI助手'"
       aria-controls="workflow-ai-panel"
@@ -163,7 +163,7 @@ watch(
   color: var(--el-text-color-primary);
   background: var(--el-bg-color);
   border: 1px solid var(--el-border-color-light);
-  border-radius: 22px;
+  border-radius: 24px;
   box-shadow:
     0 22px 64px rgb(26 51 89 / 17%),
     0 3px 12px rgb(26 51 89 / 7%);
@@ -182,7 +182,8 @@ watch(
   gap: 8px;
   min-height: 48px;
   padding: 10px 14px 8px 18px;
-  background: linear-gradient(115deg, var(--el-color-primary-light-9), var(--el-bg-color) 80%);
+  background: var(--ui-canvas-bg);
+  border-bottom: 1px solid var(--ui-border-soft);
 }
 .ai-floating-header h2 {
   flex: 1;
@@ -201,7 +202,7 @@ watch(
   height: 34px;
   flex: none;
   border-radius: 11px;
-  background: linear-gradient(130deg, #3377ed 15%, #1565cf 56%, #069d9a);
+  background: var(--ui-control-sheen), var(--el-color-primary);
   color: white;
 }
 .ai-floating-mark svg {
@@ -259,13 +260,33 @@ watch(
   padding: 12px 18px;
   color: var(--el-color-white);
   cursor: pointer;
-  background: linear-gradient(112deg, #245fd8, #1576c8 72%, #098f9d);
-  border: 1px solid transparent;
-  border-radius: 24px;
-  box-shadow: 0 4px 16px rgb(24 43 72 / 18%);
+  border: none;
+  border-radius: 28px;
+  box-shadow:
+    var(--ui-glass-shadow),
+    0 6px 18px -5px rgb(27 66 120 / 21%);
+  isolation: isolate;
 }
-.ai-floating-launcher:hover {
-  background: var(--el-color-primary-dark-2);
+.ai-floating-launcher::before {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  z-index: -1;
+  background: var(--ui-control-sheen), var(--el-color-primary);
+  border-radius: inherit;
+  box-shadow: inset 0 1px 2px rgb(255 255 255 / 28%);
+}
+.ai-floating-launcher:hover::before,
+.ai-floating-launcher[aria-expanded="true"]::before {
+  background-color: var(--el-color-primary-dark-2);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ai-floating-launcher {
+    transition: transform 180ms ease;
+  }
+  .ai-floating-launcher:active {
+    transform: scale(0.97);
+  }
 }
 .ai-floating-launcher > svg {
   width: 22px;

@@ -1,6 +1,31 @@
 <template>
   <main class="auth-page">
-    <section class="auth-panel" :aria-label="heading">
+    <svg
+      class="auth-glow"
+      viewBox="0 0 1440 900"
+      aria-hidden="true"
+      preserveAspectRatio="xMidYMid slice"
+    >
+      <defs>
+        <linearGradient id="cool-light" x2="0.8" y2="0.84">
+          <stop stop-color="white" stop-opacity=".88" />
+          <stop offset=".45" stop-color="currentColor" stop-opacity=".1" />
+          <stop offset=".86" stop-color="#5ba9fb" stop-opacity=".26" />
+          <stop offset="1" stop-color="white" stop-opacity=".76" />
+        </linearGradient>
+        <linearGradient id="glass-edge" x2="1" y2=".35">
+          <stop stop-color="#fff" stop-opacity=".08" />
+          <stop offset=".48" stop-color="#fff" stop-opacity=".9" />
+          <stop offset="1" stop-color="#fff" stop-opacity=".35" />
+        </linearGradient>
+      </defs>
+      <g fill="url(#cool-light)" stroke="url(#glass-edge)" stroke-width="1.6">
+        <path d="M-120 575C420 478 738 748 1120 198Q1284 -23 1580 25V1020H-120Z" />
+        <path d="M-60 642C530 345 903 845 1220 410Q1340 258 1530 262V1020H-60Z" />
+        <path d="M-120 347C360 258 410 926 990 685Q1330 547 1580 730V1100H-120Z" />
+      </g>
+    </svg>
+    <section class="auth-panel ui-glass" :aria-label="heading">
       <header class="auth-heading">
         <div class="auth-brand">
           <StationMark v-if="site?.station" :type="site.station" favicon />
@@ -30,6 +55,8 @@ defineProps({ heading: { type: String, required: true } });
 
 <style lang="scss" scoped>
 .auth-page {
+  position: relative;
+  isolation: isolate;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   place-items: center;
@@ -37,10 +64,17 @@ defineProps({ heading: { type: String, required: true } });
   min-height: 100vh;
   min-height: 100dvh;
   padding: 28px 16px;
-  background:
-    radial-gradient(ellipse at 12% 0%, var(--el-color-primary-light-8), transparent 54%),
-    radial-gradient(ellipse at 98% 100%, var(--el-color-primary-light-9), transparent 58%),
-    var(--ui-canvas);
+  background: var(--ui-canvas-bg);
+}
+.auth-glow {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  pointer-events: none;
+  color: var(--el-color-primary);
+  opacity: var(--ui-glow-opacity, 0);
 }
 .auth-panel {
   --panel-gutter: clamp(20px, 6vw, 36px);
@@ -48,18 +82,17 @@ defineProps({ heading: { type: String, required: true } });
   width: min(100%, 440px);
   box-sizing: border-box;
   padding: 0 var(--panel-gutter) 24px;
-  border: 1px solid var(--ui-border);
-  border-radius: var(--ui-card-radius);
-  background: var(--ui-surface);
+  border-radius: 28px;
   box-shadow:
-    0 18px 52px rgb(27 58 98 / 8%),
-    0 4px 10px rgb(27 58 98 / 3%);
+    var(--ui-glass-shadow),
+    0 22px 66px -15px rgb(31 62 117 / 14%);
 }
 .auth-brand {
   display: flex;
   align-items: center;
   gap: 12px;
-  min-height: 74px;
+  min-height: 86px;
+  --brand-mark-size: 40px;
   border-bottom: 1px solid var(--ui-border-soft);
   color: var(--ui-text);
   font-size: 16px;
@@ -75,7 +108,7 @@ defineProps({ heading: { type: String, required: true } });
   stroke-linecap: round;
 }
 .auth-heading h1 {
-  margin: 24px 0 20px;
+  margin: 22px 0 20px;
   color: var(--ui-text);
   font-size: 24px;
   font-weight: 600;
@@ -97,6 +130,8 @@ defineProps({ heading: { type: String, required: true } });
 }
 .auth-panel :deep(.auth-form :is(.el-input__wrapper, .el-select__wrapper)) {
   min-height: 40px;
+  background: var(--ui-surface);
+  border-radius: 12px;
 }
 .auth-panel :deep(.auth-form .el-input__prefix) {
   color: var(--ui-text-secondary);
@@ -108,6 +143,8 @@ defineProps({ heading: { type: String, required: true } });
   width: 100%;
   height: 40px;
   margin-top: 4px;
+  border-radius: 14px;
+  box-shadow: 0 3px 7px var(--el-color-primary-light-8);
   font-size: 15px;
   font-weight: 600;
 }

@@ -8,93 +8,14 @@
     />
     <el-card v-else v-loading="loading">
       <el-tabs v-model="tab" @tab-change="changeTab">
-        <el-tab-pane label="用户权限" name="users">
-          <div class="page-toolbar">
-            <el-input
-              v-model="userSearch"
-              aria-label="搜索权限用户"
-              placeholder="搜索用户名或用户ID"
-              clearable
-              maxlength="128"
-              :disabled="!canReadUsers"
-              class="page-search-input"
-              @keyup.enter="searchUsers"
-              @clear="searchUsers"
-            />
-            <el-select
-              v-model="roleFilter"
-              :disabled="!canReadUsers"
-              aria-label="筛选角色"
-              placeholder="全部角色"
-              clearable
-              @change="searchUsers"
-            >
-              <el-option
-                v-for="role in roles"
-                :key="role.key"
-                :label="role.label"
-                :value="role.key"
-              />
-            </el-select>
-            <el-button type="primary" :disabled="!canReadUsers" @click="searchUsers"
-              >搜索</el-button
-            >
-            <el-button :disabled="!canReadUsers" @click="fetchUsers">刷新用户</el-button>
-          </div>
-          <record-table
-            :current-page="userPage"
-            :data="users"
-            v-loading="usersLoading"
-            :empty-text="
-              !canReadUsers
-                ? '未授权查询用户'
-                : usersError || (userQuery || roleFilter ? '未找到匹配用户' : '暂无用户')
-            "
-          >
-            <el-table-column prop="user_id" label="用户 ID" width="90" />
-            <el-table-column prop="username" label="用户名" min-width="130" />
-            <el-table-column label="角色" min-width="120"
-              ><template #default="{ row }">{{
-                roleLabel(row.user_role)
-              }}</template></el-table-column
-            >
-            <el-table-column label="操作" min-width="310"
-              ><template #default="{ row }">
-                <el-button
-                  size="small"
-                  :disabled="!manageable(row.user_role)"
-                  @click="openPolicy('user', row.user_id)"
-                  >用户权限</el-button
-                >
-                <el-button
-                  size="small"
-                  :disabled="!accountAllowed(row, 'role')"
-                  @click="openRole(row)"
-                  >修改角色</el-button
-                >
-                <el-button
-                  size="small"
-                  :disabled="!accountAllowed(row, 'password')"
-                  @click="resetPassword(row)"
-                  >重置密码</el-button
-                >
-                <el-button
-                  size="small"
-                  type="danger"
-                  :disabled="!accountAllowed(row, 'delete')"
-                  @click="deleteUser(row)"
-                  >删除</el-button
-                >
-              </template></el-table-column
-            >
-          </record-table>
-          <el-pagination
-            v-if="userTotal > 0"
-            class="pagination-wrapper"
-            v-model:current-page="userPage"
-            :page-size="20"
-            :total="userTotal"
-            layout="total, prev, pager, next"
+        <el-tab-pane v-if="!iam" label="用户权限" name="users">
+          <IdentityUsers
+            v-if="actor"
+            embedded
+            :actor="actor"
+            :catalog-roles="roles"
+            :refresh-key="usersRevision"
+            @policy="openPolicy('user', $event)"
           />
         </el-tab-pane>
         <el-tab-pane label="角色权限" name="roles">
@@ -103,9 +24,16 @@
             <el-table-column prop="key" label="标识" />
             <el-table-column label="操作" width="140"
               ><template #default="{ row }"
-                ><el-button size="small" @click="openPolicy('role', row.key)">{{
-                  row.manageable ? "配置权限" : "查看权限"
-                }}</el-button></template
+                ><el-button
+                  size="small"
+                  :disabled="!canReadPolicy"
+                  @click="openPolicy('role', row.key)"
+                  >{{
+                    row.manageable && canCall("PUT /api/access/policies/{kind}/{key}")
+                      ? "配置权限"
+                      : "查看权限"
+                  }}</el-button
+                ></template
               ></el-table-column
             >
           </el-table>
@@ -204,25 +132,6 @@
         </el-tabs>
       </template>
       <template #footer><el-button @click="auditVisible = false">关闭详情</el-button></template>
-    </el-dialog>
-    <el-dialog v-model="roleVisible" title="修改用户角色" width="420px" destroy-on-close>
-      <el-form class="dialog-form" label-width="90px">
-        <el-form-item label="用户名">{{ currentUser.username }}</el-form-item>
-        <el-form-item label="角色"
-          ><el-select v-model="newRole" aria-label="新角色"
-            ><el-option
-              v-for="role in roles.filter((item) => isSuper || item.manageable)"
-              :key="role.key"
-              :label="role.label"
-              :value="role.key" /></el-select
-        ></el-form-item>
-      </el-form>
-      <template #footer
-        ><el-button @click="roleVisible = false">取消</el-button
-        ><el-button type="primary" :loading="saving" @click="submitRole"
-          >保存角色</el-button
-        ></template
-      >
     </el-dialog>
     <el-drawer
       v-model="policyVisible"
@@ -383,36 +292,23 @@ import { computed, ref, watch } from "vue";
 import { useStore } from "vuex";
 import StationMark from "@/apps/shared/StationMark.vue";
 import { ElMessage, ElMessageBox } from "element-plus";
-import {
-  getUserList,
-  updateUserRole,
-  resetUserPassword,
-  deleteUser as apiDeleteUser,
-} from "@/api/user";
+import router from "@/router";
+import IdentityUsers from "./IdentityUsers.vue";
 import { getAccessCatalog, getAccessPolicy, saveAccessPolicy, getAccessAudit } from "@/api/access";
 import { accessAudit, strategy as auditStrategy } from "@/utils/accessAudit.cjs";
-import { matchesSearch, normalizeSearchText } from "@/utils/search.cjs";
+import { matchesSearch } from "@/utils/search.cjs";
+const props = defineProps({ userId: [String, Number], iam: Boolean });
 const store = useStore(),
-  tab = ref("users"),
+  tab = ref(props.iam ? "roles" : "users"),
   loading = ref(false),
   saving = ref(false),
   roles = ref([]),
   permissions = ref([]),
-  users = ref([]),
-  userSearch = ref(""),
-  userQuery = ref(""),
-  userPage = ref(1),
-  userTotal = ref(0),
-  usersLoading = ref(false),
-  usersError = ref(""),
-  roleFilter = ref(""),
+  usersRevision = ref(0),
   audit = ref([]),
   auditPage = ref(1),
   auditTotal = ref(0);
-const roleVisible = ref(false),
-  currentUser = ref({}),
-  newRole = ref(""),
-  policyVisible = ref(false),
+const policyVisible = ref(false),
   policyLoading = ref(false),
   policy = ref(null),
   inherit = ref(true),
@@ -426,7 +322,6 @@ const roleVisible = ref(false),
   permissionPage = ref(1);
 let generation = 0,
   policyRequest = 0,
-  userRequest = 0,
   auditRequest = 0,
   policyTarget;
 const auditVisible = ref(false),
@@ -448,8 +343,7 @@ function openAudit(row) {
   auditView.value = "changes";
   auditVisible.value = true;
 }
-const actor = ref(null),
-  isSuper = computed(() => actor.value?.role === "super_admin");
+const actor = ref(null);
 const identity = computed(() =>
   JSON.stringify([
     store.state.user.accessToken,
@@ -464,19 +358,13 @@ const authorized = computed(
       ["admin", "super_admin"].includes(role)
     )
 );
-const roleLabel = (key) => roles.value.find((role) => role.key === key)?.label || key;
-const manageable = (key) => !!roles.value.find((role) => role.key === key)?.manageable;
 const canCall = (code) =>
   !store.getters["user/authorization"] ||
   store.getters["user/authorization"].permission_codes.includes(code);
 const canReadAudit = computed(() => authorized.value && canCall("GET /api/access/audit"));
-const canReadUsers = computed(() => authorized.value && canCall("GET /api/user/getList"));
-const accountPaths = { role: "updateRole", password: "resetPassword", delete: "delete" };
-const accountAllowed = (row, operation) =>
-  authorized.value &&
-  canCall(`POST /api/user/${accountPaths[operation]}`) &&
-  (operation === "password" || row.user_id !== actor.value?.user_id) &&
-  (isSuper.value || manageable(row.user_role));
+const canReadPolicy = computed(
+  () => authorized.value && canCall("GET /api/access/policies/{kind}/{key}")
+);
 const available = computed(() => new Set(policy.value?.available_permissions || []));
 const selectedCodes = computed(() => new Set(selected.value));
 const hasApps = computed(() => permissions.value.some((item) => item.method === "APP"));
@@ -529,56 +417,6 @@ function notify(error, fallback) {
   if (error !== "cancel" && error !== "close")
     ElMessage.error(error?.response?.data?.detail || error?.msg || fallback);
 }
-async function fetchUsers() {
-  if (!canReadUsers.value || !actor.value) return;
-  const serial = generation,
-    request = ++userRequest;
-  usersLoading.value = true;
-  usersError.value = "";
-  try {
-    const res = await getUserList({
-      page: userPage.value,
-      page_size: 20,
-      ...(roleFilter.value ? { role: roleFilter.value } : {}),
-      ...(userQuery.value ? { keyword: userQuery.value } : {}),
-    });
-    if (
-      serial === generation &&
-      request === userRequest &&
-      authorized.value &&
-      canCall("GET /api/user/getList")
-    ) {
-      users.value = res.data || [];
-      userTotal.value = res.total ?? users.value.length;
-    }
-  } catch (error) {
-    if (serial === generation && request === userRequest && canReadUsers.value) {
-      users.value = [];
-      userTotal.value = 0;
-      usersError.value = "用户查询失败，请重新搜索";
-    }
-  } finally {
-    if (serial === generation && request === userRequest) usersLoading.value = false;
-  }
-}
-function searchUsers() {
-  userQuery.value = normalizeSearchText(userSearch.value);
-  if (userPage.value === 1) fetchUsers();
-  else userPage.value = 1;
-}
-watch(userPage, fetchUsers);
-watch(
-  canReadUsers,
-  (value) => {
-    if (value) return;
-    userRequest++;
-    users.value = [];
-    userTotal.value = 0;
-    usersLoading.value = false;
-    usersError.value = "";
-  },
-  { flush: "sync" }
-);
 async function fetchAudit() {
   if (!canReadAudit.value) return;
   const serial = generation,
@@ -596,61 +434,8 @@ async function fetchAudit() {
 function changeTab(value) {
   if (value === "audit") fetchAudit();
 }
-function openRole(row) {
-  if (!accountAllowed(row, "role")) return;
-  currentUser.value = { ...row };
-  newRole.value = row.user_role;
-  roleVisible.value = true;
-}
-async function submitRole() {
-  if (!accountAllowed(currentUser.value, "role") || (!isSuper.value && !manageable(newRole.value)))
-    return;
-  const serial = generation;
-  saving.value = true;
-  try {
-    await updateUserRole({ user_id: currentUser.value.user_id, user_role: newRole.value });
-    if (serial !== generation) return;
-    roleVisible.value = false;
-    ElMessage.success("角色已保存");
-    await fetchUsers();
-  } catch (error) {
-    notify(error, "角色保存失败");
-  } finally {
-    saving.value = false;
-  }
-}
-async function resetPassword(row) {
-  if (!accountAllowed(row, "password")) return;
-  const serial = generation;
-  try {
-    const { value } = await ElMessageBox.prompt(`设置 ${row.username} 的临时密码`, "重置密码", {
-      inputType: "password",
-      inputPattern: /^.{6,128}$/,
-      inputErrorMessage: "密码长度为 6 至 128 位",
-      confirmButtonText: "重置密码",
-      cancelButtonText: "取消",
-    });
-    if (serial !== generation || !authorized.value) return;
-    await resetUserPassword({ user_id: row.user_id, new_password: value });
-    ElMessage.success("密码已重置");
-  } catch (error) {
-    notify(error, "密码重置失败");
-  }
-}
-async function deleteUser(row) {
-  if (!accountAllowed(row, "delete")) return;
-  const serial = generation;
-  try {
-    await ElMessageBox.confirm(`删除用户 ${row.username}？`, "删除用户", { type: "warning" });
-    if (serial !== generation || !authorized.value) return;
-    await apiDeleteUser({ user_id: row.user_id });
-    ElMessage.success("用户已删除");
-    await fetchUsers();
-  } catch (error) {
-    notify(error, "删除失败");
-  }
-}
 async function openPolicy(kind, key) {
+  if (!canReadPolicy.value) return;
   policyTarget = [kind, key];
   policyVisible.value = true;
   policyLoading.value = true;
@@ -740,6 +525,7 @@ async function submitPolicy() {
     });
     if (serial === generation && request === policyRequest) {
       ElMessage.success("权限已保存");
+      if (target.kind === "user") usersRevision.value++;
       await openPolicy(target.kind, target.key);
     }
   } catch (error) {
@@ -759,11 +545,26 @@ watch(canReadAudit, (value) => {
     auditDetail.value = null;
     audit.value = [];
     auditTotal.value = 0;
-    if (tab.value === "audit") tab.value = "users";
+    if (tab.value === "audit") tab.value = props.iam ? "roles" : "users";
   }
+});
+watch([actor, () => props.userId, canReadPolicy], ([current, userId, canRead]) => {
+  if (!current || !canRead) return;
+  if (userId == null) {
+    if (props.iam && policyTarget?.[0] === "user") policyVisible.value = false;
+    return;
+  }
+  if (!/^[1-9][0-9]{0,9}$/.test(String(userId)) || Number(userId) >= 2 ** 31) {
+    ElMessage.warning("用户编号无效");
+    return;
+  }
+  openPolicy("user", String(userId));
 });
 watch(policyVisible, (value) => {
   if (!value) {
+    if (props.iam && props.userId != null && policyTarget?.[0] === "user" && authorized.value) {
+      router.replace({ path: "/permissions" });
+    }
     policyRequest++;
     policyTarget = null;
     policy.value = null;
@@ -776,20 +577,12 @@ watch(
     const serial = ++generation;
     policyRequest++;
     policyVisible.value = false;
-    roleVisible.value = false;
     auditVisible.value = false;
     auditDetail.value = null;
     policy.value = null;
     actor.value = null;
     roles.value = [];
     permissions.value = [];
-    users.value = [];
-    userSearch.value = "";
-    userQuery.value = "";
-    userPage.value = 1;
-    userTotal.value = 0;
-    usersLoading.value = false;
-    usersError.value = "";
     audit.value = [];
     auditTotal.value = 0;
     if (!authorized.value) return;
@@ -800,7 +593,6 @@ watch(
       actor.value = data.actor;
       roles.value = data.roles;
       permissions.value = data.permissions;
-      await fetchUsers();
     } catch (error) {
       if (serial === generation) notify(error, "权限目录加载失败");
     } finally {

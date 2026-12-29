@@ -60,6 +60,7 @@ function harness(file, decision = "confirm") {
         },
       ])
     ),
+    defineProps: () => ({}),
     ref: Vue.ref,
     computed: Vue.computed,
     reactive: Vue.reactive,
@@ -101,7 +102,7 @@ function harness(file, decision = "confirm") {
     window: { URL: { createObjectURL: () => "blob:synthetic-export", revokeObjectURL() {} } },
     document: { createElement: link, body: { appendChild() {} } },
   };
-  const names = [...new Set([...imports, "window", "document"])];
+  const names = [...new Set([...imports, "window", "document", "defineProps"])];
   const scope = new Function(...names, executable + `\nreturn { ${bindings.join(",")} };`)(
     ...names.map((name) => dependencies[name])
   );

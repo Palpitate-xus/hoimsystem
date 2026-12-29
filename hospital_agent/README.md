@@ -6,7 +6,7 @@
 - 本机定时任务可以运行 `hoim_agent.digest` 收集岗位工作单。它通过 MCP 读取状态、统计当前页并列出来源编号，无需模型。
 - 值班服务用 `hoim_agent` 启动，按工作需要发现和调用工具。只读模式提供 7 个工具，另有 2 个可选的摘要工具。
 
-[站点与岗位](../doc/hospital-apps.md#选择工作站) · [配置工具权限](../doc/permission-management.md#临床工作站与院内-agent) · [联调结果](../doc/validation/2026-12-26-mcp.md)
+[站点与岗位](../doc/hospital-apps.md#选择工作站) · [配置工具权限](../doc/permission-management.md#临床工作站与院内-agent) · [联调结果](../doc/validation/2026-12-29-full/mcp.md)
 
 ## 安装与首次运行
 
@@ -113,19 +113,23 @@ unset HOIM_ACCESS_TOKEN
 
 ## 回归
 
-在 `hospital_agent` 目录执行。首组使用本机模拟上游，覆盖真实 SDK 客户端和 stdio 子进程、动态撤权、越界输入、异常返回、摘要绑定和审计。第二组使用已安装项目依赖的后端 Python，启动回环服务和临时 SQLite，以医生、护士、检验技师和药师读取合成记录，并验证患者和被撤权账号没有可用清单。摘要测试经过真实 FastAPI、任务队列和 worker，仅由 `httpx.MockTransport` 提供固定的模拟模型响应。
+在 `hospital_agent` 目录执行。把 `BACKEND_PYTHON` 设为已安装后端依赖的 Python 3.12 路径。首组使用本机模拟上游，覆盖真实 SDK 客户端和 stdio 子进程、动态撤权、越界输入、异常返回、摘要绑定和审计。第二组使用已安装项目依赖的后端 Python，启动回环服务和临时 SQLite，以医生、护士、检验技师和药师读取合成记录，并验证患者和被撤权账号没有可用清单。摘要测试经过真实 FastAPI、任务队列和 worker，由 `httpx.MockTransport` 模拟模型首次返回 503、第二次返回有效摘要。检查任务数、请求体、重试次数与用量审计。
 
 ```bash
 .venv/bin/python -m unittest discover -s tests -v
 BACKEND_PYTHON="${BACKEND_PYTHON:-../fastapi_be/venv/bin/python}"
 "$BACKEND_PYTHON" tests/check_his.py
 "$BACKEND_PYTHON" tests/smoke_his.py
+"$BACKEND_PYTHON" tests/station_his.py
+"$BACKEND_PYTHON" tests/charge_his.py
+"$BACKEND_PYTHON" tests/catalog_his.py
 "$BACKEND_PYTHON" tests/benchmark_workflows.py
 "$BACKEND_PYTHON" tests/benchmark_his.py --sessions 3 --samples 100 --cold-starts 5
 ```
 
-`smoke_his.py` 使用临时 SQLite 复核 HIS 工具授权、护士交班单写入、回查和撤权。`benchmark_workflows.py` 测量流程检索和三会话读取。详见[工作流 MCP 用例和结果](../doc/validation/2026-12-29-his-mcp.md)。
+`catalog_his.py` 按 11 个岗位验证工具、流程、输入结构、查询与预览。传入一个输出文件路径可保存结果 JSON。
+`smoke_his.py` 使用临时 SQLite 复核授权、护士交班单写入、回查和撤权。`station_his.py` 验证六站事项创建、认领、办结和事件。`charge_his.py` 验证模拟收款、开票、PDF 下载、退费和票据作废。`benchmark_workflows.py` 测量流程检索和三会话读取。详见[工作流 MCP 用例和结果](../doc/validation/2026-12-29-full/mcp.md)。
 
 `benchmark_his.py` 在独立的临时库中测量进程冷启动、工具发现、在院记录、医嘱串查、拒绝越权和多会话并行读取。每组可设 1 到 100 次采样、2 到 4 个并发会话、1 到 10 次冷启动。快速检查可用 `--sessions 2 --samples 2 --cold-starts 1`。
 
-基准输出 JSON，包括各场景的成功率、每秒通过次数和 P50、P95、P99 毫秒值。拒绝场景仅在收到预期权限错误时通过。样本失败或审计不完整时，脚本以非零状态退出。查看[回归用例、计时口径与实测结果](../doc/validation/2026-12-26-mcp.md)。
+基准输出 JSON，包括各场景的成功率、每秒通过次数和 P50、P95、P99 毫秒值。拒绝场景仅在收到预期权限错误时通过。样本失败或审计不完整时，脚本以非零状态退出。查看[回归用例、计时口径与实测结果](../doc/validation/2026-12-29-full/mcp.md)。

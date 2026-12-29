@@ -1,6 +1,6 @@
 # HIS 工作流 MCP
 
-[安装依赖](README.md#安装与首次运行) · [管理员授权](../doc/permission-management.md#临床工作站与院内-agent) · [宿主提示词](HIS_PROMPT.md) · [测试报告](../doc/validation/2026-12-29-his-mcp.md)
+[安装依赖](README.md#安装与首次运行) · [管理员授权](../doc/permission-management.md#临床工作站与院内-agent) · [宿主提示词](HIS_PROMPT.md) · [测试报告](../doc/validation/2026-12-29-full/mcp.md)
 
 `hoim_agent.his` 是独立的本机 stdio 服务。它将 [HIS 权限矩阵](../fastapi_be/rbac_matrix.json)中的 1,098 个方法和路径模板映射到 MCP，涵盖 489 个 GET、584 个 POST、21 个 PUT 和 4 个 DELETE。保留的 `hoim_agent` 值班服务继续使用原有 9 个工具及独立授权。
 
@@ -93,6 +93,37 @@
 }
 ```
 
+## 示例二　工作站认领与办结
+
+以下为[六站交接](WORKFLOWS.md#station_handoff)的护士用例。调用 `his_guide` 时传 `{"workflow":"station_handoff"}`，随后每次 `his_call` 沿用该标识。步骤 2、4、6 都查询上下文，调用时保留步骤号。
+
+1. 查询护士工作单。默认返回第一个非空分组，需要下一组时从 `lanes` 选择 `lane`。从同一条 `items` 记录读取业务编号与患者编号。
+2. 取 `station`、`record_id` 和 `patient_id` 作为 `arguments.body`，调用 `POST /api/station/context`。已存在合适的待办时直接转第 4 步。
+3. 经办人要求新增时，从 `kinds` 选类型，增加 `kind`、`priority`、`minutes`。批准后保存新任务 `id`。
+4. 重读上下文，按 `id` 定位任务，读取 `version`、`owner`、`actions`。
+5. 只有 `actions` 含 `claim` 且经办人决定接手时才申请认领。用最新版本提交。办结时重新获取允许动作和版本，提交 `finish` 和实际完成情况 `note`。
+6. 每次变更后重读上下文核对 `tasks` 和 `events`。认领后核对负责人，办结后核对完成事件。
+
+```json
+{
+  "workflow": "station_handoff",
+  "step": 1,
+  "operation": "GET /api/station/board",
+  "arguments": {"query": {"station": "nursing"}}
+}
+```
+
+## 示例三　收费与票据核对
+
+收费员可先查 `charge`，退款时另查 `refund`。沿用收费列表中的同一个 `id`。下表是[收费联调用例](tests/charge_client.py)中各步需要的字段。
+
+| 步骤 | 操作 | 传参与回查 |
+| --- | --- | --- |
+| `charge` 1–3 | 查看原单、收款、核对到账 | 按患者及关联单据核对金额和状态 0。收款传 `body.id`，随后重查原单，确认状态 1 |
+| `charge` 4–5 | 患者需要发票时检查并开票 | 按 `charge_id` 排除重复开票。开票传 `body.charge_id`，用返回的 `invoice_no` 和金额回查发票 |
+| `module:charge` 2 | 领取 PDF | 在宿主配置下载目录。用发票列表的 `id` 填写 `GET /api/invoice/pdf/{invoice_id}` 的 `path.invoice_id`。确认后按 `artifact` 取文件 |
+| `refund` 1–4 | 经办人确认退款后核对原单和支付流水 | 退款传 `body.charge_id` 与 `body.reason`，核对原收费单状态 2、支付状态 3 和实际退款结果。原发票作废 |
+
 ## 人工审批
 
 所有 POST、PUT、DELETE 以及文件下载都需要人工确认。省略 `HOIM_HIS_REVIEW_SOCKET` 时仅能预览，返回 `preview_only`，没有可提交的确认编号。
@@ -145,4 +176,4 @@ read -r REVIEW_ID
 
 审计按 `request_id` 关联工具、操作和结果，批准记录通过确认编号关联。接口目录从 FastAPI、权限矩阵和现有请求模型生成。旧接口中有 163 个开放字典，静态可识别的字段名会显示在结构中，未声明的类型、必填及跨字段条件由原业务接口校验。
 
-在仓库根目录用后端 Python 执行 `python fastapi_be/scripts/export_mcp_catalog.py` 更新 [operations.json](hoim_agent/operations.json)。变更流程时同步修改 [workflows.py](hoim_agent/workflows.py) 和[流程用例](tests/test_workflows.py)。在 `hospital_agent/` 执行 `python -m hoim_agent.reference` 更新速查表和工具目录。发布检查会校验生成结果、流程步骤、条件和接口引用。测试命令见[本轮报告](../doc/validation/2026-12-29-his-mcp.md)。
+在仓库根目录用后端 Python 执行 `python fastapi_be/scripts/export_mcp_catalog.py` 更新 [operations.json](hoim_agent/operations.json)。变更流程时同步修改 [workflows.py](hoim_agent/workflows.py) 和[流程用例](tests/test_workflows.py)。在 `hospital_agent/` 执行 `python -m hoim_agent.reference` 更新速查表和工具目录。发布检查会校验生成结果、流程步骤、条件和接口引用。测试命令见[本轮报告](../doc/validation/2026-12-29-full/mcp.md)。

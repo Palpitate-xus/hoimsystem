@@ -1,0 +1,74 @@
+"""MCP side of smoke_his.py. The parent process operates the private socket and policy API."""
+
+import asyncio
+import json
+import os
+import sys
+
+from mcp import Client, StdioServerParameters
+
+SOURCE = "GET /api/admission/getList"
+DIRECT = "his_get_admission_get_list"
+
+
+async def call(client, tool, **arguments):
+    result = await client.call_tool(tool, arguments)
+    assert not result.is_error and result.structured_content, result.content
+    return result.structured_content
+
+
+async def denied(client, tool, reason, **arguments):
+    result = await client.call_tool(tool, arguments)
+    assert result.is_error and json.loads(result.content[0].text)["error"] == reason, result.content
+
+
+async def exercise():
+    env = {key: value for key, value in os.environ.items() if key.startswith("HOIM_")}
+    if not env["HOIM_API_BASE"].startswith("http://127.0.0.1:"):
+        raise ValueError("expected an isolated loopback HIS")
+    server = StdioServerParameters(command=sys.executable, args=["-m", "hoim_agent.his"], env=env)
+    async with Client(server, read_timeout_seconds=30) as client:
+        names = {tool.name for tool in (await client.list_tools()).tools}
+        assert {DIRECT, "his_post_test", "his_find", "his_guide", "his_describe", "his_call", "his_commit"} <= names
+        assert "his_get_admission_get_inpatient_list" not in names
+        hits = await call(client, "his_find", text="入院")
+        assert [item["operation"] for item in hits["operations"]] == [SOURCE]
+        assert "admission" in {item["workflow"] for item in hits["workflows"]}
+        guide = await call(client, "his_guide", workflow="admission")
+        (step,) = [step for step in guide["steps"] if not step.get("handoff")]
+        assert step["operation"] == SOURCE
+        assert any(step.get("handoff") and "operation" not in step for step in guide["steps"])
+        details = await call(client, "his_describe", operation=SOURCE)
+        assert details["tool"] == DIRECT and not details["review"]
+        generic = await call(client, "his_call", operation=SOURCE, arguments={})
+        guided = await call(
+            client, "his_call", operation=SOURCE, workflow=guide["workflow"], step=step["step"], arguments={}
+        )
+        guidance = guided["guidance"]
+        assert guidance["current"]["operation"] == SOURCE
+        assert guidance["after_check"] and all(item["handoff"] for item in guidance["after_check"])
+        direct = await call(client, DIRECT)
+        for result in (generic, guided, direct):
+            assert result["status"] == "received" and result["guidance"]
+            assert {row["admission_id"] for row in result["result"]["data"]} == {"A1", "other"}
+        review = await call(client, "his_call", operation="POST /api/test", arguments={})
+        assert review["status"] == "pending_review"
+        ticket = review["review_id"]
+        await denied(client, "his_commit", "approval_required", review_id=ticket)
+        print(ticket, flush=True)
+        if input() != "approved":
+            raise AssertionError("operator did not approve")
+        receipt = await call(client, "his_commit", review_id=ticket)
+        assert receipt["status"] == "received" and receipt["result"]["data"] == "ok"
+        await denied(client, "his_commit", "review_unavailable", review_id=ticket)
+        print("revoke", flush=True)
+        if input() != "revoked":
+            raise AssertionError("operator did not revoke the role grant")
+        await denied(client, "his_call", "access_denied", operation=SOURCE, arguments={})
+        await denied(client, DIRECT, "access_denied")
+        refreshed = {tool.name for tool in (await client.list_tools(cache_mode="bypass")).tools}
+        assert DIRECT not in refreshed and "his_post_test" in refreshed
+
+
+if __name__ == "__main__":
+    asyncio.run(exercise())

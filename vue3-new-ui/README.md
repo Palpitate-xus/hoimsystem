@@ -12,7 +12,7 @@ HOIM 医院信息系统的 Web 前端，位于 [hoimsystem](https://github.com/P
 
 左上角 HOIM 医疗标记和浏览器 favicon 共用 `public/medical-cross.svg`，标记随蓝、绿、紫主题配色，折叠侧栏保留图形。
 
-页面共用配色、间距、控件尺寸和响应式布局；查询与操作分组、表单标签置顶、弹窗和空列表使用统一样式。开发时复用 `page-toolbar`、`form-grid` 等公共类，规则见[界面与代码约定](../doc/ui-design.md)。
+导航外观由 `src/styles/materials.scss` 统一处理。主题配置可预览「轻透」和「实色」，配色与材质保存后同步到同源页面。业务内容保持实底，查询区与表单复用 `page-toolbar`、`form-grid`，见[界面与代码约定](../doc/ui-design.md)。
 
 [工作站操作](../doc/hospital-apps.md) · [浏览器验收用例](../doc/validation/2026-12-29-full/cases.md)
 

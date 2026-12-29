@@ -12,7 +12,7 @@ Medical business icons live in `src/components/medicalIcons.js` on a shared 24px
 
 The HOIM medical mark in the header and the browser favicon share `public/medical-cross.svg`. The header mark follows the blue, green and purple themes and remains visible in the collapsed sidebar.
 
-Pages share design tokens, control sizes and responsive layouts for filters, actions, forms, dialogs and empty lists. Reuse classes such as `page-toolbar` and `form-grid`; see the [UI and code conventions](../doc/ui-design.md).
+Navigation uses the shared materials in `src/styles/materials.scss`. Preview Glass or Solid in the portal and save to sync colors and materials across same-origin pages. Keep data panels opaque and reuse `page-toolbar` and `form-grid` for forms and actions. See the [UI and code conventions](../doc/ui-design.md).
 
 [Workstations](../doc/hospital-apps.md) · [Browser test cases](../doc/validation/2026-12-29-full/cases.md)
 

@@ -49,7 +49,7 @@ Business entries use consistent rounded line icons: a stethoscope, bed, caring h
 
 Press `Ctrl / ⌘ + K` outside a text field to search the sidebar. Use the arrow keys and Enter to open a result. Common lists support Enter to search and hide pagination when empty. On phones, switch between labeled cards for individual records and tables for sorting and comparison. See the [user guide](doc/user-manual.md).
 
-Pages use shared colors, spacing, radii and control sizes, with consistent filters, actions, forms and dialogs. Appearance settings support blue, green and purple themes. Source formatting checks script syntax trees before writing changes; see the [UI and code conventions](doc/ui-design.md).
+Use the brush in the portal header to preview [Glass or Solid](doc_assets/ui-theme.png). Save to sync the color and material across the portal, identity center and six workstations in this browser. Glass is used for navigation and floating controls. Tables, charts, records and images keep opaque backgrounds. See the [UI and code conventions](doc/ui-design.md).
 
 The [workspace verification report](doc/validation/2026-12-26-ui-workspace.md) covers desktop and mobile layouts for 125 business pages, 11 roles, search, dialogs and keyboard navigation.
 

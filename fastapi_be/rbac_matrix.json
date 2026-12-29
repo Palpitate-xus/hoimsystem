@@ -11378,6 +11378,26 @@
   "path": "/api/user/getList"
  },
  {
+  "auth": [
+   "admin",
+   "super_admin"
+  ],
+  "function": "create_staff_account",
+  "method": "POST",
+  "module": "user.py",
+  "path": "/api/user/create"
+ },
+ {
+  "auth": [
+   "admin",
+   "super_admin"
+  ],
+  "function": "revoke_user_sessions",
+  "method": "POST",
+  "module": "user.py",
+  "path": "/api/user/revokeSessions"
+ },
+ {
   "auth": "ANY",
   "function": "update_user_role",
   "method": "POST",

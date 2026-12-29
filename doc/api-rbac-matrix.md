@@ -3,7 +3,7 @@
 > 由 `fastapi_be/scripts/generate_rbac_matrix.py` 从源码自动生成，请勿手改。
 > `✓`=可访问 | `PUBLIC`=无需登录 | 留空=不可访问
 
-共 **1098** 个接口（PUBLIC 18 个 / 需登录 1080 个）。
+共 **1100** 个接口（PUBLIC 18 个 / 需登录 1082 个）。
 
 
 ### `admin.py`
@@ -1754,6 +1754,8 @@
 | POST | `/api/userInfo` |  |  |  |  |  |  |  |  |  |  |  | PUBLIC |
 | POST | `/api/logout` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |
 | GET | `/api/user/getList` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |
+| POST | `/api/user/create` | ✓ | ✓ |  |  |  |  |  |  |  |  |  |  |
+| POST | `/api/user/revokeSessions` | ✓ | ✓ |  |  |  |  |  |  |  |  |  |  |
 | POST | `/api/user/updateRole` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |
 | POST | `/api/user/resetPassword` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |
 | POST | `/api/user/delete` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |

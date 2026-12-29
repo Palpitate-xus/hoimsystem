@@ -23,4 +23,4 @@
 - [ ] 院内 Agent 使用独立账号和明确的工具范围。验证撤权后无法继续读取原记录，值班输出只进入授权位置。
 - [ ] LIS、PACS、医保和支付逐一验证集成密钥、单号绑定、重复投递与失败处理。按[厂商联调清单](integration-guide.md#厂商联调前检查)留存结果。
 
-[安全基线](security-baseline-checklist.md) · [问题上报](../SECURITY.md) · [系统用例](validation/2026-12-26-full/cases.md)
+[安全基线](security-baseline-checklist.md) · [问题上报](../SECURITY.md) · [系统用例](validation/2026-12-29-full/cases.md)

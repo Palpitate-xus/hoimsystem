@@ -39,11 +39,11 @@
 
 ## 测试与性能
 
-[运行测试](testing.md) · [维护回归](testing.md#维护回归--2026-12-26) · [系统回归报告](validation/2026-12-26-full/README.md) · [用例与预期](validation/2026-12-26-full/cases.md) · [HTTP 场景](api-test-report.md)
+[运行测试](testing.md) · [岗位巡检](validation/2026-12-29-full/roles.md) · [系统回归报告](validation/2026-12-29-full/README.md) · [用例与预期](validation/2026-12-29-full/cases.md) · [HTTP 场景](validation/2026-12-29-full/http.md)
 
 | 专项 | 验证记录 |
 | --- | --- |
 | 工作站 | [业务入口与授权](validation/2026-12-26-clinical-stations.md) · [独立站点](validation/2026-12-26-station-sites.md) · [岗位看板和交班](validation/2026-12-26-station-work.md) |
 | 主站和助手 | [桌面与手机布局](validation/2026-12-26-ui-workspace.md) · [悬浮助手](validation/2026-12-24-assistant.md) · [代码审查](validation/2026-12-24-code-review.md) |
-| 接口与并发 | [HIS 工作流](validation/2026-12-29-his-mcp.md) · [值班 MCP](validation/2026-12-26-mcp.md) · [并发写入](validation/2026-12-26-full/concurrency.md) |
-| 性能 | [测试方法](performance.md) · [混合负载](validation/2026-12-26-full/performance.md) · [工作站接口](validation/2026-12-26-station-load.md) · [工作站与阅片](validation/2026-12-26-ui-performance.md) |
+| 接口与并发 | [工作流与值班 MCP](validation/2026-12-29-full/mcp.md) · [逐项检查](validation/2026-12-29-full/mcp-operations.csv) · [并发写入](validation/2026-12-29-full/http.md#并发写入) |
+| 性能 | [测试方法](performance.md) · [混合负载](validation/2026-12-29-full/performance.md) · [工作站接口](validation/2026-12-29-full/station-load.md) · [工作站与阅片](validation/2026-12-29-full/station-ui.md) |

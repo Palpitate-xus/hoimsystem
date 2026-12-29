@@ -1094,7 +1094,7 @@
 
 [自动生成的权限矩阵](api-rbac-matrix.md)收录 137 个模块的 1,098 个路由方法，其中 18 个标记为 PUBLIC，1,080 个要求登录。按请求方法和路径查找岗位权限，当前账号的可用操作还受具体授权及数据范围限制。
 
-[本地 API 文档入口](local-preview.md) · [真实 HTTP 测试场景](api-test-report.md) · [系统回归报告](validation/2026-12-26-full/README.md)
+[本地 API 文档入口](local-preview.md) · [真实 HTTP 测试场景](validation/2026-12-29-full/http.md) · [系统回归报告](validation/2026-12-29-full/README.md)
 
 
 ## 工作站看板与协作

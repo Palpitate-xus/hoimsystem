@@ -53,7 +53,7 @@ HOIM 面向中小型医院，为门诊、住院、护理、医技、药房和运
 
 ### 2.3 助手与院内 Agent
 
-助手支持从业务记录带入患者与就诊、搜索功能、核对资料、提交、查看结果与追问。管理员可以查看失败原因和尝试次数。Agent 可用值班服务读取工作单、请求摘要，或通过 [HIS 工作流](../hospital_agent/HIS.md)查询授权步骤、准备操作、等待独立审批并核对回执。参见[助手操作](ai-assistant.md)、[服务配置](ai-admin-quickstart.md)和[MCP 验收](validation/2026-12-26-mcp.md)。
+助手支持从业务记录带入患者与就诊、搜索功能、核对资料、提交、查看结果与追问。管理员可以查看失败原因和尝试次数。Agent 可用值班服务读取工作单、请求摘要，或通过 [HIS 工作流](../hospital_agent/HIS.md)查询授权步骤、准备操作、等待独立审批并核对回执。参见[助手操作](ai-assistant.md)、[服务配置](ai-admin-quickstart.md)和[MCP 验收](validation/2026-12-29-full/mcp.md)。
 
 ## 3. 功能需求
 
@@ -639,4 +639,4 @@ HOIM 面向中小型医院，为门诊、住院、护理、医技、药房和运
 
 ## 7. 验收
 
-[患者就医流程](../doc_assets/PatientAccessFlow.png) · [对应业务用例与预期](validation/2026-12-26-full/cases.md) · [性能与并发](performance.md) · [上线核查](security-launch-checklist.md)
+[患者就医流程](../doc_assets/PatientAccessFlow.png) · [对应业务用例与预期](validation/2026-12-29-full/cases.md) · [性能与并发](performance.md) · [上线核查](security-launch-checklist.md)

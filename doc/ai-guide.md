@@ -14,7 +14,7 @@ AI 平台收录 80 项能力，其中 79 项可管理任务 Prompt，第 78 项�
 
 项目不自动创建外部模型账号，不预置真实临床知识或虚构模型回答。现有处方、医嘱、签名、收费和预约流程继续承担业务执行与权限校验。
 
-[工作站内调用与 Agent](hospital-apps.md) · [科研任务](ai-research.md) · [系统用例和结果](validation/2026-12-26-full/README.md)
+[工作站内调用与 Agent](hospital-apps.md) · [科研任务](ai-research.md) · [系统用例和结果](validation/2026-12-29-full/README.md)
 
 ## 能力目录与管理入口
 

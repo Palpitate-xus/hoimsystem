@@ -2,7 +2,7 @@
 
 系统提供可配置的院内路线图，不依赖外部地图服务即可返回科室之间的最短路线。
 
-[用户手册](user-manual.md) · [院内导航 API](apiDoc.md#1416-院内导航路线图) · [导航相关验收](validation/2026-12-26-full/cases.md)
+[用户手册](user-manual.md) · [院内导航 API](apiDoc.md#1416-院内导航路线图) · [导航相关验收](validation/2026-12-29-full/cases.md)
 
 ## 配置顺序
 

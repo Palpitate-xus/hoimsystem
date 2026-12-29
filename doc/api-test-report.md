@@ -4,7 +4,7 @@
 
 使用本地 PostgreSQL 16.16、FastAPI 和 11 个合成岗位账号。病例与处方由[测试数据脚本](../tests/api/seed_cases.py)初始化。脚本在开处方、写病历和开检验单时使用医生会话，注销后重新登录。每项检查 HTTP 状态或响应业务码，部分项目同时检查两者。返回 400、401、403、422、501 的负例需与预期一致才计为通过。
 
-[请求体与断言](../tests/api/test_all_endpoints.py) · [逐条结果](../tests/api/test_results.json) · [并发与完整回归](validation/2026-12-26-full/README.md)
+[请求体与断言](../tests/api/test_all_endpoints.py) · [逐条结果](../tests/api/test_results.json) · [12 月 29 日接口和并发复测](validation/2026-12-29-full/http.md)
 
 ## 复跑
 

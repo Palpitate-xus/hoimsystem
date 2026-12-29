@@ -10,7 +10,7 @@ HOIM 面向中小型医院，覆盖 **门诊、住院、护理、影像、检验
 
 AI 平台提供 [80 项能力](doc/ai-capabilities.md)，包括 63 项文本 LLM 任务，以及语音、影像、心电、风险评估、预测优化和本地固定统计。医护人员从现有业务按钮或右下角非模态悬浮助手发起任务，超级管理员统一管理模型、Prompt、知识、来源、权限和用量。参阅[助手操作手册](doc/ai-assistant.md)或[管理中心配置手册](doc/ai-admin-quickstart.md)。
 
-管理员可按岗位和用户配置接口操作、AI 能力、患者列表字段及临床数据范围，前端导航与后端校验使用同一份有效权限。操作步骤见 [权限管理指南](doc/permission-management.md)，权限、撤权与并发的执行结果见 [验证记录](doc/validation/2026-12-26-full/README.md)。
+管理员可按岗位和用户配置接口操作、AI 能力、患者列表字段及临床数据范围，前端导航与后端校验使用同一份有效权限。操作步骤见 [权限管理指南](doc/permission-management.md)，权限、撤权与并发的执行结果见 [验证记录](doc/validation/2026-12-29-full/README.md)。
 
 LLM 任务按认证、限流、服务故障和响应格式等原因显示处理建议，支持有界重试、状态查询恢复、执行中断与用量审计。处理规则见 [模型报错与恢复](doc/ai-error-handling.md)。
 
@@ -241,7 +241,7 @@ LLM 任务按认证、限流、服务故障和响应格式等原因显示处理�
 3. 按功能要求完成专业复核、服务核对及验证登记，再启用功能。
 4. 使用者从业务按钮或右下角助手提交任务，核对来源、结果与复核事项；文书选择栏目并确认复核后复制，诊疗决策由医护人员确认。
 
-各功能的输入、输出和默认角色见 [能力清单](doc/ai-capabilities.md)，配置步骤见 [使用指南](doc/ai-guide.md)。功能、AI、事务并发及性能的执行结果见 [系统验证](doc/validation/2026-12-26-full/README.md)，复现步骤见 [测试指南](doc/testing.md)。
+各功能的输入、输出和默认角色见 [能力清单](doc/ai-capabilities.md)，配置步骤见 [使用指南](doc/ai-guide.md)。功能、AI、事务并发及性能的执行结果见 [系统验证](doc/validation/2026-12-29-full/README.md)，复现步骤见 [测试指南](doc/testing.md)。
 
 ---
 
@@ -490,7 +490,7 @@ python seed_default_accounts.py
 
 ## 性能测试
 
-[2026-12-26 完整回归与性能报告](doc/validation/2026-12-26-full/README.md)涵盖 11 个岗位、六个工作站和院内 Agent。可直接查询[验收用例](doc/validation/2026-12-26-full/cases.md)、[并发写入](doc/validation/2026-12-26-full/concurrency.md)和[逐接口耗时](doc/validation/2026-12-26-full/performance.md)。
+[2026-12-29 系统回归与性能报告](doc/validation/2026-12-29-full/README.md)涵盖 11 个岗位、六个工作站和院内 Agent。可直接查询[MCP 逐接口结果](doc/validation/2026-12-29-full/mcp-operations.csv)、[验收用例](doc/validation/2026-12-29-full/cases.md)、[并发写入](doc/validation/2026-12-29-full/http.md#并发写入)和[逐接口耗时](doc/validation/2026-12-29-full/performance.md)。
 
 ### 可复现的 PostgreSQL 基准
 

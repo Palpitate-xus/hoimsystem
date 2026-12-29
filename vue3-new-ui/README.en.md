@@ -14,7 +14,7 @@ The HOIM medical mark in the header and the browser favicon share `public/medica
 
 Pages share design tokens, control sizes and responsive layouts for filters, actions, forms, dialogs and empty lists. Reuse classes such as `page-toolbar` and `form-grid`; see the [UI and code conventions](../doc/ui-design.md).
 
-[Workstations](../doc/hospital-apps.md) · [Browser test cases](../doc/validation/2026-12-26-full/cases.md)
+[Workstations](../doc/hospital-apps.md) · [Browser test cases](../doc/validation/2026-12-29-full/cases.md)
 
 ## Stack and structure
 

@@ -10,7 +10,7 @@ The [hospital agent](hospital_agent/README.md) provides two MCP servers. The shi
 
 The AI platform provides [80 capabilities](doc/ai-capabilities.md): 63 text LLM tasks, plus speech, imaging, ECG, risk assessment, forecasting, optimization and fixed local statistics. Staff can start a task on a record or open the assistant at the bottom right. Super administrators manage models, prompts, knowledge, sources, permissions and usage in one place. The workbench groups tasks by workflow and stores favorites separately for each account and role. See the [AI usage guide](doc/ai-guide.md) for configuration and workflows.
 
-Administrators configure role and individual access to API operations, AI capabilities, patient-directory fields and clinical data scopes. Navigation and backend checks use the same effective permissions. See the [permission management guide](doc/permission-management.md) for setup and the [verification record](doc/validation/2026-12-26-full/README.md) for authorization, revocation and concurrency results.
+Administrators configure role and individual access to API operations, AI capabilities, patient-directory fields and clinical data scopes. Navigation and backend checks use the same effective permissions. See the [permission management guide](doc/permission-management.md) for setup and the [verification record](doc/validation/2026-12-29-full/README.md) for authorization, revocation and concurrency results.
 
 LLM tasks show specific guidance for authentication, rate limits, service failures and malformed responses. Bounded retries, status-query recovery, interrupted-task handling and usage audits follow the [error handling guide](doc/ai-error-handling.md).
 
@@ -123,7 +123,7 @@ Super-administrator management provides 41 entries with search across four group
 3. Complete the required professional reviews, service checks and validation records, then enable the feature.
 4. Submit tasks from the workbench or business pages and review sources, results and review items. Select document sections and confirm review before copying; clinicians confirm diagnosis and treatment decisions.
 
-See the [capability catalog](doc/ai-capabilities.md), [configuration guide](doc/ai-guide.md) and [system test report](doc/validation/2026-12-26-full/README.md).
+See the [capability catalog](doc/ai-capabilities.md), [configuration guide](doc/ai-guide.md) and [system test report](doc/validation/2026-12-29-full/README.md).
 
 ---
 
@@ -349,7 +349,7 @@ The 11 roles define default business qualifications. Role policies and user poli
 
 ## Performance Benchmark
 
-The [December 26, 2026 regression report](doc/validation/2026-12-26-full/README.md) covers 11 roles, six workstations and the hospital agent. It includes [acceptance cases](doc/validation/2026-12-26-full/cases.md), [concurrent writes](doc/validation/2026-12-26-full/concurrency.md) and [latency by endpoint](doc/validation/2026-12-26-full/performance.md).
+The [December 29, 2026 regression report](doc/validation/2026-12-29-full/README.md) covers 11 roles, six workstations and the hospital agent. It includes [MCP results by operation](doc/validation/2026-12-29-full/mcp-operations.csv), [acceptance cases](doc/validation/2026-12-29-full/cases.md), [concurrent writes](doc/validation/2026-12-29-full/http.md#并发写入) and [latency by endpoint](doc/validation/2026-12-29-full/performance.md).
 
 ### Reproducible PostgreSQL Harness
 

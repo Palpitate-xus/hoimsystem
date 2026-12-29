@@ -1,18 +1,18 @@
 # 测试指南
 
-测试分为业务回归、权限校验、模型协议联调、浏览器验收和并发压测。不同层的通过结果分别记录：模拟模型回复通过结构校验，并不等于真实模型推理或临床质量通过。
+按任务查[系统测试报告](validation/2026-12-29-full/README.md)与[验收用例](validation/2026-12-29-full/cases.md)。测试使用合成数据，模型回复由本地模拟。真实模型测试需要另行准备权重。
 
 六站岗位看板、跟进交班、数据范围、并发认领和读取性能见[工作站协作验证](validation/2026-12-26-station-work.md)。
 
 六个独立站点的登录、标签页联动、授权、移动端布局及启动耗时见[独立工作站验证](validation/2026-12-26-station-sites.md)。
 
-[HIS 工作流 MCP 验证](validation/2026-12-29-his-mcp.md)包含接口目录、审批与交班写入、并发提交、即时撤权和三会话性能测试。
+[工作流与值班 MCP 验收](validation/2026-12-29-full/mcp.md)覆盖 11 个岗位、1,098 个接口、六站交接、收费、发票、退费、摘要重试、即时撤权和三会话性能。
 
 工作站和院内 Agent 的浏览器检查、权限、分页、队列及 MCP 联调见 [2026-12-26 工作站验证](validation/2026-12-26-clinical-stations.md)。
 
-最新回归见[系统测试报告](validation/2026-12-26-full/README.md)。按业务查看[验收用例](validation/2026-12-26-full/cases.md)，按测试名查[后端结果](validation/2026-12-26-full/backend.csv)与[浏览器结果](validation/2026-12-26-full/browser.csv)。
+[后端逐项结果](validation/2026-12-29-full/backend.csv) · [浏览器逐项结果](validation/2026-12-29-full/browser.csv) · [前端与 MCP 单测](validation/2026-12-29-full/unit.csv) · [岗位巡检](validation/2026-12-29-full/roles.md) · [业务接口与并发写入](validation/2026-12-29-full/http.md)
 
-[驾驶舱与业务页面](validation/2026-12-26-ui-workspace.md) · [工作站和阅片性能](validation/2026-12-26-ui-performance.md) · [助手与文书](validation/2026-12-24-assistant.md)
+[驾驶舱与业务页面](validation/2026-12-26-ui-workspace.md) · [工作站和阅片性能](validation/2026-12-29-full/station-ui.md) · [助手与文书](validation/2026-12-24-assistant.md)
 
 界面与源码约定见[界面与代码约定](ui-design.md)。修改前端后执行 `npm run format:check`、`npm run test:unit`、`npm run build` 与 `npm run check:bundle`；共享布局改动还需运行 `e2e/page-layout-empty.spec.js` 和 `e2e/ui-consistency.spec.js`，检查桌面、手机、实际控件对齐及外观设置持久化。
 
@@ -107,6 +107,20 @@ python ../fastapi_benchmark/concurrency_acceptance.py \
 
 记录实际数据库版本、镜像、源文件摘要、CPU/内存限额、worker 数、数据增量、测量时间窗、RPS、P50/P95/P99、失败率和资源采样。带思考时间的用户数不等于同时在途请求数；单轮短测也不能代替持续负载或生产容量规划。
 
+## HIS 工作流和院内 Agent
+
+先安装后端测试依赖，使用 Linux、Python 3.12 与 uv。按[完整复跑命令](validation/2026-12-29-full/mcp.md#复跑)分别执行 SDK、模拟传输和临时库联调。脚本独立启动回环服务，无需填写现有账号、审批套接字或模型地址。
+
+| 想验证什么 | 从仓库根目录执行 |
+| --- | --- |
+| 每个岗位能看到哪些步骤，哪些需要交接 | `python hospital_agent/tests/catalog_his.py` |
+| 护士交班单、审批和连接存活期间撤权 | `python hospital_agent/tests/smoke_his.py` |
+| 六站任务从工作单到办结，检查版本与事件 | `python hospital_agent/tests/station_his.py` |
+| 窗口收费、开票、PDF、退款和作废 | `python hospital_agent/tests/charge_his.py` |
+| 角色清单、摘要任务和 503 重试 | `python hospital_agent/tests/check_his.py` |
+
+工具清单按[接口映射](../hospital_agent/OPERATIONS.csv)过滤，结果按[逐项实测](validation/2026-12-29-full/mcp-operations.csv)核对。修改接口或流程后执行 `python scripts/check_release.py`，检查路由目录、权限、[工作流手册](../hospital_agent/WORKFLOWS.md)和接口表是否同步。
+
 ## 文本模型模拟与重试
 
 不连接真实模型时，使用 [本地模拟 LLM](../fastapi_benchmark/llm_simulator.md)。它提供真正的本机 HTTP 接口，支持 Chat Completions 和 Responses，回复明确标记为模拟，并能注入前几次 429、503 或断连。
@@ -157,10 +171,10 @@ npx playwright test -c playwright.acceptance.config.cjs --list
 E2E_SUITE=live npx playwright test -c playwright.acceptance.config.cjs
 E2E_SUITE=isolated npx playwright test -c playwright.acceptance.config.cjs
 cd ..
-node tests/frontend/test-pages.js
+python tests/frontend/check_pages.py
 ```
 
-巡检结果默认写到 .local-preview/roles。可设置 PAGE_ROLES=doctor,nurse 缩小范围，或用 PAGE_REPORT 指定输出目录。
+最后一条命令使用已生成的 `dist`，自动迁移临时库、创建合成账号并启动同源测试服务。巡检结果默认写到 `.local-preview/roles`。可设置 `PAGE_ROLES=doctor,nurse` 缩小范围，或用 `PAGE_REPORT` 指定输出目录。
 
 部分完整页面夹具需要先编译三千余模块。`source-harness-setup.cjs` 只为编译型 `beforeAll` 设置独立准备预算；业务测试、动作和断言保持原预算。报告同时保留原准备超时、实际冷编译耗时和预算修正后的整文件结果。
 
@@ -182,4 +196,4 @@ BENCHMARK_PROFILE=soak python fastapi_benchmark/run_load.py \
 
 目标必须运行隔离压测入口，`/benchmark/info` 要匹配专用 PostgreSQL 数据库名、数据配置和负载模式。准备、登录、升压与预热不计入测量；请求在发出前标记所属时间窗，结束后限时排空在途请求。HTTP 和业务错误均保留，写入目标耗尽或请求未记账会判定结果无效；有请求失败时严格返回非零退出码。
 
-[混合负载与持续压测](validation/2026-12-26-full/performance.md) · [并发写入与数据库终态](validation/2026-12-26-full/concurrency.md)
+[20 和 50 用户混合负载](validation/2026-12-29-full/performance.md) · [100 用户持续压测](validation/2026-12-26-full/performance.md) · [并发写入与数据库终态](validation/2026-12-29-full/http.md#并发写入) · [六站 HTTP 负载](validation/2026-12-29-full/station-load.md)

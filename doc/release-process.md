@@ -4,7 +4,7 @@
 
 ## 版本来源
 
-从根目录的 [VERSION](../VERSION) 读取应用版本。当前版本的变更、升级要求和操作文档见[更新日志](../CHANGELOG.md)和[验证记录](validation/2026-12-26-full/README.md)。
+从根目录的 [VERSION](../VERSION) 读取应用版本。当前版本的变更、升级要求和操作文档见[更新日志](../CHANGELOG.md)和[验证记录](validation/2026-12-29-full/README.md)。
 
 1. 以独立提交记录功能、修复和对应测试。先将面向使用者的变更写入 `CHANGELOG.md` 的 `Unreleased` 区域。
 2. 发布时将本批变更归入带日期的版本标题，保留空的 `Unreleased`。同步 `VERSION`、后端 `app/routers/version.py` 的 `APP_VERSION`、前端 `package.json`、`package-lock.json` 的顶层与根包版本、两份 README 徽章和适用版本说明。

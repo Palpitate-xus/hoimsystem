@@ -247,6 +247,102 @@ test('主题颜色即时更新可见控件，保存后刷新仍保留选择', as
   expectHealthyState(state);
 });
 
+test('材质与配色只在本页预览，取消和按 Escape 都恢复已保存设置', async ({ page }) => {
+  const state = await openRoute(page, 'DoctorManagement', { preservePreferences: true });
+  const drawer = page.getByRole('dialog', { name: '主题配置', exact: true });
+  const body = page.locator('body');
+  const saved = () => page.evaluate(() => localStorage.getItem('hoim-theme'));
+  const original = await saved();
+  for (const close of ['cancel', 'escape']) {
+    await page.getByRole('button', { name: '主题配置', exact: true }).click();
+    await expect(drawer.getByRole('radio', { name: '轻透' })).toBeChecked();
+    await drawer.getByText('实色', { exact: true }).click();
+    await drawer.getByRole('button', { name: '紫色', exact: true }).click();
+    await drawer.getByText('横向布局', { exact: true }).click();
+    await expect(body).toHaveClass(/hoim-material-solid/);
+    await expect(body).toHaveClass(/hoim-theme-glory/);
+    expect(await saved()).toBe(original);
+    if (close === 'escape') await page.keyboard.press('Escape');
+    else await drawer.getByRole('button', { name: '取消', exact: true }).click();
+    await expect(drawer).not.toBeVisible();
+    await expect(body).toHaveClass(/hoim-theme-default/);
+    await expect(body).not.toHaveClass(/hoim-material-solid/);
+    await expect(page.locator('.layout-container-vertical')).toBeVisible();
+    expect(await saved()).toBe(original);
+  }
+  expectHealthyState(state);
+});
+
+test('保存材质同步到用户中心和工作站，刷新后沿用，恢复轻透无需重新登录', async ({ page, context }) => {
+  const state = await openRoute(page, 'DoctorManagement', { preservePreferences: true, sharedTabs: true });
+  const drawer = page.getByRole('dialog', { name: '主题配置', exact: true });
+  const otherPages = [];
+  try {
+    for (const path of ['/iam/', '/apps/inpatient/']) {
+      const other = await context.newPage();
+      otherPages.push(other);
+      await other.goto(server.origin + path);
+      await expect(other.locator('.site-header')).toBeVisible();
+    }
+    await page.getByRole('button', { name: '主题配置', exact: true }).click();
+    await drawer.getByText('实色', { exact: true }).click();
+    await drawer.getByRole('button', { name: '绿色', exact: true }).click();
+    for (const other of otherPages) {
+      await expect(other.locator('body')).not.toHaveClass(/hoim-material-solid/);
+    }
+    await drawer.getByRole('button', { name: '保存设置', exact: true }).click();
+    for (const other of otherPages) {
+      await expect(other.locator('body')).toHaveClass(/hoim-material-solid/);
+      await expect(other.locator('body')).toHaveClass(/hoim-theme-green/);
+      await other.reload();
+      await expect(other.locator('.site-header')).toBeVisible();
+      await expect(other.locator('body')).toHaveClass(/hoim-material-solid/);
+    }
+    await page.getByRole('button', { name: '主题配置', exact: true }).click();
+    await expect(drawer.getByRole('radio', { name: '实色' })).toBeChecked();
+    await drawer.getByText('轻透', { exact: true }).click();
+    await drawer.getByRole('button', { name: '保存设置', exact: true }).click();
+    for (const other of otherPages) {
+      await expect(other.locator('body')).not.toHaveClass(/hoim-material-solid/);
+      await expect(other.locator('.site-header')).toBeVisible();
+    }
+    expectHealthyState(state);
+  } finally {
+    await Promise.all(otherPages.map(other => other.close()));
+  }
+});
+
+test('主站、工作站和用户中心的登录页沿用已保存的材质和配色', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('hoim-theme', JSON.stringify({ material: 'solid', name: 'glory' })));
+  for (const path of ['/', '/iam/', '/apps/inpatient/']) {
+    await page.goto(server.origin + path);
+    await expect(page.getByRole('button', { name: '登录', exact: true })).toBeVisible();
+    await expect(page.locator('body')).toHaveClass(/hoim-theme-glory/);
+    await expect(page.locator('body')).toHaveClass(/hoim-material-solid/);
+  }
+});
+
+test('手机可用键盘切换材质，回到桌面时恢复横向布局', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.addInitScript(() => localStorage.setItem('hoim-theme', JSON.stringify({ layout: 'horizontal' })));
+  const state = await openRoute(page, 'DoctorManagement', { preservePreferences: true });
+  await expect(page.locator('.layout-container-vertical')).toBeVisible();
+  await page.getByRole('button', { name: '主题配置', exact: true }).click();
+  const drawer = page.getByRole('dialog', { name: '主题配置', exact: true });
+  await drawer.getByRole('radio', { name: '轻透' }).focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(drawer.getByRole('radio', { name: '实色' })).toBeChecked();
+  await drawer.getByRole('button', { name: '保存设置', exact: true }).click();
+  await expect(drawer).not.toBeVisible();
+  await expect(page.locator('body')).toHaveClass(/hoim-material-solid/);
+  await expect(page.locator('.layout-container-vertical')).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await expect(page.locator('.layout-container-horizontal')).toBeVisible();
+  await settledWorkspace(page, state);
+  expectHealthyState(state);
+});
+
 test('横向布局和标签栏切换保留当前业务页，设置控件可继续操作', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
   const state = await openRoute(page, 'DoctorManagement', { preservePreferences: true });
@@ -259,6 +355,8 @@ test('横向布局和标签栏切换保留当前业务页，设置控件可继�
   await drawer.getByRole('button', { name: '保存设置', exact: true }).click();
   await page.getByRole('button', { name: '主题配置', exact: true }).click();
   await drawer.getByText('横向布局', { exact: true }).click();
+  await expect(page.locator('.layout-container-vertical')).toBeVisible();
+  await drawer.getByRole('button', { name: '保存设置', exact: true }).click();
   await expect(page.locator('.layout-container-horizontal')).toBeVisible();
   await settledWorkspace(page, state);
   await expect(page).toHaveURL(/#\/admin\/doctorManagement$/);

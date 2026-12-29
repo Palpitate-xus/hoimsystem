@@ -176,7 +176,7 @@ onBeforeUnmount(discard);
   border-radius: 50%;
 }
 .swatch-default {
-  background: #2463cf;
+  background: #1261d5;
 }
 .swatch-green {
   background: #087760;

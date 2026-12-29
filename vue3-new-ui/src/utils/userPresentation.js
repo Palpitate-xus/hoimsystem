@@ -12,6 +12,8 @@ const roles = [
   ["patient", "患者"],
 ];
 
+export const roleOptions = roles.map(([key, label]) => ({ key, label }));
+
 export function roleLabel(permissions) {
   return (
     roles.find(([key]) => Array.isArray(permissions) && permissions.includes(key))?.[1] || "用户"

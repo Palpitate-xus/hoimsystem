@@ -73,13 +73,32 @@ export function getUserList(params) {
   return request({ url: "user/getList", method: "get", params });
 }
 
+export async function createStaffAccount({ username, password, user_role }, signal) {
+  const encrypted = await encryptPassword(password);
+  return request({
+    url: "user/create",
+    method: "post",
+    data: { username, password: encrypted, user_role },
+    signal,
+  });
+}
+
+export function revokeUserSessions(user_id) {
+  return request({ url: "user/revokeSessions", method: "post", data: { user_id } });
+}
+
 export function updateUserRole(data) {
   return request({ url: "user/updateRole", method: "post", data });
 }
 
-export async function resetUserPassword(data) {
+export async function resetUserPassword(data, signal) {
   const new_password = await encryptPassword(data.new_password);
-  return request({ url: "user/resetPassword", method: "post", data: { ...data, new_password } });
+  return request({
+    url: "user/resetPassword",
+    method: "post",
+    data: { ...data, new_password },
+    signal,
+  });
 }
 
 export function deleteUser(data) {

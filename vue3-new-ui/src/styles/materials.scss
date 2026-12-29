@@ -1,16 +1,21 @@
 /* The document canvas supplies color. Only navigation and floating controls
  * sample it. Clinical records, tables, forms and image viewers stay opaque. */
-body {
+@mixin solid-surfaces {
   --ui-canvas-bg: var(--ui-canvas);
   --ui-glass-fill: var(--ui-surface);
   --ui-glass-filter: none;
   --ui-glass-shadow: 0 0 0 1px var(--ui-border), 0 4px 12px rgb(29 54 86 / 5%);
   --ui-control-sheen: none;
+  --ui-glow-opacity: 0;
+}
+
+body {
+  @include solid-surfaces;
   --ui-dock-inset: 12px;
 }
 
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  @media screen and (not (prefers-reduced-transparency: reduce)) and (not (prefers-contrast: more)) and (not (forced-colors: active)) {
+  @media screen {
     body:not(.hoim-material-solid) {
       --ui-canvas-bg:
         radial-gradient(
@@ -36,6 +41,14 @@ body {
         0 3px 6px rgb(36 61 109 / 4%), 0 10px 30px -8px rgb(36 61 109 / 11%);
       --ui-control-sheen: linear-gradient(165deg, rgb(255 255 255 / 15%), transparent 65%);
     }
+  }
+}
+
+// An unsupported preference evaluates to unknown in WebKit, even when negated.
+// Match each opt-out independently so the other preferences still work.
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
+  body:not(.hoim-material-solid) {
+    @include solid-surfaces;
   }
 }
 

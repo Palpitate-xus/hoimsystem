@@ -265,16 +265,18 @@
           </el-form>
           <div class="permission-controls">
             <el-radio-group
-              v-if="hasMcp"
+              v-if="hasMcp || hasApps"
               v-model="category"
               aria-label="权限类型"
               @change="switchCategory"
             >
               <el-radio-button value="business">业务权限</el-radio-button>
-              <el-radio-button value="duty">值班 MCP</el-radio-button>
-              <el-radio-button value="his">HIS MCP</el-radio-button>
+              <el-radio-button v-if="hasApps" value="apps">工作站</el-radio-button>
+              <el-radio-button v-if="hasMcp" value="duty">值班 MCP</el-radio-button>
+              <el-radio-button v-if="hasMcp" value="his">HIS MCP</el-radio-button>
             </el-radio-group>
             <el-select
+              v-if="category !== 'apps'"
               v-model="module"
               filterable
               clearable
@@ -290,7 +292,7 @@
             <el-input
               v-model="search"
               aria-label="搜索接口权限"
-              placeholder="搜索名称、方法或路径"
+              :placeholder="category === 'apps' ? '搜索工作站' : '搜索名称、方法或路径'"
               clearable
               @input="permissionPage = 1"
             />
@@ -306,7 +308,35 @@
               >取消本页</el-button
             ></div
           >
+          <div
+            v-if="category === 'apps'"
+            role="group"
+            aria-label="工作站权限"
+            class="station-grants"
+          >
+            <div v-for="item in pagedPermissions" :key="item.code" class="station-grant">
+              <StationMark :type="item.path" />
+              <div>
+                <el-checkbox
+                  :model-value="selectedCodes.has(item.code)"
+                  :disabled="!canSelect || !canGrant(item)"
+                  @change="toggleStation(item, $event)"
+                  >{{ item.label }}</el-checkbox
+                >
+                <el-button
+                  v-if="canSelect && available.has(item.code) && !canGrant(item)"
+                  type="primary"
+                  link
+                  @click="showRequiredPermission(item)"
+                  >去配置{{
+                    permissionLabels.get(item.api_permission)?.label || "业务权限"
+                  }}</el-button
+                >
+              </div>
+            </div>
+          </div>
           <el-checkbox-group
+            v-else
             :model-value="selected"
             class="permission-list"
             aria-label="接口权限"
@@ -324,7 +354,7 @@
             </el-checkbox>
           </el-checkbox-group>
           <el-pagination
-            v-if="filteredPermissions.length > 0"
+            v-if="category !== 'apps' && filteredPermissions.length > 0"
             class="pagination-wrapper"
             v-model:current-page="permissionPage"
             :page-size="40"
@@ -351,6 +381,7 @@
 <script setup>
 import { computed, ref, watch } from "vue";
 import { useStore } from "vuex";
+import StationMark from "@/apps/shared/StationMark.vue";
 import { ElMessage, ElMessageBox } from "element-plus";
 import {
   getUserList,
@@ -448,9 +479,11 @@ const accountAllowed = (row, operation) =>
   (isSuper.value || manageable(row.user_role));
 const available = computed(() => new Set(policy.value?.available_permissions || []));
 const selectedCodes = computed(() => new Set(selected.value));
+const hasApps = computed(() => permissions.value.some((item) => item.method === "APP"));
 const hasMcp = computed(() => permissions.value.some((item) => item.method === "MCP"));
 const categoryPermissions = computed(() =>
   permissions.value.filter((item) => {
+    if (item.method === "APP") return category.value === "apps";
     if (item.method !== "MCP") return category.value === "business";
     return category.value === (Object.hasOwn(item, "api_permission") ? "his" : "duty");
   })
@@ -647,7 +680,21 @@ async function openPolicy(kind, key) {
 function reloadPolicy() {
   if (policyTarget) openPolicy(...policyTarget);
 }
+function toggleStation(item, checked) {
+  if (!canSelect.value || !canGrant(item)) return;
+  updateSelection(
+    checked ? [...selected.value, item.code] : selected.value.filter((code) => code !== item.code)
+  );
+}
+function showRequiredPermission(item) {
+  const source = permissionLabels.value.get(item.api_permission);
+  if (!source) return;
+  category.value = "business";
+  switchCategory();
+  search.value = source.path;
+}
 function switchCategory() {
+  if (category.value === "apps") search.value = "";
   module.value = "";
   permissionPage.value = 1;
 }
@@ -658,7 +705,7 @@ function canGrant(item) {
   );
 }
 function updateSelection(codes) {
-  // Removing a source API must also remove its MCP grant on the other tab.
+  // Removing a source API also withdraws dependent stations and MCP tools.
   const allowed = new Set(codes.filter((code) => available.value.has(code)));
   selected.value = [...allowed].filter((code) => {
     const required = permissionLabels.value.get(code)?.api_permission;
@@ -776,6 +823,25 @@ watch(
 .permission-controls .el-input {
   flex: 1;
   min-width: 180px;
+}
+.station-grants {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(248px, 100%), 1fr));
+  gap: 12px;
+}
+.station-grant {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid var(--el-border-color-lighter);
+  border-radius: 10px;
+}
+.station-grant .el-button {
+  display: block;
+  white-space: normal;
+  text-align: left;
+  margin: 0;
 }
 .permission-actions {
   display: flex;

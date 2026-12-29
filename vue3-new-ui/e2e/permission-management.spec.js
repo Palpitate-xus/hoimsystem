@@ -13,6 +13,10 @@ const mcpGrants = [
   { code: 'MCP POST /clinical/action1', label: '创建病历', module: 'clinical', module_label: '临床病历', method: 'MCP', path: 'POST /clinical/action1', api_permission: 'clinical:1' },
   { code: 'MCP GET /api/version', label: '查看系统版本', module: 'version', module_label: '系统版本', method: 'MCP', path: 'GET /api/version', api_permission: null },
 ];
+const stations = [
+  { code: 'APP outpatient', label: '门诊医师工作站', method: 'APP', module: 'station_apps', module_label: '工作站入口', path: 'outpatient', api_permission: 'clinical:0' },
+  { code: 'APP inpatient', label: '住院医师工作站', method: 'APP', module: 'station_apps', module_label: '工作站入口', path: 'inpatient', api_permission: 'clinical:1' },
+];
 const users = [{ user_id: 1, username: 'synthetic-super', user_role: 'super_admin' }, { user_id: 2, username: 'synthetic-doctor', user_role: 'doctor' }, { user_id: 3, username: 'synthetic-other-super', user_role: 'super_admin' }];
 async function open(page, { initialRoles = ['super_admin'], conflict = false, auditDetail = { version: 2 }, auditCount = 1 } = {}) {
   const catalog = auditCount > 1 ? Array.from({ length: 650 }, (_, i) => ({ ...permissions[i % permissions.length], code: `clinical:${i}`, label: `病历接口 ${i}`, method: i % 2 ? 'POST' : 'GET', path: `/clinical/action${i}` })) : permissions;
@@ -24,14 +28,14 @@ async function open(page, { initialRoles = ['super_admin'], conflict = false, au
     const request = route.request(), pathname = new URL(request.url()).pathname;
     state.calls.push({ path: pathname, method: request.method() });
     let data = [];
-    if (pathname === '/api/access/catalog') data = { roles, permissions: [...catalog, ...mcpGrants], actor: { user_id: 1, role: initialRoles[0] }, catalog_revision: 'synthetic' };
+    if (pathname === '/api/access/catalog') data = { roles, permissions: [...catalog, ...mcpGrants, ...stations], actor: { user_id: 1, role: initialRoles[0] }, catalog_revision: 'synthetic' };
     else if (pathname === '/api/user/getList') data = users;
     else if (pathname === '/api/user/updateRole') state.accountWrites.push(request.postDataJSON());
     else if (pathname === '/api/access/audit') data = { list: Array.from({ length: auditCount }, (_, i) => ({ id: i + 1, actor: 'synthetic-super', subject: 'role:doctor', action: 'policy_update', created_at: '2026-10-29T12:00:00Z', detail: auditDetail })), total: auditCount };
     else if (pathname.startsWith('/api/access/policies/')) {
       const [, kind, key] = pathname.split('/').slice(-3);
       if (request.method() === 'PUT') { state.writes.push(request.postDataJSON()); if (conflict) return route.fulfill({ status: 409, json: { code: 409, detail: 'synthetic concurrent edit' } }); data = {}; }
-      else { state.policies++; data = { kind, key, label: kind === 'user' ? 'synthetic-doctor' : roleNames[key], role: 'doctor', version: state.policies, allowed_permissions: null, available_permissions: kind === 'user' ? ['clinical:0', 'clinical:1'] : [...permissions, ...mcpGrants].map(item => item.code), effective_permissions: ['clinical:0'], data_scope: 'existing', effective_data_scope: 'assigned', disabled: false, editable: key !== 'super_admin' }; }
+      else { state.policies++; data = { kind, key, label: kind === 'user' ? 'synthetic-doctor' : roleNames[key], role: 'doctor', version: state.policies, allowed_permissions: null, available_permissions: kind === 'user' ? ['clinical:0', 'clinical:1', 'APP outpatient'] : [...permissions, ...mcpGrants, ...stations].map(item => item.code), effective_permissions: ['clinical:0'], data_scope: 'existing', effective_data_scope: 'assigned', disabled: false, editable: key !== 'super_admin' }; }
     }
     await route.fulfill({ json: { code: 200, data } });
   });
@@ -240,5 +244,43 @@ test('revoking audit access closes the detail and clears protected records witho
   await expect(page.locator('.audit-table')).toHaveCount(0);
   await expect(page.getByRole('tab', { name: '用户权限', exact: true })).toHaveAttribute('aria-selected', 'true');
   expect(state.calls.filter(call => call.path === '/api/access/audit')).toHaveLength(requests);
+  expect(state.errors).toEqual([]);
+});
+
+
+test('workstation grants require the source API and follow its removal across tabs', async ({ page }) => {
+  const state = await open(page);
+  await doctorRole(page);
+  await custom(page);
+  const category = name => page.getByRole('radio', { name, exact: true }).locator('..').click();
+  await category('工作站');
+  const outpatient = page.getByRole('checkbox', { name: '门诊医师工作站' });
+  const inpatient = page.getByRole('checkbox', { name: '住院医师工作站' });
+  await expect(inpatient).toBeDisabled();
+  await outpatient.locator('..').click();
+  await page.getByRole('button', { name: '去配置病历接口 1' }).click();
+  await page.getByRole('checkbox', { name: /病历接口 1 POST/ }).locator('..').click();
+  await category('工作站');
+  await expect(outpatient).toBeChecked();
+  await inpatient.locator('..').click();
+  await category('业务权限');
+  await page.getByRole('checkbox', { name: /病历接口 0 GET/ }).locator('..').click();
+  await category('工作站');
+  await expect(outpatient).toBeDisabled();
+  await expect(outpatient).not.toBeChecked();
+  await page.getByRole('button', { name: '保存权限' }).click();
+  await expect.poll(() => state.writes[0]?.allowed_permissions).toEqual(['clinical:1', 'APP inpatient']);
+  expect(state.errors).toEqual([]);
+});
+
+test('a user can receive only the workstation grants available through their role', async ({ page }) => {
+  const state = await open(page);
+  await page.getByRole('row').filter({ hasText: 'synthetic-doctor' }).getByRole('button', { name: '用户权限' }).click();
+  await custom(page);
+  await page.getByRole('radio', { name: '工作站', exact: true }).locator('..').click();
+  await expect(page.getByRole('checkbox', { name: '住院医师工作站' })).toBeDisabled();
+  await page.getByRole('button', { name: '选中本页' }).click();
+  await page.getByRole('button', { name: '保存权限' }).click();
+  await expect.poll(() => state.writes[0]?.allowed_permissions).toEqual(['clinical:0', 'APP outpatient']);
   expect(state.errors).toEqual([]);
 });

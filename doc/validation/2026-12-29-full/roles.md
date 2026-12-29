@@ -30,7 +30,7 @@
 在仓库根目录使用装好测试依赖的后端 Python。准备 Node.js、前端依赖和 Chromium 后运行[隔离启动脚本](../../../tests/frontend/check_pages.py)。它调用[浏览器用例](../../../tests/frontend/test-pages.js)，自动清理服务和临时数据库。
 
 ```bash
-(cd vue3-new-ui && npm ci && npx playwright install chromium && npm run build)
+(cd vue3-new-ui && npm ci --legacy-peer-deps && npx playwright install chromium && npm run build)
 PAGE_REPORT="$PWD/.local-preview/roles" python tests/frontend/check_pages.py
 ```
 

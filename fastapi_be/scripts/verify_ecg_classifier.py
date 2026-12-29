@@ -94,8 +94,9 @@ def main():
 
     import numpy as np
     import torch
-    from app.ai.ecg_network import create_network, load_network, normalize_input
     from safetensors.torch import load
+
+    from app.ai.ecg_network import create_network, load_network, normalize_input
 
     torch.set_num_threads(args.cpu_threads)
     state = load(weights)

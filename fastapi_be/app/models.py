@@ -8,7 +8,6 @@ from app import access_models as _access_models  # noqa: F401
 from app import inpatient_infection_models as _infection_models  # noqa: F401
 from app import inpatient_respiratory_models as _respiratory_models  # noqa: F401
 from app import inpatient_vasoactive_models as _vasoactive_models  # noqa: F401
-
 from app import station_models as _station_models  # noqa: F401
 
 # Register AI tables in the same metadata for create_all and Alembic migrations.

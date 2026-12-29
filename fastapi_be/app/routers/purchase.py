@@ -1,13 +1,12 @@
 import datetime
 import random
 from decimal import Decimal, InvalidOperation
-
-from typing import Annotated
+from typing import Annotated, NotRequired
 
 from fastapi import APIRouter, Depends
 from pydantic import Field
-from typing_extensions import NotRequired, TypedDict
 from sqlalchemy.orm import Session
+from typing_extensions import TypedDict
 
 from app.ai.inventory_write_guard import current_inventory_rows, lock_inventory_write
 from app.database import get_db

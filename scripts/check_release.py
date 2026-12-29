@@ -44,6 +44,7 @@ def main():
         ([sys.executable, "fastapi_be/scripts/export_schema_docs.py", "--check"], ROOT),
         ([sys.executable, "fastapi_be/scripts/lock_dependencies.py"], ROOT),
         ([sys.executable, "fastapi_be/scripts/generate_rbac_matrix.py", "--check"], ROOT),
+        ([sys.executable, "fastapi_be/scripts/export_mcp_catalog.py", "--check"], ROOT),
         ([sys.executable, "fastapi_be/scripts/export_ai_catalog.py", "--check"], ROOT),
         (["node", "scripts/generate-element-plus-style-entry.cjs", "--check"], frontend),
         (["node", "scripts/generate-public-interface-text-pool.cjs", "--check"], frontend),

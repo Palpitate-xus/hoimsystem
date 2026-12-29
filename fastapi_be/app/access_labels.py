@@ -417,6 +417,8 @@ ENDPOINT_LABELS = {
     ("GET", "/api/publicKey"): "获取登录公钥",
     ("POST", "/api/login"): "登录账号",
     ("POST", "/api/register"): "注册账号",
+    ("POST", "/api/user/create"): "创建职工账号",
+    ("POST", "/api/user/revokeSessions"): "强制账号退出全部会话",
     ("GET", "/api/version"): "查看系统版本",
     ("GET", "/api/surgeryNursingRecord/schedules"): "查询护理排台选项",
     ("GET", "/api/station/board"): "查看岗位分组和待办队列",

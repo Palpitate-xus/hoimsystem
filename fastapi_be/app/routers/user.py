@@ -2,14 +2,14 @@ import datetime
 from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 
 import jwt
-from fastapi import APIRouter, Depends, HTTPException, Query, Request
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, Request
 from fastapi.responses import JSONResponse
-from sqlalchemy import func, or_
+from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from app import database
 from app.access_control import assert_account_enabled, authorization_snapshot
-from app.account_authority import lock_account_management
+from app.account_management import AccountRoute, RevokeSessionsRequest, StaffAccountRequest, change_account, create_staff, directory
 from app.config import settings
 from app.database import get_db
 from app.dependencies import (
@@ -23,12 +23,10 @@ from app.dependencies import (
     resolve_access_token,
 )
 from app.models import Patient, PrepaidTransaction, User
-from app.pagination import paginate
 from app.schemas import LoginRequest, RegisterRequest, UserInfoRequest
-from app.search import literal_text_match, search_words
 from app.security import decrypt_transport_password, hash_password, is_bcrypt_hash, public_key_base64, verify_password
 
-router = APIRouter()
+router = APIRouter(route_class=AccountRoute)
 
 MONEY_QUANTUM = Decimal("0.01")
 
@@ -219,38 +217,31 @@ def get_user_list(
     page: int | None = None,
     page_size: int | None = None,
     keyword: str = Query("", max_length=128),
+    enabled: bool | None = None,
+    include_status: bool = False,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
     """获取用户列表（管理员权限）"""
     if not is_admin(current_user):
         return {"code": 403, "msg": "无权访问"}
-    query = db.query(User)
-    if role:
-        query = query.filter(User.user_role == role)
-    for word in search_words(keyword):
-        conditions = [literal_text_match(User.username, word)]
-        if word.isascii() and word.isdecimal() and 0 < int(word) < 2**31:
-            conditions.append(User.user_id == int(word))
-        query = query.filter(or_(*conditions))
-    users, total = paginate(query.order_by(User.user_id), page, page_size)
-    data = []
-    for item in users:
-        data.append(
-            {
-                "user_id": item.user_id,
-                "username": item.username,
-                "user_role": item.user_role,
-            }
-        )
-    result = {"code": 200, "msg": "success", "data": data}
-    if page is not None or page_size is not None:
-        result["total"] = total
-    return result
+    return directory(db, current_user, role=role, page=page, page_size=page_size, keyword=keyword, enabled=enabled, include_status=include_status)
+
+
+@router.post("/user/create")
+def create_staff_account(req: StaffAccountRequest, db: Session = Depends(get_db), current_user: User = Depends(require_roles(*ADMIN_ROLES))):
+    """创建职工账号"""
+    return create_staff(db, current_user, req)
+
+
+@router.post("/user/revokeSessions")
+def revoke_user_sessions(req: RevokeSessionsRequest, background_tasks: BackgroundTasks, db: Session = Depends(get_db), current_user: User = Depends(require_roles(*ADMIN_ROLES))):
+    """强制账号退出全部会话"""
+    return change_account(db, current_user, req.user_id, "revoke", background_tasks)
 
 
 @router.post("/user/updateRole")
-def update_user_role(req: dict, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+def update_user_role(req: dict, background_tasks: BackgroundTasks, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
     """修改用户角色"""
     if not is_admin(current_user):
         return {"code": 403, "msg": "无权访问"}
@@ -263,19 +254,13 @@ def update_user_role(req: dict, db: Session = Depends(get_db), current_user: Use
     if user_id == current_user.user_id:
         return {"code": 500, "msg": "不能修改当前登录用户角色"}
     try:
-        current_user, user = lock_account_management(db, current_user, user_id, operation="role", new_role=new_role)
+        return change_account(db, current_user, user_id, "role", background_tasks, new_role=new_role)
     except HTTPException as exc:
         return {"code": exc.status_code, "msg": exc.detail}
-    if not user:
-        return {"code": 500, "msg": "用户不存在"}
-    user.user_role = new_role
-    user.token_invalid_before = datetime.datetime.now(datetime.UTC).replace(tzinfo=None)
-    db.commit()
-    return {"code": 200, "msg": "success"}
 
 
 @router.post("/user/resetPassword")
-def reset_user_password(req: dict, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+def reset_user_password(req: dict, background_tasks: BackgroundTasks, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
     """重置用户密码"""
     if not is_admin(current_user):
         return {"code": 403, "msg": "无权访问"}
@@ -283,20 +268,13 @@ def reset_user_password(req: dict, db: Session = Depends(get_db), current_user: 
     new_password = decrypt_transport_password(req.get("new_password"))
     if not user_id:
         return {"code": 500, "msg": "参数错误"}
-    if not isinstance(new_password, str) or not 6 <= len(new_password) <= 128:
-        return {"code": 500, "msg": "密码长度必须为6至128位"}
-    current_user, user = lock_account_management(db, current_user, user_id, operation="reset_password")
-    if not user:
-        return {"code": 500, "msg": "用户不存在"}
-    user.password = hash_password(new_password)
-    # 改密后吊销该用户全部旧 token
-    user.token_invalid_before = datetime.datetime.now(datetime.UTC).replace(tzinfo=None)
-    db.commit()
-    return {"code": 200, "msg": "success"}
+    if not isinstance(new_password, str) or not 6 <= len(new_password) <= 72 or len(new_password.encode()) > 72:
+        return {"code": 500, "msg": "密码需至少 6 位、最多 72 字节"}
+    return change_account(db, current_user, user_id, "reset_password", background_tasks, new_password=new_password)
 
 
 @router.post("/user/delete")
-def delete_user(req: dict, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+def delete_user(req: dict, background_tasks: BackgroundTasks, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
     """删除用户"""
     if not is_admin(current_user):
         return {"code": 403, "msg": "无权访问"}
@@ -305,12 +283,7 @@ def delete_user(req: dict, db: Session = Depends(get_db), current_user: User = D
         return {"code": 500, "msg": "参数错误"}
     if user_id == current_user.user_id:
         return {"code": 500, "msg": "不能删除当前登录用户"}
-    current_user, user = lock_account_management(db, current_user, user_id, operation="delete")
-    if not user:
-        return {"code": 500, "msg": "用户不存在"}
-    db.delete(user)
-    db.commit()
-    return {"code": 200, "msg": "success"}
+    return change_account(db, current_user, user_id, "delete", background_tasks)
 
 
 @router.get("/prepaid/getBalance")

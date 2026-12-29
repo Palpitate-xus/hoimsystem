@@ -6,7 +6,7 @@ import os
 import re
 import sys
 
-from smoke_client import call, denied
+from smoke_client import call, reviewed_call
 
 FLOW = "station_handoff"
 BOARD = "GET /api/station/board"
@@ -23,15 +23,12 @@ async def visit(client, station, record_id, kind):
 
     async def step(number, **arguments):
         operation = guide["steps"][number - 1]["operation"]
-        result = await call(client, "his_call", workflow=FLOW, step=number, operation=operation, arguments=arguments)
-        if number != 1:
-            assert result["status"] == "pending_review"
-            ticket = result["review_id"]
-            print(ticket, flush=True)
-            if input() != "approved":
-                raise AssertionError("expected synthetic host confirmation")
-            result = await call(client, "his_commit", review_id=ticket)
-            await denied(client, "his_commit", "review_unavailable", review_id=ticket)
+        if number == 1:
+            result = await call(
+                client, "his_call", workflow=FLOW, step=number, operation=operation, arguments=arguments
+            )
+        else:
+            result = await reviewed_call(client, operation, arguments, workflow=FLOW, step=number)
         assert result["status"] == "received"
         assert result["guidance"]["current"]["step"] == number
         following = result["guidance"]["after_check"]

@@ -25,7 +25,7 @@ async def denied(client, tool, reason, **arguments):
     assert result.is_error and json.loads(result.content[0].text)["error"] == reason, result.content
 
 
-async def reviewed_call(client, operation, arguments, **context):
+async def reviewed_call(client, operation, arguments, *, expected_error=None, **context):
     review = await call(client, "his_call", operation=operation, arguments=arguments, **context)
     assert review["status"] == "pending_review" and "result" not in review
     ticket = review["review_id"]
@@ -33,8 +33,12 @@ async def reviewed_call(client, operation, arguments, **context):
     print(ticket, flush=True)
     if input() != "approved":
         raise AssertionError("operator did not approve")
-    receipt = await call(client, "his_commit", review_id=ticket)
-    assert receipt["status"] == "received" and receipt["operation"] == operation
+    if expected_error:
+        await denied(client, "his_commit", expected_error, review_id=ticket)
+        receipt = None
+    else:
+        receipt = await call(client, "his_commit", review_id=ticket)
+        assert receipt["status"] == "received" and receipt["operation"] == operation
     await denied(client, "his_commit", "review_unavailable", review_id=ticket)
     return receipt
 

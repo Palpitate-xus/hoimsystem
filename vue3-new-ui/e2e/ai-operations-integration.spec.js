@@ -1,5 +1,5 @@
 const { beforeSourceHarness } = require('./fixtures/source-harness-setup.cjs');
-const { selectManagementTab } = require('./fixtures/ai-management-navigation.cjs');
+const { expectManagementEntry, selectManagementTab } = require('./fixtures/ai-management-navigation.cjs');
 // isolated_mock: actual common Parent/Super History/Management, real validators;
 // every AI response is original same-case mounted Main/JWT HTTP, no model socket.
 const{test,expect}=require('@playwright/test'),{startOperationsHarness}=require('./fixtures/operations-support-harness.cjs'),{installOperationsAssistantUI,openOperationsAssistant,selectOperationsInput,selectObjective,actualOperationsAssistant:actual}=require('./fixtures/operations-support-assistant-ui.cjs');
@@ -19,5 +19,13 @@ test.describe('Super management entry',()=>{let h;beforeSourceHarness(test,async
  // Native textarea editing normalizes line endings for display only. Full raw
  // Prompt strings and their original SHA are verified in the Findings tests.
  test('current immutable Prompt editor displays actual System and UUID Task without saving/enabling',async({page})=>{const s=await installOperationsAssistantUI(page);await page.goto(h.origin);await page.getByPlaceholder('搜索名称或功能编号').fill('79');const row=page.locator('tbody tr').filter({hasText:actual.feature.name});await row.getByRole('button',{name:'Prompt',exact:true}).click();const response=actual.packet.data(actual.unique(x=>x.stage==='actual_current_management'&&x.path==='/api/ai/admin/prompts/operations_support')),active=response.versions.find(v=>v.prompt_id===response.active_prompt_id)||response.versions.find(v=>v.version===1);await expect(page.locator('textarea').last()).toHaveValue(active.task_prompt.replace(/\r\n?/gu,'\n'));await page.getByText('固定系统 Prompt（每次调用始终附加）',{exact:true}).click();await expect(page.locator('pre.prompt-text')).toHaveText(response.system_prompt);expect(s.seen.filter(x=>x.method!=='GET')).toEqual([]);});
- test('ordinary admin receives no governance Source and actual management bootstrap remains denied',async({page})=>{await page.addInitScript(()=>window.__operationsInitial={roles:['admin']});const s=await installOperationsAssistantUI(page,{managementRole:'admin'});await page.goto(h.origin);await expect.poll(()=>s.seen.map(row=>row.path).sort()).toEqual(['/api/ai/admin/features','/api/ai/admin/providers','/api/ai/admin/audit'].sort());expect(s.seen.some(row=>['/api/ai/admin/knowledge','/api/ai/admin/grants','/api/ai/admin/usage'].includes(row.path))).toBe(false);await expect(page.getByRole('tab',{name:'运维受审材料与独立发布治理'})).toHaveCount(0);expect(s.seen.every(x=>x.path.startsWith('/api/ai/admin/'))).toBe(true);expect(s.seen.some(x=>x.path.includes('/operations-support/'))).toBe(false);});
+ test('ordinary admin receives no governance Source and actual management bootstrap remains denied', async ({ page }) => {
+   await page.addInitScript(() => window.__operationsInitial = { roles: ['admin'] });
+   const state = await installOperationsAssistantUI(page, { managementRole: 'admin' });
+   await page.goto(h.origin);
+   await expectManagementEntry(page, '能力与启用', true);
+   await expectManagementEntry(page, '运维受审材料与独立发布治理', false);
+   await expect(page.getByRole('tab', { name: '运维受审材料与独立发布治理' })).toHaveCount(0);
+   expect(state.seen).toEqual([]);
+ });
 });

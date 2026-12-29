@@ -9,7 +9,7 @@
   &:fullscreen {
     padding: clamp(12px, 2vw, 28px) !important;
     overflow: auto;
-    background: var(--ui-canvas);
+    background: var(--ui-canvas-bg);
   }
 
   :where(button, summary):focus-visible {
@@ -45,17 +45,18 @@
 }
 .heading-copy h1 {
   margin: 0;
-  font-size: 22px;
-  line-height: 1.4;
-  font-weight: 650;
+  font-size: clamp(22px, 2.1cqi, 26px);
+  line-height: 1.35;
+  font-weight: 700;
 }
 .scope-chip {
   font-size: 12px;
   line-height: 1.5;
-  padding: 3px 9px;
+  padding: 3px 10px;
+  font-weight: 550;
   color: var(--el-color-primary-dark-2);
   background: var(--el-color-primary-light-9);
-  border-radius: 6px;
+  border-radius: 99px;
 }
 .heading-time {
   margin: 0;
@@ -93,21 +94,23 @@
   color: #885414;
 }
 
-.quick-section,
 .stat-card,
 .skeleton-card,
 .cockpit-panel {
   min-width: 0;
   border-radius: var(--ui-card-radius);
-  border: 1px solid var(--ui-border);
+  border: 1px solid var(--ui-border-soft);
   background: var(--ui-surface);
+  box-shadow: var(--ui-shadow);
 }
 .cockpit-panel {
   padding: clamp(15px, 1.45vw, 22px);
 }
 
 .quick-section {
-  padding: 8px;
+  min-width: 0;
+  border-radius: var(--ui-card-radius);
+  padding: 7px;
   margin-bottom: var(--dash-gap);
 }
 .quick-grid,
@@ -143,8 +146,17 @@ button.todo-row,
   gap: 10px;
   padding: 8px 5px;
   min-height: 46px;
-  font-weight: 550;
+  font-size: 14px;
+  font-weight: 600;
   line-height: 1.4;
+  &:hover,
+  &:focus-visible {
+    background: var(--ui-surface);
+    box-shadow: var(--ui-shadow);
+  }
+  &:active {
+    background: var(--el-color-primary-light-9);
+  }
   .el-icon {
     color: var(--el-color-primary);
     font-size: 22px;
@@ -171,15 +183,16 @@ button.todo-row,
   justify-content: flex-start;
   gap: 8px;
   text-align: left;
-  padding: 14px 16px;
+  padding: 14px clamp(14px, 1.45cqi, 20px);
   color: inherit;
   font: inherit;
 }
 .stat-card.is-link {
   cursor: pointer;
-  &:hover {
+  &:hover,
+  &:focus-visible {
     border-color: var(--el-color-primary-light-5);
-    box-shadow: 0 4px 14px rgb(34 56 83 / 6%);
+    box-shadow: 0 5px 16px rgb(34 56 83 / 9%);
     .stat-label,
     .metric-arrow {
       color: var(--el-color-primary-dark-2);
@@ -218,7 +231,8 @@ button.todo-row,
   display: flex;
   align-items: center;
   color: var(--el-text-color-regular);
-  gap: 3px;
+  gap: 4px;
+  font-weight: 550;
   font-size: 14px;
   line-height: 1.4;
 }
@@ -237,20 +251,20 @@ button.todo-row,
   background: var(--tint);
   width: 36px;
   height: 36px;
-  border-radius: 10px;
+  border-radius: 12px;
 }
 .metric-number {
   align-items: baseline;
   gap: 5px;
 }
 .stat-value {
-  font-size: clamp(24px, 2vw, 30px);
-  line-height: 1.25;
-  letter-spacing: -0.5px;
+  font-size: clamp(24px, 2.7cqi, 32px);
+  line-height: clamp(28px, 3.1cqi, 37px);
+  letter-spacing: -0.025em;
   overflow-wrap: anywhere;
 }
 [data-metric-key="net_receipts"] .stat-value {
-  font-size: clamp(18px, 1.55vw, 26px);
+  font-size: clamp(18px, 2.3cqi, 28px);
 }
 .stat-unit,
 .muted-label,
@@ -267,12 +281,31 @@ button.todo-row,
   overflow-wrap: anywhere;
 }
 .metric-change {
-  font-weight: 550;
+  font-weight: 600;
+  &.up,
+  &.down {
+    padding: 2px 6px;
+    line-height: 1.25;
+    border-radius: 6px;
+  }
   &.up {
-    color: #087963;
+    color: #076957;
+    background: var(--el-color-success-light-9);
   }
   &.down {
-    color: #ae5410;
+    color: #90420a;
+    background: var(--el-color-warning-light-9);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .stat-card.is-link,
+  .quick-action,
+  button.todo-row,
+  .notice-row {
+    transition:
+      background-color 140ms ease,
+      border-color 140ms ease,
+      box-shadow 140ms ease;
   }
 }
 .main-grid {
@@ -284,8 +317,8 @@ button.todo-row,
 .panel-heading {
   margin-bottom: 16px;
   h2 {
-    font-size: 16px;
-    line-height: 1.5;
+    font-size: clamp(16px, 1.45cqi, 18px);
+    line-height: 1.4;
     margin: 0;
     font-weight: 650;
   }
@@ -295,13 +328,56 @@ button.todo-row,
   display: flex;
   flex-direction: column;
 }
+@container cockpit (min-width: 741px) {
+  .main-grid:not(.without-trend) .todo-panel .panel-heading {
+    min-height: var(--ui-control-height);
+    margin-bottom: 8px;
+  }
+}
 .trend-panel :deep(.dashboard-chart) {
   flex: 1;
   min-height: 205px;
 }
-.trend-panel :deep(.el-radio-button__inner) {
-  font-size: 13px;
-  padding: 8px 12px;
+.trend-period {
+  flex: none;
+  padding: 3px;
+  border-radius: 12px;
+  background: var(--ui-heading-bg);
+  :deep(.el-radio-button) {
+    --el-radio-button-checked-bg-color: transparent;
+    --el-radio-button-checked-border-color: transparent;
+    --el-radio-button-checked-text-color: var(--ui-text);
+    border-radius: 9px;
+  }
+  :deep(.el-radio-button.is-active) {
+    background: var(--ui-surface);
+    box-shadow: 0 1px 4px rgb(25 51 82 / 17%);
+  }
+  :deep(.el-radio-button__inner) {
+    min-width: 66px;
+    font-size: 13px;
+    padding: 9px 10px;
+    background: transparent;
+    color: var(--ui-text-secondary);
+    outline: none;
+    transition: none;
+  }
+  :deep(.is-active .el-radio-button__inner) {
+    font-weight: 600;
+  }
+  :deep(.el-radio-button__inner:hover) {
+    color: var(--el-color-primary-dark-2);
+  }
+  :deep(input:focus-visible + .el-radio-button__inner) {
+    border: none;
+    outline: 2px solid var(--el-color-primary);
+    outline-offset: 1px;
+  }
+}
+@media (forced-colors: active) {
+  .trend-period :deep(.is-active) {
+    outline: 2px solid Highlight;
+  }
 }
 .trend-summary {
   gap: 8px 26px;
@@ -385,7 +461,7 @@ button.todo-row,
   font-size: 18px;
   width: 32px;
   height: 32px;
-  border-radius: 8px;
+  border-radius: 10px;
 }
 .todo-name {
   flex: 1;
@@ -513,15 +589,6 @@ button.todo-row,
   gap: 6px;
   color: var(--ui-text-secondary);
   font-size: 13px;
-}
-.occupied {
-  background: #3974d8;
-}
-.available {
-  background: #0e9887;
-}
-.unavailable {
-  background: #d4dfea;
 }
 .refund {
   background: #e69e40;
@@ -720,8 +787,9 @@ button.todo-row,
     gap: 6px;
     font-size: 13px;
   }
-  .trend-panel :deep(.el-radio-button__inner) {
-    padding: 8px;
+  .trend-period :deep(.el-radio-button__inner) {
+    min-width: 58px;
+    padding: 9px 6px;
   }
 }
 @container cockpit (max-width: 335px) {

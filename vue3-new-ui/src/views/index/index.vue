@@ -24,7 +24,7 @@
         />
       </div>
     </header>
-    <section class="quick-section" aria-label="快捷入口">
+    <section class="quick-section ui-glass" aria-label="快捷入口">
       <div
         v-if="quickActions.length"
         class="quick-grid"
@@ -112,7 +112,7 @@
         <section v-if="hasTrend" class="cockpit-panel trend-panel" aria-labelledby="trend-heading">
           <div class="panel-heading"
             ><h2 id="trend-heading">门诊业务趋势</h2>
-            <el-radio-group v-model="days" size="small" aria-label="统计周期"
+            <el-radio-group v-model="days" class="trend-period" size="small" aria-label="统计周期"
               ><el-radio-button :value="7">近7天</el-radio-button
               ><el-radio-button :value="30">近30天</el-radio-button></el-radio-group
             >
@@ -235,13 +235,13 @@
           >
           <dl class="bed-legend"
             ><div
-              ><dt><i class="occupied" />占用</dt
+              ><dt><i :style="{ background: chartColors.blue }" />占用</dt
               ><dd>{{ overview.beds.occupied }}<small>张</small></dd></div
             ><div
-              ><dt><i class="available" />可用</dt
+              ><dt><i :style="{ background: chartColors.teal }" />可用</dt
               ><dd>{{ overview.beds.available }}<small>张</small></dd></div
             ><div
-              ><dt><i class="unavailable" />预订 / 禁用</dt
+              ><dt><i :style="{ background: chartColors.gray }" />预订 / 禁用</dt
               ><dd>{{ overview.beds.unavailable }}<small>张</small></dd></div
             ></dl
           >
@@ -261,7 +261,7 @@
           >
           <dl class="finance-detail"
             ><div
-              ><dt><i class="available" />今日实收</dt
+              ><dt><i :style="{ background: chartColors.teal }" />今日实收</dt
               ><dd>¥{{ money(overview.payments.paid) }}</dd></div
             ><div
               ><dt><i class="refund" />今日退款</dt
@@ -505,9 +505,9 @@ const detailCount = computed(() =>
   )
 );
 const hasTrend = computed(() => overview.value?.trend?.series?.length > 0);
-const seriesColor = (key) => (key === "registrations" ? "#3974d8" : "#0e9887");
+const chartColors = { blue: "#2467dc", teal: "#008572", gray: "#afc1d5" };
+const seriesColor = (key) => (key === "registrations" ? chartColors.blue : chartColors.teal);
 const trendOption = computed(() => ({
-  animationDuration: 200,
   color: (overview.value?.trend?.series || []).map((item) => seriesColor(item.key)),
   grid: { left: 4, right: 22, top: 18, bottom: 8, containLabel: true },
   tooltip: {
@@ -536,23 +536,24 @@ const trendOption = computed(() => ({
     type: "value",
     minInterval: 1,
     axisLabel: { color: "#586c86" },
-    splitLine: { lineStyle: { color: "#eef2f7", type: "dashed" } },
+    splitLine: { lineStyle: { color: "#e1e8f2", type: "dashed" } },
   },
   series: (overview.value?.trend?.series || []).map((item) => ({
     name: item.name,
     type: "line",
     smooth: false,
     symbol: "circle",
-    symbolSize: 6,
+    symbolSize: 8,
+    itemStyle: { borderColor: "#fff", borderWidth: 1.5 },
     showSymbol: overview.value?.trend?.dates?.length <= 7,
-    lineStyle: { width: 2.5 },
+    lineStyle: { width: 2.5, join: "round", cap: "round" },
     areaStyle: { opacity: 0.07 },
     emphasis: { focus: "series" },
     data: item.data,
   })),
 }));
 const bedOption = computed(() => ({
-  color: ["#3974d8", "#0e9887", "#d4dfea"],
+  color: [chartColors.blue, chartColors.teal, chartColors.gray],
   tooltip: { trigger: "item", confine: true, renderMode: "richText" },
   series: [
     {

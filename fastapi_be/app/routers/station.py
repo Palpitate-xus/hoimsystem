@@ -12,9 +12,10 @@ from app.access_control import enforce_permission
 from app.database import get_db
 from app.dependencies import CLINICAL_ROLES, LAB_ROLES, NURSING_ROLES, PHARMACY_ROLES, require_roles
 from app.models import User
-from app.station_board import SITES, Station, board, ensure_record, stamp
+from app.station_board import board, ensure_record, stamp
 from app.station_history import recent_history
 from app.station_models import StationEvent, StationTask
+from app.station_sites import SITES, Station
 
 router = APIRouter()
 STATION_ROLES = {*CLINICAL_ROLES, *LAB_ROLES, *NURSING_ROLES, *PHARMACY_ROLES}

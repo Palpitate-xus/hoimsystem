@@ -11,6 +11,7 @@ from sqlalchemy import and_, or_
 from app.access_labels import MODULE_LABELS, permission_label
 from app.access_models import AccessPolicy
 from app.models import User
+from app.station_sites import SITES
 
 ROLE_LABELS = {
     "super_admin": "超级管理员",
@@ -91,6 +92,20 @@ def permission_catalog():
             "api_permission": None if public else code,
             "eligible_roles": operation["default_roles"],
             "default_roles": ["super_admin"] if "super_admin" in roles else [],
+        }
+    # An app grant narrows the list permission. It never confers a business API grant.
+    for station, site in SITES.items():
+        code = "APP " + station
+        items[code] = {
+            "code": code,
+            "label": site.title,
+            "module": "station_apps",
+            "module_label": "工作站入口",
+            "method": "APP",
+            "path": station,
+            "api_permission": site.source,
+            "default_roles": sorted(site.roles.intersection(items[site.source]["default_roles"])),
+            "action": "enter",
         }
     for spec in FEATURES:
         code = "AI " + spec.key
@@ -186,7 +201,7 @@ def available_permissions(role):
 
 
 def apply_permissions(available, configured):
-    """Intersect a saved grant list and keep only usable MCP operations."""
+    """Drop station or MCP grants whose source API was removed at either policy level."""
     if configured is None:
         return available
     allowed = available & configured
@@ -274,8 +289,10 @@ def authorization_snapshot(db, user):
     version = hashlib.sha256((user.user_role + ":" + ":".join(f"{kind}:{policy.version}" for kind, policy in sorted(policies.items())) + ":" + permission_catalog()[1]).encode()).hexdigest()
     route_file = Path(__file__).with_name("access_route_map.json")
     mapping = json.loads(route_file.read_text()) if route_file.exists() else {}
-    denied = [name for name, requirements in mapping.items() if requirements and not any(code in codes for code in requirements)]
-    return {"authorization": {"version": version, "permission_codes": sorted(codes), "denied_route_names": denied, "data_scope": current_data_scope(db, user)}}
+    denied = {name for name, requirements in mapping.items() if requirements and codes.isdisjoint(requirements)}
+    # The nursing and inpatient sites share a source API but have independent entry grants.
+    denied.update(site.route for station, site in SITES.items() if "APP " + station not in codes)
+    return {"authorization": {"version": version, "permission_codes": sorted(codes), "denied_route_names": sorted(denied), "data_scope": current_data_scope(db, user)}}
 
 
 def can_manage(actor, role):

@@ -59,7 +59,7 @@ def test_all_protected_modules_and_permissions_have_chinese_labels_without_code_
 def test_bridge_catalog_covers_the_matrix_and_preserves_http_role_ceilings():
     rows = json.loads((Path(__file__).resolve().parents[1] / "rbac_matrix.json").read_text())
     catalog = permission_catalog()[0]
-    operations = {code: item for code, item in catalog.items() if "api_permission" in item}
+    operations = {code: item for code, item in catalog.items() if item["method"] == "MCP" and "api_permission" in item}
     assert len(operations) == len(rows)
     for row in rows:
         source = row["method"] + " " + row["path"]
@@ -74,3 +74,30 @@ def test_bridge_catalog_covers_the_matrix_and_preserves_http_role_ceilings():
             assert item["api_permission"] == source
             assert item["eligible_roles"] == catalog[source]["default_roles"]
         assert item["default_roles"] == (["super_admin"] if "super_admin" in item["eligible_roles"] else [])
+
+
+def test_station_catalog_matches_workflow_roles_and_route_dependencies():
+    from app.station_sites import SITES
+
+    catalog = permission_catalog()[0]
+    routes = json.loads((Path(__file__).resolve().parents[1] / "app" / "access_route_map.json").read_text())
+    apps = {code: item for code, item in catalog.items() if item["method"] == "APP"}
+    staff = {"admin", "super_admin"}
+    expected = {
+        "outpatient": {"doctor", "director"},
+        "inpatient": staff | {"doctor", "director"},
+        "nursing": staff | {"nurse"},
+        "imaging": staff | {"doctor", "director", "lab_technician"},
+        "laboratory": staff | {"lab_technician"},
+        "pharmacy": staff | {"pharmacist"},
+    }
+    assert apps.keys() == {"APP " + station for station in expected}
+    for station, roles in expected.items():
+        app = apps["APP " + station]
+        assert app["module_label"] == "工作站入口"
+        assert app["label"].endswith("工作站")
+        assert app["path"] == station
+        assert app["default_roles"] == sorted(roles)
+        source = app["api_permission"]
+        assert routes[SITES[station].route] == [source]
+        assert roles.issubset(catalog[source]["default_roles"])

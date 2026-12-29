@@ -109,7 +109,10 @@ def update_access_policy(
         requested = set(allowed)
         if len(allowed) != len(requested) or not requested <= available:
             raise HTTPException(422, "所选权限超出此角色的可授权范围")
-        if apply_permissions(available, requested) != requested:
+        unsupported = requested - apply_permissions(available, requested)
+        if any(code.startswith("APP ") for code in unsupported):
+            raise HTTPException(422, "请先授予工作站所需的列表查询权限")
+        if unsupported:
             raise HTTPException(422, "请先授予 MCP 调用所需的业务接口权限")
     if req.data_scope == "assigned" and role not in {"doctor", "director"}:
         raise HTTPException(422, "此角色不能使用本人接诊患者范围")

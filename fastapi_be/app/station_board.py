@@ -1,36 +1,16 @@
 """Role-specific work queues. Each row projects exactly one existing source record."""
 
-from dataclasses import dataclass
 from datetime import datetime, timedelta
 from types import SimpleNamespace
-from typing import Literal
 
 from fastapi import HTTPException
 from sqlalchemy import and_, case, func, literal, or_
 
 from app.access_control import effective_permissions, enforce_permission
-from app.dependencies import ADMIN_ROLES, CLINICAL_ROLES, LAB_ROLES, NURSING_ROLES, PHARMACY_ROLES, ROLE_DIRECTOR, ROLE_DOCTOR
+from app.dependencies import ADMIN_ROLES, NURSING_ROLES
 from app.models import Admission, Bed, Doctor, ImagingOrder, InpatientOrder, LabOrder, LabResult, MedicalRecord, OrderExecution, Patient, Prescription, Ward
 from app.station_models import StationTask
-
-Station = Literal["outpatient", "inpatient", "nursing", "imaging", "laboratory", "pharmacy"]
-
-
-@dataclass(frozen=True)
-class Site:
-    roles: set[str]
-    source: str
-    kinds: dict[str, str]
-
-
-SITES = {
-    "outpatient": Site({ROLE_DOCTOR, ROLE_DIRECTOR}, "medicalRecord/getList", {"complete": "补全病历", "results": "追踪检查结果", "revisit": "安排复诊"}),
-    "inpatient": Site(CLINICAL_ROLES, "admission/getInpatientList", {"round": "查房记录", "orders": "复核医嘱", "discharge": "出院准备"}),
-    "nursing": Site(NURSING_ROLES, "admission/getInpatientList", {"observe": "复测记录", "execution": "核对执行单", "handoff": "交班跟进"}),
-    "imaging": Site(CLINICAL_ROLES | LAB_ROLES, "imaging/order/list", {"schedule": "协调排期", "images": "核查影像回传", "report": "跟进报告复核"}),
-    "laboratory": Site(LAB_ROLES, "labResult/getList", {"sample": "核对标本", "repeat": "跟进复检", "receipt": "追踪回执"}),
-    "pharmacy": Site(PHARMACY_ROLES, "pharmacy/dispenseList", {"clarify": "联系开方医生", "stock": "核对备药", "verify": "跟进发药复核"}),
-}
+from app.station_sites import SITES
 
 
 def _wards(db, user, station, now, assigned):
@@ -116,7 +96,8 @@ def records(db, user, station, now):
     site = SITES[station]
     if user.user_role not in site.roles:
         raise HTTPException(403, "无权进入该工作站")
-    enforce_permission(db, user, "GET /api/" + site.source)
+    # All board, context, create and transition requests resolve their record here.
+    enforce_permission(db, user, "APP " + station)
     source, fields, stages = _projection(db, user, station, now)
     rank = case(*[(condition, i) for i, (_, condition) in enumerate(stages)])
     columns = [field.label(key) for field, key in zip(fields, ("record_id", "patient_id", "title", "reference", "hint", "time"), strict=True)]

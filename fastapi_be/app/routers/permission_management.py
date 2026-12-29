@@ -9,7 +9,7 @@ from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.access_control import ROLE_LABELS, _decode_permissions, authorization_snapshot, base_permissions, can_manage, permission_catalog
+from app.access_control import ROLE_LABELS, _decode_permissions, apply_permissions, authorization_snapshot, available_permissions, can_manage, permission_catalog, role_permissions
 from app.access_models import AccessPolicy, AccessPolicyAudit, AccessPolicyGuard
 from app.database import get_db
 from app.dependencies import ADMIN_ROLES, get_current_user, require_roles
@@ -22,7 +22,7 @@ router = APIRouter()
 class PolicyUpdate(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
     expected_version: StrictInt = Field(ge=0)
-    allowed_permissions: list[str] | None = Field(default=None, max_length=2048)
+    allowed_permissions: list[str] | None = Field(default=None, max_length=4096)
     data_scope: Literal["existing", "assigned"] = "existing"
     disabled: StrictBool = False
 
@@ -40,15 +40,15 @@ def _subject(db, kind, key):
 def _view(db, actor, kind, key):
     role, label, user = _subject(db, kind, key)
     policy = db.get(AccessPolicy, (kind, key))
-    available = base_permissions(role)
+    configured = _decode_permissions(policy)
     role_policy = None
     if user:
         role_policy = db.get(AccessPolicy, ("role", role))
-        role_config = _decode_permissions(role_policy)
-        if role_config is not None:
-            available.intersection_update(role_config)
-    configured = _decode_permissions(policy)
-    effective = available if configured is None else available & configured
+        available = role_permissions(role, _decode_permissions(role_policy))
+        effective = apply_permissions(available, configured)
+    else:
+        available = available_permissions(role)
+        effective = role_permissions(role, configured)
     scoped = any(item is not None and item.data_scope == "assigned" for item in (policy, role_policy))
     return {
         "kind": kind,
@@ -105,8 +105,12 @@ def update_access_policy(
     before = _view(db, actor, kind, key)
     allowed = req.allowed_permissions
     available = set(before["available_permissions"])
-    if allowed is not None and (len(allowed) != len(set(allowed)) or not set(allowed) <= available):
-        raise HTTPException(422, "所选权限超出此角色的可授权范围")
+    if allowed is not None:
+        requested = set(allowed)
+        if len(allowed) != len(requested) or not requested <= available:
+            raise HTTPException(422, "所选权限超出此角色的可授权范围")
+        if apply_permissions(available, requested) != requested:
+            raise HTTPException(422, "请先授予 MCP 调用所需的业务接口权限")
     if req.data_scope == "assigned" and role not in {"doctor", "director"}:
         raise HTTPException(422, "此角色不能使用本人接诊患者范围")
     if kind == "role" and req.disabled:

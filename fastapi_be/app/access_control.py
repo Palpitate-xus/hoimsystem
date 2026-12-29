@@ -59,17 +59,16 @@ def permission_catalog():
     rows = json.loads((Path(__file__).resolve().parents[1] / "rbac_matrix.json").read_text())
     items = {}
     for row in rows:
-        if row["auth"] == "PUBLIC":
-            continue
+        public = row["auth"] == "PUBLIC"
         code = permission_code(row["method"], row["path"])
         module = row["module"].removesuffix(".py")
-        roles = list(ROLE_LABELS) if row["auth"] == "ANY" else row["auth"]
+        roles = list(ROLE_LABELS) if public or row["auth"] == "ANY" else row["auth"]
         if row["path"].startswith("/api/user/"):
             roles = ["super_admin", "admin"]
         tail = row["path"].rstrip("/").split("/")[-1]
         read = row["method"] == "GET" or tail in {"getList", "list", "search", "report", "stats", "preview", "context"}
         label = permission_label(module, row["method"], row["path"], row["function"])
-        items[code] = {
+        operation = {
             "code": code,
             "label": label,
             "module": module,
@@ -78,6 +77,20 @@ def permission_catalog():
             "path": row["path"],
             "default_roles": sorted(roles),
             "action": "read" if read else "write",
+        }
+        if not public:
+            items[code] = operation
+        # Every bridge operation is separately delegated, including HTTP routes
+        # whose own authentication takes place outside the business role guard.
+        bridge_code = "MCP " + code
+        items[bridge_code] = {
+            **operation,
+            "code": bridge_code,
+            "method": "MCP",
+            "path": code,
+            "api_permission": None if public else code,
+            "eligible_roles": operation["default_roles"],
+            "default_roles": ["super_admin"] if "super_admin" in roles else [],
         }
     for spec in FEATURES:
         code = "AI " + spec.key
@@ -157,18 +170,40 @@ def _decode_permissions(policy):
         raise HTTPException(503, "权限配置无法读取，请联系管理员") from error
 
 
+@lru_cache(maxsize=len(ROLE_LABELS) * 2)
+def _role_codes(role, *, include_optional):
+    role_key = "eligible_roles" if include_optional else "default_roles"
+    return frozenset(code for code, item in permission_catalog()[0].items() if role in item.get(role_key, item["default_roles"]))
+
+
 def base_permissions(role):
-    return {code for code, item in permission_catalog()[0].items() if role in item["default_roles"]}
+    return set(_role_codes(role, include_optional=False))
+
+
+def available_permissions(role):
+    """Role ceiling, including opt-in MCP operations for eligible APIs."""
+    return set(_role_codes(role, include_optional=True))
+
+
+def apply_permissions(available, configured):
+    """Intersect a saved grant list and keep only usable MCP operations."""
+    if configured is None:
+        return available
+    allowed = available & configured
+    catalog = permission_catalog()[0]
+    return {code for code in allowed if not (required := catalog[code].get("api_permission")) or required in allowed}
+
+
+def role_permissions(role, configured):
+    if configured is None:
+        return base_permissions(role)
+    return apply_permissions(available_permissions(role), configured)
 
 
 def effective_permissions(db, user, *, fresh=False):
     policies = _policies(db, user, fresh=fresh)
-    allowed = base_permissions(user.user_role)
-    for kind in ("role", "user"):
-        configured = _decode_permissions(policies.get(kind))
-        if configured is not None:
-            allowed.intersection_update(configured)
-    return allowed
+    inherited = role_permissions(user.user_role, _decode_permissions(policies.get("role")))
+    return apply_permissions(inherited, _decode_permissions(policies.get("user")))
 
 
 def assert_account_enabled(db, user):

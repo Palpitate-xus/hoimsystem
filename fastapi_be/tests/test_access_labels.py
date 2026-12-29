@@ -54,3 +54,23 @@ def test_all_protected_modules_and_permissions_have_chinese_labels_without_code_
         assert re.search(r"[\u4e00-\u9fff]", item["label"])
         assert item["label"] != row["function"].replace("_", " ")
         assert (item["method"], item["path"]) == (row["method"], row["path"])
+
+
+def test_bridge_catalog_covers_the_matrix_and_preserves_http_role_ceilings():
+    rows = json.loads((Path(__file__).resolve().parents[1] / "rbac_matrix.json").read_text())
+    catalog = permission_catalog()[0]
+    operations = {code: item for code, item in catalog.items() if "api_permission" in item}
+    assert len(operations) == len(rows)
+    for row in rows:
+        source = row["method"] + " " + row["path"]
+        item = operations["MCP " + source]
+        assert (item["method"], item["path"]) == ("MCP", source)
+        assert re.search(r"[\u4e00-\u9fff]", item["module_label"])
+        assert re.search(r"[\u4e00-\u9fff]", item["label"])
+        if row["auth"] == "PUBLIC":
+            assert source not in catalog
+            assert item["api_permission"] is None
+        else:
+            assert item["api_permission"] == source
+            assert item["eligible_roles"] == catalog[source]["default_roles"]
+        assert item["default_roles"] == (["super_admin"] if "super_admin" in item["eligible_roles"] else [])

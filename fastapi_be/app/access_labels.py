@@ -1,6 +1,9 @@
 """Business labels for the permission directory; grants remain method/path keys."""
 
 MODULE_LABELS = {
+    "integration": "系统对接",
+    "observability": "运行监控",
+    "version": "系统版本",
     "dashboard": "首页驾驶舱",
     "station": "工作站协作",
     "user": "账号",
@@ -398,6 +401,23 @@ FUNCTION_ACTIONS = {
 
 # These endpoints need a business object more specific than their router module.
 ENDPOINT_LABELS = {
+    ("GET", "/api/checkIn/getAppointments"): "查询待报到预约",
+    ("POST", "/api/checkIn/checkIn"): "办理预约报到",
+    ("POST", "/api/integration/insurance/settlement"): "接收医保结算结果",
+    ("POST", "/api/integration/lis/result"): "接收检验结果",
+    ("POST", "/api/integration/pacs/report"): "接收影像报告",
+    ("POST", "/api/integration/payment/notify"): "接收支付通知",
+    ("GET", "/health/live"): "查看服务存活状态",
+    ("GET", "/health/ready"): "查看服务就绪状态",
+    ("GET", "/metrics"): "查看运行指标",
+    ("POST", "/api/triage/suggest"): "查询分诊建议",
+    ("GET", "/api/triage/keywords"): "查看分诊关键词",
+    ("GET", "/api/uploads/avatars/{filename}"): "查看用户头像",
+    ("POST", "/api/test"): "测试账号接口",
+    ("GET", "/api/publicKey"): "获取登录公钥",
+    ("POST", "/api/login"): "登录账号",
+    ("POST", "/api/register"): "注册账号",
+    ("GET", "/api/version"): "查看系统版本",
     ("GET", "/api/surgeryNursingRecord/schedules"): "查询护理排台选项",
     ("GET", "/api/station/board"): "查看岗位分组和待办队列",
     ("POST", "/api/station/context"): "查看跟进事项、操作记录和相关病史",

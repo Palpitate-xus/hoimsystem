@@ -216,3 +216,50 @@ async def test_agent_tool_grants_are_independent_of_source_reads(async_client, s
     assert source in current and code not in current
     invalid = await write(async_client, administrator, "role", "doctor", ["MCP list_pharmacy_queue"], version=1)
     assert invalid.status_code == 422
+
+
+@pytest.mark.asyncio
+async def test_mcp_operations_require_role_opt_in_and_the_source_permission(async_client, seed_data, auth_headers):
+    actor = auth_headers(seed_data["super_admin_user"].username)
+    doctor = auth_headers(seed_data["doctor_user"].username)
+    uid = str(seed_data["doctor_user"].user_id)
+    source = "GET /api/admission/getInpatientList"
+    bridge = "MCP " + source
+    public = "MCP GET /api/version"
+    admin_only = "MCP GET /api/access/audit"
+
+    async def snapshot(headers):
+        response = await async_client.get("/api/access/me", headers=headers)
+        assert response.status_code == 200
+        return set(response.json()["data"]["permission_codes"])
+
+    role = (await async_client.get("/api/access/policies/role/doctor", headers=actor)).json()["data"]
+    assert {bridge, public} <= set(role["available_permissions"])
+    assert admin_only not in role["available_permissions"]
+    assert {bridge, public}.isdisjoint(role["effective_permissions"])
+    assert {bridge, public}.isdisjoint(await snapshot(doctor))
+    assert {bridge, public, admin_only} <= await snapshot(actor)
+    assert (await write(async_client, actor, "user", uid, [source, bridge])).status_code == 422
+    assert (await write(async_client, actor, "role", "doctor", [bridge])).status_code == 422
+    assert (await write(async_client, actor, "role", "doctor", [admin_only])).status_code == 422
+
+    saved = await write(async_client, actor, "role", "doctor", [source, bridge, public])
+    assert saved.status_code == 200, saved.text
+    assert await snapshot(doctor) == {source, bridge, public}
+    assert (await write(async_client, actor, "user", uid, [bridge])).status_code == 422
+    assert (await write(async_client, actor, "user", uid, [source, bridge])).status_code == 200
+    assert await snapshot(doctor) == {source, bridge}
+    assert (await write(async_client, actor, "role", "doctor", [source, public], version=1)).status_code == 200
+    assert await snapshot(doctor) == {source}
+    assert (await async_client.get("/api/admission/getInpatientList", headers=doctor)).status_code == 200
+
+
+@pytest.mark.asyncio
+async def test_stale_mcp_grant_does_not_restore_source_access(async_client, db_session, seed_data, auth_headers):
+    doctor = auth_headers(seed_data["doctor_user"].username)
+    orphan = "MCP GET /api/admission/getInpatientList"
+    db_session.add(AccessPolicy(kind="role", subject_key="doctor", allowed_json=json.dumps([orphan])))
+    db_session.commit()
+    response = await async_client.get("/api/access/me", headers=doctor)
+    assert response.json()["data"]["permission_codes"] == []
+    assert (await async_client.get("/api/admission/getInpatientList", headers=doctor)).status_code == 403

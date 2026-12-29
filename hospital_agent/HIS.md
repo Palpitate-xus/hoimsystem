@@ -128,4 +128,4 @@ read -r REVIEW_ID
 
 审计按 `request_id` 关联工具、操作和结果，批准记录通过确认编号关联。接口目录从 FastAPI、权限矩阵和现有请求模型生成。旧接口中有 163 个开放字典，静态可识别的字段名会显示在结构中，未声明的类型、必填及跨字段条件由原业务接口校验。
 
-在仓库根目录用后端 Python 执行 `python fastapi_be/scripts/export_mcp_catalog.py` 更新 [operations.json](hoim_agent/operations.json)。变更流程时同步修改 [workflows.py](hoim_agent/workflows.py) 和[流程用例](tests/test_workflows.py)。发布检查会校验生成结果。测试命令见[本轮报告](../doc/validation/2026-12-29-his-mcp.md)。
+在仓库根目录用后端 Python 执行 `python fastapi_be/scripts/export_mcp_catalog.py` 更新 [operations.json](hoim_agent/operations.json)。变更流程时同步修改 [workflows.py](hoim_agent/workflows.py) 和[流程用例](tests/test_workflows.py)。发布检查会校验生成结果、流程步骤、条件和接口引用。测试命令见[本轮报告](../doc/validation/2026-12-29-his-mcp.md)。

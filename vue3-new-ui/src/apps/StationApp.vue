@@ -1,6 +1,6 @@
 <template>
   <div v-if="active" class="hoim-wrapper station-site" :class="{ mobile, iam }">
-    <header class="site-header">
+    <header class="site-header ui-glass">
       <router-link to="/" class="site-brand">
         <brand-mark v-if="iam" />
         <station-mark v-else :type="currentSite" favicon />
@@ -16,7 +16,7 @@
         <router-link v-if="!iam && !route.meta.station" to="/" class="queue-link"
           >返回工作单</router-link
         >
-        <a href="/" class="portal">主系统</a>
+        <a href="/" class="portal"><vab-icon icon="HoimHome" />主系统</a>
         <station-switcher />
         <el-dropdown trigger="click" @command="accountAction">
           <button class="identity" type="button" :aria-label="username + '，账号菜单'">
@@ -89,90 +89,123 @@ function accountAction(command) {
 
 <style scoped>
 .station-site {
-  --page-chrome-height: 68px;
+  --header-height: 60px;
+  --page-chrome-height: calc(var(--header-height) + var(--ui-dock-inset));
   --page-footer-height: 0px;
-  --page-gutter: clamp(16px, 2vw, 36px);
-  min-height: 100vh;
-  background: var(--ui-canvas, #f4f7fb);
+  --page-gutter: clamp(16px, 1.5vw, 24px);
+  box-sizing: border-box;
+  min-height: 100dvh;
+  padding-top: var(--ui-dock-inset);
+  background: var(--ui-canvas-bg, var(--ui-canvas));
 }
 .site-header,
 .site-brand,
 nav,
+nav a,
 .identity {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
 }
 .site-header {
   position: sticky;
-  top: 0;
+  top: var(--ui-dock-inset);
   z-index: 90;
-  height: var(--page-chrome-height);
-  padding: 0 var(--page-gutter);
-  background: var(--ui-surface);
-  border-bottom: 1px solid var(--ui-border-soft);
+  box-sizing: border-box;
+  height: var(--header-height);
+  margin-inline: var(--page-gutter);
+  padding: 0 16px;
+  border-radius: calc(var(--ui-card-radius) + 4px);
   color: var(--ui-text);
 }
+.site-header :is(a, button):focus-visible {
+  outline: 2px solid var(--el-color-primary);
+  outline-offset: 2px;
+}
 .site-brand {
+  flex: none;
   font-size: 18px;
   font-weight: 650;
   color: inherit;
-  white-space: nowrap;
+  border-radius: var(--ui-radius);
 }
 .section-title {
+  margin-left: 6px;
   padding-left: 16px;
   border-left: 1px solid var(--ui-border);
+  color: var(--ui-text-secondary);
   font-size: 15px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 nav {
+  flex: none;
   margin-left: auto;
-  gap: 18px;
+  gap: 14px;
   font-size: 14px;
 }
 nav a {
-  white-space: nowrap;
+  gap: 6px;
+  min-height: 36px;
+  padding-inline: 6px;
   color: var(--ui-text-secondary);
+  border-radius: var(--ui-radius);
+  white-space: nowrap;
+}
+.portal .el-icon {
+  font-size: 17px;
 }
 nav .queue-link,
 nav a:hover {
   color: var(--el-color-primary);
 }
 .identity-tabs {
-  align-self: stretch;
-  margin-left: 22px;
-  gap: 22px;
+  margin-left: 16px;
+  padding: 3px;
+  gap: 2px;
+  background: var(--ui-heading-bg);
+  border-radius: calc(var(--ui-radius) + 3px);
+  box-shadow: inset 0 1px 2px rgb(18 47 84 / 7%);
 }
 .identity-tabs a {
-  display: inline-flex;
-  align-items: center;
-  height: 100%;
-  font-weight: 600;
+  min-height: 32px;
+  padding-inline: 16px;
+  justify-content: center;
+  font-weight: 550;
 }
 .identity-tabs .router-link-active {
-  color: var(--el-color-primary);
-  box-shadow: inset 0 -3px currentColor;
+  color: var(--el-color-primary-dark-2);
+  background: var(--ui-surface);
+  box-shadow: 0 1px 4px rgb(18 47 84 / 14%);
+  font-weight: 650;
 }
 .identity {
   cursor: pointer;
   background: transparent;
   border: 0;
+  border-radius: var(--ui-radius);
+  min-height: 36px;
   padding: 0;
   gap: 8px;
   font: inherit;
   color: var(--ui-text);
+}
+.identity:hover {
+  color: var(--el-color-primary);
 }
 .identity span {
   display: grid;
   place-items: center;
   color: #fff;
   border-radius: 50%;
-  background: #295daa;
+  background: linear-gradient(150deg, var(--el-color-primary), var(--el-color-primary-dark-2));
   font-weight: 600;
   width: 34px;
   height: 34px;
 }
 .identity strong {
-  max-width: 140px;
+  max-width: 120px;
   overflow: hidden;
   text-overflow: ellipsis;
 }
@@ -183,51 +216,74 @@ nav a:hover {
 .app-main-height {
   min-height: var(--page-min-height);
 }
+@media (max-width: 899px) {
+  .identity strong {
+    display: none;
+  }
+}
 @media (max-width: 767px) {
   .station-site {
-    --page-chrome-height: 58px;
+    --header-height: 54px;
     --page-gutter: 12px;
-  }
-  .iam {
-    --page-chrome-height: 98px;
-  }
-  .iam .site-header {
-    flex-wrap: wrap;
-    row-gap: 0;
-    padding-top: 8px;
-  }
-  .iam .identity-tabs {
-    order: 1;
-    flex-basis: 100%;
-    margin: 0;
-    height: 42px;
-    justify-content: space-around;
-    font-size: 14px;
+    --brand-mark-size: 30px;
   }
   .site-header,
   nav,
   .site-brand {
-    gap: 8px;
+    gap: 6px;
+  }
+  .site-header {
+    padding-inline: 10px;
   }
   .site-brand {
     font-size: 16px;
   }
   .site-brand .station-mark {
-    width: 32px;
-    height: 32px;
+    width: 30px;
+    height: 30px;
   }
   .section-title,
-  .identity strong,
+  .portal .el-icon,
   .queue-link + .portal {
     display: none;
   }
   nav {
     font-size: 13px;
   }
+  nav a {
+    padding-inline: 4px;
+  }
+  .identity {
+    min-width: 38px;
+    min-height: 38px;
+    justify-content: center;
+  }
+  .iam {
+    --header-height: 102px;
+  }
+  .iam .site-header {
+    flex-wrap: wrap;
+    row-gap: 4px;
+    padding-block: 6px;
+  }
+  .iam .identity-tabs {
+    order: 1;
+    flex: 1 0 100%;
+    box-sizing: border-box;
+    margin: 0;
+    font-size: 14px;
+  }
+  .identity-tabs a {
+    flex: 1;
+    min-height: 36px;
+  }
 }
-@media (max-width: 390px) {
+@media (max-width: 359px) {
   .site-brand .station-mark {
     display: none;
+  }
+  .site-brand {
+    font-size: 15px;
   }
 }
 </style>

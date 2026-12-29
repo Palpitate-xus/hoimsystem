@@ -62,7 +62,10 @@ onMounted(() => {
   width: 40px;
   height: 40px;
   place-items: center;
-  border-radius: 12px;
+  border-radius: 30%;
+  box-shadow:
+    inset 0 0 0 1px rgb(30 79 124 / 5%),
+    inset 0 2px 2px rgb(255 255 255 / 55%);
   color: #225bc6;
   background: #e9f1ff;
 }

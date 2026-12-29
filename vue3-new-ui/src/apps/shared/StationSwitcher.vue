@@ -90,16 +90,22 @@ function navigate(name) {
 }
 .stations {
   background: var(--el-color-primary-light-9);
-  color: var(--el-color-primary);
+  color: var(--el-color-primary-dark-2);
   height: 36px;
+  box-shadow: inset 0 0 0 1px var(--el-color-primary-light-8);
   padding: 0 12px;
   border: 0;
   border-radius: var(--ui-radius);
   cursor: pointer;
   font-size: 14px;
 }
-.stations:is(:hover, :focus-visible) {
-  box-shadow: inset 0 0 0 1px var(--el-color-primary);
+.stations:is(:hover, [aria-expanded="true"]) {
+  background: var(--el-color-primary-light-8);
+}
+.stations:focus-visible,
+.app-option:focus-visible {
+  outline: 2px solid var(--el-color-primary);
+  outline-offset: 2px;
 }
 .stations svg {
   width: 19px;
@@ -107,10 +113,11 @@ function navigate(name) {
 }
 .app-option {
   color: inherit;
-  min-width: 175px;
+  min-width: 190px;
   gap: 12px;
   line-height: 1.4;
-  padding: 5px 0;
+  padding: 6px 0;
+  border-radius: var(--ui-radius);
 }
 .app-option > svg {
   width: 15px;
@@ -120,7 +127,10 @@ function navigate(name) {
 }
 @media (max-width: 767px) {
   .stations {
-    padding: 0 8px;
+    padding: 0;
+    width: 38px;
+    height: 38px;
+    justify-content: center;
   }
   .stations span {
     display: none;

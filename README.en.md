@@ -51,6 +51,8 @@ Press `Ctrl / ⌘ + K` outside a text field to search the sidebar. Use the arrow
 
 Use the brush in the portal header to preview [Glass or Solid](doc_assets/ui-theme.png). Save to sync the color and material across the portal, identity center and six workstations in this browser. Glass is used for navigation and floating controls. Tables, charts, records and images keep opaque backgrounds. See the [UI and code conventions](doc/ui-design.md).
 
+[Glass dashboard](doc_assets/ui-workspace.png) · [Solid dashboard](doc_assets/ui-workspace-solid.png) · [Browser tests](doc/validation/2026-12-29-materials.md)
+
 The [workspace verification report](doc/validation/2026-12-26-ui-workspace.md) covers desktop and mobile layouts for 125 business pages, 11 roles, search, dialogs and keyboard navigation.
 
 ### Core Business (9 Domains / 40+ Modules)

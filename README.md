@@ -53,6 +53,8 @@ LLM 任务按认证、限流、服务故障和响应格式等原因显示处理�
 
 点主站右上角的画刷，在[主题配置](doc_assets/ui-theme.png)中切换「轻透」或「实色」。保存后，当前浏览器中的主站、用户中心和六个工作站会同步配色和材质。轻透效果用于导航和悬浮控件，表格、病历和影像保持实底。见[界面与代码约定](doc/ui-design.md)。
 
+[轻透首页](doc_assets/ui-workspace.png) · [实色首页](doc_assets/ui-workspace-solid.png) · [跨浏览器验证](doc/validation/2026-12-29-materials.md)
+
 [工作区验证记录](doc/validation/2026-12-26-ui-workspace.md)涵盖 125 个业务页面的桌面和手机布局、11 个岗位的导航、搜索与弹窗操作。
 
 ### 核心业务（9 大领域 / 40+ 模块）

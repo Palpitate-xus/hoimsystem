@@ -65,3 +65,20 @@ test('legacy records retain their full raw detail even when no structured compar
     assert.deepEqual(result.removed, []);
   }
 });
+
+test('account events identify the affected roles and preserve the original audit detail', () => {
+  const labels = { doctor: '医生', nurse: '护士' };
+  for (const [action, role_before, role_after, expected] of [
+    ['创建职工账号', null, 'doctor', '医生'],
+    ['调整岗位', 'doctor', 'nurse', '医生 → 护士'],
+    ['重置密码', 'doctor', 'doctor', '医生'],
+    ['强制退出', 'doctor', 'doctor', '医生'],
+    ['删除账号', 'nurse', null, '护士'],
+  ]) {
+    const raw = JSON.stringify({ kind: 'account', action, role_before, role_after });
+    const change = accessAudit(raw, key => labels[key]);
+    assert.equal(change.summary, expected);
+    assert.equal(change.before, null);
+    assert.equal(change.raw, raw);
+  }
+});

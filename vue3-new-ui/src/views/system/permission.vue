@@ -83,11 +83,11 @@
       <template v-if="auditDetail">
         <p class="audit-meta"
           >#{{ auditDetail.id }} · {{ auditDetail.actor }} · {{ auditDetail.subject }} ·
-          {{ auditDetail.created_at }}</p
+          {{ auditDetail.action }} · {{ auditDetail.created_at }}</p
         >
         <p>{{ auditDetail.change.summary }}</p>
         <el-tabs v-model="auditView">
-          <el-tab-pane label="配置变化" name="changes">
+          <el-tab-pane v-if="auditDetail.change.before" label="配置变化" name="changes">
             <div class="audit-content" aria-label="权限配置变化">
               <template v-if="auditDetail.change.before">
                 <template v-if="auditDetail.change.explicit">
@@ -328,7 +328,13 @@ const auditVisible = ref(false),
   auditDetail = ref(null),
   auditView = ref("changes");
 const auditRows = computed(() =>
-  audit.value.map((row) => ({ ...row, change: accessAudit(row.detail) }))
+  audit.value.map((row) => ({
+    ...row,
+    change: accessAudit(
+      row.detail,
+      (key) => roles.value.find((role) => role.key === key)?.label || key
+    ),
+  }))
 );
 const permissionLabels = computed(
   () => new Map(permissions.value.map((item) => [item.code, item]))
@@ -340,7 +346,7 @@ const auditGroups = computed(() => [
 function openAudit(row) {
   if (!canReadAudit.value) return;
   auditDetail.value = row;
-  auditView.value = "changes";
+  auditView.value = row.change.before ? "changes" : "raw";
   auditVisible.value = true;
 }
 const actor = ref(null);
